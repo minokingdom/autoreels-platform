@@ -1,6 +1,160 @@
 {
   "quotes": [
     {
+      "id": "4NJDX35lp0A",
+      "work": "라이어",
+      "quote": "민준호 사건, 아직 안 끝났으니까",
+      "genre": "드라마",
+      "publisher": "MBCdrama",
+      "publishedAt": "2026-11-28T14:21:42+00:00",
+      "context": ""
+    },
+    {
+      "id": "Vk-Nd37GxWw",
+      "work": "라이어",
+      "quote": "저는 있었어요",
+      "genre": "드라마",
+      "publisher": "MBCdrama",
+      "publishedAt": "2026-11-28T14:11:38+00:00",
+      "context": "유연석을 향한 서현진의 솔직한 고백"
+    },
+    {
+      "id": "cIe-tujZypc",
+      "work": "라이어",
+      "quote": "주범은 바로 강지선, 당신!",
+      "genre": "드라마",
+      "publisher": "MBCdrama",
+      "publishedAt": "2026-11-28T14:03:14+00:00",
+      "context": "최대훈이 추리한 유연석 사망 사건의 전말"
+    },
+    {
+      "id": "2Qzzf06_Qns",
+      "work": "라이어",
+      "quote": "박석구 씨 본인",
+      "genre": "드라마",
+      "publisher": "MBCdrama",
+      "publishedAt": "2026-11-28T13:52:02+00:00",
+      "context": "임성재에게 던지는 최대훈의 질문"
+    },
+    {
+      "id": "49fV-V_VzFo",
+      "work": "문무",
+      "quote": "고구려를 짓밟아라!",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-11-28T13:41:46+00:00",
+      "context": "장혁 잡으러 온 양현민"
+    },
+    {
+      "id": "Ospzdu2ehAw",
+      "work": "문무",
+      "quote": "죽을 거면 함께 죽어야지",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-11-28T13:38:46+00:00",
+      "context": "백제군 막는 김도현을 돕는 이현욱"
+    },
+    {
+      "id": "Ibv-9nm2S2A",
+      "work": "문무",
+      "quote": "명이 긴 놈이구나",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-11-28T13:29:27+00:00",
+      "context": "당나라 사신에게 활을 겨누는 장혁"
+    },
+    {
+      "id": "W7LdNBCghg4",
+      "work": "문무",
+      "quote": "능력을 보여주시지요",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-11-28T13:11:18+00:00",
+      "context": "고영빈의 군사 요구에 맞선 김병기"
+    },
+    {
+      "id": "JAdCbfP_Pko",
+      "work": "문무",
+      "quote": "김춘추를 참수하십시오",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-11-28T13:02:23+00:00",
+      "context": "동맹 결렬로 위기에 몰린 김강우"
+    },
+    {
+      "id": "zNV-70BBv3Y",
+      "work": "사랑이 온다",
+      "quote": "결이가 고맙대",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-11-28T12:52:15+00:00",
+      "context": "윤하빈의 전화에 감동한 안희연",
+      "scenePlayerId": "BD351E92B3E69AD0469E2110A47682ED43D4"
+    },
+    {
+      "id": "RZRebkvYCa4",
+      "work": "사랑이 온다",
+      "quote": "할아버지 말이 맞는 것 같아요",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-11-28T12:48:53+00:00",
+      "context": "진경의 전화를 듣고 자신을 혹이라 생각하는 윤하빈"
+    },
+    {
+      "id": "VKta2W2n5Hs",
+      "work": "사랑이 온다",
+      "quote": "정현이니?",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-11-28T12:35:38+00:00",
+      "context": "윤하빈에게 직접 전화를 건 최우정"
+    },
+    {
+      "id": "ExTnr0BTmVU",
+      "work": "사랑이 온다",
+      "quote": "우리 아빠야",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-11-28T12:29:39+00:00",
+      "context": "하석진을 아빠라 소개하는 윤하빈"
+    },
+    {
+      "id": "Dwbt2gQDneo",
+      "work": "사랑이 온다",
+      "quote": "키우는 건 아무나 못 해",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-11-28T12:11:20+00:00",
+      "context": "윤하빈에게 해답을 준 박수오"
+    },
+    {
+      "id": "fm0mkgDHIKM",
+      "work": "사랑이 온다",
+      "quote": "엄마 한규오 만나고 왔다",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-11-28T12:08:25+00:00",
+      "context": "배윤규를 사위 삼고 싶다는 정보민의 엄마"
+    },
+    {
+      "id": "d1ZXMqErDAQ",
+      "work": "사랑이 온다",
+      "quote": "내 좀 도와주소",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-11-28T12:02:18+00:00",
+      "context": "배윤규를 만나러 온 정보민의 엄마"
+    },
+    {
+      "id": "8rwc7p0jiEs",
+      "work": "사랑이 온다",
+      "quote": "너만 대체 왜 그래?",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-11-28T11:59:19+00:00",
+      "context": "이주연이 박유나를 집에 초대한 이유"
+    },
+    {
       "id": "xEHJFQZexI0",
       "work": "라이어",
       "quote": "민준호 안 죽였어요",
@@ -310,168 +464,17 @@
       "publishedAt": "2026-11-26T13:35:37+00:00",
       "context": "박유림의 말을 떠올리는 주종혁",
       "scenePlayerId": "D749F6818B83335A7F84185158158FA1F14E"
-    },
-    {
-      "id": "Fbdjw4pG_gU",
-      "work": "엄마가 미쳤어요",
-      "quote": "나 유치원 안 갈래 가기 싫어",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-11-26T12:38:46+00:00",
-      "context": "유치원에 가기 싫다고 하는 김래온"
-    },
-    {
-      "id": "gEtn2eEzk40",
-      "work": "엄마가 미쳤어요",
-      "quote": "너 할머니가 어떤 분인지 알아?",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-11-26T12:32:56+00:00",
-      "context": "김나은에게 양희경의 안부를 잘 챙기라고 하는 조미령"
-    },
-    {
-      "id": "tTfcZ-DRM0E",
-      "work": "엄마가 미쳤어요",
-      "quote": "사장님 좀 쉬게 해주세요",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-11-26T12:32:17+00:00",
-      "context": "안연홍에게 당부하는 공정환"
-    },
-    {
-      "id": "3jlAgPCQzt0",
-      "work": "엄마가 미쳤어요",
-      "quote": "내가 찍자고 한건 절대 아니야",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-11-26T12:17:08+00:00",
-      "context": "김희정에게 이한위와 찍은 가족사진을 들킨 양희경",
-      "scenePlayerId": "309C5E08ECBF8FF4E13A9B4AE236E28DA6E2"
-    },
-    {
-      "id": "gURuPXUyUIs",
-      "work": "엄마가 미쳤어요",
-      "quote": "도와주세요 할머니",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-11-26T12:14:15+00:00",
-      "context": "김영옥에게 도움을 청하는 최유빈"
-    },
-    {
-      "id": "wYeSvseja4s",
-      "work": "엄마가 미쳤어요",
-      "quote": "어머니 약 드시는 거 본 적 있어요?",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-11-26T12:09:13+00:00",
-      "context": "김영옥을 의심하는 강경헌?"
-    },
-    {
-      "id": "pW26FaBrffk",
-      "work": "엄마가 미쳤어요",
-      "quote": "어릴 때 버려졌대요",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-11-26T12:08:21+00:00",
-      "context": "정민아의 과거를 알게 된 강경헌!",
-      "scenePlayerId": "B817EBC610833B72AFE3FC00F15DF45674A3"
-    },
-    {
-      "id": "GTC8_httsOg",
-      "work": "엄마가 미쳤어요",
-      "quote": "내쫓을 건 아니지?",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-11-26T12:05:02+00:00",
-      "context": "정민아와 김가란의 집에 간 김희정",
-      "scenePlayerId": "EE8A2B1E3A244F55E1CEEA2DFB95513ECC5A"
-    },
-    {
-      "id": "jm7nHTge8qc",
-      "work": "욕망의 덫",
-      "quote": "내가 네 자리 뺏을까 봐?",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-11-26T11:45:42+00:00",
-      "context": "주새벽의 계획을 알게 된 전혜원"
-    },
-    {
-      "id": "MeVno-AgxHg",
-      "work": "욕망의 덫",
-      "quote": "차 실장 뭔가 달라졌다고",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-11-26T11:44:32+00:00",
-      "context": "달라진 설정환에 신경 쓰이는 유태웅",
-      "scenePlayerId": "7BF1B218E974624F90B06242EFD218F3BD32"
-    },
-    {
-      "id": "-97nmMmbZN4",
-      "work": "욕망의 덫",
-      "quote": "그 사람이 속인 사실들이...",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-11-26T11:41:24+00:00",
-      "context": "손성윤에게 고민 상담하는 전혜원"
-    },
-    {
-      "id": "phxjjhyFGg8",
-      "work": "욕망의 덫",
-      "quote": "이게 모두를 위한 일이지",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-11-26T11:35:31+00:00",
-      "context": "장서희의 덫이 마음에 드는 유태웅"
-    },
-    {
-      "id": "thf11Ytfcy0",
-      "work": "욕망의 덫",
-      "quote": "그런 내가 대표님 딸이 될 수 있을까요?",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-11-26T11:29:39+00:00",
-      "context": "유태웅의 말에 생각이 많아진 전혜원"
-    },
-    {
-      "id": "YgV4SkIJX04",
-      "work": "욕망의 덫",
-      "quote": "고은설한테 단단히 홀렸구만",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-11-26T11:29:30+00:00",
-      "context": "전혜원 편을 들어주는 윤해영",
-      "scenePlayerId": "A8D24160422411B4872E9B09557FB349DE0B"
-    },
-    {
-      "id": "DwfLk_BBTBY",
-      "work": "욕망의 덫",
-      "quote": "대표님 잠깐 시간 되실까요?",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-11-26T11:20:50+00:00",
-      "context": "윤해영을 지키려는 전혜원",
-      "scenePlayerId": "5DF860FF852DAB47F56CC2262953FCCA04AD"
-    },
-    {
-      "id": "Q6vY_0ZcvtQ",
-      "work": "욕망의 덫",
-      "quote": "제가 엄마를 닮았나요?",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-11-26T11:18:01+00:00",
-      "context": "장서희에게 허를 찌르는 질문을 한 전혜원"
-    },
-    {
-      "id": "-DCuXlERHcE",
-      "work": "가족관계증명서",
-      "quote": "절대 들키지 마라~",
-      "genre": "드라마",
-      "publisher": "MBCdrama",
-      "publishedAt": "2026-11-26T11:16:13+00:00",
-      "context": ""
     }
   ],
   "clips": [
+    {
+      "id": "ZoX7V7JwUi29AdAeJy",
+      "title": "GIF by Utah Jazz",
+      "publisher": "Utah Jazz",
+      "publishedAt": "2026-11-28T04:44:43Z",
+      "url": "https://media.giphy.com/media/ZoX7V7JwUi29AdAeJy/giphy.mp4",
+      "hasOriginalAudio": false
+    },
     {
       "id": "CJLJ1na8rciax1AGmo",
       "title": "Awkward Amanda Seyfried GIF",
@@ -542,14 +545,6 @@
       "publisher": "AskAton",
       "publishedAt": "2026-11-22T23:31:08Z",
       "url": "https://media.giphy.com/media/VdJDtLQcqBZAlWxqmH/giphy.mp4",
-      "hasOriginalAudio": false
-    },
-    {
-      "id": "BtoSg1NBlReSm0I6JO",
-      "title": "Fall Autumn GIF",
-      "publisher": "AllieRanae",
-      "publishedAt": "2026-11-21T16:16:32Z",
-      "url": "https://media.giphy.com/media/BtoSg1NBlReSm0I6JO/giphy.mp4",
       "hasOriginalAudio": false
     }
   ]

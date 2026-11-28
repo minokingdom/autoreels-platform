@@ -1,59 +1,88 @@
 {
   "source": "https://trends.google.com/trending/rss?geo=KR",
-  "collectedAt": "2026-11-28T20:38:24.043178+09:00",
+  "collectedAt": "2026-11-29T07:06:51.276675+09:00",
   "items": [
     {
-      "term": "브래디",
-      "startedAt": "2026-11-28T02:30:00-08:00",
-      "traffic": "100+"
-    },
-    {
-      "term": "주가",
-      "startedAt": "2026-11-28T02:20:00-08:00",
-      "traffic": "2000+"
-    },
-    {
-      "term": "최가온",
-      "startedAt": "2026-11-28T02:20:00-08:00",
-      "traffic": "100+"
-    },
-    {
-      "term": "베스킨라빈스",
-      "startedAt": "2026-11-28T02:10:00-08:00",
+      "term": "국민연금공단",
+      "startedAt": "2026-11-28T13:00:00-08:00",
       "traffic": "200+"
     },
     {
-      "term": "울산광역시",
-      "startedAt": "2026-11-28T01:40:00-08:00",
+      "term": "신상출시 편스토랑",
+      "startedAt": "2026-11-28T13:00:00-08:00",
       "traffic": "200+"
     },
     {
-      "term": "욕망의 덫",
-      "startedAt": "2026-11-28T01:20:00-08:00",
+      "term": "한동훈",
+      "startedAt": "2026-11-28T12:50:00-08:00",
       "traffic": "500+"
     },
     {
-      "term": "서울역",
-      "startedAt": "2026-11-28T01:10:00-08:00",
+      "term": "오현규",
+      "startedAt": "2026-11-28T12:40:00-08:00",
+      "traffic": "200+"
+    },
+    {
+      "term": "재정",
+      "startedAt": "2026-11-28T12:40:00-08:00",
+      "traffic": "200+"
+    },
+    {
+      "term": "교통 사고",
+      "startedAt": "2026-11-28T12:30:00-08:00",
       "traffic": "1000+"
     },
     {
-      "term": "제주공항",
-      "startedAt": "2026-11-28T01:10:00-08:00",
-      "traffic": "100+"
+      "term": "이정후",
+      "startedAt": "2026-11-28T12:20:00-08:00",
+      "traffic": "1000+"
     },
     {
-      "term": "국가유공자",
-      "startedAt": "2026-11-28T00:50:00-08:00",
+      "term": "강풍",
+      "startedAt": "2026-11-28T12:20:00-08:00",
       "traffic": "200+"
     },
     {
-      "term": "開票",
-      "startedAt": "2026-11-28T00:30:00-08:00",
-      "traffic": "500+"
+      "term": "레알마드리드",
+      "startedAt": "2026-11-28T12:20:00-08:00",
+      "traffic": "100+"
+    },
+    {
+      "term": "안세영",
+      "startedAt": "2026-11-28T12:10:00-08:00",
+      "traffic": "5000+"
     }
   ],
   "issues": [
+    {
+      "term": "AI 부정행위 논란",
+      "day": "2026-11-29",
+      "kind": "보도",
+      "publisher": "연합뉴스",
+      "url": "https://www.yna.co.kr/view/AKR20261127145800017",
+      "publishedAt": "2026-11-29T06:15:01+09:00",
+      "headline": "안티드론·도청탐지까지 시험장으로…AI 커닝에 보안업계 특수"
+    },
+    {
+      "term": "인천 십리포해수욕장 인근",
+      "day": "2026-11-29",
+      "kind": "보도",
+      "publisher": "SBS",
+      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008868147",
+      "publishedAt": "2026-11-29T06:41:00+09:00",
+      "headline": "인천 십리포해수욕장 인근 산불…대응 1단계 발령"
+    },
+    {
+      "term": "오산 타이어 가게",
+      "day": "2026-11-29",
+      "kind": "보도",
+      "publisher": "SBS",
+      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008868239",
+      "publishedAt": "2026-11-29T06:39:00+09:00",
+      "headline": "오산 타이어 가게 화재…한때 대응 1단계 발령"
+    }
+  ],
+  "previousIssues": [
     {
       "term": "수능",
       "day": "2026-11-28",
@@ -125,44 +154,6 @@
       "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008867865",
       "publishedAt": "2026-11-28T18:57:00+09:00",
       "headline": "인천 앞바다서 뒤집힌 카약…초등생·아버지 '저체온증'"
-    }
-  ],
-  "previousIssues": [
-    {
-      "term": "김범수 무죄",
-      "day": "2026-11-27",
-      "kind": "보도",
-      "publisher": "SBS",
-      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008867314",
-      "publishedAt": "2026-11-27T19:11:00+09:00",
-      "headline": "'SM엔터 시세조종' 김범수 무죄 확정…공소청 상고 포기"
-    },
-    {
-      "term": "승용차 들이받은 트럭이",
-      "day": "2026-11-27",
-      "kind": "보도",
-      "publisher": "SBS",
-      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008867124",
-      "publishedAt": "2026-11-27T16:56:00+09:00",
-      "headline": "승용차 들이받은 트럭이 중앙분리대 넘어 연쇄 충돌"
-    },
-    {
-      "term": "대구 수성구 아파트",
-      "day": "2026-11-27",
-      "kind": "보도",
-      "publisher": "SBS",
-      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008867115",
-      "publishedAt": "2026-11-27T16:46:00+09:00",
-      "headline": "대구 수성구 아파트 14층서 불…소방관 포함 5명 경상"
-    },
-    {
-      "term": "오세훈",
-      "day": "2026-11-27",
-      "kind": "보도",
-      "publisher": "SBS",
-      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008867076",
-      "publishedAt": "2026-11-27T16:31:00+09:00",
-      "headline": "오세훈, '한강버스 허위사실 공표 의혹' 경찰 조사받아"
     }
   ]
 }

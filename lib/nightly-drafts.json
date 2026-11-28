@@ -5,33 +5,27 @@
     "color": "#203750",
     "cuts": [
       {
-        "line": "11월 28일 주요 뉴스",
+        "line": "11월 29일 주요 뉴스",
         "mediaType": "타이포그래피",
         "role": "도입",
         "sourceTag": "오늘의 브리핑"
       },
       {
-        "line": "[지식의 발견] \"당장 폐지한다고…\" 전 교육과정평가원장이 말하는 미래의 수능?",
+        "line": "안티드론·도청탐지까지 시험장으로…AI 커닝에 보안업계 특수",
         "mediaType": "타이포그래피",
         "role": "소식 1",
-        "sourceTag": "SBS"
+        "sourceTag": "연합뉴스"
       },
       {
-        "line": "안동 오르막길서 정비 중인 트럭 미끄러져…60대 운전자 깔려 숨져",
+        "line": "인천 십리포해수욕장 인근 산불…대응 1단계 발령",
         "mediaType": "타이포그래피",
         "role": "소식 2",
         "sourceTag": "SBS"
       },
       {
-        "line": "보건의료인 국시서 전자기기 3건 적발…\"전파탐지기로 확인\"",
+        "line": "오산 타이어 가게 화재…한때 대응 1단계 발령",
         "mediaType": "타이포그래피",
         "role": "소식 3",
-        "sourceTag": "SBS"
-      },
-      {
-        "line": "김용준 전 헌법재판소장 별세…향년 87세",
-        "mediaType": "타이포그래피",
-        "role": "소식 4",
         "sourceTag": "SBS"
       },
       {
@@ -41,40 +35,35 @@
         "sourceTag": "오늘의 브리핑"
       }
     ],
-    "factNote": "SBS · https://news.sbs.co.kr/news/endPage.do?news_id=N1008867220\nSBS · https://news.sbs.co.kr/news/endPage.do?news_id=N1008868035\nSBS · https://news.sbs.co.kr/news/endPage.do?news_id=N1008867952\nSBS · https://news.sbs.co.kr/news/endPage.do?news_id=N1008868060",
+    "factNote": "연합뉴스 · https://www.yna.co.kr/view/AKR20261127145800017\nSBS · https://news.sbs.co.kr/news/endPage.do?news_id=N1008868147\nSBS · https://news.sbs.co.kr/news/endPage.do?news_id=N1008868239",
     "factoryType": "briefing",
     "genre": "뉴스 브리핑",
-    "id": "briefing_2026-11-28",
-    "previewSheet": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 312 360\" font-family=\"sans-serif\"><g transform=\"translate(0 0)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">도입</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">11월 28일</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">주요 뉴스</text><text x=\"7\" y=\"160\" font-size=\"7\">오늘의 브리핑</text></g></g><g transform=\"translate(104 0)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">소식 1</text><text x=\"7\" y=\"50\" font-size=\"10\" font-weight=\"700\">[지식의 발견]</text><text x=\"7\" y=\"64\" font-size=\"10\" font-weight=\"700\">\"당장</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">폐지한다고…\" 전</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">교육과정평가원장이</text><text x=\"7\" y=\"106\" font-size=\"10\" font-weight=\"700\">말하는 미래의</text><text x=\"7\" y=\"120\" font-size=\"10\" font-weight=\"700\">수능?</text><text x=\"7\" y=\"160\" font-size=\"7\">SBS</text></g></g><g transform=\"translate(208 0)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">소식 2</text><text x=\"7\" y=\"64\" font-size=\"10\" font-weight=\"700\">안동 오르막길서</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">정비 중인 트럭</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">미끄러져…60대</text><text x=\"7\" y=\"106\" font-size=\"10\" font-weight=\"700\">운전자 깔려 숨져</text><text x=\"7\" y=\"160\" font-size=\"7\">SBS</text></g></g><g transform=\"translate(0 180)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">소식 3</text><text x=\"7\" y=\"64\" font-size=\"10\" font-weight=\"700\">보건의료인 국시서</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">전자기기 3건</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">적발…\"전파탐지기</text><text x=\"7\" y=\"106\" font-size=\"10\" font-weight=\"700\">로 확인\"</text><text x=\"7\" y=\"160\" font-size=\"7\">SBS</text></g></g><g transform=\"translate(104 180)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">소식 4</text><text x=\"7\" y=\"71\" font-size=\"10\" font-weight=\"700\">김용준 전</text><text x=\"7\" y=\"85\" font-size=\"10\" font-weight=\"700\">헌법재판소장</text><text x=\"7\" y=\"99\" font-size=\"10\" font-weight=\"700\">별세…향년 87세</text><text x=\"7\" y=\"160\" font-size=\"7\">SBS</text></g></g><g transform=\"translate(208 180)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">마무리</text><text x=\"7\" y=\"71\" font-size=\"10\" font-weight=\"700\">기사별 출처는</text><text x=\"7\" y=\"85\" font-size=\"10\" font-weight=\"700\">설명에서</text><text x=\"7\" y=\"99\" font-size=\"10\" font-weight=\"700\">확인하세요.</text><text x=\"7\" y=\"160\" font-size=\"7\">오늘의 브리핑</text></g></g></svg>",
-    "sourceTag": "SBS",
-    "sourceUrl": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008867220",
+    "id": "briefing_2026-11-29",
+    "previewSheet": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 312 360\" font-family=\"sans-serif\"><g transform=\"translate(0 0)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">도입</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">11월 29일</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">주요 뉴스</text><text x=\"7\" y=\"160\" font-size=\"7\">오늘의 브리핑</text></g></g><g transform=\"translate(104 0)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">소식 1</text><text x=\"7\" y=\"57\" font-size=\"10\" font-weight=\"700\">안티드론·도청탐지</text><text x=\"7\" y=\"71\" font-size=\"10\" font-weight=\"700\">까지</text><text x=\"7\" y=\"85\" font-size=\"10\" font-weight=\"700\">시험장으로…AI</text><text x=\"7\" y=\"99\" font-size=\"10\" font-weight=\"700\">커닝에 보안업계</text><text x=\"7\" y=\"113\" font-size=\"10\" font-weight=\"700\">특수</text><text x=\"7\" y=\"160\" font-size=\"7\">연합뉴스</text></g></g><g transform=\"translate(208 0)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">소식 2</text><text x=\"7\" y=\"64\" font-size=\"10\" font-weight=\"700\">인천</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">십리포해수욕장</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">인근 산불…대응</text><text x=\"7\" y=\"106\" font-size=\"10\" font-weight=\"700\">1단계 발령</text><text x=\"7\" y=\"160\" font-size=\"7\">SBS</text></g></g><g transform=\"translate(0 180)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">소식 3</text><text x=\"7\" y=\"71\" font-size=\"10\" font-weight=\"700\">오산 타이어 가게</text><text x=\"7\" y=\"85\" font-size=\"10\" font-weight=\"700\">화재…한때 대응</text><text x=\"7\" y=\"99\" font-size=\"10\" font-weight=\"700\">1단계 발령</text><text x=\"7\" y=\"160\" font-size=\"7\">SBS</text></g></g><g transform=\"translate(104 180)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">마무리</text><text x=\"7\" y=\"71\" font-size=\"10\" font-weight=\"700\">기사별 출처는</text><text x=\"7\" y=\"85\" font-size=\"10\" font-weight=\"700\">설명에서</text><text x=\"7\" y=\"99\" font-size=\"10\" font-weight=\"700\">확인하세요.</text><text x=\"7\" y=\"160\" font-size=\"7\">오늘의 브리핑</text></g></g></svg>",
+    "sourceTag": "연합뉴스",
+    "sourceUrl": "https://www.yna.co.kr/view/AKR20261127145800017",
     "sources": [
       {
-        "headline": "[지식의 발견] \"당장 폐지한다고…\" 전 교육과정평가원장이 말하는 미래의 수능?",
-        "name": "SBS",
-        "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008867220"
+        "headline": "안티드론·도청탐지까지 시험장으로…AI 커닝에 보안업계 특수",
+        "name": "연합뉴스",
+        "url": "https://www.yna.co.kr/view/AKR20261127145800017"
       },
       {
-        "headline": "안동 오르막길서 정비 중인 트럭 미끄러져…60대 운전자 깔려 숨져",
+        "headline": "인천 십리포해수욕장 인근 산불…대응 1단계 발령",
         "name": "SBS",
-        "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008868035"
+        "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008868147"
       },
       {
-        "headline": "보건의료인 국시서 전자기기 3건 적발…\"전파탐지기로 확인\"",
+        "headline": "오산 타이어 가게 화재…한때 대응 1단계 발령",
         "name": "SBS",
-        "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008867952"
-      },
-      {
-        "headline": "김용준 전 헌법재판소장 별세…향년 87세",
-        "name": "SBS",
-        "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008868060"
+        "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008868239"
       }
     ],
-    "title": "11월 28일 주요 뉴스",
+    "title": "11월 29일 주요 뉴스",
     "why": "오늘 보도된 기사 제목을 한눈에 살펴보세요.",
-    "year": "2026-11-28"
+    "year": "2026-11-29"
   },
-  "date": "2026-11-28",
+  "date": "2026-11-29",
   "quotes": [
     {
       "badge": "최근 게시",
@@ -82,25 +71,185 @@
       "color": "#433954",
       "cuts": [
         {
-          "line": "민준호 안 죽였어요",
+          "line": "민준호 사건, 아직 안 끝났으니까",
           "mediaType": "타이포그래피",
           "role": "대사",
           "sourceTag": "MBCdrama"
         }
       ],
-      "factNote": "MBCdrama · https://www.youtube.com/watch?v=xEHJFQZexI0",
+      "factNote": "MBCdrama · https://www.youtube.com/watch?v=4NJDX35lp0A",
       "factoryType": "quote",
       "genre": "드라마",
-      "id": "quote_xEHJFQZexI0",
-      "previewSheet": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 104 360\" font-family=\"sans-serif\"><g transform=\"translate(0 0)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#433954\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">대사</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">민준호 안</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">죽였어요</text><text x=\"7\" y=\"160\" font-size=\"7\">MBCdrama</text></g></g></svg>",
-      "publishedAt": "2026-11-27T14:16:19+00:00",
-      "quote": "민준호 안 죽였어요",
+      "id": "quote_4NJDX35lp0A",
+      "previewSheet": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 104 360\" font-family=\"sans-serif\"><g transform=\"translate(0 0)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#433954\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">대사</text><text x=\"7\" y=\"71\" font-size=\"10\" font-weight=\"700\">민준호 사건,</text><text x=\"7\" y=\"85\" font-size=\"10\" font-weight=\"700\">아직 안</text><text x=\"7\" y=\"99\" font-size=\"10\" font-weight=\"700\">끝났으니까</text><text x=\"7\" y=\"160\" font-size=\"7\">MBCdrama</text></g></g></svg>",
+      "publishedAt": "2026-11-28T14:21:42+00:00",
+      "quote": "민준호 사건, 아직 안 끝났으니까",
       "scenePlayerId": "",
       "sourceTag": "MBCdrama",
-      "sourceUrl": "https://www.youtube.com/watch?v=xEHJFQZexI0",
-      "title": "민준호 안 죽였어요",
+      "sourceUrl": "https://www.youtube.com/watch?v=4NJDX35lp0A",
+      "title": "민준호 사건, 아직 안 끝났으니까",
       "why": "",
       "work": "라이어"
+    },
+    {
+      "badge": "최근 게시",
+      "cat": "명대사",
+      "color": "#433954",
+      "cuts": [
+        {
+          "line": "저는 있었어요",
+          "mediaType": "타이포그래피",
+          "role": "대사",
+          "sourceTag": "MBCdrama"
+        },
+        {
+          "line": "유연석을 향한 서현진의 솔직한 고백",
+          "mediaType": "타이포그래피",
+          "role": "장면",
+          "sourceTag": "MBCdrama"
+        }
+      ],
+      "factNote": "MBCdrama · https://www.youtube.com/watch?v=Vk-Nd37GxWw",
+      "factoryType": "quote",
+      "genre": "드라마",
+      "id": "quote_Vk-Nd37GxWw",
+      "previewSheet": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 104 360\" font-family=\"sans-serif\"><g transform=\"translate(0 0)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#433954\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">대사</text><text x=\"7\" y=\"85\" font-size=\"10\" font-weight=\"700\">저는 있었어요</text><text x=\"7\" y=\"160\" font-size=\"7\">MBCdrama</text></g></g><g transform=\"translate(0 180)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#433954\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">장면</text><text x=\"7\" y=\"71\" font-size=\"10\" font-weight=\"700\">유연석을 향한</text><text x=\"7\" y=\"85\" font-size=\"10\" font-weight=\"700\">서현진의 솔직한</text><text x=\"7\" y=\"99\" font-size=\"10\" font-weight=\"700\">고백</text><text x=\"7\" y=\"160\" font-size=\"7\">MBCdrama</text></g></g></svg>",
+      "publishedAt": "2026-11-28T14:11:38+00:00",
+      "quote": "저는 있었어요",
+      "scenePlayerId": "",
+      "sourceTag": "MBCdrama",
+      "sourceUrl": "https://www.youtube.com/watch?v=Vk-Nd37GxWw",
+      "title": "저는 있었어요",
+      "why": "유연석을 향한 서현진의 솔직한 고백",
+      "work": "라이어"
+    },
+    {
+      "badge": "최근 게시",
+      "cat": "명대사",
+      "color": "#433954",
+      "cuts": [
+        {
+          "line": "고구려를 짓밟아라!",
+          "mediaType": "타이포그래피",
+          "role": "대사",
+          "sourceTag": "KBS Drama"
+        },
+        {
+          "line": "장혁 잡으러 온 양현민",
+          "mediaType": "타이포그래피",
+          "role": "장면",
+          "sourceTag": "KBS Drama"
+        }
+      ],
+      "factNote": "KBS Drama · https://www.youtube.com/watch?v=49fV-V_VzFo",
+      "factoryType": "quote",
+      "genre": "드라마",
+      "id": "quote_49fV-V_VzFo",
+      "previewSheet": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 104 360\" font-family=\"sans-serif\"><g transform=\"translate(0 0)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#433954\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">대사</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">고구려를</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">짓밟아라!</text><text x=\"7\" y=\"160\" font-size=\"7\">KBS Drama</text></g></g><g transform=\"translate(0 180)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#433954\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">장면</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">장혁 잡으러 온</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">양현민</text><text x=\"7\" y=\"160\" font-size=\"7\">KBS Drama</text></g></g></svg>",
+      "publishedAt": "2026-11-28T13:41:46+00:00",
+      "quote": "고구려를 짓밟아라!",
+      "scenePlayerId": "",
+      "sourceTag": "KBS Drama",
+      "sourceUrl": "https://www.youtube.com/watch?v=49fV-V_VzFo",
+      "title": "고구려를 짓밟아라!",
+      "why": "장혁 잡으러 온 양현민",
+      "work": "문무"
+    },
+    {
+      "badge": "최근 게시",
+      "cat": "명대사",
+      "color": "#433954",
+      "cuts": [
+        {
+          "line": "죽을 거면 함께 죽어야지",
+          "mediaType": "타이포그래피",
+          "role": "대사",
+          "sourceTag": "KBS Drama"
+        },
+        {
+          "line": "백제군 막는 김도현을 돕는 이현욱",
+          "mediaType": "타이포그래피",
+          "role": "장면",
+          "sourceTag": "KBS Drama"
+        }
+      ],
+      "factNote": "KBS Drama · https://www.youtube.com/watch?v=Ospzdu2ehAw",
+      "factoryType": "quote",
+      "genre": "드라마",
+      "id": "quote_Ospzdu2ehAw",
+      "previewSheet": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 104 360\" font-family=\"sans-serif\"><g transform=\"translate(0 0)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#433954\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">대사</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">죽을 거면 함께</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">죽어야지</text><text x=\"7\" y=\"160\" font-size=\"7\">KBS Drama</text></g></g><g transform=\"translate(0 180)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#433954\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">장면</text><text x=\"7\" y=\"71\" font-size=\"10\" font-weight=\"700\">백제군 막는</text><text x=\"7\" y=\"85\" font-size=\"10\" font-weight=\"700\">김도현을 돕는</text><text x=\"7\" y=\"99\" font-size=\"10\" font-weight=\"700\">이현욱</text><text x=\"7\" y=\"160\" font-size=\"7\">KBS Drama</text></g></g></svg>",
+      "publishedAt": "2026-11-28T13:38:46+00:00",
+      "quote": "죽을 거면 함께 죽어야지",
+      "scenePlayerId": "",
+      "sourceTag": "KBS Drama",
+      "sourceUrl": "https://www.youtube.com/watch?v=Ospzdu2ehAw",
+      "title": "죽을 거면 함께 죽어야지",
+      "why": "백제군 막는 김도현을 돕는 이현욱",
+      "work": "문무"
+    },
+    {
+      "badge": "최근 게시",
+      "cat": "명대사",
+      "color": "#433954",
+      "cuts": [
+        {
+          "line": "결이가 고맙대",
+          "mediaType": "타이포그래피",
+          "role": "대사",
+          "sourceTag": "KBS Drama"
+        },
+        {
+          "line": "윤하빈의 전화에 감동한 안희연",
+          "mediaType": "타이포그래피",
+          "role": "장면",
+          "sourceTag": "KBS Drama"
+        }
+      ],
+      "factNote": "KBS Drama · https://www.youtube.com/watch?v=zNV-70BBv3Y",
+      "factoryType": "quote",
+      "genre": "드라마",
+      "id": "quote_zNV-70BBv3Y",
+      "previewSheet": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 104 360\" font-family=\"sans-serif\"><g transform=\"translate(0 0)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#433954\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">대사</text><text x=\"7\" y=\"85\" font-size=\"10\" font-weight=\"700\">결이가 고맙대</text><text x=\"7\" y=\"160\" font-size=\"7\">KBS Drama</text></g></g><g transform=\"translate(0 180)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#433954\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">장면</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">윤하빈의 전화에</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">감동한 안희연</text><text x=\"7\" y=\"160\" font-size=\"7\">KBS Drama</text></g></g></svg>",
+      "publishedAt": "2026-11-28T12:52:15+00:00",
+      "quote": "결이가 고맙대",
+      "scenePlayerId": "BD351E92B3E69AD0469E2110A47682ED43D4",
+      "sourceTag": "KBS Drama",
+      "sourceUrl": "https://www.youtube.com/watch?v=zNV-70BBv3Y",
+      "title": "결이가 고맙대",
+      "why": "윤하빈의 전화에 감동한 안희연",
+      "work": "사랑이 온다"
+    },
+    {
+      "badge": "최근 게시",
+      "cat": "명대사",
+      "color": "#433954",
+      "cuts": [
+        {
+          "line": "할아버지 말이 맞는 것 같아요",
+          "mediaType": "타이포그래피",
+          "role": "대사",
+          "sourceTag": "KBS Drama"
+        },
+        {
+          "line": "진경의 전화를 듣고 자신을 혹이라 생각하는 윤하빈",
+          "mediaType": "타이포그래피",
+          "role": "장면",
+          "sourceTag": "KBS Drama"
+        }
+      ],
+      "factNote": "KBS Drama · https://www.youtube.com/watch?v=RZRebkvYCa4",
+      "factoryType": "quote",
+      "genre": "드라마",
+      "id": "quote_RZRebkvYCa4",
+      "previewSheet": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 104 360\" font-family=\"sans-serif\"><g transform=\"translate(0 0)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#433954\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">대사</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">할아버지 말이</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">맞는 것 같아요</text><text x=\"7\" y=\"160\" font-size=\"7\">KBS Drama</text></g></g><g transform=\"translate(0 180)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#433954\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">장면</text><text x=\"7\" y=\"64\" font-size=\"10\" font-weight=\"700\">진경의 전화를</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">듣고 자신을</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">혹이라 생각하는</text><text x=\"7\" y=\"106\" font-size=\"10\" font-weight=\"700\">윤하빈</text><text x=\"7\" y=\"160\" font-size=\"7\">KBS Drama</text></g></g></svg>",
+      "publishedAt": "2026-11-28T12:48:53+00:00",
+      "quote": "할아버지 말이 맞는 것 같아요",
+      "scenePlayerId": "",
+      "sourceTag": "KBS Drama",
+      "sourceUrl": "https://www.youtube.com/watch?v=RZRebkvYCa4",
+      "title": "할아버지 말이 맞는 것 같아요",
+      "why": "진경의 전화를 듣고 자신을 혹이라 생각하는 윤하빈",
+      "work": "사랑이 온다"
     },
     {
       "badge": "최근 게시",
@@ -165,160 +314,6 @@
       "title": "안 그래도 거슬리는데, 이름까지 비슷하네",
       "why": "정민아가 신경 쓰이는 강경헌",
       "work": "엄마가 미쳤어요"
-    },
-    {
-      "badge": "최근 게시",
-      "cat": "명대사",
-      "color": "#433954",
-      "cuts": [
-        {
-          "line": "아버지는 아버지야",
-          "mediaType": "타이포그래피",
-          "role": "대사",
-          "sourceTag": "KBS Drama"
-        },
-        {
-          "line": "이한위를 보고 흥분한 김종훈을 진정시키는 강은탁",
-          "mediaType": "타이포그래피",
-          "role": "장면",
-          "sourceTag": "KBS Drama"
-        }
-      ],
-      "factNote": "KBS Drama · https://www.youtube.com/watch?v=Xr___2eVfWc",
-      "factoryType": "quote",
-      "genre": "드라마",
-      "id": "quote_Xr___2eVfWc",
-      "previewSheet": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 104 360\" font-family=\"sans-serif\"><g transform=\"translate(0 0)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#433954\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">대사</text><text x=\"7\" y=\"85\" font-size=\"10\" font-weight=\"700\">아버지는 아버지야</text><text x=\"7\" y=\"160\" font-size=\"7\">KBS Drama</text></g></g><g transform=\"translate(0 180)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#433954\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">장면</text><text x=\"7\" y=\"71\" font-size=\"10\" font-weight=\"700\">이한위를 보고</text><text x=\"7\" y=\"85\" font-size=\"10\" font-weight=\"700\">흥분한 김종훈을</text><text x=\"7\" y=\"99\" font-size=\"10\" font-weight=\"700\">진정시키는 강은탁</text><text x=\"7\" y=\"160\" font-size=\"7\">KBS Drama</text></g></g></svg>",
-      "publishedAt": "2026-11-27T12:59:24+00:00",
-      "quote": "아버지는 아버지야",
-      "scenePlayerId": "",
-      "sourceTag": "KBS Drama",
-      "sourceUrl": "https://www.youtube.com/watch?v=Xr___2eVfWc",
-      "title": "아버지는 아버지야",
-      "why": "이한위를 보고 흥분한 김종훈을 진정시키는 강은탁",
-      "work": "엄마가 미쳤어요"
-    },
-    {
-      "badge": "최근 게시",
-      "cat": "명대사",
-      "color": "#433954",
-      "cuts": [
-        {
-          "line": "진짜 원하는 게 뭐야",
-          "mediaType": "타이포그래피",
-          "role": "대사",
-          "sourceTag": "KBS Drama"
-        },
-        {
-          "line": "장서희에게 분노한 전혜원",
-          "mediaType": "타이포그래피",
-          "role": "장면",
-          "sourceTag": "KBS Drama"
-        }
-      ],
-      "factNote": "KBS Drama · https://www.youtube.com/watch?v=vDl37kQkSco",
-      "factoryType": "quote",
-      "genre": "드라마",
-      "id": "quote_vDl37kQkSco",
-      "previewSheet": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 104 360\" font-family=\"sans-serif\"><g transform=\"translate(0 0)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#433954\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">대사</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">진짜 원하는 게</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">뭐야</text><text x=\"7\" y=\"160\" font-size=\"7\">KBS Drama</text></g></g><g transform=\"translate(0 180)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#433954\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">장면</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">장서희에게 분노한</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">전혜원</text><text x=\"7\" y=\"160\" font-size=\"7\">KBS Drama</text></g></g></svg>",
-      "publishedAt": "2026-11-27T11:50:22+00:00",
-      "quote": "진짜 원하는 게 뭐야",
-      "scenePlayerId": "",
-      "sourceTag": "KBS Drama",
-      "sourceUrl": "https://www.youtube.com/watch?v=vDl37kQkSco",
-      "title": "진짜 원하는 게 뭐야",
-      "why": "장서희에게 분노한 전혜원",
-      "work": "욕망의 덫"
-    },
-    {
-      "badge": "최근 게시",
-      "cat": "명대사",
-      "color": "#433954",
-      "cuts": [
-        {
-          "line": "편안해 보이시네요?",
-          "mediaType": "타이포그래피",
-          "role": "대사",
-          "sourceTag": "KBS Drama"
-        },
-        {
-          "line": "사우나에서 유태웅 압박하는 설정환",
-          "mediaType": "타이포그래피",
-          "role": "장면",
-          "sourceTag": "KBS Drama"
-        }
-      ],
-      "factNote": "KBS Drama · https://www.youtube.com/watch?v=Y3BGy-Dzvn0",
-      "factoryType": "quote",
-      "genre": "드라마",
-      "id": "quote_Y3BGy-Dzvn0",
-      "previewSheet": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 104 360\" font-family=\"sans-serif\"><g transform=\"translate(0 0)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#433954\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">대사</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">편안해</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">보이시네요?</text><text x=\"7\" y=\"160\" font-size=\"7\">KBS Drama</text></g></g><g transform=\"translate(0 180)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#433954\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">장면</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">사우나에서 유태웅</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">압박하는 설정환</text><text x=\"7\" y=\"160\" font-size=\"7\">KBS Drama</text></g></g></svg>",
-      "publishedAt": "2026-11-27T11:48:09+00:00",
-      "quote": "편안해 보이시네요?",
-      "scenePlayerId": "",
-      "sourceTag": "KBS Drama",
-      "sourceUrl": "https://www.youtube.com/watch?v=Y3BGy-Dzvn0",
-      "title": "편안해 보이시네요?",
-      "why": "사우나에서 유태웅 압박하는 설정환",
-      "work": "욕망의 덫"
-    },
-    {
-      "badge": "최근 게시",
-      "cat": "명대사",
-      "color": "#433954",
-      "cuts": [
-        {
-          "line": "지후 씨 원래 이런 놈이었어?",
-          "mediaType": "타이포그래피",
-          "role": "대사",
-          "sourceTag": "MBCdrama"
-        }
-      ],
-      "factNote": "MBCdrama · https://www.youtube.com/watch?v=2S7xxp88yqM",
-      "factoryType": "quote",
-      "genre": "드라마",
-      "id": "quote_2S7xxp88yqM",
-      "previewSheet": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 104 360\" font-family=\"sans-serif\"><g transform=\"translate(0 0)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#433954\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">대사</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">지후 씨 원래</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">이런 놈이었어?</text><text x=\"7\" y=\"160\" font-size=\"7\">MBCdrama</text></g></g></svg>",
-      "publishedAt": "2026-11-27T10:56:45+00:00",
-      "quote": "지후 씨 원래 이런 놈이었어?",
-      "scenePlayerId": "",
-      "sourceTag": "MBCdrama",
-      "sourceUrl": "https://www.youtube.com/watch?v=2S7xxp88yqM",
-      "title": "지후 씨 원래 이런 놈이었어?",
-      "why": "",
-      "work": "가족관계증명서"
-    },
-    {
-      "badge": "최근 게시",
-      "cat": "명대사",
-      "color": "#433954",
-      "cuts": [
-        {
-          "line": "자주 오네?",
-          "mediaType": "타이포그래피",
-          "role": "대사",
-          "sourceTag": "MBCdrama"
-        },
-        {
-          "line": "이상한 낌새를 눈치챈 성이언",
-          "mediaType": "타이포그래피",
-          "role": "장면",
-          "sourceTag": "MBCdrama"
-        }
-      ],
-      "factNote": "MBCdrama · https://www.youtube.com/watch?v=znno_zVLOCA",
-      "factoryType": "quote",
-      "genre": "드라마",
-      "id": "quote_znno_zVLOCA",
-      "previewSheet": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 104 360\" font-family=\"sans-serif\"><g transform=\"translate(0 0)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#433954\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">대사</text><text x=\"7\" y=\"85\" font-size=\"10\" font-weight=\"700\">자주 오네?</text><text x=\"7\" y=\"160\" font-size=\"7\">MBCdrama</text></g></g><g transform=\"translate(0 180)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#433954\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">장면</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">이상한 낌새를</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">눈치챈 성이언</text><text x=\"7\" y=\"160\" font-size=\"7\">MBCdrama</text></g></g></svg>",
-      "publishedAt": "2026-11-27T10:52:02+00:00",
-      "quote": "자주 오네?",
-      "scenePlayerId": "",
-      "sourceTag": "MBCdrama",
-      "sourceUrl": "https://www.youtube.com/watch?v=znno_zVLOCA",
-      "title": "자주 오네?",
-      "why": "이상한 낌새를 눈치챈 성이언",
-      "work": "가족관계증명서"
     }
   ]
 }
