@@ -17,15 +17,21 @@
         "sourceTag": "연합뉴스"
       },
       {
-        "line": "인천 십리포해수욕장 인근 산불…대응 1단계 발령",
+        "line": "법원 \"'전교조 결성' 교사에 감시·구금·구타…국가 위자료 지급해야\"",
         "mediaType": "타이포그래피",
         "role": "소식 2",
         "sourceTag": "SBS"
       },
       {
-        "line": "오산 타이어 가게 화재…한때 대응 1단계 발령",
+        "line": "세무사시험 '3점 차 과락' 수험생 \"정답 오류\" 소송 냈다 패소",
         "mediaType": "타이포그래피",
         "role": "소식 3",
+        "sourceTag": "SBS"
+      },
+      {
+        "line": "서울 대치동 아파트 화재…일가족 2명 사망·2명 부상",
+        "mediaType": "타이포그래피",
+        "role": "소식 4",
         "sourceTag": "SBS"
       },
       {
@@ -35,11 +41,11 @@
         "sourceTag": "오늘의 브리핑"
       }
     ],
-    "factNote": "연합뉴스 · https://www.yna.co.kr/view/AKR20261127145800017\nSBS · https://news.sbs.co.kr/news/endPage.do?news_id=N1008868147\nSBS · https://news.sbs.co.kr/news/endPage.do?news_id=N1008868239",
+    "factNote": "연합뉴스 · https://www.yna.co.kr/view/AKR20261127145800017\nSBS · https://news.sbs.co.kr/news/endPage.do?news_id=N1008868407\nSBS · https://news.sbs.co.kr/news/endPage.do?news_id=N1008868393\nSBS · https://news.sbs.co.kr/news/endPage.do?news_id=N1008868357",
     "factoryType": "briefing",
     "genre": "뉴스 브리핑",
     "id": "briefing_2026-11-29",
-    "previewSheet": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 312 360\" font-family=\"sans-serif\"><g transform=\"translate(0 0)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">도입</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">11월 29일</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">주요 뉴스</text><text x=\"7\" y=\"160\" font-size=\"7\">오늘의 브리핑</text></g></g><g transform=\"translate(104 0)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">소식 1</text><text x=\"7\" y=\"57\" font-size=\"10\" font-weight=\"700\">안티드론·도청탐지</text><text x=\"7\" y=\"71\" font-size=\"10\" font-weight=\"700\">까지</text><text x=\"7\" y=\"85\" font-size=\"10\" font-weight=\"700\">시험장으로…AI</text><text x=\"7\" y=\"99\" font-size=\"10\" font-weight=\"700\">커닝에 보안업계</text><text x=\"7\" y=\"113\" font-size=\"10\" font-weight=\"700\">특수</text><text x=\"7\" y=\"160\" font-size=\"7\">연합뉴스</text></g></g><g transform=\"translate(208 0)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">소식 2</text><text x=\"7\" y=\"64\" font-size=\"10\" font-weight=\"700\">인천</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">십리포해수욕장</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">인근 산불…대응</text><text x=\"7\" y=\"106\" font-size=\"10\" font-weight=\"700\">1단계 발령</text><text x=\"7\" y=\"160\" font-size=\"7\">SBS</text></g></g><g transform=\"translate(0 180)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">소식 3</text><text x=\"7\" y=\"71\" font-size=\"10\" font-weight=\"700\">오산 타이어 가게</text><text x=\"7\" y=\"85\" font-size=\"10\" font-weight=\"700\">화재…한때 대응</text><text x=\"7\" y=\"99\" font-size=\"10\" font-weight=\"700\">1단계 발령</text><text x=\"7\" y=\"160\" font-size=\"7\">SBS</text></g></g><g transform=\"translate(104 180)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">마무리</text><text x=\"7\" y=\"71\" font-size=\"10\" font-weight=\"700\">기사별 출처는</text><text x=\"7\" y=\"85\" font-size=\"10\" font-weight=\"700\">설명에서</text><text x=\"7\" y=\"99\" font-size=\"10\" font-weight=\"700\">확인하세요.</text><text x=\"7\" y=\"160\" font-size=\"7\">오늘의 브리핑</text></g></g></svg>",
+    "previewSheet": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 312 360\" font-family=\"sans-serif\"><g transform=\"translate(0 0)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">도입</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">11월 29일</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">주요 뉴스</text><text x=\"7\" y=\"160\" font-size=\"7\">오늘의 브리핑</text></g></g><g transform=\"translate(104 0)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">소식 1</text><text x=\"7\" y=\"57\" font-size=\"10\" font-weight=\"700\">안티드론·도청탐지</text><text x=\"7\" y=\"71\" font-size=\"10\" font-weight=\"700\">까지</text><text x=\"7\" y=\"85\" font-size=\"10\" font-weight=\"700\">시험장으로…AI</text><text x=\"7\" y=\"99\" font-size=\"10\" font-weight=\"700\">커닝에 보안업계</text><text x=\"7\" y=\"113\" font-size=\"10\" font-weight=\"700\">특수</text><text x=\"7\" y=\"160\" font-size=\"7\">연합뉴스</text></g></g><g transform=\"translate(208 0)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">소식 2</text><text x=\"7\" y=\"57\" font-size=\"10\" font-weight=\"700\">법원 \"'전교조</text><text x=\"7\" y=\"71\" font-size=\"10\" font-weight=\"700\">결성' 교사에</text><text x=\"7\" y=\"85\" font-size=\"10\" font-weight=\"700\">감시·구금·구타…</text><text x=\"7\" y=\"99\" font-size=\"10\" font-weight=\"700\">국가 위자료</text><text x=\"7\" y=\"113\" font-size=\"10\" font-weight=\"700\">지급해야\"</text><text x=\"7\" y=\"160\" font-size=\"7\">SBS</text></g></g><g transform=\"translate(0 180)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">소식 3</text><text x=\"7\" y=\"64\" font-size=\"10\" font-weight=\"700\">세무사시험 '3점</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">차 과락' 수험생</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">\"정답 오류\"</text><text x=\"7\" y=\"106\" font-size=\"10\" font-weight=\"700\">소송 냈다 패소</text><text x=\"7\" y=\"160\" font-size=\"7\">SBS</text></g></g><g transform=\"translate(104 180)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">소식 4</text><text x=\"7\" y=\"64\" font-size=\"10\" font-weight=\"700\">서울 대치동</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">아파트</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">화재…일가족 2명</text><text x=\"7\" y=\"106\" font-size=\"10\" font-weight=\"700\">사망·2명 부상</text><text x=\"7\" y=\"160\" font-size=\"7\">SBS</text></g></g><g transform=\"translate(208 180)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">마무리</text><text x=\"7\" y=\"71\" font-size=\"10\" font-weight=\"700\">기사별 출처는</text><text x=\"7\" y=\"85\" font-size=\"10\" font-weight=\"700\">설명에서</text><text x=\"7\" y=\"99\" font-size=\"10\" font-weight=\"700\">확인하세요.</text><text x=\"7\" y=\"160\" font-size=\"7\">오늘의 브리핑</text></g></g></svg>",
     "sourceTag": "연합뉴스",
     "sourceUrl": "https://www.yna.co.kr/view/AKR20261127145800017",
     "sources": [
@@ -49,14 +55,19 @@
         "url": "https://www.yna.co.kr/view/AKR20261127145800017"
       },
       {
-        "headline": "인천 십리포해수욕장 인근 산불…대응 1단계 발령",
+        "headline": "법원 \"'전교조 결성' 교사에 감시·구금·구타…국가 위자료 지급해야\"",
         "name": "SBS",
-        "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008868147"
+        "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008868407"
       },
       {
-        "headline": "오산 타이어 가게 화재…한때 대응 1단계 발령",
+        "headline": "세무사시험 '3점 차 과락' 수험생 \"정답 오류\" 소송 냈다 패소",
         "name": "SBS",
-        "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008868239"
+        "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008868393"
+      },
+      {
+        "headline": "서울 대치동 아파트 화재…일가족 2명 사망·2명 부상",
+        "name": "SBS",
+        "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008868357"
       }
     ],
     "title": "11월 29일 주요 뉴스",

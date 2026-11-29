@@ -1,56 +1,56 @@
 {
   "source": "https://trends.google.com/trending/rss?geo=KR",
-  "collectedAt": "2026-11-29T07:06:51.276675+09:00",
+  "collectedAt": "2026-11-29T09:32:40.245972+09:00",
   "items": [
     {
-      "term": "국민연금공단",
-      "startedAt": "2026-11-28T13:00:00-08:00",
-      "traffic": "200+"
-    },
-    {
-      "term": "신상출시 편스토랑",
-      "startedAt": "2026-11-28T13:00:00-08:00",
-      "traffic": "200+"
-    },
-    {
-      "term": "한동훈",
-      "startedAt": "2026-11-28T12:50:00-08:00",
+      "term": "사랑이 온다",
+      "startedAt": "2026-11-28T15:20:00-08:00",
       "traffic": "500+"
     },
     {
-      "term": "오현규",
-      "startedAt": "2026-11-28T12:40:00-08:00",
-      "traffic": "200+"
-    },
-    {
-      "term": "재정",
-      "startedAt": "2026-11-28T12:40:00-08:00",
-      "traffic": "200+"
-    },
-    {
-      "term": "교통 사고",
-      "startedAt": "2026-11-28T12:30:00-08:00",
-      "traffic": "1000+"
-    },
-    {
-      "term": "이정후",
-      "startedAt": "2026-11-28T12:20:00-08:00",
-      "traffic": "1000+"
-    },
-    {
-      "term": "강풍",
-      "startedAt": "2026-11-28T12:20:00-08:00",
-      "traffic": "200+"
-    },
-    {
-      "term": "레알마드리드",
-      "startedAt": "2026-11-28T12:20:00-08:00",
+      "term": "예산",
+      "startedAt": "2026-11-28T15:20:00-08:00",
       "traffic": "100+"
     },
     {
-      "term": "안세영",
-      "startedAt": "2026-11-28T12:10:00-08:00",
-      "traffic": "5000+"
+      "term": "휴온스 pba 챔피언십",
+      "startedAt": "2026-11-28T15:10:00-08:00",
+      "traffic": "200+"
+    },
+    {
+      "term": "조선민주주의인민공화국",
+      "startedAt": "2026-11-28T15:10:00-08:00",
+      "traffic": "100+"
+    },
+    {
+      "term": "순찰",
+      "startedAt": "2026-11-28T15:00:00-08:00",
+      "traffic": "200+"
+    },
+    {
+      "term": "데이비스컵",
+      "startedAt": "2026-11-28T15:00:00-08:00",
+      "traffic": "100+"
+    },
+    {
+      "term": "klasemen real madrid vs alavés",
+      "startedAt": "2026-11-28T14:50:00-08:00",
+      "traffic": "200+"
+    },
+    {
+      "term": "토익",
+      "startedAt": "2026-11-28T14:40:00-08:00",
+      "traffic": "200+"
+    },
+    {
+      "term": "어벤져스: 둠스데이",
+      "startedAt": "2026-11-28T14:40:00-08:00",
+      "traffic": "100+"
+    },
+    {
+      "term": "real madrid vs deportivo alavés standings",
+      "startedAt": "2026-11-28T14:20:00-08:00",
+      "traffic": "1000+"
     }
   ],
   "issues": [
@@ -62,6 +62,42 @@
       "url": "https://www.yna.co.kr/view/AKR20261127145800017",
       "publishedAt": "2026-11-29T06:15:01+09:00",
       "headline": "안티드론·도청탐지까지 시험장으로…AI 커닝에 보안업계 특수"
+    },
+    {
+      "term": "법원",
+      "day": "2026-11-29",
+      "kind": "보도",
+      "publisher": "SBS",
+      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008868407",
+      "publishedAt": "2026-11-29T09:22:00+09:00",
+      "headline": "법원 \"'전교조 결성' 교사에 감시·구금·구타…국가 위자료 지급해야\""
+    },
+    {
+      "term": "세무사시험",
+      "day": "2026-11-29",
+      "kind": "보도",
+      "publisher": "SBS",
+      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008868393",
+      "publishedAt": "2026-11-29T09:12:00+09:00",
+      "headline": "세무사시험 '3점 차 과락' 수험생 \"정답 오류\" 소송 냈다 패소"
+    },
+    {
+      "term": "서울 대치동 아파트",
+      "day": "2026-11-29",
+      "kind": "보도",
+      "publisher": "SBS",
+      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008868357",
+      "publishedAt": "2026-11-29T09:12:00+09:00",
+      "headline": "서울 대치동 아파트 화재…일가족 2명 사망·2명 부상"
+    },
+    {
+      "term": "김건희",
+      "day": "2026-11-29",
+      "kind": "보도",
+      "publisher": "SBS",
+      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008868333",
+      "publishedAt": "2026-11-29T08:24:00+09:00",
+      "headline": "김건희 '매관매직' 내주 대법 판단…'제자 성폭행' 남경주 선고도"
     },
     {
       "term": "인천 십리포해수욕장 인근",
