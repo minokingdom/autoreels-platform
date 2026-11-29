@@ -3,35 +3,44 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>인스타 게시물 만들기 · AutoReelsMaker</title>
+  <link rel="stylesheet" href="/assets/app/astryx-tokens.css">
+  <link rel="stylesheet" href="/assets/design-system.css">
+  <link rel="stylesheet" href="/assets/app/app.css">
+  <link rel="stylesheet" href="/assets/app/studio-polish.css">
   <link rel="stylesheet" href="/assets/app/instagram-post.css">
   <script defer src="/assets/app/instagram-post.js"></script>
 </head>
 <body><main>
-  <header><a href="/studio" aria-label="스튜디오 홈">← 스튜디오</a><span>AutoReelsMaker</span></header>
+  <header><span class="brand"><img src="/favicon.svg" alt="" width="24" height="24">AutoReelsMaker</span><a href="/studio" class="btn-secondary" aria-label="스튜디오 홈">← 스튜디오</a></header>
   <section id="browse">
     <h1>인스타 게시물 만들기</h1>
     <p>원본을 보고 고르면 내 업종에 맞는 사진과 글을 만들어요.</p>
-    <form id="search"><label for="query">인스타 인기 게시물 찾기</label><div class="row"><input id="query" type="search" maxlength="120" placeholder="키워드, 해시태그 또는 인스타 링크"><button>검색</button></div>
-      <label for="scope">찾아볼 업종</label><select id="scope"><option value="all">전체 업종</option></select>
+    <form id="search" class="studio-card"><label for="query">인스타 인기 게시물 찾기</label><div class="row"><input class="studio-input" id="query" type="search" maxlength="120" placeholder="키워드, 해시태그 또는 인스타 링크"><button class="btn-primary">검색</button></div>
+      <div class="select-row"><label>찾아볼 업종<select class="studio-input" id="scope"><option value="all">전체 업종</option></select></label><label>만들 게시물의 업종<select class="studio-input" id="industry"><option value="auto">자동차</option><option value="restaurant">음식점</option><option value="cafe">카페</option><option value="beauty">뷰티</option><option value="realestate">부동산</option><option value="academy">학원</option><option value="clinic">병원</option><option value="fitness">피트니스</option><option value="shop">소매점</option><option value="interior">인테리어</option></select></label></div>
     </form>
-    <fieldset id="metrics"><legend>인기 기준</legend>
+    <fieldset id="metrics"><legend class="sr-label">인기 기준</legend>
       <label><input type="radio" name="metric" value="plays" checked><span>조회수순</span></label>
       <label><input type="radio" name="metric" value="comments"><span>댓글순</span></label>
       <label><input type="radio" name="metric" value="likes"><span>좋아요순</span></label>
     </fieldset>
     <details><summary>최소 반응 수 설정</summary><div class="filters">
-      <label>최소 조회수<input data-min="plays" type="number" min="0" inputmode="numeric"></label><label>최소 댓글<input data-min="comments" type="number" min="0" inputmode="numeric"></label><label>최소 좋아요<input data-min="likes" type="number" min="0" inputmode="numeric"></label>
+      <label>최소 조회수<input class="studio-input" data-min="plays" type="number" min="0" inputmode="numeric"></label><label>최소 댓글<input class="studio-input" data-min="comments" type="number" min="0" inputmode="numeric"></label><label>최소 좋아요<input class="studio-input" data-min="likes" type="number" min="0" inputmode="numeric"></label>
     </div></details>
-    <label for="industry">만들 게시물의 업종</label><select id="industry"><option value="auto">자동차</option><option value="restaurant">음식점</option><option value="cafe">카페</option><option value="beauty">뷰티</option><option value="realestate">부동산</option><option value="academy">학원</option><option value="clinic">병원</option><option value="fitness">피트니스</option><option value="shop">소매점</option><option value="interior">인테리어</option></select>
-    <h2 id="listTitle">인스타 인기 게시물</h2><p id="message" role="status"></p><div id="cards"></div><button type="button" id="more" class="quiet" hidden>더 보기</button>
+    <div class="results-head"><h2 id="listTitle">인스타 인기 게시물</h2>
+      <nav id="carouselNav" aria-label="검색 결과 이동" hidden>
+        <button id="prevPost" type="button" class="btn-secondary step-arrow" aria-label="이전 게시물" aria-controls="cards">‹</button>
+        <span id="position" aria-live="polite"></span>
+        <button id="nextPost" type="button" class="btn-secondary step-arrow" aria-label="다음 게시물" aria-controls="cards">›</button>
+      </nav></div>
+    <p id="message" role="status"></p><div id="cards" tabindex="0" role="region" aria-roledescription="캐러셀" aria-label="인스타 검색 결과"></div>
   </section>
   <section id="result" hidden>
-    <button id="back" type="button" class="quiet">← 게시물 목록</button>
+    <button id="back" type="button" class="btn-secondary">← 게시물 목록</button>
     <h1>내 게시물</h1><p id="selected"></p>
-    <p id="progress" role="status"></p><button type="button" id="retry" hidden>다시 시도</button>
-    <div id="copyArea" hidden><label for="topic">주제</label><input id="topic" readonly>
+    <p id="progress" role="status"></p><button type="button" id="retry" class="btn-secondary" hidden>다시 시도</button>
+    <div id="copyArea" hidden><label for="topic">주제</label><input class="studio-input" id="topic" readonly>
     <img id="picture" alt="이 주제로 새로 만든 인스타 게시물 사진" hidden>
-    <label for="caption">게시글</label><textarea id="caption" rows="7"></textarea>
-    <div class="actions"><button id="copy" type="button">글 복사</button><a class="button" id="download" download="autoreels-instagram.png" hidden>이미지 저장</a></div></div>
+    <label for="caption">게시글</label><textarea class="studio-input" id="caption" rows="7"></textarea>
+    <div class="actions"><button id="copy" class="btn-secondary" type="button">글 복사</button><a class="btn-primary" id="download" download="autoreels-instagram.png" hidden>이미지 저장</a></div></div>
   </section>
-</main></body></html>
+</main><dialog id="postPreview" class="studio-card" aria-label="인스타 원본 미리보기"><form method="dialog"><button class="btn-secondary">닫기</button></form></dialog></body></html>

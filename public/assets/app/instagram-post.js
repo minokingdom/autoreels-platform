@@ -27,8 +27,79 @@ function el(tag, text, cls) {
   if (cls) element.className = cls;
   return element;
 }
+const track = byId('cards');
+const previewDialog = byId('postPreview');
+function makeFrame(url, title) {
+  const frame = el('iframe');
+  frame.src = url;
+  frame.title = title;
+  frame.allowFullscreen = true;
+  return frame;
+}
+const previewObserver = new IntersectionObserver(entries => {
+  for (const entry of entries) {
+    const preview = entry.target;
+    const frame = preview.querySelector('iframe');
+    if (entry.isIntersecting && !frame) {
+      const image = makeFrame(preview.dataset.src, '게시물 미리보기');
+      image.tabIndex = -1;
+      image.setAttribute('aria-hidden','true');
+      preview.prepend(image);
+    } else if (!entry.isIntersecting && frame) {
+      frame.remove();
+    }
+  }
+}, { root:track, rootMargin:'0px 70% 0px 70%' });
+
+function postPreview(post) {
+  const preview = el('div','','post-preview');
+  preview.dataset.src = post.url + 'embed/';
+  const trigger = el('button','','preview-trigger');
+  trigger.type = 'button';
+  trigger.setAttribute('aria-label',post.title + ' 크게 보기');
+  trigger.append(el('span','크게 보기','btn-secondary'));
+  trigger.addEventListener('click', () => {
+    previewDialog.append(makeFrame(preview.dataset.src,post.title));
+    previewDialog.showModal();
+  });
+  preview.append(trigger);
+  previewObserver.observe(preview);
+  return preview;
+}
+previewDialog.addEventListener('close',()=>previewDialog.querySelector('iframe')?.remove());
+
+function currentSlide() {
+  const first = track.children[0], second = track.children[1];
+  if (!second) return 0;
+  return Math.min(track.children.length-1,Math.max(0,Math.round(track.scrollLeft / (second.offsetLeft-first.offsetLeft))));
+}
+function updateNavigation() {
+  const count = track.children.length;
+  byId('carouselNav').hidden = count < 2;
+  if (!count) return;
+  const index = currentSlide();
+  byId('position').textContent = (index+1) + ' / ' + count;
+  byId('prevPost').disabled = index === 0;
+  byId('nextPost').disabled = index === count-1;
+}
+function moveSlide(delta) {
+  const next = track.children[currentSlide()+delta];
+  if (next) track.scrollTo({left:next.offsetLeft-track.firstElementChild.offsetLeft,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+}
+byId('prevPost').addEventListener('click',()=>moveSlide(-1));
+byId('nextPost').addEventListener('click',()=>moveSlide(1));
+track.addEventListener('scroll',updateNavigation,{passive:true});
+track.addEventListener('keydown',event=>{
+  if (event.target === track && ['ArrowLeft','ArrowRight'].includes(event.key)) {
+    event.preventDefault();
+    moveSlide(event.key === 'ArrowLeft' ? -1 : 1);
+  }
+});
+new ResizeObserver(updateNavigation).observe(track);
+
 function renderPosts() {
   const list = byId('cards');
+  previewObserver.disconnect();
   list.replaceChildren();
   const visible = posts.filter(p => (directLink || metric(p,rankMetric()) !== null) && [...document.querySelectorAll('[data-min]')].every(input => {
     if (!input.value) return true;
@@ -38,25 +109,25 @@ function renderPosts() {
   const order = rankMetric();
   if (order) visible.sort((a,b) => (metric(b,order) ?? -1) - (metric(a,order) ?? -1));
   byId('message').textContent = sourceDescription + (visible.length ? ' · 조건에 맞는 게시물 '+visible.length+'개' : ' · 해당 수치가 공개된 검색 결과가 없습니다.');
-  byId('more').hidden = visible.length <= displayLimit;
-  for (const [index,post] of visible.slice(0,displayLimit).entries()) {
-    const box = el('article', '', 'card');
-    const frame = el('iframe');
-    frame.src = post.url + 'embed/'; frame.title = post.title + ' 원본 미리보기';
-    frame.loading = 'lazy'; frame.allowFullscreen = true;
+  for (const [index,post] of visible.entries()) {
+    const box = el('article', '', 'card studio-card');
+    box.setAttribute('aria-roledescription','슬라이드');
+    box.setAttribute('aria-label',(index+1)+' / '+visible.length);
     const stats = [['plays','조회'],['likes','좋아요'],['comments','댓글']].flatMap(([key,label]) => {
       const n = metric(post,key);
       return n == null ? [] : [label + ' ' + n.toLocaleString('ko-KR')];
     });
-    const original = el('a','인스타 원본 ↗'); original.href = post.url; original.target = '_blank'; original.rel = 'noopener noreferrer';
-    const use = el('button','이 게시물로 만들기'); use.type = 'button';
+    const original = el('a','인스타 원본 ↗','btn-secondary'); original.href = post.url; original.target = '_blank'; original.rel = 'noopener noreferrer';
+    const use = el('button','이 게시물로 만들기','btn-primary'); use.type = 'button';
     use.addEventListener('click', () => startPost(post));
     const actions = el('div','','actions'); actions.append(original,use);
-    box.append(el('p', (directLink ? '' : (index+1)+'위 · ') + (post.author || 'Instagram')),frame,el('h3',post.title),el('p',stats.join(' · ') || post.views || '공개 지표 미제공'),actions);
+    box.append(el('p', (directLink ? '' : (index+1)+'위 · ') + (post.author || 'Instagram')),postPreview(post),el('h3',post.title),el('p',stats.join(' · ') || post.views || '공개 지표 미제공'),actions);
     list.append(box);
   }
+  list.scrollLeft = 0;
+  updateNavigation();
 }
-let sourceDescription = '', directLink = false, displayLimit = 12;
+let sourceDescription = '', directLink = false;
 for (const option of industry.options) byId('scope').add(option.cloneNode(true));
 function rankMetric() { return document.querySelector('[name="metric"]:checked').value; }
 
@@ -64,8 +135,9 @@ async function searchPosts() {
   const id = ++searchId, query = byId('query').value.trim();
   const scope = byId('scope').value;
   byId('listTitle').textContent = query ? '검색 결과' : '인스타 인기 게시물';
-  byId('cards').replaceChildren(); posts = []; displayLimit = 12;
-  byId('more').hidden = true;
+  previewObserver.disconnect();
+  track.replaceChildren(); posts = [];
+  updateNavigation();
   byId('message').textContent = '인스타 공개 게시물과 반응 수치를 가져오는 중…';
   async function request(params) {
     const response = await fetch('/api/trends?' + new URLSearchParams(params));
@@ -135,9 +207,8 @@ async function makePost() {
   } finally { busy = false; byId('back').disabled = false; progress.setAttribute('aria-busy','false'); }
 }
 byId('search').addEventListener('submit', e => {e.preventDefault(); searchPosts();});
-byId('metrics').addEventListener('change',()=>{displayLimit=12; if(posts.length) renderPosts();});
+byId('metrics').addEventListener('change',()=>{if(posts.length) renderPosts();});
 byId('scope').addEventListener('change',searchPosts);
-byId('more').addEventListener('click',()=>{displayLimit+=12;renderPosts();});
 document.querySelectorAll('[data-min]').forEach(i => i.addEventListener('input',renderPosts));
 byId('back').addEventListener('click', () => {byId('result').hidden = true; byId('browse').hidden = false;});
 byId('retry').addEventListener('click',makePost);
