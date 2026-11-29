@@ -219,7 +219,7 @@ async function fetchInstagramApify(hashtag, diag, opts = {}) {
         : '인스타 릴스';
     return {
       videoId: p.shortCode || p.id || '',
-      mediaKind:kind,
+      mediaKind:kind,coauthors:coauthorHandles(p),
       url: p.url || (p.shortCode ? `https://www.instagram.com/${['photo','carousel'].includes(kind)?'p':'reel'}/${p.shortCode}/` : 'https://www.instagram.com/'),
       title: firstLine.slice(0, 80),
       fullCaption: String(p.caption || '').slice(0, opts.posts ? 2200 : 300),
@@ -238,7 +238,7 @@ async function fetchInstagramApify(hashtag, diag, opts = {}) {
   });
 }
 
-const { accounts: instagramAccounts, isEntertainmentPost, mediaKind, isFeedPost, popularitySources, publicInstagramPost, readAccount, findPosts, searchPublicInstagram, domesticPost, locationCountry, isPromotional } = require('../lib/instagram-popular.cjs');
+const { accounts: instagramAccounts, personalSources, coauthorHandles, isEntertainmentPost, mediaKind, isPersonalFeedPost, popularitySources, publicInstagramPost, readAccount, findPosts, searchPublicInstagram, domesticPost, locationCountry, isPromotional } = require('../lib/instagram-popular.cjs');
 const instagramLoads = new Map();
 const instagramMemory = new Map();
 
@@ -252,7 +252,8 @@ async function loadInstagramIndustry(industry,postsOnly,key) {
     return result;
   }
   let received = false;
-  const rows = await Promise.all((instagramAccounts[industry] || popularitySources[industry]).map(async handle => {
+  const handles=postsOnly?personalSources[industry]:(instagramAccounts[industry] || popularitySources[industry]);
+  const rows = await Promise.all(handles.map(async handle => {
     const items = await readAccount(handle,postsOnly).catch(() => null);
     if (items) {
       received = true;
@@ -269,13 +270,13 @@ async function loadInstagramIndustry(industry,postsOnly,key) {
   return result;
 }
 function instagramIndustry(industry,postsOnly) {
-  const key=(postsOnly?'instagram_photos_v2_':'instagram_public_kr_v4_')+industry;
+  const key=(postsOnly?'instagram_personal_photos_v1_':'instagram_public_kr_v4_')+industry;
   if (!instagramLoads.has(key)) instagramLoads.set(key,
     loadInstagramIndustry(industry,postsOnly,key).finally(()=>instagramLoads.delete(key)));
   return instagramLoads.get(key);
 }
 async function instagramRanking(scope, keyword = '', popularity = false, postsOnly = false) {
-  const keys = popularity ? [...Object.keys(instagramAccounts),...Object.keys(popularitySources)] : scope === 'all' ? Object.keys(instagramAccounts) : [scope];
+  const keys = postsOnly ? Object.keys(personalSources) : popularity ? [...Object.keys(instagramAccounts),...Object.keys(popularitySources)] : scope === 'all' ? Object.keys(instagramAccounts) : [scope];
   const items = [];
   let checkedAt = null;
   for (let i=0;i<keys.length;i+=4) {
@@ -286,7 +287,7 @@ async function instagramRanking(scope, keyword = '', popularity = false, postsOn
     }
   }
   const unique=[...new Map(items.map(p=>[p.videoId,p])).values()];
-  const candidates=unique.filter(post=>!isPromotional(post) && !isEntertainmentPost(post) && (!postsOnly || isFeedPost(post)));
+  const candidates=unique.filter(post=>!isPromotional(post) && !isEntertainmentPost(post) && (!postsOnly || isPersonalFeedPost(post)));
   const eligible=popularity ? candidates : findPosts(candidates.filter(post=>domesticPost({...post,author:post.account})),keyword,scope);
   return { items:eligible, total:candidates.length, accounts:new Set((postsOnly?candidates:items).map(p=>p.account)).size,
     updatedAt:checkedAt, source:popularity?'instagram_popularity':'instagram_profiles' };
@@ -390,11 +391,11 @@ async function fetchTrendsForIndustry(indKey, customQ = '', { publicOnly = false
   const ytQuery = customQ || conf.yt;
   if (instagramOnly && /^https?:\/\//i.test(customQ)) {
     const items = await publicInstagramPost(customQ).catch(() => []);
-    return { source: 'instagram_link', query: customQ, items: items.filter(v=>domesticPost(v) && (!postsOnly || isFeedPost(v))).map((v, idx) => ({ ...v, theme: themeSpecFromTitle(v.title, indKey, idx, '📸', v.fullCaption) })) };
+    return { source: 'instagram_link', query: customQ, items: items.filter(v=>domesticPost(v) && (!postsOnly || isPersonalFeedPost(v))).map((v, idx) => ({ ...v, theme: themeSpecFromTitle(v.title, indKey, idx, '📸', v.fullCaption) })) };
   }
   const started=Date.now();
   const relevantDomestic = rows => {
-    const local = rows.filter(p=>(!postsOnly || isFeedPost(p)) && domesticPost(p,indKey,customQ) && !isPromotional(p));
+    const local = rows.filter(p=>(!postsOnly || isPersonalFeedPost(p)) && domesticPost(p,indKey,customQ) && !isPromotional(p));
     return findPosts(local.map(p=>({...p,industry:indKey==='all'?undefined:indKey})),customQ,'all');
   };
   const apifyOpts = instagramOnly ? { posts:true, keyword:Boolean(customQ && !customQ.startsWith('#')), limit:50 } : { motion: Boolean(conf.motion), limit: conf.limit || 6 };
@@ -422,7 +423,7 @@ async function fetchTrendsForIndustry(indKey, customQ = '', { publicOnly = false
 
   if (instagramOnly && !rawVideos.length && customQ && customQ.length<=120 && Date.now()-started<30000) {
     const items=await searchPublicInstagram(customQ,indKey,postsOnly).catch(()=>null);
-    const eligible=postsOnly ? items?.filter(isFeedPost) : items;
+    const eligible=postsOnly ? items?.filter(isPersonalFeedPost) : items;
     if (eligible?.length) return {source:'instagram_public_search',query:customQ,items:eligible};
     if (items) return {source:'instagram_public_search',query:customQ,items:[],reason:'no_results'};
   }
@@ -551,7 +552,7 @@ async function handler(req, res) {
   const customQ = String(req.query.q || '').trim();
   const instagramOnly = req.query.platform === 'instagram';
   const forceRefresh = req.query.refresh === '1';
-  const cacheKey = instagramOnly ? (postsOnly?'ig_photo_search_v2_':'ig_editorial_search_kr_v3_') + indKey : indKey;
+  const cacheKey = instagramOnly ? (postsOnly?'ig_personal_photo_search_v1_':'ig_editorial_search_kr_v3_') + indKey : indKey;
 
   try {
     if (req.query.cron === '1') {
