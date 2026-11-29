@@ -1,6 +1,125 @@
 {
   "quotes": [
     {
+      "id": "7UCe7-KvPfs",
+      "work": "문무",
+      "quote": "기다려",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-11-29T13:41:52+00:00",
+      "context": "백제군을 유인하는 김도현&이현욱"
+    },
+    {
+      "id": "CynJkf8-B88",
+      "work": "문무",
+      "quote": "폐하께서 깨어나셨다",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-11-29T13:35:41+00:00",
+      "context": "정웅인의 노련한 처세"
+    },
+    {
+      "id": "Rzz1Oz4nMp8",
+      "work": "문무",
+      "quote": "원군은 안 온다",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-11-29T13:32:23+00:00",
+      "context": "백제군에 맞서 최전선을 지키는 신라군과 이현욱"
+    },
+    {
+      "id": "1wYglvCFAis",
+      "work": "문무",
+      "quote": "소원을 들어주십시오",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-11-29T13:08:59+00:00",
+      "context": "무릎 꿇고 비는 의자왕 고영빈의 눈물"
+    },
+    {
+      "id": "6_TvKQ3R8x4",
+      "work": "문무",
+      "quote": "아무도 돌아갈 수 없다",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-11-29T12:50:17+00:00",
+      "context": "고구려 원정에 나선 양현민의 정복 설계"
+    },
+    {
+      "id": "sj-PdESLOj4",
+      "work": "사랑이 온다",
+      "quote": "네가 뭔데",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-11-29T12:39:53+00:00",
+      "context": "류승수에게 마음이 흔들리는 진경",
+      "scenePlayerId": "8924FB016DBDF75A87F5880AE4DB2F78ED65"
+    },
+    {
+      "id": "r5ZWOZT6Oho",
+      "work": "사랑이 온다",
+      "quote": "나의 아내가 되어줄래?",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-11-29T12:39:44+00:00",
+      "context": "안희연에게 프러포즈를 하는 하석진"
+    },
+    {
+      "id": "6t5-0V8-NkE",
+      "work": "사랑이 온다",
+      "quote": "엄마가 낳은 아기가 죽었어?",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-11-29T12:38:23+00:00",
+      "context": "의미심장한 질문을 하는 윤하빈"
+    },
+    {
+      "id": "52O8_tgUw5k",
+      "work": "사랑이 온다",
+      "quote": "애가 무슨 장난감이야?",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-11-29T12:35:39+00:00",
+      "context": "윤하빈의 친부가 나타났다는 소식에 놀란 권해효"
+    },
+    {
+      "id": "dK1TKWFJKGA",
+      "work": "사랑이 온다",
+      "quote": "진짜 잘 됐다",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-11-29T12:35:33+00:00",
+      "context": "하석진의 결혼을 진심으로 축하해 주는 이주연"
+    },
+    {
+      "id": "nP4D-dJbozM",
+      "work": "사랑이 온다",
+      "quote": "내가 여자지 남자냐?",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-11-29T12:30:47+00:00",
+      "context": "서운한 배정남의 말에 숨어있다는 사실을 까먹은 박유나",
+      "scenePlayerId": "FC95602A29537437BA74E4B7FC2F07425ADE"
+    },
+    {
+      "id": "k8je8bYL4Og",
+      "work": "사랑이 온다",
+      "quote": "나 할 얘기 있어",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-11-29T12:29:28+00:00",
+      "context": "서로에게 할 말을 나중으로 미루는 박수오와 김민서"
+    },
+    {
+      "id": "6--wbQe_b_4",
+      "work": "사랑이 온다",
+      "quote": "결정적인 문제가 될 거야",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-11-29T12:14:26+00:00",
+      "context": "법적으로 불리한 상황에 놓인 안희연"
+    },
+    {
       "id": "eS4RzWdNqak",
       "work": "사랑이 온다",
       "quote": "김규서 아니고 한규서예요",
@@ -144,7 +263,8 @@
       "genre": "드라마",
       "publisher": "KBS Drama",
       "publishedAt": "2026-11-28T12:29:39+00:00",
-      "context": "하석진을 아빠라 소개하는 윤하빈"
+      "context": "하석진을 아빠라 소개하는 윤하빈",
+      "scenePlayerId": "630BE78623DB259335BFF6CFF91B91F7AAEC"
     },
     {
       "id": "Dwbt2gQDneo",
@@ -344,125 +464,6 @@
       "publishedAt": "2026-11-27T11:11:28+00:00",
       "context": "주새벽 불러 세우는 전혜원",
       "scenePlayerId": "662D30725A3950515309385E7B25066D9397"
-    },
-    {
-      "id": "2S7xxp88yqM",
-      "work": "가족관계증명서",
-      "quote": "지후 씨 원래 이런 놈이었어?",
-      "genre": "드라마",
-      "publisher": "MBCdrama",
-      "publishedAt": "2026-11-27T10:56:45+00:00",
-      "context": ""
-    },
-    {
-      "id": "znno_zVLOCA",
-      "work": "가족관계증명서",
-      "quote": "자주 오네?",
-      "genre": "드라마",
-      "publisher": "MBCdrama",
-      "publishedAt": "2026-11-27T10:52:02+00:00",
-      "context": "이상한 낌새를 눈치챈 성이언"
-    },
-    {
-      "id": "gJsw5EKOBAQ",
-      "work": "가족관계증명서",
-      "quote": "지후 씨 잘 지내겠지..?",
-      "genre": "드라마",
-      "publisher": "MBCdrama",
-      "publishedAt": "2026-11-27T10:42:20+00:00",
-      "context": "혼자만의 시간을 갖는 박세영"
-    },
-    {
-      "id": "o0qPNBD_kWM",
-      "work": "가족관계증명서",
-      "quote": "다 어머니 탓이잖아요!",
-      "genre": "드라마",
-      "publisher": "MBCdrama",
-      "publishedAt": "2026-11-27T10:33:09+00:00",
-      "context": "분노하는 성이언"
-    },
-    {
-      "id": "3nCqefsRfDk",
-      "work": "가족관계증명서",
-      "quote": "지니가 집을 나갔어",
-      "genre": "드라마",
-      "publisher": "MBCdrama",
-      "publishedAt": "2026-11-27T10:28:01+00:00",
-      "context": "박영운X윤지원을 찾아간 성이언"
-    },
-    {
-      "id": "bNw4teulwNM",
-      "work": "가족관계증명서",
-      "quote": "이혼이요?",
-      "genre": "드라마",
-      "publisher": "MBCdrama",
-      "publishedAt": "2026-11-27T10:21:47+00:00",
-      "context": "최수린의 말에 놀라는 성이언"
-    },
-    {
-      "id": "fLdcO6gy3iA",
-      "work": "옆자리, 프란체스카",
-      "quote": "붙지 말라고 하지 않았나?",
-      "genre": "드라마",
-      "publisher": "MBCdrama",
-      "publishedAt": "2026-11-27T01:00:33+00:00",
-      "context": "놀란 김현진을 받아준 한수아"
-    },
-    {
-      "id": "QmfrZKeQfhE",
-      "work": "옆자리, 프란체스카",
-      "quote": "저 애는...!",
-      "genre": "드라마",
-      "publisher": "MBCdrama",
-      "publishedAt": "2026-11-27T01:00:32+00:00",
-      "context": "한수아를 보고 놀란 김현진"
-    },
-    {
-      "id": "eAV9_6whPIk",
-      "work": "옆자리, 프란체스카",
-      "quote": "누구 찾아?",
-      "genre": "드라마",
-      "publisher": "MBCdrama",
-      "publishedAt": "2026-11-27T01:00:26+00:00",
-      "context": "한수아를 찾아온 이승규"
-    },
-    {
-      "id": "NN9aHI3vzXA",
-      "work": "옆자리, 프란체스카",
-      "quote": "너~무 불길해!",
-      "genre": "드라마",
-      "publisher": "MBCdrama",
-      "publishedAt": "2026-11-27T01:00:24+00:00",
-      "context": "집에 들어가는 관을 본 박희진"
-    },
-    {
-      "id": "yetdiSPLSL0",
-      "work": "라이어",
-      "quote": "민준호 씨를 마지막으로 만났을 때가 언제였죠?",
-      "genre": "드라마",
-      "publisher": "MBCdrama",
-      "publishedAt": "2026-11-27T00:00:14+00:00",
-      "context": "서현진을 찾아온 최대훈?!"
-    },
-    {
-      "id": "3ygzqVzu-9U",
-      "work": "사운드:트랙",
-      "quote": "너무 슬프지 않았으면 좋겠는데",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-11-26T14:26:28+00:00",
-      "context": "서로의 행복을 바라는 주종혁&한수아",
-      "scenePlayerId": "9952816B07DB3C611D17FE85B3FD17399B70"
-    },
-    {
-      "id": "M7L1CqV-j9o",
-      "work": "사운드:트랙",
-      "quote": "수아가 화를 내니까...",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-11-26T14:17:30+00:00",
-      "context": "죽은 한수아의 환영을 봤던 주종혁",
-      "scenePlayerId": "FAB7B078405FD0589A105D33720DAAB0EF68"
     }
   ],
   "clips": [
