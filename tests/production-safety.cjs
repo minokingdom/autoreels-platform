@@ -365,6 +365,8 @@ function response(){return {statusCode:200,body:null,setHeader(){},status(n){thi
  assert.deepEqual(findPosts([{...pub,author:'동네 호프집 혼술',fullCaption:'이곳은 빵집입니다.'}],'동네 호프집 혼술','restaurant'),[]);
  assert.deepEqual(findPosts([pub],'음식점','restaurant'),[]);
  assert.deepEqual(findPosts([pub],'___','restaurant'),[]);
+ for(const label of ['[광고] 오늘의 소설','광고ㅣ명화 이야기','(도서제공) 책 소개']) assert.ok(isPromotional({fullCaption:label}));
+ assert.equal(isPromotional({fullCaption:'광고 기획자를 위한 독서법'}),false);
  assert.ok(isPromotional({fullCaption:'OPEN D-2 카페 콜라보 기간'}));
  assert.ok(isPromotional({fullCaption:'댓글에 🍊 남겨주시는 10분께\n조생귤을 보내드려요'}));
  const publicUrls=[];
