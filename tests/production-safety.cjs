@@ -336,6 +336,19 @@ function response(){return {statusCode:200,body:null,setHeader(){},status(n){thi
  balances.clear();
 
  assert.equal(balances.size,0);
+ const {domesticPost,locationCountry,isPromotional} = require('../lib/instagram-popular.cjs');
+ assert.equal(domesticPost({author:'@blackwaterissue'},'cafe'),true);
+ assert.equal(domesticPost({author:'@gymshark',title:'서울 카페'},'all'),false);
+ assert.equal(domesticPost({author:'@blackwaterissue',countryCode:'US'},'all'),false);
+ assert.equal(domesticPost({author:'@blackwaterissue'},'clinic'),false);
+ assert.equal(domesticPost({author:'local',countryCode:'KR',title:'동네 카페'},'cafe'),true);
+ assert.equal(locationCountry({address_json:JSON.stringify({country_code:'KR'})}),'KR');
+ assert.ok(isPromotional({caption:'행사 안내 '+'.'.repeat(700)+' #협찬'}));
+ assert.ok(isPromotional({ownerUsername:'starbuckskorea',caption:'HELLO KITTY'}));
+ assert.ok(isPromotional({isPaidPartnership:true}));
+ assert.ok(isPromotional({edge_media_to_sponsor_user:{edges:[{}]}}));
+ assert.ok(isPromotional({caption:'올영세일 캠페인 필름 댓글 이벤트 진행 중'}));
+ assert.equal(isPromotional({caption:'원두 보관 방법과 습도에 따른 맛 차이'}),false);
  const publicUrls=[];
  const samplePosts=[{videoId:'one',fullCaption:'카페',stats:{plays:500,likes:10,comments:null}},{videoId:'two',fullCaption:'카페',stats:{plays:null,likes:100,comments:3}},{videoId:'three',fullCaption:'카페',stats:{plays:80,likes:0,comments:0}}];
  const trends = load('api/trends.js',{

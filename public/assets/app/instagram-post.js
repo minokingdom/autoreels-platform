@@ -38,21 +38,28 @@ function makeFrame(url, title) {
 }
 const previewObserver = new IntersectionObserver(entries => {
   for (const entry of entries) {
+    if (!entry.isIntersecting) continue;
     const preview = entry.target;
-    const frame = preview.querySelector('iframe');
-    if (entry.isIntersecting && !frame) {
-      const image = makeFrame(preview.dataset.src, '게시물 미리보기');
-      image.tabIndex = -1;
-      image.setAttribute('aria-hidden','true');
-      preview.prepend(image);
-    } else if (!entry.isIntersecting && frame) {
-      frame.remove();
-    }
+    const image = el('img');
+    image.alt = '';
+    image.decoding = 'async';
+    image.addEventListener('load', () => preview.classList.remove('cover-loading'));
+    image.addEventListener('error', () => {
+      image.remove();
+      preview.classList.remove('cover-loading');
+      preview.classList.add('cover-missing');
+      preview.querySelector('.preview-trigger span').textContent = '원본에서 미리보기';
+    });
+    image.src = preview.dataset.cover;
+    preview.prepend(image);
+    previewObserver.unobserve(preview);
   }
-}, { root:track, rootMargin:'0px 70% 0px 70%' });
+}, { root:track, rootMargin:'0px 40% 0px 40%' });
 
 function postPreview(post) {
-  const preview = el('div','','post-preview');
+  const preview = el('div','','post-preview cover-loading');
+  const code = new URL(post.url).pathname.split('/')[2];
+  preview.dataset.cover = '/api/trends?igCover=' + encodeURIComponent(code);
   preview.dataset.src = post.url + 'embed/';
   const trigger = el('button','','preview-trigger');
   trigger.type = 'button';
@@ -127,20 +134,21 @@ function renderPosts() {
   list.scrollLeft = 0;
   updateNavigation();
 }
-let sourceDescription = '', directLink = false;
+let sourceDescription = '', directLink = false, metricChosen = false;
 for (const option of industry.options) byId('scope').add(option.cloneNode(true));
+try { if (localStorage.getItem('autoreels_industry') === industry.value) byId('scope').value = industry.value; } catch {}
 function rankMetric() { return document.querySelector('[name="metric"]:checked').value; }
 
 async function searchPosts() {
   const id = ++searchId, query = byId('query').value.trim();
   const scope = byId('scope').value;
-  byId('listTitle').textContent = query ? '검색 결과' : '인스타 인기 게시물';
+  byId('listTitle').textContent = query ? '검색 결과' : '국내 인스타 인기 게시물';
   previewObserver.disconnect();
   track.replaceChildren(); posts = [];
   updateNavigation();
   byId('message').textContent = '인스타 공개 게시물과 반응 수치를 가져오는 중…';
   async function request(params) {
-    const response = await fetch('/api/trends?' + new URLSearchParams(params));
+    const response = await fetch('/api/trends?' + new URLSearchParams({...params,region:'kr',feed:'editorial'}));
     const data = await response.json();
     if (!response.ok || !data.ok) throw Error(data.message || '게시물을 가져오지 못했습니다. 잠시 후 다시 시도해 주세요.');
     return data;
@@ -157,10 +165,14 @@ async function searchPosts() {
     if (!link && !data?.items?.length) data = await request({collection:'instagram',industry:scope,q:query});
     if (id !== searchId) return;
     directLink = link;
-    sourceDescription = data.source === 'instagram_profiles' ? '공개 계정 '+data.accounts+'개 · 수집한 게시물 '+data.total+'개' :
-      link ? '인스타 원본' : '인스타 검색 '+(data.query || query)+' · 후보 '+(data.items?.length || 0)+'개';
+    sourceDescription = data.source === 'instagram_profiles' ? '국내 계정 '+data.accounts+'개 · 수집한 게시물 '+data.total+'개' :
+      link ? '국내 인스타 원본' : '국내 인스타 검색 '+(data.query || query)+' · 후보 '+(data.items?.length || 0)+'개';
     if (data.updatedAt) sourceDescription += ' · ' + new Date(data.updatedAt).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}) + ' 확인';
     posts = (data.items || []).filter(p => p.platform === 'instagram' && instagramUrl(p.url)).map(p => ({...p,url:instagramUrl(p.url)}));
+    if (!metricChosen && !directLink && posts.length) {
+      const initialMetric = ['plays','likes','comments'].find(key=>posts.some(p=>metric(p,key)!==null));
+      if (initialMetric) document.querySelector('[name=metric][value='+initialMetric+']').checked = true;
+    }
     renderPosts();
   } catch (error) { if (id === searchId) byId('message').textContent = error.message; }
 }
@@ -207,8 +219,12 @@ async function makePost() {
   } finally { busy = false; byId('back').disabled = false; progress.setAttribute('aria-busy','false'); }
 }
 byId('search').addEventListener('submit', e => {e.preventDefault(); searchPosts();});
-byId('metrics').addEventListener('change',()=>{if(posts.length) renderPosts();});
-byId('scope').addEventListener('change',searchPosts);
+byId('metrics').addEventListener('change',()=>{metricChosen=true; if(posts.length) renderPosts();});
+byId('scope').addEventListener('change',()=>{
+  const scope = byId('scope').value;
+  if (scope !== 'all') industry.value = scope;
+  searchPosts();
+});
 document.querySelectorAll('[data-min]').forEach(i => i.addEventListener('input',renderPosts));
 byId('back').addEventListener('click', () => {byId('result').hidden = true; byId('browse').hidden = false;});
 byId('retry').addEventListener('click',makePost);
