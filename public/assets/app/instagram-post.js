@@ -30,15 +30,16 @@ function el(tag, text, cls) {
 function renderPosts() {
   const list = byId('cards');
   list.replaceChildren();
-  const visible = posts.filter(p => [...document.querySelectorAll('[data-min]')].every(input => {
+  const visible = posts.filter(p => (directLink || metric(p,rankMetric()) !== null) && [...document.querySelectorAll('[data-min]')].every(input => {
     if (!input.value) return true;
     const count = metric(p, input.dataset.min);
     return count != null && count >= Number(input.value);
   }));
-  const order = byId('order').value;
+  const order = rankMetric();
   if (order) visible.sort((a,b) => (metric(b,order) ?? -1) - (metric(a,order) ?? -1));
-  byId('message').textContent = visible.length ? '' : '조건에 맞는 인스타 게시물이 없습니다.';
-  for (const post of visible) {
+  byId('message').textContent = sourceDescription + (visible.length ? ' · 조건에 맞는 게시물 '+visible.length+'개' : ' · 해당 수치가 공개된 검색 결과가 없습니다.');
+  byId('more').hidden = visible.length <= displayLimit;
+  for (const [index,post] of visible.slice(0,displayLimit).entries()) {
     const box = el('article', '', 'card');
     const frame = el('iframe');
     frame.src = post.url + 'embed/'; frame.title = post.title + ' 원본 미리보기';
@@ -51,24 +52,44 @@ function renderPosts() {
     const use = el('button','이 게시물로 만들기'); use.type = 'button';
     use.addEventListener('click', () => startPost(post));
     const actions = el('div','','actions'); actions.append(original,use);
-    box.append(frame,el('h3',post.title),el('p',stats.join(' · ') || post.views || '공개 지표 미제공'),actions);
+    box.append(el('p', (directLink ? '' : (index+1)+'위 · ') + (post.author || 'Instagram')),frame,el('h3',post.title),el('p',stats.join(' · ') || post.views || '공개 지표 미제공'),actions);
     list.append(box);
   }
 }
+let sourceDescription = '', directLink = false, displayLimit = 12;
+for (const option of industry.options) byId('scope').add(option.cloneNode(true));
+function rankMetric() { return document.querySelector('[name="metric"]:checked').value; }
+
 async function searchPosts() {
   const id = ++searchId, query = byId('query').value.trim();
-  byId('listTitle').textContent = query ? '검색 결과' : '수집한 원본';
-  byId('cards').replaceChildren(); posts = [];
-  byId('message').textContent = '인스타 게시물을 가져오는 중…';
-  const params = query ? new URLSearchParams({industry:industry.value, q:query, platform:'instagram'}) : new URLSearchParams({collection:'instagram',industry:industry.value});
-  try {
-    const response = await fetch('/api/trends?' + params);
+  const scope = byId('scope').value;
+  byId('listTitle').textContent = query ? '검색 결과' : '인스타 인기 게시물';
+  byId('cards').replaceChildren(); posts = []; displayLimit = 12;
+  byId('more').hidden = true;
+  byId('message').textContent = '인스타 공개 게시물과 반응 수치를 가져오는 중…';
+  async function request(params) {
+    const response = await fetch('/api/trends?' + new URLSearchParams(params));
     const data = await response.json();
+    if (!response.ok || !data.ok) throw Error(data.message || '게시물을 가져오지 못했습니다. 잠시 후 다시 시도해 주세요.');
+    return data;
+  }
+  try {
+    const link = Boolean(instagramUrl(query));
+    let data;
+    try {
+      data = await request({industry:scope,q:query,platform:'instagram'});
+    } catch (err) {
+      if (link) throw err;
+    }
     if (id !== searchId) return;
-    if (!response.ok || !data.ok) throw Error(data.message || '게시물을 가져오지 못했습니다. 로그인 상태와 이용 한도를 확인해 주세요.');
+    if (!link && !data?.items?.length) data = await request({collection:'instagram',industry:scope,q:query});
+    if (id !== searchId) return;
+    directLink = link;
+    sourceDescription = data.source === 'instagram_profiles' ? '공개 계정 '+data.accounts+'개 · 수집한 게시물 '+data.total+'개' :
+      link ? '인스타 원본' : '인스타 검색 '+(data.query || query)+' · 후보 '+(data.items?.length || 0)+'개';
+    if (data.updatedAt) sourceDescription += ' · ' + new Date(data.updatedAt).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}) + ' 확인';
     posts = (data.items || []).filter(p => p.platform === 'instagram' && instagramUrl(p.url)).map(p => ({...p,url:instagramUrl(p.url)}));
     renderPosts();
-    if (!posts.length && data.reason === 'search_unavailable') byId('message').textContent = '현재 키워드 검색을 이용할 수 없습니다. 공개 인스타 링크를 검색하거나 검색어를 지워 수집한 원본을 보세요.';
   } catch (error) { if (id === searchId) byId('message').textContent = error.message; }
 }
 async function generate(body) {
@@ -114,7 +135,9 @@ async function makePost() {
   } finally { busy = false; byId('back').disabled = false; progress.setAttribute('aria-busy','false'); }
 }
 byId('search').addEventListener('submit', e => {e.preventDefault(); searchPosts();});
-byId('order').addEventListener('change',renderPosts);
+byId('metrics').addEventListener('change',()=>{displayLimit=12; if(posts.length) renderPosts();});
+byId('scope').addEventListener('change',searchPosts);
+byId('more').addEventListener('click',()=>{displayLimit+=12;renderPosts();});
 document.querySelectorAll('[data-min]').forEach(i => i.addEventListener('input',renderPosts));
 byId('back').addEventListener('click', () => {byId('result').hidden = true; byId('browse').hidden = false;});
 byId('retry').addEventListener('click',makePost);

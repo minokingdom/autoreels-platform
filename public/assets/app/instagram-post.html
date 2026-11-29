@@ -11,13 +11,19 @@
   <section id="browse">
     <h1>인스타 게시물 만들기</h1>
     <p>원본을 보고 고르면 내 업종에 맞는 사진과 글을 만들어요.</p>
-    <form id="search"><label for="query">참고 게시물 찾기</label><div class="row"><input id="query" type="search" placeholder="키워드 또는 인스타 링크"><button>검색</button></div></form>
-    <details><summary>정렬·필터</summary>
-      <div class="filters"><label>정렬<select id="order"><option value="">기본순</option><option value="plays">조회수순</option><option value="likes">좋아요순</option><option value="comments">댓글순</option></select></label>
-      <label>최소 조회수<input data-min="plays" type="number" min="0" inputmode="numeric"></label><label>최소 좋아요<input data-min="likes" type="number" min="0" inputmode="numeric"></label><label>최소 댓글<input data-min="comments" type="number" min="0" inputmode="numeric"></label></div>
-    </details>
-    <label for="industry">내 업종</label><select id="industry"><option value="auto">자동차</option><option value="restaurant">음식점</option><option value="cafe">카페</option><option value="beauty">뷰티</option><option value="realestate">부동산</option><option value="academy">학원</option><option value="clinic">병원</option><option value="fitness">피트니스</option><option value="shop">소매점</option><option value="interior">인테리어</option></select>
-    <h2 id="listTitle">수집한 원본</h2><p id="message" role="status"></p><div id="cards"></div>
+    <form id="search"><label for="query">인스타 인기 게시물 찾기</label><div class="row"><input id="query" type="search" maxlength="120" placeholder="키워드, 해시태그 또는 인스타 링크"><button>검색</button></div>
+      <label for="scope">찾아볼 업종</label><select id="scope"><option value="all">전체 업종</option></select>
+    </form>
+    <fieldset id="metrics"><legend>인기 기준</legend>
+      <label><input type="radio" name="metric" value="plays" checked><span>조회수순</span></label>
+      <label><input type="radio" name="metric" value="comments"><span>댓글순</span></label>
+      <label><input type="radio" name="metric" value="likes"><span>좋아요순</span></label>
+    </fieldset>
+    <details><summary>최소 반응 수 설정</summary><div class="filters">
+      <label>최소 조회수<input data-min="plays" type="number" min="0" inputmode="numeric"></label><label>최소 댓글<input data-min="comments" type="number" min="0" inputmode="numeric"></label><label>최소 좋아요<input data-min="likes" type="number" min="0" inputmode="numeric"></label>
+    </div></details>
+    <label for="industry">만들 게시물의 업종</label><select id="industry"><option value="auto">자동차</option><option value="restaurant">음식점</option><option value="cafe">카페</option><option value="beauty">뷰티</option><option value="realestate">부동산</option><option value="academy">학원</option><option value="clinic">병원</option><option value="fitness">피트니스</option><option value="shop">소매점</option><option value="interior">인테리어</option></select>
+    <h2 id="listTitle">인스타 인기 게시물</h2><p id="message" role="status"></p><div id="cards"></div><button type="button" id="more" class="quiet" hidden>더 보기</button>
   </section>
   <section id="result" hidden>
     <button id="back" type="button" class="quiet">← 게시물 목록</button>
