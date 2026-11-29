@@ -429,10 +429,10 @@ function response(){return {statusCode:200,body:null,setHeader(){},status(n){thi
  assert.equal(mediaKind('Image',false),'photo');
  assert.equal(mediaKind('GraphImage',true),'video');
  assert.equal(mediaKind(null,false),'unknown');
- for(const [metric,expected] of [[undefined,'pet,two'],['comments','pet,two'],['likes','two']]) {
+ for(const [metric,expected] of [[undefined,'pet,C5P_lg6R2X_,two'],['comments','pet,C5P_lg6R2X_,two'],['likes','two']]) {
    const result=response();
    await trends({method:'GET',query:{collection:'instagram',feed:'popularity',media:'posts',metric},headers:{}},result);
-   assert.equal(result.body.total,2);
+   assert.equal(result.body.total,3);
    assert.equal(result.body.items.map(p=>p.videoId).join(','),expected);
  }
  const unsupported=response();

@@ -142,8 +142,7 @@ async function searchPosts() {
   const id = ++searchId, query = byId('query').value.trim();
   const scope = byId('scope').value;
   const originalUrl=instagramUrl(query);
-  const cardsOnly=document.querySelector('[name=format]:checked').value==='cardnews' && !originalUrl;
-  byId('listTitle').textContent = originalUrl ? '직접 입력한 게시물' : cardsOnly ? (query ? '카드뉴스 검색 결과' : '국내 카드뉴스') : query ? '사진·캐러셀 검색 결과' : '국내 사진·캐러셀 인기순';
+  byId('listTitle').textContent = originalUrl ? '직접 입력한 게시물' : query ? '게시글 검색 결과' : '국내 인기 게시글';
   previewObserver.disconnect();
   track.replaceChildren(); posts = [];
   updateNavigation();
@@ -162,9 +161,7 @@ async function searchPosts() {
       return;
     }
     let data, publicSearchUnavailable=false;
-    if (cardsOnly) {
-      data = await request({collection:'instagram',format:'cardnews',q:query,industry:scope});
-    } else if (!query) {
+    if (!query) {
       data = await request({collection:'instagram',feed:'popularity'});
     } else {
       try {
@@ -175,13 +172,13 @@ async function searchPosts() {
       }
     }
     if (id !== searchId) return;
-    if (!cardsOnly && query && !link && !data?.items?.length) {
+    if (query && !link && !data?.items?.length) {
       publicSearchUnavailable ||= data?.reason==='search_unavailable';
       data = await request({collection:'instagram',industry:scope,q:query});
     }
     if (id !== searchId) return;
     directLink = link;
-    sourceDescription = data.source === 'instagram_cardnews' ? '원본 확인 카드뉴스 '+data.total+'개' : data.source === 'instagram_popularity' ? '공개 계정 '+data.accounts+'곳 · 수집 게시물 '+data.total+'개' :
+    sourceDescription = data.source === 'instagram_popularity' ? '공개 계정 '+data.accounts+'곳 · 수집 게시물 '+data.total+'개' :
       data.source === 'instagram_profiles' ? (query && publicSearchUnavailable ? '공개 검색 연결 실패 · ' : '')+'등록 계정 '+data.accounts+'곳에서 '+(query?'본문 검색':'수집') :
       data.source==='instagram_public_search' ? '네이버에서 찾고 인스타 원본 확인' :
       link ? '국내 인스타 원본' : '국내 인스타 검색 '+(data.query || query)+' · 후보 '+(data.items?.length || 0)+'개';
@@ -297,7 +294,6 @@ byId('postLookup').addEventListener('toggle',()=>{
   searchPosts();
 });
 byId('search').addEventListener('submit', e => {e.preventDefault(); searchPosts();});
-byId('postFormat').addEventListener('change',searchPosts);
 byId('metrics').addEventListener('change',()=>{if(sourceDescription) renderPosts();});
 byId('scope').addEventListener('change',()=>{
   const scope = byId('scope').value;
