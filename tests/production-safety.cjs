@@ -360,11 +360,11 @@ function response(){return {statusCode:200,body:null,setHeader(){},status(n){thi
  assert.deepEqual(findPosts([pub],'___','restaurant'),[]);
  assert.ok(isPromotional({fullCaption:'OPEN D-2 카페 콜라보 기간'}));
  const publicUrls=[];
- const samplePosts=[{videoId:'one',fullCaption:'카페',stats:{plays:500,likes:10,comments:null}},{videoId:'two',fullCaption:'카페',stats:{plays:null,likes:100,comments:3}},{videoId:'three',fullCaption:'카페',stats:{plays:80,likes:0,comments:0}}];
+ const samplePosts=[{videoId:'one',mediaKind:'video',fullCaption:'카페',stats:{plays:500,likes:10,comments:null}},{videoId:'two',mediaKind:'carousel',fullCaption:'카페',stats:{plays:null,likes:100,comments:3}},{videoId:'three',mediaKind:'unknown',fullCaption:'카페',stats:{plays:80,likes:0,comments:0}}];
  const trends = load('api/trends.js',{
    '../lib/instagram-popular.cjs':{...require('../lib/instagram-popular.cjs'),accounts:{cafe:['blackwaterissue']},popularitySources:{creators:['zzangjeolmi']},readAccount:async handle=>handle==='zzangjeolmi'?[
-     {videoId:'pet',fullCaption:'강아지가 산책했어요',stats:{plays:200,likes:null,comments:12}},
-     {videoId:'ad',fullCaption:'단독 티켓 오픈',stats:{plays:99999,likes:99999,comments:99999}}
+     {videoId:'pet',mediaKind:'photo',fullCaption:'강아지가 산책했어요',stats:{plays:200,likes:null,comments:12}},
+     {videoId:'ad',mediaKind:'photo',fullCaption:'단독 티켓 오픈',stats:{plays:99999,likes:99999,comments:99999}}
    ]:samplePosts},
    pg:{Pool:class {}}, '../lib/server/usage':usage,
    '../lib/server/specialty-trends':{runScheduledSpecialtyTrends:()=>assert.fail('비로그인 배치 실행')}
@@ -386,6 +386,20 @@ function response(){return {statusCode:200,body:null,setHeader(){},status(n){thi
    assert.equal(ranked.body.source,'instagram_popularity');
    assert.equal(ranked.body.items.map(p=>p.videoId).join(','),expected);
  }
+ const {mediaKind}=require('../lib/instagram-popular.cjs');
+ assert.equal(mediaKind('GraphSidecar',false),'carousel');
+ assert.equal(mediaKind('Image',false),'photo');
+ assert.equal(mediaKind('GraphImage',true),'video');
+ assert.equal(mediaKind(null,false),'unknown');
+ for(const [metric,expected] of [[undefined,'pet,two'],['comments','pet,two'],['likes','two']]) {
+   const result=response();
+   await trends({method:'GET',query:{collection:'instagram',feed:'popularity',media:'posts',metric},headers:{}},result);
+   assert.equal(result.body.total,2);
+   assert.equal(result.body.items.map(p=>p.videoId).join(','),expected);
+ }
+ const unsupported=response();
+ await trends({method:'GET',query:{collection:'instagram',feed:'popularity',media:'posts',metric:'plays'},headers:{}},unsupported);
+ assert.equal(unsupported.statusCode,400);
  const cronDenied=response();
  await trends({method:'GET',query:{cron:'1'},headers:{}},cronDenied);
  assert.equal(cronDenied.statusCode,403);

@@ -211,6 +211,7 @@ async function fetchInstagramApify(hashtag, diag, opts = {}) {
 
   return scored.slice(0, limit).map(({ p, play, likes, perHour }) => {
     const firstLine = String(p.caption || '').split('\n').map((s) => s.trim()).find((s) => s && s !== '-') || `#${tag} 인기 릴스`;
+    const kind = mediaKind(p.type,p.isVideo);
     const statLabel = play > 0
       ? `인스타 조회 ${play.toLocaleString()}회`
       : likes > 0
@@ -218,7 +219,8 @@ async function fetchInstagramApify(hashtag, diag, opts = {}) {
         : '인스타 릴스';
     return {
       videoId: p.shortCode || p.id || '',
-      url: p.url || (p.shortCode ? `https://www.instagram.com/reel/${p.shortCode}/` : 'https://www.instagram.com/'),
+      mediaKind:kind,
+      url: p.url || (p.shortCode ? `https://www.instagram.com/${['photo','carousel'].includes(kind)?'p':'reel'}/${p.shortCode}/` : 'https://www.instagram.com/'),
       title: firstLine.slice(0, 80),
       fullCaption: String(p.caption || '').slice(0, opts.posts ? 2200 : 300),
       views: statLabel,
@@ -236,23 +238,22 @@ async function fetchInstagramApify(hashtag, diag, opts = {}) {
   });
 }
 
-const { accounts: instagramAccounts, popularitySources, publicInstagramPost, readAccount, findPosts, searchPublicInstagram, domesticPost, locationCountry, isPromotional } = require('../lib/instagram-popular.cjs');
+const { accounts: instagramAccounts, mediaKind, isFeedPost, popularitySources, publicInstagramPost, readAccount, findPosts, searchPublicInstagram, domesticPost, locationCountry, isPromotional } = require('../lib/instagram-popular.cjs');
 const instagramLoads = new Map();
 const instagramMemory = new Map();
 
-async function loadInstagramIndustry(industry) {
-  const key = 'instagram_public_kr_v3_' + industry;
-  const fresh = instagramMemory.get(industry);
+async function loadInstagramIndustry(industry,postsOnly,key) {
+  const fresh = instagramMemory.get(key);
   if (fresh && Date.now() - Date.parse(fresh.updatedAt) < 3600000) return fresh;
   const cached = await readTrendCache(key, 24);
   if (cached && Date.now() - Date.parse(cached.updated_at) < 3600000) {
     const result = { items:cached.items, updatedAt:cached.updated_at };
-    instagramMemory.set(industry,result);
+    instagramMemory.set(key,result);
     return result;
   }
   let received = false;
   const rows = await Promise.all((instagramAccounts[industry] || popularitySources[industry]).map(async handle => {
-    const items = await readAccount(handle).catch(() => null);
+    const items = await readAccount(handle,postsOnly).catch(() => null);
     if (items) {
       received = true;
       return items.map(p => ({...p, industry, account:handle, checkedAt:new Date().toISOString()}));
@@ -264,29 +265,30 @@ async function loadInstagramIndustry(industry) {
   const updatedAt = items.map(p=>p.checkedAt).sort().at(-1);
   if (!fresh || updatedAt !== fresh.updatedAt) await writeTrendCache(key,'instagram_profiles',industry,items);
   const result = { items, updatedAt };
-  instagramMemory.set(industry,result);
+  instagramMemory.set(key,result);
   return result;
 }
-function instagramIndustry(industry) {
-  if (!instagramLoads.has(industry)) instagramLoads.set(industry,
-    loadInstagramIndustry(industry).finally(()=>instagramLoads.delete(industry)));
-  return instagramLoads.get(industry);
+function instagramIndustry(industry,postsOnly) {
+  const key=(postsOnly?'instagram_photos_v1_':'instagram_public_kr_v3_')+industry;
+  if (!instagramLoads.has(key)) instagramLoads.set(key,
+    loadInstagramIndustry(industry,postsOnly,key).finally(()=>instagramLoads.delete(key)));
+  return instagramLoads.get(key);
 }
-async function instagramRanking(scope, keyword = '', popularity = false) {
+async function instagramRanking(scope, keyword = '', popularity = false, postsOnly = false) {
   const keys = popularity ? [...Object.keys(instagramAccounts),...Object.keys(popularitySources)] : scope === 'all' ? Object.keys(instagramAccounts) : [scope];
   const items = [];
   let checkedAt = null;
   for (let i=0;i<keys.length;i+=4) {
-    const groups=await Promise.all(keys.slice(i,i+4).map(instagramIndustry));
+    const groups=await Promise.all(keys.slice(i,i+4).map(industry=>instagramIndustry(industry,postsOnly)));
     for (const group of groups) {
       items.push(...group.items);
       if (group.updatedAt && (!checkedAt || Date.parse(group.updatedAt)>Date.parse(checkedAt))) checkedAt=group.updatedAt;
     }
   }
   const unique=[...new Map(items.map(p=>[p.videoId,p])).values()];
-  const candidates=unique.filter(post=>!isPromotional(post));
+  const candidates=unique.filter(post=>!isPromotional(post) && (!postsOnly || isFeedPost(post)));
   const eligible=popularity ? candidates : findPosts(candidates.filter(post=>domesticPost({...post,author:post.account})),keyword,scope);
-  return { items:eligible, total:candidates.length, accounts:new Set(items.map(p=>p.account)).size,
+  return { items:eligible, total:candidates.length, accounts:new Set((postsOnly?candidates:items).map(p=>p.account)).size,
     updatedAt:checkedAt, source:popularity?'instagram_popularity':'instagram_profiles' };
 }
 
@@ -380,7 +382,7 @@ function extractVideosFromYtHtml(html) {
   }
 }
 
-async function fetchTrendsForIndustry(indKey, customQ = '', { publicOnly = false, instagramOnly = false } = {}) {
+async function fetchTrendsForIndustry(indKey, customQ = '', { publicOnly = false, instagramOnly = false, postsOnly = false } = {}) {
   const conf = instagramOnly && indKey === 'all' ? { ig:'인기릴스', yt:'' } : INDUSTRY_QUERIES[indKey] || INDUSTRY_QUERIES.auto;
   // ig 는 해시태그 하나(문자열) 또는 여러 개(배열)
   const igTags = customQ ? [instagramOnly ? customQ : customQ.replace(/\s+/g, '')] : (Array.isArray(conf.ig) ? conf.ig : [conf.ig]);
@@ -388,11 +390,11 @@ async function fetchTrendsForIndustry(indKey, customQ = '', { publicOnly = false
   const ytQuery = customQ || conf.yt;
   if (instagramOnly && /^https?:\/\//i.test(customQ)) {
     const items = await publicInstagramPost(customQ).catch(() => []);
-    return { source: 'instagram_link', query: customQ, items: items.filter(v=>domesticPost(v)).map((v, idx) => ({ ...v, theme: themeSpecFromTitle(v.title, indKey, idx, '📸', v.fullCaption) })) };
+    return { source: 'instagram_link', query: customQ, items: items.filter(v=>domesticPost(v) && (!postsOnly || isFeedPost(v))).map((v, idx) => ({ ...v, theme: themeSpecFromTitle(v.title, indKey, idx, '📸', v.fullCaption) })) };
   }
   const started=Date.now();
   const relevantDomestic = rows => {
-    const local = rows.filter(p=>domesticPost(p,indKey,customQ) && !isPromotional(p));
+    const local = rows.filter(p=>(!postsOnly || isFeedPost(p)) && domesticPost(p,indKey,customQ) && !isPromotional(p));
     return findPosts(local.map(p=>({...p,industry:indKey==='all'?undefined:indKey})),customQ,'all');
   };
   const apifyOpts = instagramOnly ? { posts:true, keyword:Boolean(customQ && !customQ.startsWith('#')), limit:50 } : { motion: Boolean(conf.motion), limit: conf.limit || 6 };
@@ -419,8 +421,9 @@ async function fetchTrendsForIndustry(indKey, customQ = '', { publicOnly = false
   }
 
   if (instagramOnly && !rawVideos.length && customQ && customQ.length<=120 && Date.now()-started<30000) {
-    const items=await searchPublicInstagram(customQ,indKey).catch(()=>null);
-    if (items?.length) return {source:'instagram_public_search',query:customQ,items};
+    const items=await searchPublicInstagram(customQ,indKey,postsOnly).catch(()=>null);
+    const eligible=postsOnly ? items?.filter(isFeedPost) : items;
+    if (eligible?.length) return {source:'instagram_public_search',query:customQ,items:eligible};
     if (items) return {source:'instagram_public_search',query:customQ,items:[],reason:'no_results'};
   }
   if (instagramOnly && !rawVideos.length) {
@@ -530,13 +533,14 @@ async function handler(req, res) {
   if (req.method === 'OPTIONS') return res.status(200).end();
 
   if (req.method === 'GET' && req.query?.igCover !== undefined) return sendInstagramCover(req.query.igCover,res);
+  const postsOnly = req.query?.media==='posts';
   if (req.method === 'GET' && req.query?.collection === 'instagram') {
     const scope=String(req.query.industry || 'all');
     if (scope!=='all' && !Object.hasOwn(instagramAccounts,scope)) return res.status(400).json({ok:false,error:'invalid_industry'});
     const popularity=req.query.feed==='popularity';
-    const order=String(req.query.metric || (popularity?'plays':'likes'));
-    if (!['likes','comments','plays'].includes(order)) return res.status(400).json({ok:false,error:'invalid_metric'});
-    const result=await instagramRanking(scope,String(req.query.q || '').slice(0,120),popularity);
+    const order=String(req.query.metric || (postsOnly?'comments':popularity?'plays':'likes'));
+    if (!(postsOnly?['likes','comments']:['likes','comments','plays']).includes(order)) return res.status(400).json({ok:false,error:'invalid_metric'});
+    const result=await instagramRanking(scope,String(req.query.q || '').slice(0,120),popularity,postsOnly);
     if (req.query.metric) result.items=result.items.filter(p=>p.stats[order]!=null);
     result.items.sort((a,b)=>(b.stats[order]??-1)-(a.stats[order]??-1));
     res.setHeader('Cache-Control',result.updatedAt?'public, s-maxage=900, stale-while-revalidate=3600':'no-store');
@@ -547,7 +551,7 @@ async function handler(req, res) {
   const customQ = String(req.query.q || '').trim();
   const instagramOnly = req.query.platform === 'instagram';
   const forceRefresh = req.query.refresh === '1';
-  const cacheKey = instagramOnly ? 'ig_editorial_search_kr_v2_' + indKey : indKey;
+  const cacheKey = instagramOnly ? (postsOnly?'ig_photo_search_v1_':'ig_editorial_search_kr_v2_') + indKey : indKey;
 
   try {
     if (req.query.cron === '1') {
@@ -592,7 +596,7 @@ async function handler(req, res) {
     const hasProvider = Boolean(process.env.APIFY_TOKEN || process.env.IG_ACCESS_TOKEN || process.env.YOUTUBE_API_KEY);
     const subject = hasProvider ? await resolveSubject(req) : null;
     const publicOnly = Boolean(subject && (subject.kind !== 'user' || (subject.tier === 'free' && !trialFor(subject.createdAt).active)));
-    const { source, query, items, diag, reason } = await fetchTrendsForIndustry(indKey, customQ, { publicOnly, instagramOnly });
+    const { source, query, items, diag, reason } = await fetchTrendsForIndustry(indKey, customQ, { publicOnly, instagramOnly, postsOnly });
     if (!items.length) await refundUsage(req, 'trends', 1);
     if (!customQ && items.length && !publicOnly) {
       await writeTrendCache(cacheKey, source, query, items);

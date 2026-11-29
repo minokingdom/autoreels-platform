@@ -120,7 +120,7 @@ function renderPosts() {
     const box = el('article', '', 'card studio-card');
     box.setAttribute('aria-roledescription','슬라이드');
     box.setAttribute('aria-label',(index+1)+' / '+visible.length);
-    const stats = [['plays','조회'],['likes','좋아요'],['comments','댓글']].flatMap(([key,label]) => {
+    const stats = [['comments','댓글'],['likes','좋아요']].flatMap(([key,label]) => {
       const n = metric(post,key);
       return n == null ? [] : [label + ' ' + n.toLocaleString('ko-KR')];
     });
@@ -128,33 +128,38 @@ function renderPosts() {
     const use = el('button','이 게시물로 릴스 만들기','btn-primary'); use.type = 'button';
     use.addEventListener('click', () => startPost(post));
     const actions = el('div','','actions'); actions.append(original,use);
-    box.append(el('p', (directLink ? '' : '결과 '+(index+1)+'위 · ') + (post.author || 'Instagram')),postPreview(post),el('h3',post.matchExcerpt || post.title),el('p',stats.join(' · ') || post.views || '공개 지표 미제공'),actions);
+    box.append(el('p', (directLink ? '' : '결과 '+(index+1)+'위 · ') + (post.author || 'Instagram')),postPreview(post),el('h3',post.matchExcerpt || post.title),el('p',stats.join(' · ') || '공개 지표 미제공'),actions);
     list.append(box);
   }
   list.scrollLeft = 0;
   updateNavigation();
 }
-let sourceDescription = '', directLink = false, metricChosen = false;
+let sourceDescription = '', directLink = false;
 for (const option of industry.options) byId('scope').add(option.cloneNode(true));
 function rankMetric() { return document.querySelector('[name="metric"]:checked').value; }
 
 async function searchPosts() {
   const id = ++searchId, query = byId('query').value.trim();
   const scope = byId('scope').value;
-  byId('listTitle').textContent = query ? '검색 결과' : '국내 게시물 반응 순위';
+  byId('listTitle').textContent = query ? '사진·캐러셀 검색 결과' : '국내 사진·캐러셀 인기순';
   previewObserver.disconnect();
   track.replaceChildren(); posts = [];
   updateNavigation();
   sourceDescription=''; directLink=false;
   byId('message').textContent = '인스타 공개 게시물과 반응 수치를 가져오는 중…';
   async function request(params) {
-    const response = await fetch('/api/trends?' + new URLSearchParams({region:'kr',feed:'editorial',...params}));
+    const response = await fetch('/api/trends?' + new URLSearchParams({region:'kr',feed:'editorial',media:'posts',...params}));
     const data = await response.json();
     if (!response.ok || !data.ok) throw Error(data.message || '게시물을 가져오지 못했습니다. 잠시 후 다시 시도해 주세요.');
     return data;
   }
   try {
-    const link = Boolean(instagramUrl(query));
+    const originalUrl=instagramUrl(query);
+    const link=Boolean(originalUrl);
+    if (originalUrl && !new URL(originalUrl).pathname.startsWith('/p/')) {
+      byId('message').textContent='사진이나 캐러셀 게시글의 링크를 입력해 주세요.';
+      return;
+    }
     let data, publicSearchUnavailable=false;
     if (!query) {
       data = await request({collection:'instagram',feed:'popularity'});
@@ -178,11 +183,7 @@ async function searchPosts() {
       data.source==='instagram_public_search' ? '네이버에서 찾고 인스타 원본 확인' :
       link ? '국내 인스타 원본' : '국내 인스타 검색 '+(data.query || query)+' · 후보 '+(data.items?.length || 0)+'개';
     if (data.updatedAt) sourceDescription += ' · ' + new Date(data.updatedAt).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}) + ' 확인';
-    posts = (data.items || []).filter(p => p.platform === 'instagram' && instagramUrl(p.url)).map(p => ({...p,url:instagramUrl(p.url)}));
-    if (query && !metricChosen && !directLink && posts.length) {
-      const initialMetric = ['plays','likes','comments'].find(key=>posts.some(p=>metric(p,key)!==null));
-      if (initialMetric) document.querySelector('[name=metric][value='+initialMetric+']').checked = true;
-    }
+    posts = (data.items || []).filter(p => p.platform === 'instagram' && ['photo','carousel'].includes(p.mediaKind) && instagramUrl(p.url)).map(p => ({...p,url:instagramUrl(p.url)}));
     renderPosts();
   } catch (error) { if (id === searchId) byId('message').textContent = error.message; }
 }
@@ -293,7 +294,7 @@ byId('postLookup').addEventListener('toggle',()=>{
   searchPosts();
 });
 byId('search').addEventListener('submit', e => {e.preventDefault(); searchPosts();});
-byId('metrics').addEventListener('change',()=>{metricChosen=true; if(sourceDescription) renderPosts();});
+byId('metrics').addEventListener('change',()=>{if(sourceDescription) renderPosts();});
 byId('scope').addEventListener('change',()=>{
   const scope = byId('scope').value;
   if (scope !== 'all') industry.value = scope;
