@@ -125,7 +125,7 @@ function renderPosts() {
       return n == null ? [] : [label + ' ' + n.toLocaleString('ko-KR')];
     });
     const original = el('a','인스타 원본 ↗','btn-secondary'); original.href = post.url; original.target = '_blank'; original.rel = 'noopener noreferrer';
-    const use = el('button','이 게시물로 만들기','btn-primary'); use.type = 'button';
+    const use = el('button','이 게시물로 릴스 만들기','btn-primary'); use.type = 'button';
     use.addEventListener('click', () => startPost(post));
     const actions = el('div','','actions'); actions.append(original,use);
     box.append(el('p', (directLink ? '' : (index+1)+'위 · ') + (post.author || 'Instagram')),postPreview(post),el('h3',post.title),el('p',stats.join(' · ') || post.views || '공개 지표 미제공'),actions);
@@ -182,42 +182,101 @@ async function generate(body) {
   if (!response.ok || !data.ok) throw Error(data.message || (response.status === 401 ? '먼저 스튜디오에서 로그인해 주세요.' : '생성하지 못했습니다. 다시 시도해 주세요.'));
   return data;
 }
+const reelCanvas = byId('reelCanvas');
+let selectedCut=0, animation=0, savedUrl='';
+function stopPreview() {
+  cancelAnimationFrame(animation); animation=0;
+  byId('playReel').textContent='처음부터 재생';
+}
+function clearDownload() {
+  if (savedUrl) URL.revokeObjectURL(savedUrl);
+  savedUrl=''; byId('download').removeAttribute('href'); byId('download').hidden=true;
+}
+function selectCut(index) {
+  const scene=draft.scenes[index]; selectedCut=index;
+  byId('cutText').value=scene.text;
+  for(const [i,btn] of [...byId('cutList').children].entries()) btn.setAttribute('aria-pressed',String(i===index));
+  igReelVideo.draw(reelCanvas,scene);
+}
+function playPreview() {
+  if (animation) { stopPreview(); return; }
+  const scenes=draft.scenes, start=performance.now();
+  byId('playReel').textContent='일시 정지';
+  function tick(now) {
+    const sec=(now-start)/1000, {index,fraction}=igReelVideo.at(scenes,sec);
+    if(index!==selectedCut) selectCut(index);
+    igReelVideo.draw(reelCanvas,scenes[index],fraction);
+    if(sec>=igReelVideo.total(scenes)) stopPreview();
+    else animation=requestAnimationFrame(tick);
+  }
+  animation=requestAnimationFrame(tick);
+}
 function startPost(post) {
   if (busy) return;
-  current = post; draft = null;
-  byId('selected').textContent = '참고한 게시물 · ' + post.title;
-  byId('browse').hidden = true; byId('result').hidden = false;
-  byId('picture').hidden = byId('download').hidden = byId('copyArea').hidden = true;
-  byId('picture').removeAttribute('src'); byId('download').removeAttribute('href');
+  stopPreview(); clearDownload(); current=post; draft=null;
+  byId('playReel').disabled=byId('exportReel').disabled=true;
+  byId('selected').textContent='참고한 게시물 · '+post.title;
+  byId('browse').hidden=true; byId('result').hidden=false;
+  byId('reelEditor').hidden=byId('copyArea').hidden=true;
+  byId('cutList').replaceChildren();
   window.scrollTo(0,0);
   makePost();
 }
 async function makePost() {
   if (busy || !current) return;
-  busy = true;
-  const progress = byId('progress');
-  byId('retry').hidden = true; byId('back').disabled = true;
-  progress.setAttribute('aria-busy','true');
+  busy=true;
+  const progress=byId('progress');
+  byId('retry').hidden=true; byId('back').disabled=true; progress.setAttribute('aria-busy','true');
   try {
     if (!draft) {
-      progress.textContent = '원본을 참고해 주제와 게시글을 쓰는 중…';
-      const ref = [current.referenceNote, current.fullCaption || current.title].filter(Boolean).join('\n');
-      const data = await generate({mode:'instagram-draft',industry:industry.selectedOptions[0].text,reference:ref});
-      if (!data.topic || !data.caption || !data.imagePrompt) throw Error('주제와 글이 완성되지 않았습니다.');
-      draft = data; byId('topic').value = data.topic; byId('caption').value = data.caption; byId('copyArea').hidden = false;
+      progress.textContent='원본 장면을 읽고 컷별 구도와 자막을 구성하고 있어요…';
+      draft=await generate({mode:'instagram-reel',url:current.url,industry:industry.selectedOptions[0].text});
+      byId('topic').value=draft.topic; byId('caption').value=draft.caption; byId('copyArea').hidden=false;
     }
-    progress.textContent = '작성한 글에 맞춰 사진을 만드는 중…';
-    const data = await generate({mode:'scene-image',industry:industry.value,imagePrompt:draft.imagePrompt,aspectRatio:'1:1'});
-    const src = data.image?.dataUrl || '';
-    if (!/^data:image\/(png|jpeg|webp);base64,/.test(src)) throw Error('이미지를 가져오지 못했습니다.');
-    byId('picture').src = src; await byId('picture').decode();
-    byId('download').href = src; byId('download').download = 'autoreels-instagram.' + src.slice(11,src.indexOf(';')).replace('jpeg','jpg');
-    byId('download').hidden = byId('picture').hidden = false; progress.textContent = '사진과 글이 완성됐어요.';
-  } catch (error) {
-    progress.textContent = (draft ? '글은 준비됐어요. 사진 생성에 실패했습니다. ' : '') + error.message;
-    byId('retry').textContent = draft ? '사진만 다시 만들기' : '다시 만들기'; byId('retry').hidden = false;
-  } finally { busy = false; byId('back').disabled = false; progress.setAttribute('aria-busy','false'); }
+    for (const [index,scene] of draft.scenes.entries()) {
+      if (scene.photo) continue;
+      progress.textContent=(index+1)+' / '+draft.scenes.length+'컷 · '+scene.text+' — 사진 생성 중';
+      const data=await generate({mode:'scene-image',industry:industry.value,imagePrompt:scene.imagePrompt,aspectRatio:'9:16',index});
+      const src=data.image?.dataUrl || '';
+      if (!/^data:image\/(png|jpeg|webp);base64,/.test(src)) throw Error('사진을 가져오지 못했어요.');
+      const photo=new Image(); photo.src=src; await photo.decode();
+      scene.photo=photo;
+      const btn=el('button',(index+1)+'컷','btn-secondary'); btn.type='button';
+      btn.addEventListener('click',()=>{stopPreview();selectCut(index);});
+      byId('cutList').append(btn);
+      byId('reelEditor').hidden=false;
+      selectCut(index);
+    }
+    selectCut(0); byId('playReel').disabled=byId('exportReel').disabled=false;
+    progress.textContent=draft.scenes.length+'컷 릴스가 완성됐어요.'; playPreview();
+  } catch(error) {
+    progress.textContent=error.message;
+    byId('retry').textContent=draft?'남은 컷 이어 만들기':'다시 시도'; byId('retry').hidden=false;
+  } finally {busy=false;byId('back').disabled=false;progress.setAttribute('aria-busy','false');}
 }
+byId('cutText').addEventListener('input',()=>{
+  stopPreview();clearDownload();
+  draft.scenes[selectedCut].text=byId('cutText').value;
+  igReelVideo.draw(reelCanvas,draft.scenes[selectedCut]);
+});
+byId('playReel').addEventListener('click',playPreview);
+byId('exportReel').addEventListener('click',async()=>{
+  if(busy) return;
+  stopPreview(); clearDownload(); busy=true;
+  byId('back').disabled=byId('controls').disabled=true;
+  const progress=byId('progress'); progress.setAttribute('aria-busy','true');
+  try {
+    progress.textContent='영상 파일을 준비하는 중…';
+    const blob=await igReelVideo.encode(reelCanvas,draft.scenes,p=>{progress.textContent='영상 저장 중 '+Math.round(p*100)+'%';});
+    savedUrl=URL.createObjectURL(blob);
+    const link=byId('download'); link.href=savedUrl;
+    const ext=blob.type.startsWith('video/mp4')?'mp4':'webm';
+    link.download=(draft.topic || '오토릴스')+'.'+ext;
+    link.textContent=ext.toUpperCase()+' 다운로드'; link.hidden=false;
+    progress.textContent='영상 파일이 준비됐어요.';
+  } catch(e) {progress.textContent=e.message || '영상을 저장하지 못했어요.';}
+  finally {busy=false;byId('back').disabled=byId('controls').disabled=false; progress.setAttribute('aria-busy','false'); selectCut(selectedCut);}
+});
 byId('search').addEventListener('submit', e => {e.preventDefault(); searchPosts();});
 byId('metrics').addEventListener('change',()=>{metricChosen=true; if(posts.length) renderPosts();});
 byId('scope').addEventListener('change',()=>{
@@ -226,7 +285,7 @@ byId('scope').addEventListener('change',()=>{
   searchPosts();
 });
 document.querySelectorAll('[data-min]').forEach(i => i.addEventListener('input',renderPosts));
-byId('back').addEventListener('click', () => {byId('result').hidden = true; byId('browse').hidden = false;});
+byId('back').addEventListener('click', () => {stopPreview();clearDownload();byId('result').hidden = true; byId('browse').hidden = false;});
 byId('retry').addEventListener('click',makePost);
 byId('copy').addEventListener('click',async () => {
   try { await navigator.clipboard.writeText(byId('caption').value); byId('progress').textContent = '게시글을 복사했어요.'; }

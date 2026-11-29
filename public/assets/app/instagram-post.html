@@ -8,6 +8,8 @@
   <link rel="stylesheet" href="/assets/app/app.css">
   <link rel="stylesheet" href="/assets/app/studio-polish.css">
   <link rel="stylesheet" href="/assets/app/instagram-post.css">
+  <script defer src="/mp4-muxer.min.js"></script>
+  <script defer src="/assets/app/instagram-reel-video.js"></script>
   <script defer src="/assets/app/instagram-post.js"></script>
 </head>
 <body><main>
@@ -16,7 +18,7 @@
     <h1>인스타 게시물 만들기</h1>
     <p>국내 게시물에서 광고·협찬·판촉을 걸러내고 내 업종에 맞는 주제를 찾아요.</p>
     <form id="search" class="studio-card"><label for="query">인스타 인기 게시물 찾기</label><div class="row"><input class="studio-input" id="query" type="search" maxlength="120" placeholder="키워드, 해시태그 또는 인스타 링크"><button class="btn-primary">검색</button></div>
-      <div class="select-row"><label>찾아볼 업종<select class="studio-input" id="scope"><option value="all">국내 전체 업종</option></select></label><label>만들 게시물의 업종<select class="studio-input" id="industry"><option value="auto">자동차</option><option value="restaurant">음식점</option><option value="cafe">카페</option><option value="beauty">뷰티</option><option value="realestate">부동산</option><option value="academy">학원</option><option value="clinic">병원</option><option value="fitness">피트니스</option><option value="shop">소매점</option><option value="interior">인테리어</option></select></label></div>
+      <div class="select-row"><label>찾아볼 업종<select class="studio-input" id="scope"><option value="all">국내 전체 업종</option></select></label><label>만들 릴스의 업종<select class="studio-input" id="industry"><option value="auto">자동차</option><option value="restaurant">음식점</option><option value="cafe">카페</option><option value="beauty">뷰티</option><option value="realestate">부동산</option><option value="academy">학원</option><option value="clinic">병원</option><option value="fitness">피트니스</option><option value="shop">소매점</option><option value="interior">인테리어</option></select></label></div>
     </form>
     <fieldset id="metrics"><legend class="sr-label">인기 기준</legend>
       <label><input type="radio" name="metric" value="plays" checked><span>조회수순</span></label>
@@ -36,11 +38,19 @@
   </section>
   <section id="result" hidden>
     <button id="back" type="button" class="btn-secondary">← 게시물 목록</button>
-    <h1>내 게시물</h1><p id="selected"></p>
+    <h1>내 릴스</h1><p id="selected"></p>
     <p id="progress" role="status"></p><button type="button" id="retry" class="btn-secondary" hidden>다시 시도</button>
+    <div id="reelEditor" hidden>
+      <canvas id="reelCanvas" width="720" height="1280" role="img" aria-label="자막이 포함된 세로 릴스 미리보기"></canvas>
+      <fieldset id="controls"><legend class="sr-label">릴스 편집</legend>
+        <div id="cutList" aria-label="편집할 컷"></div>
+        <label for="cutText">이 컷의 자막</label><input id="cutText" class="studio-input" maxlength="32">
+        <div class="actions"><button id="playReel" type="button" class="btn-secondary" disabled>처음부터 재생</button><button id="exportReel" type="button" class="btn-primary" disabled>영상 저장</button></div>
+      </fieldset>
+      <a class="btn-primary" id="download" hidden>영상 다운로드</a>
+    </div>
     <div id="copyArea" hidden><label for="topic">주제</label><input class="studio-input" id="topic" readonly>
-    <img id="picture" alt="이 주제로 새로 만든 인스타 게시물 사진" hidden>
     <label for="caption">게시글</label><textarea class="studio-input" id="caption" rows="7"></textarea>
-    <div class="actions"><button id="copy" class="btn-secondary" type="button">글 복사</button><a class="btn-primary" id="download" download="autoreels-instagram.png" hidden>이미지 저장</a></div></div>
+    <div class="actions"><button id="copy" class="btn-secondary" type="button">글 복사</button></div></div>
   </section>
 </main><dialog id="postPreview" class="studio-card" aria-label="인스타 원본 미리보기"><form method="dialog"><button class="btn-secondary">닫기</button></form></dialog></body></html>

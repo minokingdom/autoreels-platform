@@ -49,7 +49,13 @@ summary { padding: 6px 0; color: var(--secondary-foreground); }
 #postPreview form { display: flex; justify-content: flex-end; margin-bottom: 8px; }
 #postPreview iframe { width: 100%; height: min(72dvh, 700px); border: 0; }
 #back { margin-top: 14px; }
-#picture { width: 100%; border-radius: var(--studio-panel); margin: 12px 0; }
+#reelCanvas { display:block; width:min(100%, 31svh, 340px); height:auto; margin:12px auto; border-radius:var(--studio-panel); background:var(--bg-deep); }
+#controls { border:0; margin:0; padding:0; min-width:0; }
+#cutList { display:flex; gap:4px; overflow-x:auto; padding:4px 0; }
+#cutList [aria-pressed="true"] { border-color:var(--primary); color:var(--primary); }
+#controls .actions, #download { margin:10px 0; }
+#download { display:inline-block; }
+
 #progress[aria-busy=true]::before { content: ''; display: inline-block; width: 12px; height: 12px; margin-right: 6px; border: 2px solid var(--border); border-top-color: var(--primary); border-radius: 50%; animation: spin .9s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { #progress[aria-busy=true]::before { animation: none; } }
