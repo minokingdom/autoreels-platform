@@ -275,6 +275,42 @@ function instagramIndustry(industry,postsOnly) {
     loadInstagramIndustry(industry,postsOnly,key).finally(()=>instagramLoads.delete(key)));
   return instagramLoads.get(key);
 }
+// 표지와 본문 장을 직접 확인한 국내 개인 창작자의 정보형 캐러셀.
+const cardNewsReferences = [
+  ['C5P_lg6R2X_','eoyeon_d','잘나가는 브랜드는 고객을 어떻게 주인공으로 만들까',7],
+  ['C5GrX3qvbty','eoyeon_d','사례로 보는 2024 디자인 트렌드',8],
+  ['DJl45WNvDSd','2032_illust','사례로 살펴보는 예술의 정의',16],
+  ['DIiKbRDv3j9','2032_illust','디자인도 예술일까?',10],
+  ['DAa_Q8NvqCW','2032_illust','AI 시대에 디자이너가 더 공부해야 하는 이유',10],
+  ['DfE50-XE1ee','eggrice_kim','프리랜서가 수입 없는 달을 준비하는 방법',10]
+];
+
+let cardNewsSnapshot, cardNewsLoad;
+async function loadCardNews() {
+  const checked = await Promise.allSettled(cardNewsReferences.map(async ([code,author,title,cardSlides]) => {
+    const [post] = await publicInstagramPost('https://www.instagram.com/p/'+code+'/');
+    if (!post || post.author !== author || post.slideCount !== cardSlides || post.mediaKind !== 'carousel' || !isPersonalFeedPost(post) || !domesticPost(post)) return null;
+    return {...post,title,cardSlides};
+  }));
+  const items = checked.flatMap(entry=>entry.status==='fulfilled' && entry.value ? [entry.value] : []);
+  const received = checked.some(entry=>entry.status==='fulfilled');
+  const snapshot = {items,updatedAt:received ? new Date().toISOString() : null};
+  if (received && checked.every(entry=>entry.status==='fulfilled')) cardNewsSnapshot=snapshot;
+  return snapshot;
+}
+async function cardNewsRanking(keyword,scope) {
+  if (!cardNewsSnapshot || Date.now()-Date.parse(cardNewsSnapshot.updatedAt)>=3600000) {
+    cardNewsLoad ||= loadCardNews().finally(()=>{cardNewsLoad=null;});
+  }
+  const snapshot = cardNewsLoad ? await cardNewsLoad : cardNewsSnapshot;
+  const terms=keyword.normalize('NFKC').toLowerCase().trim().split(/\s+/).filter(Boolean);
+  const items=snapshot.items.filter(post=>{
+    const text=(post.title+' '+post.fullCaption+' '+post.author).normalize('NFKC').toLowerCase();
+    return domesticPost(post,scope,keyword) && terms.every(term=>text.includes(term.replace(/^#/,'')));
+  });
+  return {items,total:snapshot.items.length,accounts:new Set(snapshot.items.map(p=>p.author)).size,updatedAt:snapshot.updatedAt,source:'instagram_cardnews'};
+}
+
 async function instagramRanking(scope, keyword = '', popularity = false, postsOnly = false) {
   const keys = postsOnly ? Object.keys(personalSources) : popularity ? [...Object.keys(instagramAccounts),...Object.keys(popularitySources)] : scope === 'all' ? Object.keys(instagramAccounts) : [scope];
   const items = [];
@@ -541,7 +577,8 @@ async function handler(req, res) {
     const popularity=req.query.feed==='popularity';
     const order=String(req.query.metric || (postsOnly?'comments':popularity?'plays':'likes'));
     if (!(postsOnly?['likes','comments']:['likes','comments','plays']).includes(order)) return res.status(400).json({ok:false,error:'invalid_metric'});
-    const result=await instagramRanking(scope,String(req.query.q || '').slice(0,120),popularity,postsOnly);
+    const keyword=String(req.query.q || '').slice(0,120);
+    const result=postsOnly && req.query.format==='cardnews' ? await cardNewsRanking(keyword,scope) : await instagramRanking(scope,keyword,popularity,postsOnly);
     if (req.query.metric) result.items=result.items.filter(p=>p.stats[order]!=null);
     result.items.sort((a,b)=>(b.stats[order]??-1)-(a.stats[order]??-1));
     res.setHeader('Cache-Control',result.updatedAt?'public, s-maxage=900, stale-while-revalidate=3600':'no-store');

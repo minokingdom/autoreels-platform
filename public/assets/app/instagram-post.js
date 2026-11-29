@@ -128,7 +128,7 @@ function renderPosts() {
     const use = el('button','이 게시물로 릴스 만들기','btn-primary'); use.type = 'button';
     use.addEventListener('click', () => startPost(post));
     const actions = el('div','','actions'); actions.append(original,use);
-    box.append(el('p', (directLink ? '' : '결과 '+(index+1)+'위 · ') + (post.author || 'Instagram')),postPreview(post),el('h3',post.matchExcerpt || post.title),el('p',stats.join(' · ') || '공개 지표 미제공'),actions);
+    box.append(el('p', (directLink ? '' : '결과 '+(index+1)+'위 · ') + (post.author || 'Instagram') + (post.cardSlides ? ' · '+post.cardSlides+'장' : '')),postPreview(post),el('h3',post.matchExcerpt || post.title),el('p',stats.join(' · ') || '공개 지표 미제공'),actions);
     list.append(box);
   }
   list.scrollLeft = 0;
@@ -141,7 +141,9 @@ function rankMetric() { return document.querySelector('[name="metric"]:checked')
 async function searchPosts() {
   const id = ++searchId, query = byId('query').value.trim();
   const scope = byId('scope').value;
-  byId('listTitle').textContent = query ? '사진·캐러셀 검색 결과' : '국내 사진·캐러셀 인기순';
+  const originalUrl=instagramUrl(query);
+  const cardsOnly=document.querySelector('[name=format]:checked').value==='cardnews' && !originalUrl;
+  byId('listTitle').textContent = originalUrl ? '직접 입력한 게시물' : cardsOnly ? (query ? '카드뉴스 검색 결과' : '국내 카드뉴스') : query ? '사진·캐러셀 검색 결과' : '국내 사진·캐러셀 인기순';
   previewObserver.disconnect();
   track.replaceChildren(); posts = [];
   updateNavigation();
@@ -154,14 +156,15 @@ async function searchPosts() {
     return data;
   }
   try {
-    const originalUrl=instagramUrl(query);
     const link=Boolean(originalUrl);
     if (originalUrl && !new URL(originalUrl).pathname.startsWith('/p/')) {
       byId('message').textContent='사진이나 캐러셀 게시글의 링크를 입력해 주세요.';
       return;
     }
     let data, publicSearchUnavailable=false;
-    if (!query) {
+    if (cardsOnly) {
+      data = await request({collection:'instagram',format:'cardnews',q:query,industry:scope});
+    } else if (!query) {
       data = await request({collection:'instagram',feed:'popularity'});
     } else {
       try {
@@ -172,13 +175,13 @@ async function searchPosts() {
       }
     }
     if (id !== searchId) return;
-    if (query && !link && !data?.items?.length) {
+    if (!cardsOnly && query && !link && !data?.items?.length) {
       publicSearchUnavailable ||= data?.reason==='search_unavailable';
       data = await request({collection:'instagram',industry:scope,q:query});
     }
     if (id !== searchId) return;
     directLink = link;
-    sourceDescription = data.source === 'instagram_popularity' ? '공개 계정 '+data.accounts+'곳 · 수집 게시물 '+data.total+'개' :
+    sourceDescription = data.source === 'instagram_cardnews' ? '원본 확인 카드뉴스 '+data.total+'개' : data.source === 'instagram_popularity' ? '공개 계정 '+data.accounts+'곳 · 수집 게시물 '+data.total+'개' :
       data.source === 'instagram_profiles' ? (query && publicSearchUnavailable ? '공개 검색 연결 실패 · ' : '')+'등록 계정 '+data.accounts+'곳에서 '+(query?'본문 검색':'수집') :
       data.source==='instagram_public_search' ? '네이버에서 찾고 인스타 원본 확인' :
       link ? '국내 인스타 원본' : '국내 인스타 검색 '+(data.query || query)+' · 후보 '+(data.items?.length || 0)+'개';
@@ -294,6 +297,7 @@ byId('postLookup').addEventListener('toggle',()=>{
   searchPosts();
 });
 byId('search').addEventListener('submit', e => {e.preventDefault(); searchPosts();});
+byId('postFormat').addEventListener('change',searchPosts);
 byId('metrics').addEventListener('change',()=>{if(sourceDescription) renderPosts();});
 byId('scope').addEventListener('change',()=>{
   const scope = byId('scope').value;

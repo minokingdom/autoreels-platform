@@ -377,7 +377,13 @@ function response(){return {statusCode:200,body:null,setHeader(){},status(n){thi
    ]:handle==='grim_b'?[...samplePosts.map(post=>({...post,author:'grim_b'})),
      {videoId:'team',author:'thekfa',mediaKind:'photo',stats:{comments:10000}},
      {videoId:'collab',author:'grim_b',mediaKind:'carousel',coauthors:['seoul_official'],stats:{likes:20000}}
-   ]:samplePosts},
+   ]:samplePosts, publicInstagramPost:async url=>{
+     const code=new URL(url).pathname.split('/')[2];
+     const sample={videoId:code,author:"eoyeon_d",mediaKind:"carousel",slideCount:7,stats:{comments:9,likes:null}};
+     if(code==="C5P_lg6R2X_") return [sample];
+     if(code==="C5GrX3qvbty") return [{...sample,slideCount:8,coauthors:["seoul_official"]}];
+     return [];
+   }},
    pg:{Pool:class {}}, '../lib/server/usage':usage,
    '../lib/server/specialty-trends':{runScheduledSpecialtyTrends:()=>assert.fail('비로그인 배치 실행')}
  },{APIFY_TOKEN:'test',IG_ACCESS_TOKEN:'test',IG_USER_ID:'test',YOUTUBE_API_KEY:'test'},{
@@ -397,6 +403,12 @@ function response(){return {statusCode:200,body:null,setHeader(){},status(n){thi
    await trends({method:'GET',query:{collection:'instagram',feed:'popularity',industry:'cafe',q:'무관한 키워드',metric},headers:{}},ranked);
    assert.equal(ranked.body.source,'instagram_popularity');
    assert.equal(ranked.body.items.map(p=>p.videoId).join(','),expected);
+ }
+ for (const [filter,expected] of [[{},"C5P_lg6R2X_"],[{metric:"likes"},""],[{q:"강아지"},""]]) {
+   const result=response();
+   await trends({method:"GET",query:{collection:"instagram",media:"posts",format:"cardnews",...filter},headers:{}},result);
+   assert.equal(result.body.source,"instagram_cardnews");
+   assert.equal(result.body.items.map(p=>p.videoId).join(","),expected);
  }
  const {mediaKind,isPersonalFeedPost}=require('../lib/instagram-popular.cjs');
  const personal={mediaKind:'photo',author:'@GRIM_B'};
