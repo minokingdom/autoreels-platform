@@ -275,21 +275,19 @@ function instagramIndustry(industry,postsOnly) {
     loadInstagramIndustry(industry,postsOnly,key).finally(()=>instagramLoads.delete(key)));
   return instagramLoads.get(key);
 }
-// 표지와 본문을 확인한 정보형 카드뉴스. 캐릭터·대화로 전개되는 정보툰도 제외한다.
-const cardNewsReferences = [
-  ['C5P_lg6R2X_','eoyeon_d','잘나가는 브랜드는 고객을 어떻게 주인공으로 만들까',7],
-  ['C5GrX3qvbty','eoyeon_d','사례로 보는 2024 디자인 트렌드',8]
-];
+const {reviewed:cardNewsReferences,eligible:eligibleCard,discoverSeries}=require('../lib/instagram-cardnews.cjs');
 
 let cardNewsSnapshot, cardNewsLoad;
 async function loadCardNews() {
+  const discovered=discoverSeries(new Set(cardNewsReferences.map(([code])=>code))).catch(()=>[]);
   const checked = await Promise.allSettled(cardNewsReferences.map(async ([code,author,title,cardSlides]) => {
     const [post] = await publicInstagramPost('https://www.instagram.com/p/'+code+'/');
-    if (!post || post.author !== author || post.slideCount !== cardSlides || post.mediaKind !== 'carousel' || !isPersonalFeedPost(post) || !domesticPost(post)) return null;
+    if (!eligibleCard(post) || post.author !== author || post.slideCount !== cardSlides) return null;
     return {...post,title,cardSlides};
   }));
   const items = checked.flatMap(entry=>entry.status==='fulfilled' && entry.value ? [entry.value] : []);
-  const received = checked.some(entry=>entry.status==='fulfilled');
+  items.push(...await discovered);
+  const received = items.length>0 || checked.some(entry=>entry.status==='fulfilled');
   const snapshot = {items,updatedAt:received ? new Date().toISOString() : null};
   if (received && checked.every(entry=>entry.status==='fulfilled')) cardNewsSnapshot=snapshot;
   return snapshot;

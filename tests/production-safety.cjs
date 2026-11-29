@@ -370,6 +370,7 @@ function response(){return {statusCode:200,body:null,setHeader(){},status(n){thi
  const publicUrls=[];
  const samplePosts=[{videoId:'one',mediaKind:'video',fullCaption:'카페',stats:{plays:500,likes:10,comments:null}},{videoId:'two',mediaKind:'carousel',fullCaption:'카페',stats:{plays:null,likes:100,comments:3}},{videoId:'three',mediaKind:'unknown',fullCaption:'카페',stats:{plays:80,likes:0,comments:0}}];
  const trends = load('api/trends.js',{
+   '../lib/instagram-cardnews.cjs':{...require('../lib/instagram-cardnews.cjs'),discoverSeries:async()=>[]},
    '../lib/instagram-popular.cjs':{...require('../lib/instagram-popular.cjs'),personalSources:{creators:['zzangjeolmi'],illustration:['grim_b']},accounts:{cafe:['blackwaterissue']},popularitySources:{creators:['zzangjeolmi']},readAccount:async handle=>handle==='zzangjeolmi'?[
      {videoId:'pet',author:'zzangjeolmi',mediaKind:'photo',fullCaption:'강아지가 산책했어요',stats:{plays:200,likes:null,comments:12}},
      {videoId:'star',mediaKind:'photo',author:'@hyeri_0609',stats:{comments:99999,likes:99999,plays:99999}},
