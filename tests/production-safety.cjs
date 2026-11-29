@@ -337,7 +337,9 @@ function response(){return {statusCode:200,body:null,setHeader(){},status(n){thi
 
  assert.equal(balances.size,0);
  const publicUrls=[];
+ const samplePosts=[{videoId:'one',fullCaption:'카페',stats:{plays:500,likes:10,comments:null}},{videoId:'two',fullCaption:'카페',stats:{plays:null,likes:100,comments:3}},{videoId:'three',fullCaption:'카페',stats:{plays:80,likes:0,comments:0}}];
  const trends = load('api/trends.js',{
+   '../lib/instagram-popular.cjs':{...require('../lib/instagram-popular.cjs'),accounts:{cafe:['sample']},readAccount:async()=>samplePosts},
    pg:{Pool:class {}}, '../lib/server/usage':usage,
    '../lib/server/specialty-trends':{runScheduledSpecialtyTrends:()=>assert.fail('비로그인 배치 실행')}
  },{APIFY_TOKEN:'test',IG_ACCESS_TOKEN:'test',IG_USER_ID:'test',YOUTUBE_API_KEY:'test'},{
@@ -347,6 +349,11 @@ function response(){return {statusCode:200,body:null,setHeader(){},status(n){thi
  await trends({method:'GET',query:{industry:'auto',refresh:'1'},headers:{}},publicTrends);
  assert.equal(publicTrends.statusCode,200);
  assert.deepEqual(publicUrls,['www.youtube.com']);
+ for(const [metric,expected] of [['plays','one,three'],['likes','two,one,three'],['comments','two,three']]) {
+   const result=response();
+   await trends({method:'GET',query:{collection:'instagram',industry:'cafe',metric},headers:{}},result);
+   assert.equal(result.body.items.map(p=>p.videoId).join(','),expected);
+ }
  const cronDenied=response();
  await trends({method:'GET',query:{cron:'1'},headers:{}},cronDenied);
  assert.equal(cronDenied.statusCode,403);
