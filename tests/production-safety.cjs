@@ -349,7 +349,14 @@ function response(){return {statusCode:200,body:null,setHeader(){},status(n){thi
  assert.ok(isPromotional({edge_media_to_sponsor_user:{edges:[{}]}}));
  assert.ok(isPromotional({caption:'올영세일 캠페인 필름 댓글 이벤트 진행 중'}));
  assert.equal(isPromotional({caption:'원두 보관 방법과 습도에 따른 맛 차이'}),false);
- const {findPosts}=require('../lib/instagram-popular.cjs');
+ const {findPosts,isEntertainmentPost,popularitySources}=require('../lib/instagram-popular.cjs');
+ assert.ok(isEntertainmentPost({ownerUsername:'@HYERI_0609'}));
+ assert.ok(isEntertainmentPost({author:'@khmnim1513'}));
+ assert.ok(isEntertainmentPost({owner:{username:'magazine'},coauthor_producers:[{username:'hyukohofficial'}]}));
+ assert.ok(isEntertainmentPost({owner:{username:'magazine'},coauthorProducers:[{category_name:'Musician/band'}]}));
+ assert.ok(isEntertainmentPost({owner:{username:'new',categoryName:'배우'}}));
+ assert.equal(isEntertainmentPost({author:'reader',fullCaption:'혜리와 기안84',taggedUsers:[{username:'hyeri_0609'}]}),false);
+ assert.ok(Object.values(popularitySources).flat().every(account=>!isEntertainmentPost({account})));
  const recipe={industry:'restaurant',author:'10000recipe',fullCaption:'집에서 끓이는 들깨 두부전골 레시피'};
  const pub={industry:'restaurant',author:'pub',fullCaption:'골목 호프에서 혼자 한잔\n바 좌석에서 생맥주를 마셨어요.'};
  assert.deepEqual(findPosts([recipe,pub],'','restaurant'),[pub]);
@@ -364,6 +371,7 @@ function response(){return {statusCode:200,body:null,setHeader(){},status(n){thi
  const trends = load('api/trends.js',{
    '../lib/instagram-popular.cjs':{...require('../lib/instagram-popular.cjs'),accounts:{cafe:['blackwaterissue']},popularitySources:{creators:['zzangjeolmi']},readAccount:async handle=>handle==='zzangjeolmi'?[
      {videoId:'pet',mediaKind:'photo',fullCaption:'강아지가 산책했어요',stats:{plays:200,likes:null,comments:12}},
+     {videoId:'star',mediaKind:'photo',author:'@hyeri_0609',stats:{comments:99999,likes:99999,plays:99999}},
      {videoId:'ad',mediaKind:'photo',fullCaption:'단독 티켓 오픈',stats:{plays:99999,likes:99999,comments:99999}}
    ]:samplePosts},
    pg:{Pool:class {}}, '../lib/server/usage':usage,

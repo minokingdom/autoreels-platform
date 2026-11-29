@@ -191,7 +191,7 @@ async function fetchInstagramApify(hashtag, diag, opts = {}) {
   const seen = new Set();
   const scored = pool
     .filter((p) => {
-      if (opts.posts && isPromotional(p)) return false;
+      if (opts.posts && (isPromotional(p) || isEntertainmentPost(p))) return false;
       // 해시태그 여러 개로 받으면 같은 게시물이 겹칠 수 있음
       const key = p.shortCode || p.id || p.url;
       if (!key || seen.has(key)) return false;
@@ -238,7 +238,7 @@ async function fetchInstagramApify(hashtag, diag, opts = {}) {
   });
 }
 
-const { accounts: instagramAccounts, mediaKind, isFeedPost, popularitySources, publicInstagramPost, readAccount, findPosts, searchPublicInstagram, domesticPost, locationCountry, isPromotional } = require('../lib/instagram-popular.cjs');
+const { accounts: instagramAccounts, isEntertainmentPost, mediaKind, isFeedPost, popularitySources, publicInstagramPost, readAccount, findPosts, searchPublicInstagram, domesticPost, locationCountry, isPromotional } = require('../lib/instagram-popular.cjs');
 const instagramLoads = new Map();
 const instagramMemory = new Map();
 
@@ -269,7 +269,7 @@ async function loadInstagramIndustry(industry,postsOnly,key) {
   return result;
 }
 function instagramIndustry(industry,postsOnly) {
-  const key=(postsOnly?'instagram_photos_v1_':'instagram_public_kr_v3_')+industry;
+  const key=(postsOnly?'instagram_photos_v2_':'instagram_public_kr_v4_')+industry;
   if (!instagramLoads.has(key)) instagramLoads.set(key,
     loadInstagramIndustry(industry,postsOnly,key).finally(()=>instagramLoads.delete(key)));
   return instagramLoads.get(key);
@@ -286,7 +286,7 @@ async function instagramRanking(scope, keyword = '', popularity = false, postsOn
     }
   }
   const unique=[...new Map(items.map(p=>[p.videoId,p])).values()];
-  const candidates=unique.filter(post=>!isPromotional(post) && (!postsOnly || isFeedPost(post)));
+  const candidates=unique.filter(post=>!isPromotional(post) && !isEntertainmentPost(post) && (!postsOnly || isFeedPost(post)));
   const eligible=popularity ? candidates : findPosts(candidates.filter(post=>domesticPost({...post,author:post.account})),keyword,scope);
   return { items:eligible, total:candidates.length, accounts:new Set((postsOnly?candidates:items).map(p=>p.account)).size,
     updatedAt:checkedAt, source:popularity?'instagram_popularity':'instagram_profiles' };
@@ -551,7 +551,7 @@ async function handler(req, res) {
   const customQ = String(req.query.q || '').trim();
   const instagramOnly = req.query.platform === 'instagram';
   const forceRefresh = req.query.refresh === '1';
-  const cacheKey = instagramOnly ? (postsOnly?'ig_photo_search_v1_':'ig_editorial_search_kr_v2_') + indKey : indKey;
+  const cacheKey = instagramOnly ? (postsOnly?'ig_photo_search_v2_':'ig_editorial_search_kr_v3_') + indKey : indKey;
 
   try {
     if (req.query.cron === '1') {
