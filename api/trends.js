@@ -270,19 +270,15 @@ async function loadInstagramIndustry(industry,postsOnly,key) {
   return result;
 }
 function instagramIndustry(industry,postsOnly) {
-  const key=(postsOnly?'instagram_personal_photos_v1_':'instagram_public_kr_v4_')+industry;
+  const key=(postsOnly?'instagram_personal_photos_v2_':'instagram_public_kr_v4_')+industry;
   if (!instagramLoads.has(key)) instagramLoads.set(key,
     loadInstagramIndustry(industry,postsOnly,key).finally(()=>instagramLoads.delete(key)));
   return instagramLoads.get(key);
 }
-// 표지와 본문 장을 직접 확인한 국내 개인 창작자의 정보형 캐러셀.
+// 표지와 본문을 확인한 정보형 카드뉴스. 캐릭터·대화로 전개되는 정보툰도 제외한다.
 const cardNewsReferences = [
   ['C5P_lg6R2X_','eoyeon_d','잘나가는 브랜드는 고객을 어떻게 주인공으로 만들까',7],
-  ['C5GrX3qvbty','eoyeon_d','사례로 보는 2024 디자인 트렌드',8],
-  ['DJl45WNvDSd','2032_illust','사례로 살펴보는 예술의 정의',16],
-  ['DIiKbRDv3j9','2032_illust','디자인도 예술일까?',10],
-  ['DAa_Q8NvqCW','2032_illust','AI 시대에 디자이너가 더 공부해야 하는 이유',10],
-  ['DfE50-XE1ee','eggrice_kim','프리랜서가 수입 없는 달을 준비하는 방법',10]
+  ['C5GrX3qvbty','eoyeon_d','사례로 보는 2024 디자인 트렌드',8]
 ];
 
 let cardNewsSnapshot, cardNewsLoad;
@@ -589,7 +585,7 @@ async function handler(req, res) {
   const customQ = String(req.query.q || '').trim();
   const instagramOnly = req.query.platform === 'instagram';
   const forceRefresh = req.query.refresh === '1';
-  const cacheKey = instagramOnly ? (postsOnly?'ig_personal_photo_search_v1_':'ig_editorial_search_kr_v3_') + indKey : indKey;
+  const cacheKey = instagramOnly ? (postsOnly?'ig_personal_photo_search_v2_':'ig_editorial_search_kr_v3_') + indKey : indKey;
 
   try {
     if (req.query.cron === '1') {

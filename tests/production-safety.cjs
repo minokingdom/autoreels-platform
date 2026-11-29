@@ -412,6 +412,9 @@ function response(){return {statusCode:200,body:null,setHeader(){},status(n){thi
  }
  const {mediaKind,isPersonalFeedPost}=require('../lib/instagram-popular.cjs');
  const personal={mediaKind:'photo',author:'@GRIM_B'};
+ for (const author of ['2032_illust','eggrice_kim','jitotoon','inbongtoon']) assert.equal(isPersonalFeedPost({...personal,author}),false);
+ for (const tag of ['#정보툰','#인스타툰','#네컷만화','#webcomic']) assert.equal(isPersonalFeedPost({...personal,fullCaption:tag}),false);
+ assert.equal(isPersonalFeedPost({...personal,fullCaption:'웹툰 산업 통계를 정리한 카드뉴스'}),true);
  assert.equal(isPersonalFeedPost({...personal,taggedUsers:[{username:'thekfa'}]}),true);
  assert.equal(isPersonalFeedPost({...personal,coauthor_producers:[{username:'dotorisisters'}]}),true);
  assert.equal(isPersonalFeedPost({...personal,coauthorProducers:[{username:'thekfa'}]}),false);
