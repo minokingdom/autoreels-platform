@@ -220,7 +220,7 @@ async function fetchInstagramApify(hashtag, diag, opts = {}) {
       videoId: p.shortCode || p.id || '',
       url: p.url || (p.shortCode ? `https://www.instagram.com/reel/${p.shortCode}/` : 'https://www.instagram.com/'),
       title: firstLine.slice(0, 80),
-      fullCaption: String(p.caption || '').slice(0, 300),
+      fullCaption: String(p.caption || '').slice(0, opts.posts ? 2200 : 300),
       views: statLabel,
       countryCode: locationCountry(p.location) || p.locationCountryCode || '',
       author: p.ownerUsername ? `@${p.ownerUsername}` : 'Instagram',
@@ -236,12 +236,12 @@ async function fetchInstagramApify(hashtag, diag, opts = {}) {
   });
 }
 
-const { accounts: instagramAccounts, publicInstagramPost, readAccount, findPosts, domesticPost, locationCountry, isPromotional } = require('../lib/instagram-popular.cjs');
+const { accounts: instagramAccounts, publicInstagramPost, readAccount, findPosts, searchPublicInstagram, domesticPost, locationCountry, isPromotional } = require('../lib/instagram-popular.cjs');
 const instagramLoads = new Map();
 const instagramMemory = new Map();
 
 async function loadInstagramIndustry(industry) {
-  const key = 'instagram_editorial_kr_v1_' + industry;
+  const key = 'instagram_editorial_kr_v2_' + industry;
   const fresh = instagramMemory.get(industry);
   if (fresh && Date.now() - Date.parse(fresh.updatedAt) < 3600000) return fresh;
   const cached = await readTrendCache(key, 24);
@@ -388,9 +388,10 @@ async function fetchTrendsForIndustry(indKey, customQ = '', { publicOnly = false
     const items = await publicInstagramPost(customQ).catch(() => []);
     return { source: 'instagram_link', query: customQ, items: items.filter(v=>domesticPost(v)).map((v, idx) => ({ ...v, theme: themeSpecFromTitle(v.title, indKey, idx, '📸', v.fullCaption) })) };
   }
+  const started=Date.now();
   const relevantDomestic = rows => {
-    const local = rows.filter(p=>domesticPost(p,indKey) && !isPromotional(p));
-    return customQ ? findPosts(local,customQ,'all') : local;
+    const local = rows.filter(p=>domesticPost(p,indKey,customQ) && !isPromotional(p));
+    return findPosts(local.map(p=>({...p,industry:indKey==='all'?undefined:indKey})),customQ,'all');
   };
   const apifyOpts = instagramOnly ? { posts:true, keyword:Boolean(customQ && !customQ.startsWith('#')), limit:50 } : { motion: Boolean(conf.motion), limit: conf.limit || 6 };
 
@@ -415,6 +416,11 @@ async function fetchTrendsForIndustry(indKey, customQ = '', { publicOnly = false
     if (rawVideos.length) source = 'instagram_graph';
   }
 
+  if (instagramOnly && !rawVideos.length && customQ && customQ.length<=120 && Date.now()-started<30000) {
+    const items=await searchPublicInstagram(customQ,indKey).catch(()=>null);
+    if (items?.length) return {source:'instagram_public_search',query:customQ,items};
+    if (items) return {source:'instagram_public_search',query:customQ,items:[],reason:'no_results'};
+  }
   if (instagramOnly && !rawVideos.length) {
     return { source: 'instagram', query: igTag, items: [], reason: publicOnly || (!diag.hasApify && !(process.env.IG_ACCESS_TOKEN && process.env.IG_USER_ID)) ? 'search_unavailable' : 'no_results' };
   }
@@ -525,7 +531,7 @@ async function handler(req, res) {
   if (req.method === 'GET' && req.query?.collection === 'instagram') {
     const scope=String(req.query.industry || 'all');
     if (scope!=='all' && !Object.hasOwn(instagramAccounts,scope)) return res.status(400).json({ok:false,error:'invalid_industry'});
-    const result=await instagramRanking(scope,String(req.query.q || '').slice(0,80));
+    const result=await instagramRanking(scope,String(req.query.q || '').slice(0,120));
     const order=String(req.query.metric || 'likes');
     if (!['likes','comments','plays'].includes(order)) return res.status(400).json({ok:false,error:'invalid_metric'});
     if (req.query.metric) result.items=result.items.filter(p=>p.stats[order]!=null);
@@ -538,7 +544,7 @@ async function handler(req, res) {
   const customQ = String(req.query.q || '').trim();
   const instagramOnly = req.query.platform === 'instagram';
   const forceRefresh = req.query.refresh === '1';
-  const cacheKey = instagramOnly ? 'ig_editorial_search_kr_v1_' + indKey : indKey;
+  const cacheKey = instagramOnly ? 'ig_editorial_search_kr_v2_' + indKey : indKey;
 
   try {
     if (req.query.cron === '1') {

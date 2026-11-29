@@ -115,7 +115,7 @@ function renderPosts() {
   }));
   const order = rankMetric();
   if (order) visible.sort((a,b) => (metric(b,order) ?? -1) - (metric(a,order) ?? -1));
-  byId('message').textContent = sourceDescription + (visible.length ? ' · 조건에 맞는 게시물 '+visible.length+'개' : ' · 해당 수치가 공개된 검색 결과가 없습니다.');
+  byId('message').textContent = sourceDescription + (visible.length ? ' · '+visible.length+'개 표시' : posts.length ? ' · 선택한 반응 수 조건에 맞는 게시물이 없어요.' : directLink ? ' · 표시할 수 있는 국내 공개 게시물이 없어요.' : ' · 일치하는 게시물이 없어요.');
   for (const [index,post] of visible.entries()) {
     const box = el('article', '', 'card studio-card');
     box.setAttribute('aria-roledescription','슬라이드');
@@ -128,7 +128,7 @@ function renderPosts() {
     const use = el('button','이 게시물로 릴스 만들기','btn-primary'); use.type = 'button';
     use.addEventListener('click', () => startPost(post));
     const actions = el('div','','actions'); actions.append(original,use);
-    box.append(el('p', (directLink ? '' : (index+1)+'위 · ') + (post.author || 'Instagram')),postPreview(post),el('h3',post.title),el('p',stats.join(' · ') || post.views || '공개 지표 미제공'),actions);
+    box.append(el('p', (directLink ? '' : '결과 '+(index+1)+'위 · ') + (post.author || 'Instagram')),postPreview(post),el('h3',post.matchExcerpt || post.title),el('p',stats.join(' · ') || post.views || '공개 지표 미제공'),actions);
     list.append(box);
   }
   list.scrollLeft = 0;
@@ -142,10 +142,16 @@ function rankMetric() { return document.querySelector('[name="metric"]:checked')
 async function searchPosts() {
   const id = ++searchId, query = byId('query').value.trim();
   const scope = byId('scope').value;
-  byId('listTitle').textContent = query ? '검색 결과' : '국내 인스타 인기 게시물';
+  const browseLabel=byId('scope').selectedOptions[0].textContent;
+  byId('listTitle').textContent = query ? '검색 결과' : scope==='all' ? '게시물 검색' : browseLabel+' 게시물';
   previewObserver.disconnect();
   track.replaceChildren(); posts = [];
   updateNavigation();
+  sourceDescription=''; directLink=false;
+  if (!query && scope==='all') {
+    byId('message').textContent='찾을 주제를 입력하거나 업종을 골라 주세요.';
+    return;
+  }
   byId('message').textContent = '인스타 공개 게시물과 반응 수치를 가져오는 중…';
   async function request(params) {
     const response = await fetch('/api/trends?' + new URLSearchParams({...params,region:'kr',feed:'editorial'}));
@@ -155,17 +161,22 @@ async function searchPosts() {
   }
   try {
     const link = Boolean(instagramUrl(query));
-    let data;
+    let data, publicSearchUnavailable=false;
     try {
       data = await request({industry:scope,q:query,platform:'instagram'});
     } catch (err) {
       if (link) throw err;
+      publicSearchUnavailable=true;
     }
     if (id !== searchId) return;
-    if (!link && !data?.items?.length) data = await request({collection:'instagram',industry:scope,q:query});
+    if (!link && !data?.items?.length) {
+      publicSearchUnavailable ||= data?.reason==='search_unavailable';
+      data = await request({collection:'instagram',industry:scope,q:query});
+    }
     if (id !== searchId) return;
     directLink = link;
-    sourceDescription = data.source === 'instagram_profiles' ? '국내 계정 '+data.accounts+'개 · 수집한 게시물 '+data.total+'개' :
+    sourceDescription = data.source === 'instagram_profiles' ? (query && publicSearchUnavailable ? '공개 검색 연결 실패 · ' : '')+'등록 계정 '+data.accounts+'곳에서 '+(query?'본문 검색':'수집') :
+      data.source==='instagram_public_search' ? '네이버에서 찾고 인스타 원본 확인' :
       link ? '국내 인스타 원본' : '국내 인스타 검색 '+(data.query || query)+' · 후보 '+(data.items?.length || 0)+'개';
     if (data.updatedAt) sourceDescription += ' · ' + new Date(data.updatedAt).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}) + ' 확인';
     posts = (data.items || []).filter(p => p.platform === 'instagram' && instagramUrl(p.url)).map(p => ({...p,url:instagramUrl(p.url)}));
@@ -278,13 +289,13 @@ byId('exportReel').addEventListener('click',async()=>{
   finally {busy=false;byId('back').disabled=byId('controls').disabled=false; progress.setAttribute('aria-busy','false'); selectCut(selectedCut);}
 });
 byId('search').addEventListener('submit', e => {e.preventDefault(); searchPosts();});
-byId('metrics').addEventListener('change',()=>{metricChosen=true; if(posts.length) renderPosts();});
+byId('metrics').addEventListener('change',()=>{metricChosen=true; if(sourceDescription) renderPosts();});
 byId('scope').addEventListener('change',()=>{
   const scope = byId('scope').value;
   if (scope !== 'all') industry.value = scope;
   searchPosts();
 });
-document.querySelectorAll('[data-min]').forEach(i => i.addEventListener('input',renderPosts));
+document.querySelectorAll('[data-min]').forEach(i => i.addEventListener('input',()=>{if(sourceDescription) renderPosts();}));
 byId('back').addEventListener('click', () => {stopPreview();clearDownload();byId('result').hidden = true; byId('browse').hidden = false;});
 byId('retry').addEventListener('click',makePost);
 byId('copy').addEventListener('click',async () => {

@@ -349,6 +349,16 @@ function response(){return {statusCode:200,body:null,setHeader(){},status(n){thi
  assert.ok(isPromotional({edge_media_to_sponsor_user:{edges:[{}]}}));
  assert.ok(isPromotional({caption:'올영세일 캠페인 필름 댓글 이벤트 진행 중'}));
  assert.equal(isPromotional({caption:'원두 보관 방법과 습도에 따른 맛 차이'}),false);
+ const {findPosts}=require('../lib/instagram-popular.cjs');
+ const recipe={industry:'restaurant',author:'10000recipe',fullCaption:'집에서 끓이는 들깨 두부전골 레시피'};
+ const pub={industry:'restaurant',author:'pub',fullCaption:'골목 호프에서 혼자 한잔\n바 좌석에서 생맥주를 마셨어요.'};
+ assert.deepEqual(findPosts([recipe,pub],'','restaurant'),[pub]);
+ assert.equal(findPosts([recipe],'두부전골 레시피','restaurant').length,1);
+ assert.equal(findPosts([pub],'동네 호프집 혼술','restaurant')[0].matchExcerpt,'골목 호프에서 혼자 한잔');
+ assert.deepEqual(findPosts([{...pub,author:'동네 호프집 혼술',fullCaption:'이곳은 빵집입니다.'}],'동네 호프집 혼술','restaurant'),[]);
+ assert.deepEqual(findPosts([pub],'음식점','restaurant'),[]);
+ assert.deepEqual(findPosts([pub],'___','restaurant'),[]);
+ assert.ok(isPromotional({fullCaption:'OPEN D-2 카페 콜라보 기간'}));
  const publicUrls=[];
  const samplePosts=[{videoId:'one',fullCaption:'카페',stats:{plays:500,likes:10,comments:null}},{videoId:'two',fullCaption:'카페',stats:{plays:null,likes:100,comments:3}},{videoId:'three',fullCaption:'카페',stats:{plays:80,likes:0,comments:0}}];
  const trends = load('api/trends.js',{
