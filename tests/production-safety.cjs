@@ -362,7 +362,10 @@ function response(){return {statusCode:200,body:null,setHeader(){},status(n){thi
  const publicUrls=[];
  const samplePosts=[{videoId:'one',fullCaption:'카페',stats:{plays:500,likes:10,comments:null}},{videoId:'two',fullCaption:'카페',stats:{plays:null,likes:100,comments:3}},{videoId:'three',fullCaption:'카페',stats:{plays:80,likes:0,comments:0}}];
  const trends = load('api/trends.js',{
-   '../lib/instagram-popular.cjs':{...require('../lib/instagram-popular.cjs'),accounts:{cafe:['sample']},readAccount:async()=>samplePosts},
+   '../lib/instagram-popular.cjs':{...require('../lib/instagram-popular.cjs'),accounts:{cafe:['blackwaterissue']},popularitySources:{creators:['zzangjeolmi']},readAccount:async handle=>handle==='zzangjeolmi'?[
+     {videoId:'pet',fullCaption:'강아지가 산책했어요',stats:{plays:200,likes:null,comments:12}},
+     {videoId:'ad',fullCaption:'단독 티켓 오픈',stats:{plays:99999,likes:99999,comments:99999}}
+   ]:samplePosts},
    pg:{Pool:class {}}, '../lib/server/usage':usage,
    '../lib/server/specialty-trends':{runScheduledSpecialtyTrends:()=>assert.fail('비로그인 배치 실행')}
  },{APIFY_TOKEN:'test',IG_ACCESS_TOKEN:'test',IG_USER_ID:'test',YOUTUBE_API_KEY:'test'},{
@@ -376,6 +379,12 @@ function response(){return {statusCode:200,body:null,setHeader(){},status(n){thi
    const result=response();
    await trends({method:'GET',query:{collection:'instagram',industry:'cafe',metric},headers:{}},result);
    assert.equal(result.body.items.map(p=>p.videoId).join(','),expected);
+ }
+ for(const [metric,expected] of [['plays','one,pet,three'],['comments','pet,two,three'],['likes','two,one,three']]) {
+   const ranked=response();
+   await trends({method:'GET',query:{collection:'instagram',feed:'popularity',industry:'cafe',q:'무관한 키워드',metric},headers:{}},ranked);
+   assert.equal(ranked.body.source,'instagram_popularity');
+   assert.equal(ranked.body.items.map(p=>p.videoId).join(','),expected);
  }
  const cronDenied=response();
  await trends({method:'GET',query:{cron:'1'},headers:{}},cronDenied);

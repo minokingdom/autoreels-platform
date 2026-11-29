@@ -16,19 +16,21 @@
   <header><span class="brand"><img src="/favicon.svg" alt="" width="24" height="24">AutoReelsMaker</span><a href="/studio" class="btn-secondary" aria-label="스튜디오 홈">← 스튜디오</a></header>
   <section id="browse">
     <h1>인스타 게시물 만들기</h1>
-    <p>국내 게시물에서 광고·협찬·판촉을 걸러내고 내 업종에 맞는 주제를 찾아요.</p>
-    <form id="search" class="studio-card"><label for="query">인스타 인기 게시물 찾기</label><div class="row"><input class="studio-input" id="query" type="search" maxlength="120" placeholder="키워드, 해시태그 또는 인스타 링크"><button class="btn-primary">검색</button></div>
-      <div class="select-row"><label>찾아볼 업종<select class="studio-input" id="scope"><option value="all">국내 전체 업종</option></select></label><label>만들 릴스의 업종<select class="studio-input" id="industry"><option value="auto">자동차</option><option value="restaurant">음식점</option><option value="cafe">카페</option><option value="beauty">뷰티</option><option value="realestate">부동산</option><option value="academy">학원</option><option value="clinic">병원</option><option value="fitness">피트니스</option><option value="shop">소매점</option><option value="interior">인테리어</option></select></label></div>
-    </form>
+    <p>수집한 국내 공개 게시물을 반응 수로 정렬해요. 광고·협찬·판촉 표시가 있는 글은 제외해요.</p>
     <fieldset id="metrics"><legend class="sr-label">인기 기준</legend>
       <label><input type="radio" name="metric" value="plays" checked><span>조회수순</span></label>
       <label><input type="radio" name="metric" value="comments"><span>댓글순</span></label>
       <label><input type="radio" name="metric" value="likes"><span>좋아요순</span></label>
     </fieldset>
+    <details id="postLookup"><summary>게시물 직접 찾기</summary>
+    <form id="search" class="studio-card"><label for="query">키워드 또는 원본 링크</label><div class="row"><input class="studio-input" id="query" type="search" maxlength="120" placeholder="키워드, 해시태그 또는 인스타 링크"><button class="btn-primary">검색</button></div>
+      <div class="select-row"><label>찾아볼 업종<select class="studio-input" id="scope"><option value="all">국내 전체 업종</option></select></label><label>만들 릴스의 업종<select class="studio-input" id="industry"><option value="auto">자동차</option><option value="restaurant">음식점</option><option value="cafe">카페</option><option value="beauty">뷰티</option><option value="realestate">부동산</option><option value="academy">학원</option><option value="clinic">병원</option><option value="fitness">피트니스</option><option value="shop">소매점</option><option value="interior">인테리어</option></select></label></div>
+    </form>
+    </details>
     <details><summary>최소 반응 수 설정</summary><div class="filters">
       <label>최소 조회수<input class="studio-input" data-min="plays" type="number" min="0" inputmode="numeric"></label><label>최소 댓글<input class="studio-input" data-min="comments" type="number" min="0" inputmode="numeric"></label><label>최소 좋아요<input class="studio-input" data-min="likes" type="number" min="0" inputmode="numeric"></label>
     </div></details>
-    <div class="results-head"><h2 id="listTitle">게시물 검색</h2>
+    <div class="results-head"><h2 id="listTitle">국내 게시물 반응 순위</h2>
       <nav id="carouselNav" aria-label="검색 결과 이동" hidden>
         <button id="prevPost" type="button" class="btn-secondary step-arrow" aria-label="이전 게시물" aria-controls="cards">‹</button>
         <span id="position" aria-live="polite"></span>

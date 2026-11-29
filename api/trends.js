@@ -236,12 +236,12 @@ async function fetchInstagramApify(hashtag, diag, opts = {}) {
   });
 }
 
-const { accounts: instagramAccounts, publicInstagramPost, readAccount, findPosts, searchPublicInstagram, domesticPost, locationCountry, isPromotional } = require('../lib/instagram-popular.cjs');
+const { accounts: instagramAccounts, popularitySources, publicInstagramPost, readAccount, findPosts, searchPublicInstagram, domesticPost, locationCountry, isPromotional } = require('../lib/instagram-popular.cjs');
 const instagramLoads = new Map();
 const instagramMemory = new Map();
 
 async function loadInstagramIndustry(industry) {
-  const key = 'instagram_editorial_kr_v2_' + industry;
+  const key = 'instagram_public_kr_v3_' + industry;
   const fresh = instagramMemory.get(industry);
   if (fresh && Date.now() - Date.parse(fresh.updatedAt) < 3600000) return fresh;
   const cached = await readTrendCache(key, 24);
@@ -251,7 +251,7 @@ async function loadInstagramIndustry(industry) {
     return result;
   }
   let received = false;
-  const rows = await Promise.all(instagramAccounts[industry].map(async handle => {
+  const rows = await Promise.all((instagramAccounts[industry] || popularitySources[industry]).map(async handle => {
     const items = await readAccount(handle).catch(() => null);
     if (items) {
       received = true;
@@ -272,8 +272,8 @@ function instagramIndustry(industry) {
     loadInstagramIndustry(industry).finally(()=>instagramLoads.delete(industry)));
   return instagramLoads.get(industry);
 }
-async function instagramRanking(scope, keyword = '') {
-  const keys = scope === 'all' ? Object.keys(instagramAccounts) : [scope];
+async function instagramRanking(scope, keyword = '', popularity = false) {
+  const keys = popularity ? [...Object.keys(instagramAccounts),...Object.keys(popularitySources)] : scope === 'all' ? Object.keys(instagramAccounts) : [scope];
   const items = [];
   let checkedAt = null;
   for (let i=0;i<keys.length;i+=4) {
@@ -284,8 +284,10 @@ async function instagramRanking(scope, keyword = '') {
     }
   }
   const unique=[...new Map(items.map(p=>[p.videoId,p])).values()];
-  return { items:findPosts(unique,keyword,scope), total:unique.length, accounts:new Set(unique.map(p=>p.account)).size,
-    updatedAt:checkedAt, source:'instagram_profiles' };
+  const candidates=unique.filter(post=>!isPromotional(post));
+  const eligible=popularity ? candidates : findPosts(candidates.filter(post=>domesticPost({...post,author:post.account})),keyword,scope);
+  return { items:eligible, total:candidates.length, accounts:new Set(items.map(p=>p.account)).size,
+    updatedAt:checkedAt, source:popularity?'instagram_popularity':'instagram_profiles' };
 }
 
 async function fetchInstagramGraph(hashtag, limit = 6) {
@@ -531,9 +533,10 @@ async function handler(req, res) {
   if (req.method === 'GET' && req.query?.collection === 'instagram') {
     const scope=String(req.query.industry || 'all');
     if (scope!=='all' && !Object.hasOwn(instagramAccounts,scope)) return res.status(400).json({ok:false,error:'invalid_industry'});
-    const result=await instagramRanking(scope,String(req.query.q || '').slice(0,120));
-    const order=String(req.query.metric || 'likes');
+    const popularity=req.query.feed==='popularity';
+    const order=String(req.query.metric || (popularity?'plays':'likes'));
     if (!['likes','comments','plays'].includes(order)) return res.status(400).json({ok:false,error:'invalid_metric'});
+    const result=await instagramRanking(scope,String(req.query.q || '').slice(0,120),popularity);
     if (req.query.metric) result.items=result.items.filter(p=>p.stats[order]!=null);
     result.items.sort((a,b)=>(b.stats[order]??-1)-(a.stats[order]??-1));
     res.setHeader('Cache-Control',result.updatedAt?'public, s-maxage=900, stale-while-revalidate=3600':'no-store');

@@ -136,25 +136,19 @@ function renderPosts() {
 }
 let sourceDescription = '', directLink = false, metricChosen = false;
 for (const option of industry.options) byId('scope').add(option.cloneNode(true));
-try { if (localStorage.getItem('autoreels_industry') === industry.value) byId('scope').value = industry.value; } catch {}
 function rankMetric() { return document.querySelector('[name="metric"]:checked').value; }
 
 async function searchPosts() {
   const id = ++searchId, query = byId('query').value.trim();
   const scope = byId('scope').value;
-  const browseLabel=byId('scope').selectedOptions[0].textContent;
-  byId('listTitle').textContent = query ? '검색 결과' : scope==='all' ? '게시물 검색' : browseLabel+' 게시물';
+  byId('listTitle').textContent = query ? '검색 결과' : '국내 게시물 반응 순위';
   previewObserver.disconnect();
   track.replaceChildren(); posts = [];
   updateNavigation();
   sourceDescription=''; directLink=false;
-  if (!query && scope==='all') {
-    byId('message').textContent='찾을 주제를 입력하거나 업종을 골라 주세요.';
-    return;
-  }
   byId('message').textContent = '인스타 공개 게시물과 반응 수치를 가져오는 중…';
   async function request(params) {
-    const response = await fetch('/api/trends?' + new URLSearchParams({...params,region:'kr',feed:'editorial'}));
+    const response = await fetch('/api/trends?' + new URLSearchParams({region:'kr',feed:'editorial',...params}));
     const data = await response.json();
     if (!response.ok || !data.ok) throw Error(data.message || '게시물을 가져오지 못했습니다. 잠시 후 다시 시도해 주세요.');
     return data;
@@ -162,25 +156,30 @@ async function searchPosts() {
   try {
     const link = Boolean(instagramUrl(query));
     let data, publicSearchUnavailable=false;
-    try {
-      data = await request({industry:scope,q:query,platform:'instagram'});
-    } catch (err) {
-      if (link) throw err;
-      publicSearchUnavailable=true;
+    if (!query) {
+      data = await request({collection:'instagram',feed:'popularity'});
+    } else {
+      try {
+        data = await request({industry:scope,q:query,platform:'instagram'});
+      } catch (err) {
+        if (link) throw err;
+        publicSearchUnavailable=true;
+      }
     }
     if (id !== searchId) return;
-    if (!link && !data?.items?.length) {
+    if (query && !link && !data?.items?.length) {
       publicSearchUnavailable ||= data?.reason==='search_unavailable';
       data = await request({collection:'instagram',industry:scope,q:query});
     }
     if (id !== searchId) return;
     directLink = link;
-    sourceDescription = data.source === 'instagram_profiles' ? (query && publicSearchUnavailable ? '공개 검색 연결 실패 · ' : '')+'등록 계정 '+data.accounts+'곳에서 '+(query?'본문 검색':'수집') :
+    sourceDescription = data.source === 'instagram_popularity' ? '공개 계정 '+data.accounts+'곳 · 수집 게시물 '+data.total+'개' :
+      data.source === 'instagram_profiles' ? (query && publicSearchUnavailable ? '공개 검색 연결 실패 · ' : '')+'등록 계정 '+data.accounts+'곳에서 '+(query?'본문 검색':'수집') :
       data.source==='instagram_public_search' ? '네이버에서 찾고 인스타 원본 확인' :
       link ? '국내 인스타 원본' : '국내 인스타 검색 '+(data.query || query)+' · 후보 '+(data.items?.length || 0)+'개';
     if (data.updatedAt) sourceDescription += ' · ' + new Date(data.updatedAt).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}) + ' 확인';
     posts = (data.items || []).filter(p => p.platform === 'instagram' && instagramUrl(p.url)).map(p => ({...p,url:instagramUrl(p.url)}));
-    if (!metricChosen && !directLink && posts.length) {
+    if (query && !metricChosen && !directLink && posts.length) {
       const initialMetric = ['plays','likes','comments'].find(key=>posts.some(p=>metric(p,key)!==null));
       if (initialMetric) document.querySelector('[name=metric][value='+initialMetric+']').checked = true;
     }
@@ -287,6 +286,11 @@ byId('exportReel').addEventListener('click',async()=>{
     progress.textContent='영상 파일이 준비됐어요.';
   } catch(e) {progress.textContent=e.message || '영상을 저장하지 못했어요.';}
   finally {busy=false;byId('back').disabled=byId('controls').disabled=false; progress.setAttribute('aria-busy','false'); selectCut(selectedCut);}
+});
+byId('postLookup').addEventListener('toggle',()=>{
+  if (byId('postLookup').open || !byId('query').value) return;
+  byId('query').value='';
+  searchPosts();
 });
 byId('search').addEventListener('submit', e => {e.preventDefault(); searchPosts();});
 byId('metrics').addEventListener('change',()=>{metricChosen=true; if(sourceDescription) renderPosts();});
