@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>인스타 게시물 만들기 · AutoReelsMaker</title>
+  <link rel="stylesheet" href="/assets/app/instagram-post.css">
+  <script defer src="/assets/app/instagram-post.js"></script>
+</head>
+<body><main>
+  <header><a href="/studio" aria-label="스튜디오 홈">← 스튜디오</a><span>AutoReelsMaker</span></header>
+  <section id="browse">
+    <h1>인스타 게시물 만들기</h1>
+    <p>원본을 보고 고르면 내 업종에 맞는 사진과 글을 만들어요.</p>
+    <form id="search"><label for="query">참고 게시물 찾기</label><div class="row"><input id="query" type="search" placeholder="키워드 또는 인스타 링크"><button>검색</button></div></form>
+    <details><summary>정렬·필터</summary>
+      <div class="filters"><label>정렬<select id="order"><option value="">기본순</option><option value="plays">조회수순</option><option value="likes">좋아요순</option><option value="comments">댓글순</option></select></label>
+      <label>최소 조회수<input data-min="plays" type="number" min="0" inputmode="numeric"></label><label>최소 좋아요<input data-min="likes" type="number" min="0" inputmode="numeric"></label><label>최소 댓글<input data-min="comments" type="number" min="0" inputmode="numeric"></label></div>
+    </details>
+    <label for="industry">내 업종</label><select id="industry"><option value="auto">자동차</option><option value="restaurant">음식점</option><option value="cafe">카페</option><option value="beauty">뷰티</option><option value="realestate">부동산</option><option value="academy">학원</option><option value="clinic">병원</option><option value="fitness">피트니스</option><option value="shop">소매점</option><option value="interior">인테리어</option></select>
+    <h2 id="listTitle">수집한 원본</h2><p id="message" role="status"></p><div id="cards"></div>
+  </section>
+  <section id="result" hidden>
+    <button id="back" type="button" class="quiet">← 게시물 목록</button>
+    <h1>내 게시물</h1><p id="selected"></p>
+    <p id="progress" role="status"></p><button type="button" id="retry" hidden>다시 시도</button>
+    <div id="copyArea" hidden><label for="topic">주제</label><input id="topic" readonly>
+    <img id="picture" alt="이 주제로 새로 만든 인스타 게시물 사진" hidden>
+    <label for="caption">게시글</label><textarea id="caption" rows="7"></textarea>
+    <div class="actions"><button id="copy" type="button">글 복사</button><a class="button" id="download" download="autoreels-instagram.png" hidden>이미지 저장</a></div></div>
+  </section>
+</main></body></html>

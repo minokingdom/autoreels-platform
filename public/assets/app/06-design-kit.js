@@ -3718,28 +3718,28 @@
       if (btn) { btn.disabled = true; btn.textContent = '📡 조회 중...'; }
       if (box) {
         box.classList.remove('hidden');
-        box.innerHTML = '<div class="text-[11px] text-[#93c5fd]">현재 유행 중인 릴스·쇼츠를 실시간으로 가져오는 중...</div>';
+        box.innerHTML = '<div class="text-[11px] text-[#93c5fd]">인스타 게시물을 조회하고 있습니다…</div>';
       }
       try {
-        const res = await fetch(`/api/trends?industry=${encodeURIComponent(indKey)}&q=${encodeURIComponent(q)}`);
+        const res = await fetch(`/api/trends?industry=${encodeURIComponent(indKey)}&platform=instagram&q=${encodeURIComponent(q)}`);
         const data = await res.json();
-        const items = Array.isArray(data.items) ? data.items : [];
+        const items = Array.isArray(data.items) ? data.items.filter(it => it.platform === 'instagram' && /^https:\/\/(?:www\.)?instagram\.com\/(?:reels?|p|tv)\/[\w-]+\/?(?:[?#].*)?$/i.test(it.url)) : [];
         window.__liveTrendItems = items;
         if (!items.length) {
-          if (box) box.innerHTML = '<div class="text-[11px] text-[#fca5a5]">실시간 검색 결과가 비어 있습니다. 키워드를 바꿔 다시 눌러 주세요.</div>';
+          if (box) box.textContent = !res.ok || !data.ok ? (data.message || '조회에 실패했습니다. 로그인 및 이용 한도를 확인해 주세요.') : data.reason === 'search_unavailable' ? '현재 계정에서 인스타 키워드 검색을 이용할 수 없습니다. 공개 게시물 링크를 입력해 주세요.' : /^https?:/i.test(q) ? '이 링크의 공개 게시물 정보를 확인할 수 없습니다.' : '이 키워드로 확인된 인스타 게시물이 없습니다.';
         } else if (box) {
-          const srcLabel = String(data.source || '').startsWith('instagram') ? '📸 인스타 릴스' : '📡 쇼츠·릴스';
+          const srcLabel = '인스타그램';
           const cacheTag = data.cached ? ' · 서버 캐시' : '';
           box.innerHTML = `
             <div class="flex items-center justify-between text-[10px] text-[#7dd3fc]">
-              <span>${srcLabel} (${items.length}건 · ${data.query || ''}${cacheTag})</span>
+              <span>${srcLabel} (${items.length}건 · ${escapeHtmlInd(data.query || '')}${cacheTag})</span>
               <button type="button" onclick="document.getElementById('liveTrendResults').classList.add('hidden')" class="text-[#85858b] hover:text-white cursor-pointer">닫기</button>
             </div>
             ${items.map((it, idx) => `
               <div class="flex items-center justify-between gap-2 rounded-[6px] bg-[#111827]/80 px-2 py-1.5 border border-white/5">
                 <div class="min-w-0 flex-1">
                   <div class="text-[11px] text-[#ededed] truncate">${(it.title || '').replace(/</g, '&lt;')}</div>
-                  <div class="text-[10px] text-[#9ca3af] truncate">${it.views || '인기 쇼츠'} · 훅: <span class="text-[#fde047]">${(it.theme?.label || '').replace(/</g, '&lt;')}</span> · <a href="${it.url}" target="_blank" rel="noopener" class="underline text-[#38bdf8]">영상 보기</a></div>
+                  <div class="text-[10px] text-[#9ca3af] truncate">${escapeHtmlInd(it.views || '조회수 미제공')} · 훅: <span class="text-[#fde047]">${(it.theme?.label || '').replace(/</g, '&lt;')}</span> · <a href="${escapeHtmlInd(it.url)}" target="_blank" rel="noopener" class="underline text-[#38bdf8]">인스타 원본</a></div>
                 </div>
                 <button type="button" onclick="applyLiveTrendItem(${idx})" class="shrink-0 px-2 py-1 rounded-[5px] bg-[#0ea5e9] hover:bg-[#38bdf8] text-white text-[10px] font-semibold cursor-pointer">스타일 적용</button>
               </div>
@@ -3748,7 +3748,7 @@
       } catch (e) {
         if (box) box.innerHTML = '<div class="text-[11px] text-[#fca5a5]">실시간 조회 중 오류가 발생했습니다.</div>';
       } finally {
-        if (btn) { btn.disabled = false; btn.textContent = '📡 실시간 릴스 가져오기'; }
+        if (btn) { btn.disabled = false; btn.textContent = '인스타 조회'; }
       }
     }
 

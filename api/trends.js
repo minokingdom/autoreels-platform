@@ -224,7 +224,7 @@ async function fetchInstagramApify(hashtag, diag, opts = {}) {
       author: p.ownerUsername ? `@${p.ownerUsername}` : 'Instagram',
       platform: 'instagram',
       // 모션 분석·급상승 판단용 지표 (영상 파일은 저장하지 않음)
-      stats: { plays: play, likes, comments: Number(p.commentsCount) || 0, perHour },
+      stats: { plays: p.videoViewCount ?? p.videoPlayCount ?? null, likes: p.likesCount ?? null, comments: p.commentsCount ?? null, perHour },
       postedAt: p.timestamp || null,
       durationSec: Number(p.videoDuration) > 0 ? Math.round(Number(p.videoDuration) * 10) / 10 : null,
       music: p.musicInfo && (p.musicInfo.song_name || p.musicInfo.artist_name)
@@ -232,6 +232,49 @@ async function fetchInstagramApify(hashtag, diag, opts = {}) {
         : null
     };
   });
+}
+
+async function publicInstagramPost(input) {
+  let url;
+  try { url = new URL(input); } catch { return []; }
+  const match = /^\/(p|reel|reels|tv)\/([A-Za-z0-9_-]+)\/?$/.exec(url.pathname);
+  if (!['instagram.com', 'www.instagram.com'].includes(url.hostname) || !match) return [];
+  const shortcode = match[2];
+  const permalink = 'https://www.instagram.com/' + (match[1] === 'reels' ? 'reel' : match[1]) + '/' + shortcode + '/';
+  const response = await fetch(permalink + 'embed/captioned/', { signal: AbortSignal.timeout(8000), redirect: 'error' });
+  if (!response.ok) return [];
+  let page = await response.text();
+  if (!page.includes('"contextJSON":')) page = page.replace(/\\(["\\])/g, '$1');
+  const field = /"contextJSON"\s*:\s*("(?:[^"\\]|\\.)*")/.exec(page);
+  if (!field) return [];
+  const post = JSON.parse(JSON.parse(field[1]))?.gql_data?.shortcode_media;
+  if (!post || post.shortcode !== shortcode) return [];
+  const caption = post.edge_media_to_caption?.edges?.[0]?.node?.text || '';
+  const plays = post.video_view_count ?? post.video_play_count;
+  const likes = post.edge_media_preview_like?.count ?? post.edge_liked_by?.count;
+  const comments = post.comments_disabled ? null : (post.edge_media_to_parent_comment?.count ?? post.edge_media_to_comment?.count);
+  const stats = [];
+  if (Number.isFinite(plays) && plays >= 0 && !post.like_and_view_counts_disabled) stats.push('조회 ' + plays.toLocaleString('ko-KR') + '회');
+  if (Number.isFinite(likes) && likes >= 0 && !post.like_and_view_counts_disabled) stats.push('좋아요 ' + likes.toLocaleString('ko-KR') + '개');
+  return [{
+    videoId: shortcode, url: permalink, platform: 'instagram', author: post.owner?.username || 'Instagram',
+    title: caption.split('\n')[0].trim().slice(0, 80) || '인스타 게시물', fullCaption: caption.slice(0, 300),
+    stats: { plays: post.like_and_view_counts_disabled ? null : plays ?? null, likes: post.like_and_view_counts_disabled ? null : likes ?? null, comments: comments ?? null },
+    views: stats.join(' · ') || '공개 지표 미제공'
+  }];
+}
+
+const collectedInstagramPosts = [
+  { code: 'DfUiUF2BQ0j', title: '여섯 칸 여행일기', note: '여행에서 찍은 장면을 여섯 개의 세로 띠로 차례로 보여 주는 사진 일기.' },
+  { code: 'DdWruNvMns8', title: '접히는 엽서', note: '한 장의 엽서처럼 사진이 펼쳐지고 마지막에 여러 장면이 하나로 모이는 구성.' }
+];
+
+async function readCollectedInstagramPosts() {
+  return Promise.all(collectedInstagramPosts.map(async ref => {
+    const url = 'https://www.instagram.com/reel/' + ref.code + '/';
+    const [live] = await publicInstagramPost(url).catch(() => []);
+    return { ...live, platform: 'instagram', url, title: ref.title, referenceNote: ref.note, videoId: ref.code };
+  }));
 }
 
 async function fetchInstagramGraph(hashtag) {
@@ -256,6 +299,8 @@ async function fetchInstagramGraph(hashtag) {
     return {
       videoId: p.id || '',
       url: p.permalink || 'https://www.instagram.com/',
+      fullCaption: String(p.caption || '').slice(0, 600),
+      stats: { plays: null, likes: p.like_count ?? null, comments: p.comments_count ?? null },
       title: firstLine.slice(0, 80),
       views: p.like_count ? `인스타 좋아요 ${Number(p.like_count).toLocaleString()}` : '인스타 인기 게시물',
       author: 'Instagram',
@@ -322,12 +367,16 @@ function extractVideosFromYtHtml(html) {
   }
 }
 
-async function fetchTrendsForIndustry(indKey, customQ = '', { publicOnly = false } = {}) {
+async function fetchTrendsForIndustry(indKey, customQ = '', { publicOnly = false, instagramOnly = false } = {}) {
   const conf = INDUSTRY_QUERIES[indKey] || INDUSTRY_QUERIES.auto;
   // ig 는 해시태그 하나(문자열) 또는 여러 개(배열)
   const igTags = customQ ? [customQ.replace(/\s+/g, '')] : (Array.isArray(conf.ig) ? conf.ig : [conf.ig]);
   const igTag = igTags[0];
   const ytQuery = customQ || conf.yt;
+  if (instagramOnly && /^https?:\/\//i.test(customQ)) {
+    const items = await publicInstagramPost(customQ).catch(() => []);
+    return { source: 'instagram_link', query: customQ, items: items.map((v, idx) => ({ ...v, theme: themeSpecFromTitle(v.title, indKey, idx, '📸', v.fullCaption) })) };
+  }
   const apifyOpts = { motion: Boolean(conf.motion), limit: conf.limit || 6 };
 
   let source = 'empty';
@@ -344,6 +393,10 @@ async function fetchTrendsForIndustry(indKey, customQ = '', { publicOnly = false
   if (!publicOnly && !rawVideos.length && process.env.IG_ACCESS_TOKEN && process.env.IG_USER_ID) {
     rawVideos = await fetchInstagramGraph(igTag).catch(() => []);
     if (rawVideos.length) source = 'instagram_graph';
+  }
+
+  if (instagramOnly && !rawVideos.length) {
+    return { source: 'instagram', query: igTag, items: [], reason: publicOnly || (!diag.hasApify && !(process.env.IG_ACCESS_TOKEN && process.env.IG_USER_ID)) ? 'search_unavailable' : 'no_results' };
   }
 
   // 3) YouTube Data API (YOUTUBE_API_KEY) — 최근 30일 조회수순
@@ -419,8 +472,17 @@ async function handler(req, res) {
   }
   if (req.method === 'OPTIONS') return res.status(200).end();
 
+  if (req.method === 'GET' && req.query?.collection === 'instagram') {
+    const key = String(req.query.industry || 'auto');
+    const [collected, cached] = await Promise.all([readCollectedInstagramPosts(), Object.hasOwn(INDUSTRY_QUERIES, key) ? readTrendCache(key, 24) : null]);
+    const items = [...new Map([...collected, ...(cached?.items || []).filter(p => p.platform === 'instagram' && p.url)].map(p => [p.url, p])).values()];
+    res.setHeader('Cache-Control', 'public, s-maxage=900, stale-while-revalidate=3600');
+    return res.status(200).json({ ok: true, items });
+  }
+
   const indKey = String(req.query.industry || 'auto').trim();
   const customQ = String(req.query.q || '').trim();
+  const instagramOnly = req.query.platform === 'instagram';
   const forceRefresh = req.query.refresh === '1';
 
   try {
@@ -443,7 +505,7 @@ async function handler(req, res) {
     // 기본 업종 조회는 서버 DB 캐시 우선 (0.1초 응답 & 비용/한도 절약)
     if (!customQ && !forceRefresh) {
       const cached = await readTrendCache(indKey, 24);
-      if (cached) {
+      if (cached && (!instagramOnly || cached.source.startsWith('instagram'))) {
         res.setHeader('Cache-Control', 's-maxage=3600, stale-while-revalidate=86400');
         return res.status(200).json({
           ok: true,
@@ -466,7 +528,7 @@ async function handler(req, res) {
     const hasProvider = Boolean(process.env.APIFY_TOKEN || process.env.IG_ACCESS_TOKEN || process.env.YOUTUBE_API_KEY);
     const subject = hasProvider ? await resolveSubject(req) : null;
     const publicOnly = Boolean(subject && (subject.kind !== 'user' || (subject.tier === 'free' && !trialFor(subject.createdAt).active)));
-    const { source, query, items, diag } = await fetchTrendsForIndustry(indKey, customQ, { publicOnly });
+    const { source, query, items, diag, reason } = await fetchTrendsForIndustry(indKey, customQ, { publicOnly, instagramOnly });
     if (!items.length) await refundUsage(req, 'trends', 1);
     if (!customQ && items.length && !publicOnly) {
       await writeTrendCache(indKey, source, query, items);
@@ -476,6 +538,7 @@ async function handler(req, res) {
     return res.status(200).json({
       ok: true,
       cached: false,
+      reason,
       source,
       industry: indKey,
       query,

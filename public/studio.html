@@ -406,6 +406,7 @@
           <span class="service-hero-copy"><strong>오토릴스 만들기</strong><small>주제 하나로 대본부터 영상까지</small><span class="service-cta">시작하기 →</span></span>
           <span class="service-photos" aria-hidden="true"><img src="/assets/topics/restaurant/1.jpg" alt=""><img src="/assets/topics/cafe/1.jpg" alt=""></span>
         </button>
+        <a href="/assets/app/instagram-post.html" class="service-tool service-wide"><span class="quote-menu-icon" aria-hidden="true">◎</span><span><strong>인스타 게시물 만들기</strong><small>원본을 보고 내 사진과 글 만들기</small></span></a>
         <button type="button" id="openVideoEditor" class="service-tool">
           <svg class="service-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h13v10H3zM7 4v10M3 8h4m9-1 5 5m-6 4 6-8"/><circle cx="14" cy="18" r="2"/><circle cx="20" cy="18" r="2"/></svg>
           <span><strong>영상 편집기</strong><small>자르기 · 이어붙이기</small></span>
@@ -1407,7 +1408,7 @@
               <div class="flex items-center justify-between gap-2">
                 <span class="text-[11px] text-[#fb923c] font-medium">이 업종 인기 템플릿 <span class="text-[#85858b] font-normal">(클릭 한 번으로 바로 적용)</span></span>
                 <div class="flex items-center gap-1.5 flex-wrap justify-end">
-                  <button id="liveTrendsBtn" type="button" onclick="fetchLiveReelsTrends()" class="px-2 py-0.5 rounded-[5px] bg-[#0ea5e9]/15 hover:bg-[#0ea5e9] text-[#38bdf8] hover:text-white border border-[#0ea5e9]/40 text-[10px] font-semibold cursor-pointer transition">실시간 릴스 가져오기</button>
+                  <button id="liveTrendsBtn" type="button" onclick="fetchLiveReelsTrends()" class="px-2 py-0.5 rounded-[5px] bg-[#0ea5e9]/15 hover:bg-[#0ea5e9] text-[#38bdf8] hover:text-white border border-[#0ea5e9]/40 text-[10px] font-semibold cursor-pointer transition">인스타 조회</button>
                   <button type="button" onclick="importAllPopularTrends()" class="px-2 py-0.5 rounded-[5px] bg-[#ea580c]/20 hover:bg-[#ea580c] text-[#fb923c] hover:text-white border border-[#ea580c]/40 text-[10px] font-semibold cursor-pointer transition">인기 5종 한 번에 가져오기</button>
                   <button id="trendSwapResetBtn" type="button" onclick="resetTrendSwaps()" class="hidden text-[10px] text-[#a1a1a6] hover:text-white underline cursor-pointer">↺ 추가분 비우기</button>
                 </div>
@@ -1415,8 +1416,8 @@
               <div id="popularTrendChips" class="flex items-center gap-1.5 flex-wrap"></div>
               <div id="liveTrendResults" class="hidden space-y-1.5 rounded-[8px] border border-[#0ea5e9]/30 bg-[#0b1219] p-2"></div>
               <div class="flex items-center gap-1.5">
-                <input id="trendThemeQuery" type="text" placeholder="원하는 키워드 직접 검색·생성 (예: 비포애프터, 오픈런...)"
-                  onkeydown="if(event.key==='Enter'){event.preventDefault();searchAndSwapTrendTheme(false);}"
+                <input id="trendThemeQuery" type="text" placeholder="키워드 또는 인스타 게시물 링크"
+                  onkeydown="if(event.key==='Enter'){event.preventDefault();fetchLiveReelsTrends();}"
                   class="flex-1 min-w-0 h-8 px-2.5 rounded-[7px] bg-[#0f0f11] border border-[var(--border)] text-[12px] text-[#ededed] placeholder-[#6e6e73] focus:outline-none focus:border-[#f97316]" />
                 <button type="button" onclick="searchAndSwapTrendTheme(false)" class="h-8 px-3 rounded-[7px] bg-[#ea580c] hover:bg-[#f97316] text-white text-[12px] font-semibold shrink-0 cursor-pointer">키워드 추가</button>
               </div>
