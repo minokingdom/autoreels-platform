@@ -11,25 +11,25 @@
         "sourceTag": "오늘의 브리핑"
       },
       {
-        "line": "안티드론·도청탐지까지 시험장으로…AI 커닝에 보안업계 특수",
+        "line": "'리트 만점' 고 이진우 휴대폰 확보했다…공범 여부 수사",
         "mediaType": "타이포그래피",
         "role": "소식 1",
-        "sourceTag": "연합뉴스"
+        "sourceTag": "SBS"
       },
       {
-        "line": "법원 \"'전교조 결성' 교사에 감시·구금·구타…국가 위자료 지급해야\"",
+        "line": "소방 간부에 '놈' vs '한 사람들'…인천시의원 모욕 발언 공방",
         "mediaType": "타이포그래피",
         "role": "소식 2",
         "sourceTag": "SBS"
       },
       {
-        "line": "세무사시험 '3점 차 과락' 수험생 \"정답 오류\" 소송 냈다 패소",
+        "line": "주말 추위 가고 월요일 최고 20도…강풍 주의",
         "mediaType": "타이포그래피",
         "role": "소식 3",
         "sourceTag": "SBS"
       },
       {
-        "line": "서울 대치동 아파트 화재…일가족 2명 사망·2명 부상",
+        "line": "인천 대초지도 해상 예인선·어선 충돌…50대 남성 실종",
         "mediaType": "타이포그래피",
         "role": "소식 4",
         "sourceTag": "SBS"
@@ -41,33 +41,33 @@
         "sourceTag": "오늘의 브리핑"
       }
     ],
-    "factNote": "연합뉴스 · https://www.yna.co.kr/view/AKR20261127145800017\nSBS · https://news.sbs.co.kr/news/endPage.do?news_id=N1008868407\nSBS · https://news.sbs.co.kr/news/endPage.do?news_id=N1008868393\nSBS · https://news.sbs.co.kr/news/endPage.do?news_id=N1008868357",
+    "factNote": "SBS · https://news.sbs.co.kr/news/endPage.do?news_id=N1008868697\nSBS · https://news.sbs.co.kr/news/endPage.do?news_id=N1008868694\nSBS · https://news.sbs.co.kr/news/endPage.do?news_id=N1008868834\nSBS · https://news.sbs.co.kr/news/endPage.do?news_id=N1008868587",
     "factoryType": "briefing",
     "genre": "뉴스 브리핑",
     "id": "briefing_2026-11-29",
-    "previewSheet": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 312 360\" font-family=\"sans-serif\"><g transform=\"translate(0 0)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">도입</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">11월 29일</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">주요 뉴스</text><text x=\"7\" y=\"160\" font-size=\"7\">오늘의 브리핑</text></g></g><g transform=\"translate(104 0)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">소식 1</text><text x=\"7\" y=\"57\" font-size=\"10\" font-weight=\"700\">안티드론·도청탐지</text><text x=\"7\" y=\"71\" font-size=\"10\" font-weight=\"700\">까지</text><text x=\"7\" y=\"85\" font-size=\"10\" font-weight=\"700\">시험장으로…AI</text><text x=\"7\" y=\"99\" font-size=\"10\" font-weight=\"700\">커닝에 보안업계</text><text x=\"7\" y=\"113\" font-size=\"10\" font-weight=\"700\">특수</text><text x=\"7\" y=\"160\" font-size=\"7\">연합뉴스</text></g></g><g transform=\"translate(208 0)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">소식 2</text><text x=\"7\" y=\"57\" font-size=\"10\" font-weight=\"700\">법원 \"'전교조</text><text x=\"7\" y=\"71\" font-size=\"10\" font-weight=\"700\">결성' 교사에</text><text x=\"7\" y=\"85\" font-size=\"10\" font-weight=\"700\">감시·구금·구타…</text><text x=\"7\" y=\"99\" font-size=\"10\" font-weight=\"700\">국가 위자료</text><text x=\"7\" y=\"113\" font-size=\"10\" font-weight=\"700\">지급해야\"</text><text x=\"7\" y=\"160\" font-size=\"7\">SBS</text></g></g><g transform=\"translate(0 180)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">소식 3</text><text x=\"7\" y=\"64\" font-size=\"10\" font-weight=\"700\">세무사시험 '3점</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">차 과락' 수험생</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">\"정답 오류\"</text><text x=\"7\" y=\"106\" font-size=\"10\" font-weight=\"700\">소송 냈다 패소</text><text x=\"7\" y=\"160\" font-size=\"7\">SBS</text></g></g><g transform=\"translate(104 180)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">소식 4</text><text x=\"7\" y=\"64\" font-size=\"10\" font-weight=\"700\">서울 대치동</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">아파트</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">화재…일가족 2명</text><text x=\"7\" y=\"106\" font-size=\"10\" font-weight=\"700\">사망·2명 부상</text><text x=\"7\" y=\"160\" font-size=\"7\">SBS</text></g></g><g transform=\"translate(208 180)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">마무리</text><text x=\"7\" y=\"71\" font-size=\"10\" font-weight=\"700\">기사별 출처는</text><text x=\"7\" y=\"85\" font-size=\"10\" font-weight=\"700\">설명에서</text><text x=\"7\" y=\"99\" font-size=\"10\" font-weight=\"700\">확인하세요.</text><text x=\"7\" y=\"160\" font-size=\"7\">오늘의 브리핑</text></g></g></svg>",
-    "sourceTag": "연합뉴스",
-    "sourceUrl": "https://www.yna.co.kr/view/AKR20261127145800017",
+    "previewSheet": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 312 360\" font-family=\"sans-serif\"><g transform=\"translate(0 0)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">도입</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">11월 29일</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">주요 뉴스</text><text x=\"7\" y=\"160\" font-size=\"7\">오늘의 브리핑</text></g></g><g transform=\"translate(104 0)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">소식 1</text><text x=\"7\" y=\"64\" font-size=\"10\" font-weight=\"700\">'리트 만점' 고</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">이진우 휴대폰</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">확보했다…공범</text><text x=\"7\" y=\"106\" font-size=\"10\" font-weight=\"700\">여부 수사</text><text x=\"7\" y=\"160\" font-size=\"7\">SBS</text></g></g><g transform=\"translate(208 0)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">소식 2</text><text x=\"7\" y=\"57\" font-size=\"10\" font-weight=\"700\">소방 간부에</text><text x=\"7\" y=\"71\" font-size=\"10\" font-weight=\"700\">'놈' vs '한</text><text x=\"7\" y=\"85\" font-size=\"10\" font-weight=\"700\">사람들'…인천시의</text><text x=\"7\" y=\"99\" font-size=\"10\" font-weight=\"700\">원 모욕 발언</text><text x=\"7\" y=\"113\" font-size=\"10\" font-weight=\"700\">공방</text><text x=\"7\" y=\"160\" font-size=\"7\">SBS</text></g></g><g transform=\"translate(0 180)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">소식 3</text><text x=\"7\" y=\"71\" font-size=\"10\" font-weight=\"700\">주말 추위 가고</text><text x=\"7\" y=\"85\" font-size=\"10\" font-weight=\"700\">월요일 최고</text><text x=\"7\" y=\"99\" font-size=\"10\" font-weight=\"700\">20도…강풍 주의</text><text x=\"7\" y=\"160\" font-size=\"7\">SBS</text></g></g><g transform=\"translate(104 180)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">소식 4</text><text x=\"7\" y=\"64\" font-size=\"10\" font-weight=\"700\">인천 대초지도</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">해상 예인선·어선</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">충돌…50대 남성</text><text x=\"7\" y=\"106\" font-size=\"10\" font-weight=\"700\">실종</text><text x=\"7\" y=\"160\" font-size=\"7\">SBS</text></g></g><g transform=\"translate(208 180)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">마무리</text><text x=\"7\" y=\"71\" font-size=\"10\" font-weight=\"700\">기사별 출처는</text><text x=\"7\" y=\"85\" font-size=\"10\" font-weight=\"700\">설명에서</text><text x=\"7\" y=\"99\" font-size=\"10\" font-weight=\"700\">확인하세요.</text><text x=\"7\" y=\"160\" font-size=\"7\">오늘의 브리핑</text></g></g></svg>",
+    "sourceTag": "SBS",
+    "sourceUrl": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008868697",
     "sources": [
       {
-        "headline": "안티드론·도청탐지까지 시험장으로…AI 커닝에 보안업계 특수",
-        "name": "연합뉴스",
-        "url": "https://www.yna.co.kr/view/AKR20261127145800017"
+        "headline": "'리트 만점' 고 이진우 휴대폰 확보했다…공범 여부 수사",
+        "name": "SBS",
+        "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008868697"
       },
       {
-        "headline": "법원 \"'전교조 결성' 교사에 감시·구금·구타…국가 위자료 지급해야\"",
+        "headline": "소방 간부에 '놈' vs '한 사람들'…인천시의원 모욕 발언 공방",
         "name": "SBS",
-        "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008868407"
+        "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008868694"
       },
       {
-        "headline": "세무사시험 '3점 차 과락' 수험생 \"정답 오류\" 소송 냈다 패소",
+        "headline": "주말 추위 가고 월요일 최고 20도…강풍 주의",
         "name": "SBS",
-        "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008868393"
+        "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008868834"
       },
       {
-        "headline": "서울 대치동 아파트 화재…일가족 2명 사망·2명 부상",
+        "headline": "인천 대초지도 해상 예인선·어선 충돌…50대 남성 실종",
         "name": "SBS",
-        "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008868357"
+        "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008868587"
       }
     ],
     "title": "11월 29일 주요 뉴스",
@@ -76,6 +76,70 @@
   },
   "date": "2026-11-29",
   "quotes": [
+    {
+      "badge": "최근 게시",
+      "cat": "명대사",
+      "color": "#433954",
+      "cuts": [
+        {
+          "line": "김규서 아니고 한규서예요",
+          "mediaType": "타이포그래피",
+          "role": "대사",
+          "sourceTag": "KBS Drama"
+        },
+        {
+          "line": "윤유선에게 사과하는 박수오",
+          "mediaType": "타이포그래피",
+          "role": "장면",
+          "sourceTag": "KBS Drama"
+        }
+      ],
+      "factNote": "KBS Drama · https://www.youtube.com/watch?v=eS4RzWdNqak",
+      "factoryType": "quote",
+      "genre": "드라마",
+      "id": "quote_eS4RzWdNqak",
+      "previewSheet": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 104 360\" font-family=\"sans-serif\"><g transform=\"translate(0 0)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#433954\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">대사</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">김규서 아니고</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">한규서예요</text><text x=\"7\" y=\"160\" font-size=\"7\">KBS Drama</text></g></g><g transform=\"translate(0 180)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#433954\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">장면</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">윤유선에게</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">사과하는 박수오</text><text x=\"7\" y=\"160\" font-size=\"7\">KBS Drama</text></g></g></svg>",
+      "publishedAt": "2026-11-29T11:41:39+00:00",
+      "quote": "김규서 아니고 한규서예요",
+      "scenePlayerId": "4C1D5A3AE40B1657B7CA216FDDAA4E7CE478",
+      "sourceTag": "KBS Drama",
+      "sourceUrl": "https://www.youtube.com/watch?v=eS4RzWdNqak",
+      "title": "김규서 아니고 한규서예요",
+      "why": "윤유선에게 사과하는 박수오",
+      "work": "사랑이 온다"
+    },
+    {
+      "badge": "최근 게시",
+      "cat": "명대사",
+      "color": "#433954",
+      "cuts": [
+        {
+          "line": "엄마 소리 하지 마요",
+          "mediaType": "타이포그래피",
+          "role": "대사",
+          "sourceTag": "KBS Drama"
+        },
+        {
+          "line": "김민서에게 정체를 밝힌 심이영",
+          "mediaType": "타이포그래피",
+          "role": "장면",
+          "sourceTag": "KBS Drama"
+        }
+      ],
+      "factNote": "KBS Drama · https://www.youtube.com/watch?v=z6BBS2-t0oA",
+      "factoryType": "quote",
+      "genre": "드라마",
+      "id": "quote_z6BBS2-t0oA",
+      "previewSheet": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 104 360\" font-family=\"sans-serif\"><g transform=\"translate(0 0)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#433954\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">대사</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">엄마 소리 하지</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">마요</text><text x=\"7\" y=\"160\" font-size=\"7\">KBS Drama</text></g></g><g transform=\"translate(0 180)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#433954\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">장면</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">김민서에게 정체를</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">밝힌 심이영</text><text x=\"7\" y=\"160\" font-size=\"7\">KBS Drama</text></g></g></svg>",
+      "publishedAt": "2026-11-29T11:38:44+00:00",
+      "quote": "엄마 소리 하지 마요",
+      "scenePlayerId": "",
+      "sourceTag": "KBS Drama",
+      "sourceUrl": "https://www.youtube.com/watch?v=z6BBS2-t0oA",
+      "title": "엄마 소리 하지 마요",
+      "why": "김민서에게 정체를 밝힌 심이영",
+      "work": "사랑이 온다"
+    },
     {
       "badge": "최근 게시",
       "cat": "명대사",
@@ -197,70 +261,6 @@
       "title": "죽을 거면 함께 죽어야지",
       "why": "백제군 막는 김도현을 돕는 이현욱",
       "work": "문무"
-    },
-    {
-      "badge": "최근 게시",
-      "cat": "명대사",
-      "color": "#433954",
-      "cuts": [
-        {
-          "line": "결이가 고맙대",
-          "mediaType": "타이포그래피",
-          "role": "대사",
-          "sourceTag": "KBS Drama"
-        },
-        {
-          "line": "윤하빈의 전화에 감동한 안희연",
-          "mediaType": "타이포그래피",
-          "role": "장면",
-          "sourceTag": "KBS Drama"
-        }
-      ],
-      "factNote": "KBS Drama · https://www.youtube.com/watch?v=zNV-70BBv3Y",
-      "factoryType": "quote",
-      "genre": "드라마",
-      "id": "quote_zNV-70BBv3Y",
-      "previewSheet": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 104 360\" font-family=\"sans-serif\"><g transform=\"translate(0 0)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#433954\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">대사</text><text x=\"7\" y=\"85\" font-size=\"10\" font-weight=\"700\">결이가 고맙대</text><text x=\"7\" y=\"160\" font-size=\"7\">KBS Drama</text></g></g><g transform=\"translate(0 180)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#433954\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">장면</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">윤하빈의 전화에</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">감동한 안희연</text><text x=\"7\" y=\"160\" font-size=\"7\">KBS Drama</text></g></g></svg>",
-      "publishedAt": "2026-11-28T12:52:15+00:00",
-      "quote": "결이가 고맙대",
-      "scenePlayerId": "BD351E92B3E69AD0469E2110A47682ED43D4",
-      "sourceTag": "KBS Drama",
-      "sourceUrl": "https://www.youtube.com/watch?v=zNV-70BBv3Y",
-      "title": "결이가 고맙대",
-      "why": "윤하빈의 전화에 감동한 안희연",
-      "work": "사랑이 온다"
-    },
-    {
-      "badge": "최근 게시",
-      "cat": "명대사",
-      "color": "#433954",
-      "cuts": [
-        {
-          "line": "할아버지 말이 맞는 것 같아요",
-          "mediaType": "타이포그래피",
-          "role": "대사",
-          "sourceTag": "KBS Drama"
-        },
-        {
-          "line": "진경의 전화를 듣고 자신을 혹이라 생각하는 윤하빈",
-          "mediaType": "타이포그래피",
-          "role": "장면",
-          "sourceTag": "KBS Drama"
-        }
-      ],
-      "factNote": "KBS Drama · https://www.youtube.com/watch?v=RZRebkvYCa4",
-      "factoryType": "quote",
-      "genre": "드라마",
-      "id": "quote_RZRebkvYCa4",
-      "previewSheet": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 104 360\" font-family=\"sans-serif\"><g transform=\"translate(0 0)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#433954\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">대사</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">할아버지 말이</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">맞는 것 같아요</text><text x=\"7\" y=\"160\" font-size=\"7\">KBS Drama</text></g></g><g transform=\"translate(0 180)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#433954\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">장면</text><text x=\"7\" y=\"64\" font-size=\"10\" font-weight=\"700\">진경의 전화를</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">듣고 자신을</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">혹이라 생각하는</text><text x=\"7\" y=\"106\" font-size=\"10\" font-weight=\"700\">윤하빈</text><text x=\"7\" y=\"160\" font-size=\"7\">KBS Drama</text></g></g></svg>",
-      "publishedAt": "2026-11-28T12:48:53+00:00",
-      "quote": "할아버지 말이 맞는 것 같아요",
-      "scenePlayerId": "",
-      "sourceTag": "KBS Drama",
-      "sourceUrl": "https://www.youtube.com/watch?v=RZRebkvYCa4",
-      "title": "할아버지 말이 맞는 것 같아요",
-      "why": "진경의 전화를 듣고 자신을 혹이라 생각하는 윤하빈",
-      "work": "사랑이 온다"
     },
     {
       "badge": "최근 게시",

@@ -1,121 +1,130 @@
 {
   "source": "https://trends.google.com/trending/rss?geo=KR",
-  "collectedAt": "2026-11-29T09:32:40.245972+09:00",
+  "collectedAt": "2026-11-29T20:50:08.992516+09:00",
   "items": [
     {
-      "term": "사랑이 온다",
-      "startedAt": "2026-11-28T15:20:00-08:00",
+      "term": "자영업",
+      "startedAt": "2026-11-29T02:30:00-08:00",
+      "traffic": "1000+"
+    },
+    {
+      "term": "pakistan a vs sri lanka a",
+      "startedAt": "2026-11-29T02:10:00-08:00",
       "traffic": "500+"
     },
     {
-      "term": "예산",
-      "startedAt": "2026-11-28T15:20:00-08:00",
-      "traffic": "100+"
-    },
-    {
-      "term": "휴온스 pba 챔피언십",
-      "startedAt": "2026-11-28T15:10:00-08:00",
-      "traffic": "200+"
-    },
-    {
-      "term": "조선민주주의인민공화국",
-      "startedAt": "2026-11-28T15:10:00-08:00",
-      "traffic": "100+"
-    },
-    {
-      "term": "순찰",
-      "startedAt": "2026-11-28T15:00:00-08:00",
-      "traffic": "200+"
-    },
-    {
-      "term": "데이비스컵",
-      "startedAt": "2026-11-28T15:00:00-08:00",
-      "traffic": "100+"
-    },
-    {
-      "term": "klasemen real madrid vs alavés",
-      "startedAt": "2026-11-28T14:50:00-08:00",
-      "traffic": "200+"
-    },
-    {
-      "term": "토익",
-      "startedAt": "2026-11-28T14:40:00-08:00",
-      "traffic": "200+"
-    },
-    {
-      "term": "어벤져스: 둠스데이",
-      "startedAt": "2026-11-28T14:40:00-08:00",
-      "traffic": "100+"
-    },
-    {
-      "term": "real madrid vs deportivo alavés standings",
-      "startedAt": "2026-11-28T14:20:00-08:00",
+      "term": "치지직컵 2026",
+      "startedAt": "2026-11-29T01:50:00-08:00",
       "traffic": "1000+"
+    },
+    {
+      "term": "유지애",
+      "startedAt": "2026-11-29T01:50:00-08:00",
+      "traffic": "200+"
+    },
+    {
+      "term": "불",
+      "startedAt": "2026-11-29T01:40:00-08:00",
+      "traffic": "200+"
+    },
+    {
+      "term": "꿈꾸던 어른이 되었나요",
+      "startedAt": "2026-11-29T01:40:00-08:00",
+      "traffic": "200+"
+    },
+    {
+      "term": "김기인",
+      "startedAt": "2026-11-29T01:10:00-08:00",
+      "traffic": "200+"
+    },
+    {
+      "term": "종합부동산세",
+      "startedAt": "2026-11-29T01:00:00-08:00",
+      "traffic": "1000+"
+    },
+    {
+      "term": "england vs australia",
+      "startedAt": "2026-11-29T01:00:00-08:00",
+      "traffic": "200+"
+    },
+    {
+      "term": "서우",
+      "startedAt": "2026-11-29T00:30:00-08:00",
+      "traffic": "500+"
     }
   ],
   "issues": [
     {
-      "term": "AI 부정행위 논란",
-      "day": "2026-11-29",
-      "kind": "보도",
-      "publisher": "연합뉴스",
-      "url": "https://www.yna.co.kr/view/AKR20261127145800017",
-      "publishedAt": "2026-11-29T06:15:01+09:00",
-      "headline": "안티드론·도청탐지까지 시험장으로…AI 커닝에 보안업계 특수"
-    },
-    {
-      "term": "법원",
+      "term": "고 이진우 휴대폰",
       "day": "2026-11-29",
       "kind": "보도",
       "publisher": "SBS",
-      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008868407",
-      "publishedAt": "2026-11-29T09:22:00+09:00",
-      "headline": "법원 \"'전교조 결성' 교사에 감시·구금·구타…국가 위자료 지급해야\""
+      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008868697",
+      "publishedAt": "2026-11-29T18:40:00+09:00",
+      "headline": "'리트 만점' 고 이진우 휴대폰 확보했다…공범 여부 수사"
     },
     {
-      "term": "세무사시험",
+      "term": "소방 간부에",
       "day": "2026-11-29",
       "kind": "보도",
       "publisher": "SBS",
-      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008868393",
-      "publishedAt": "2026-11-29T09:12:00+09:00",
-      "headline": "세무사시험 '3점 차 과락' 수험생 \"정답 오류\" 소송 냈다 패소"
+      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008868694",
+      "publishedAt": "2026-11-29T18:39:00+09:00",
+      "headline": "소방 간부에 '놈' vs '한 사람들'…인천시의원 모욕 발언 공방"
     },
     {
-      "term": "서울 대치동 아파트",
+      "term": "주말 추위 가고",
       "day": "2026-11-29",
       "kind": "보도",
       "publisher": "SBS",
-      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008868357",
-      "publishedAt": "2026-11-29T09:12:00+09:00",
-      "headline": "서울 대치동 아파트 화재…일가족 2명 사망·2명 부상"
+      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008868834",
+      "publishedAt": "2026-11-29T18:25:00+09:00",
+      "headline": "주말 추위 가고 월요일 최고 20도…강풍 주의"
     },
     {
-      "term": "김건희",
+      "term": "인천 대초지도 해상",
       "day": "2026-11-29",
       "kind": "보도",
       "publisher": "SBS",
-      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008868333",
-      "publishedAt": "2026-11-29T08:24:00+09:00",
-      "headline": "김건희 '매관매직' 내주 대법 판단…'제자 성폭행' 남경주 선고도"
+      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008868587",
+      "publishedAt": "2026-11-29T16:12:00+09:00",
+      "headline": "인천 대초지도 해상 예인선·어선 충돌…50대 남성 실종"
     },
     {
-      "term": "인천 십리포해수욕장 인근",
+      "term": "서울대공원",
       "day": "2026-11-29",
       "kind": "보도",
       "publisher": "SBS",
-      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008868147",
-      "publishedAt": "2026-11-29T06:41:00+09:00",
-      "headline": "인천 십리포해수욕장 인근 산불…대응 1단계 발령"
+      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008868713",
+      "publishedAt": "2026-11-29T14:36:00+09:00",
+      "headline": "서울대공원, '수도권 거점동물원' 지정…영남권만 남아"
     },
     {
-      "term": "오산 타이어 가게",
+      "term": "내일부터 공공기관",
       "day": "2026-11-29",
       "kind": "보도",
       "publisher": "SBS",
-      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008868239",
-      "publishedAt": "2026-11-29T06:39:00+09:00",
-      "headline": "오산 타이어 가게 화재…한때 대응 1단계 발령"
+      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008868693",
+      "publishedAt": "2026-11-29T14:10:00+09:00",
+      "headline": "내일부터 공공기관 '2도' 더 따뜻해진다…실내 온도 기준 개정"
+    },
+    {
+      "term": "오세훈",
+      "day": "2026-11-29",
+      "kind": "보도",
+      "publisher": "SBS",
+      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008868675",
+      "publishedAt": "2026-11-29T13:44:00+09:00",
+      "headline": "오세훈 \"이 대통령, '친중 논란' 국정원장 후보 지명 철회해야\""
+    },
+    {
+      "term": "서해안고속도로 줄포나들목서",
+      "day": "2026-11-29",
+      "kind": "보도",
+      "publisher": "SBS",
+      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008868672",
+      "publishedAt": "2026-11-29T13:42:00+09:00",
+      "headline": "서해안고속도로 줄포나들목서 차량 여러 대 부딪혀…4명 다쳐"
     }
   ],
   "previousIssues": [
