@@ -13,7 +13,7 @@ function load(file,deps={},env={},extra={}){const module={exports:{}};vm.runInNe
  await pg.query("INSERT INTO ar_users(id,phone,password_hash) VALUES(1,'010-0000-0001','test'),(2,'010-0000-0002','test')");
  const planRules = require('../lib/server/plans');
  const trialStart = new Date('2026-10-28T06:00:00Z');
- const trialEnd = new Date('2026-11-04T06:00:00Z');
+ const trialEnd = new Date('2026-11-11T06:00:00Z');
  let clock = Date.parse('2026-10-31T14:59:59Z');
  class TrialClock extends Date {
   constructor(...args){super(...(args.length ? args : [clock]));}

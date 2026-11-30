@@ -67,18 +67,18 @@ try{
  await page.locator('#arQuickBar [data-qb="settings"]').click();
  await settings.getByRole('button',{name:'계정 · 요금제'}).click();
  assert.equal(await page.locator('#arPasswordSecurity').isVisible(),false);
- await page.getByText('7일 무료 AI 체험 · 이용 중',{exact:true}).waitFor();
+ await page.getByText('14일 무료 AI 체험 · 이용 중',{exact:true}).waitFor();
  assert.match(await page.locator('#billingAccountBox').textContent(),/남은 AI 생성 한도25회/);
  assert.match(await page.locator('#billingAccountBox').textContent(),/남은 성우 글자 수9,960자/);
  await page.evaluate(()=>{
   AR_SERVER.me.usage.trial.active=false;
   arServerPrepareBillingModal();
  });
- await page.getByText('7일 무료 AI 체험 · 종료',{exact:true}).waitFor();
+ await page.getByText('14일 무료 AI 체험 · 종료',{exact:true}).waitFor();
  const beforeExpired = guestGenerationRequests.length;
  await page.evaluate(()=>generateStoryboardFromPrompt());
  assert.equal(guestGenerationRequests.length,beforeExpired);
- await page.getByText('가입 후 7일 무료 AI 체험이 끝났어요.',{exact:true}).waitFor();
+ await page.getByText('가입 후 14일 무료 AI 체험이 끝났어요.',{exact:true}).waitFor();
  await page.evaluate(()=>{
   AR_SERVER.me.entitlement={pro:true,tier:'pro'};
   AR_SERVER.me.subscription={comp:true,plan:'pro',planName:'무상 PRO',status:'active'};

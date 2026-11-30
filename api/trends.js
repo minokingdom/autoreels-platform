@@ -306,9 +306,9 @@ async function cardNewsRanking(keyword,scope) {
 }
 
 async function instagramRanking(scope, keyword = '', popularity = false, postsOnly = false) {
-  const keys = postsOnly ? Object.keys(personalSources) : popularity ? [...Object.keys(instagramAccounts),...Object.keys(popularitySources)] : scope === 'all' ? Object.keys(instagramAccounts) : [scope];
+  const keys = postsOnly ? (Object.hasOwn(personalSources,scope) && !keyword ? [scope] : Object.keys(personalSources)) : popularity ? [...Object.keys(instagramAccounts),...Object.keys(popularitySources)] : scope === 'all' ? Object.keys(instagramAccounts) : [scope];
   const items = [];
-  const cards = postsOnly && popularity ? cardNewsRanking('','all') : null;
+  const cards = postsOnly && popularity ? cardNewsRanking('',scope) : null;
   let checkedAt = null;
   for (let i=0;i<keys.length;i+=4) {
     const groups=await Promise.all(keys.slice(i,i+4).map(industry=>instagramIndustry(industry,postsOnly)));
@@ -324,8 +324,9 @@ async function instagramRanking(scope, keyword = '', popularity = false, postsOn
   }
   const unique=[...new Map(items.map(p=>[p.videoId,p])).values()];
   const candidates=unique.filter(post=>!isPromotional(post) && !isEntertainmentPost(post) && (!postsOnly || isPersonalFeedPost(post)));
-  const eligible=popularity ? candidates : findPosts(candidates.filter(post=>domesticPost({...post,author:post.account})),keyword,scope);
-  return { items:eligible, total:candidates.length, accounts:new Set((postsOnly?candidates:items).map(p=>p.account || p.author)).size,
+  const scoped=scope==='all' ? candidates : candidates.filter(post=>domesticPost(post,scope,keyword));
+  const eligible=popularity ? scoped : findPosts(scoped.filter(post=>domesticPost(post)),keyword,postsOnly?'all':scope);
+  return { items:eligible, total:scoped.length, accounts:new Set((postsOnly || scope!=='all'?scoped:items).map(p=>p.account || p.author)).size,
     updatedAt:checkedAt, source:popularity?'instagram_popularity':'instagram_profiles' };
 }
 

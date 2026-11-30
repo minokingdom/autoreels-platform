@@ -178,7 +178,7 @@
       const m = document.getElementById('dealerAuthModal');
       const generationNotice = document.getElementById('authGenerationNotice');
       generationNotice.classList.toggle('hidden', reason === '');
-      generationNotice.textContent = reason === 'welcome' ? '가입 후 7일 동안 무료로 AI를 체험할 수 있어요.' : 'AI 생성 기능을 쓰려면 로그인해 주세요.';
+      generationNotice.textContent = reason === 'welcome' ? '가입 후 14일 동안 무료로 AI를 체험할 수 있어요.' : 'AI 생성 기능을 쓰려면 로그인해 주세요.';
       document.getElementById('arBrowseAsGuest').classList.toggle('hidden', reason !== 'welcome');
       switchAuthModalTab('login');
       arSyncAuthMethods(true);
@@ -754,7 +754,7 @@
           </div>
           <div class="pt-2 border-t border-[var(--border)]">
             ${trial ? `
-              <div class="text-[13px] font-medium text-[#ededed]">7일 무료 AI 체험 · ${trialActive ? '이용 중' : '종료'}</div>
+              <div class="text-[13px] font-medium text-[#ededed]">14일 무료 AI 체험 · ${trialActive ? '이용 중' : '종료'}</div>
               ${trialEnds ? `<div class="text-[11px] text-[#85858b]">종료 시각 ${trialEnds} (한국 시간)</div>` : ''}
               <div class="flex justify-between text-[11px] text-[#85858b] mt-1.5"><span>남은 AI 생성 한도</span><span class="font-mono">${remainingAi.toLocaleString('ko-KR')}회</span></div>
               <div class="flex justify-between text-[11px] text-[#85858b] mt-1"><span>남은 성우 글자 수</span><span class="font-mono">${remainingTts.toLocaleString('ko-KR')}자</span></div>

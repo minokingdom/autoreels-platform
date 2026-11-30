@@ -142,7 +142,7 @@ async function searchPosts() {
   const id = ++searchId, query = byId('query').value.trim();
   const scope = byId('scope').value;
   const originalUrl=instagramUrl(query);
-  byId('listTitle').textContent = originalUrl ? '직접 입력한 게시물' : query ? '게시글 검색 결과' : '국내 인기 게시글';
+  byId('listTitle').textContent = originalUrl ? '직접 입력한 게시물' : query ? '게시글 검색 결과' : scope==='all' ? '국내 인기 게시글' : byId('scope').selectedOptions[0].text+' 인기 게시글';
   previewObserver.disconnect();
   track.replaceChildren(); posts = [];
   updateNavigation();
@@ -162,7 +162,7 @@ async function searchPosts() {
     }
     let data, publicSearchUnavailable=false;
     if (!query) {
-      data = await request({collection:'instagram',feed:'popularity'});
+      data = await request({collection:'instagram',feed:'popularity',industry:scope});
     } else {
       try {
         data = await request({industry:scope,q:query,platform:'instagram'});

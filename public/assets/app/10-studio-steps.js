@@ -851,7 +851,7 @@
       return arHasGenerationAccount() && (!trial || arTrialIsActive(trial));
     }
     function arAiAccessNotice() {
-      return arHasGenerationAccount() ? '가입 후 7일 무료 AI 체험이 끝났어요.' : 'AI 대본을 만들려면 로그인해 주세요.';
+      return arHasGenerationAccount() ? '가입 후 14일 무료 AI 체험이 끝났어요.' : 'AI 대본을 만들려면 로그인해 주세요.';
     }
     function arRequireAiAccess() {
       if (arCanUseAi()) return true;

@@ -45,9 +45,9 @@ function response(){return {statusCode:200,body:null,setHeader(){},status(n){thi
  const key=(s,p)=>s+'|'+p;
  const query=async(sql,p=[])=>{
   if(sql.includes('FROM ar_users')) {
-   if (['41','42'].includes(p[0])) return {rows:[{id:Number(p[0]),phone:null,session_version:1,created_at:new Date(Date.now()-8*86400000)}]};
+   if (['41','42'].includes(p[0])) return {rows:[{id:Number(p[0]),phone:null,session_version:1,created_at:new Date(Date.now()-15*86400000)}]};
    return {rows:p[0]==='2'
-    ? [{id:2,session_version:1,created_at:new Date(Date.now()-8*86400000)}]
+    ? [{id:2,session_version:1,created_at:new Date(Date.now()-15*86400000)}]
     : [{id:1,session_version:1,plan:'standard',status:'active',current_period_end:new Date(Date.now()+86400000)}]};
   }
   if(sql.includes('pg_advisory'))return {rows:[]};
@@ -64,7 +64,7 @@ function response(){return {statusCode:200,body:null,setHeader(){},status(n){thi
  };
  const db={query,tx:async fn=>{const before=new Map(balances),prior=structuredClone(receipts);try{return await fn({query})}catch(e){balances=before;receipts=prior;throw e}}};
  const nightlyToken = 'a'.repeat(64);
- const usage=load('lib/server/usage.js',{'./db':db,'./config':{readiness:()=>({serverMode:true})},'./session':{readSession:req=>req.testSession},'./plans':{FREE_TRIAL_DAYS:7,limits:()=>({standard:{aiScripts:5,ttsChars:10,exportPublishLimit:2},pro:{aiScripts:1,ttsChars:10,exportPublishLimit:null}})},'./comp-pro':comp},{AI_DAILY_UNIT_CAP:'3',AI_MONTHLY_UNIT_CAP:'3',NIGHTLY_MEDIA_TOKEN:nightlyToken,REFERENCE_STYLE_WORKER_TOKEN:'c'.repeat(64)});
+ const usage=load('lib/server/usage.js',{'./db':db,'./config':{readiness:()=>({serverMode:true})},'./session':{readSession:req=>req.testSession},'./plans':{FREE_TRIAL_DAYS:require('../lib/server/plans').FREE_TRIAL_DAYS,limits:()=>({standard:{aiScripts:5,ttsChars:10,exportPublishLimit:2},pro:{aiScripts:1,ttsChars:10,exportPublishLimit:null}})},'./comp-pro':comp},{AI_DAILY_UNIT_CAP:'3',AI_MONTHLY_UNIT_CAP:'3',NIGHTLY_MEDIA_TOKEN:nightlyToken,REFERENCE_STYLE_WORKER_TOKEN:'c'.repeat(64)});
  assert.equal((await usage.resolveSubject({testSession:{uid:'42',v:1}})).tier,'pro');
  assert.equal((await usage.resolveSubject({testSession:{uid:'42',v:2}})).kind,'anonymous');
  const unlimited={testSession:{uid:'42',v:1}};

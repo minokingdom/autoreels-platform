@@ -1747,7 +1747,7 @@
     // 서버의 영어 오류 문구(요금 한도 등)를 손님에게 그대로 보여 주지 않음
     function arFriendlyBgmError(err, fellBack) {
       const m = String((err && err.message) || '');
-      if (m === '가입 후 7일 무료 AI 체험이 끝났어요.') return m;
+      if (m === '가입 후 14일 무료 AI 체험이 끝났어요.') return m;
       const why = /rate|quota|limit|429|exceeded/i.test(m) ? '지금 AI 음악을 만드는 사람이 많아요. 잠시 뒤 다시 눌러 주세요.'
         : /key|auth|403|401/i.test(m) ? 'AI 음악 만들기를 지금 쓸 수 없어요.'
         : 'AI 음악을 만들지 못했어요. 잠시 뒤 다시 눌러 주세요.';
