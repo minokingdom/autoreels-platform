@@ -1,6 +1,172 @@
 {
   "quotes": [
     {
+      "id": "wVo6yT7nH20",
+      "work": "엄마가 미쳤어요",
+      "quote": "한강이라고요..?",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-11-30T12:29:29+00:00",
+      "context": "정민아가 입양된 장소를 듣고 놀란 강경헌!",
+      "scenePlayerId": "589EE54F74F61956039FD5004A055283CCCD"
+    },
+    {
+      "id": "1s8B_sTpTO8",
+      "work": "엄마가 미쳤어요",
+      "quote": "강다미 씨가 너한테 여자니?",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-11-30T12:24:45+00:00",
+      "context": "배지완에게 정민아를 향한 마음을 접으라고 하는 강경헌"
+    },
+    {
+      "id": "zfIC6-YOYdQ",
+      "work": "엄마가 미쳤어요",
+      "quote": "다시는 찾아오지 마라",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-11-30T12:24:13+00:00",
+      "context": "이한위를 찾아간 양희경",
+      "scenePlayerId": "288F8143F9AB3FB47082D2A0111826C28D30"
+    },
+    {
+      "id": "WY_BTQaTsVk",
+      "work": "엄마가 미쳤어요",
+      "quote": "수석님 진짜 이상해요",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-11-30T12:17:13+00:00",
+      "context": "동하의 앞담화를 하는 정민아"
+    },
+    {
+      "id": "_K-Tbd3yQmI",
+      "work": "엄마가 미쳤어요",
+      "quote": "내 말을 계속 안 듣겠다 이거니?",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-11-30T12:14:34+00:00",
+      "context": "정민아의 짐을 대신 들어주는 배지완을 탐탁지 않게 보는 강경헌!"
+    },
+    {
+      "id": "pAUILSYrePU",
+      "work": "엄마가 미쳤어요",
+      "quote": "사람 하나 알아봐요",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-11-30T12:11:11+00:00",
+      "context": "정민아의 뒷조사를 지시하는 강경헌"
+    },
+    {
+      "id": "--ZloSHNuLQ",
+      "work": "엄마가 미쳤어요",
+      "quote": "기어이 네가 병이...",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-11-30T12:08:43+00:00",
+      "context": "몸 상태가 좋지 않은 김희정을 걱정하는 양희경",
+      "scenePlayerId": "3108FD4FE0C95C2E764B928155487839090E"
+    },
+    {
+      "id": "-ttwf-2TVOM",
+      "work": "엄마가 미쳤어요",
+      "quote": "치매환자가 돼서 버텨온 시간",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-11-30T12:08:32+00:00",
+      "context": "김영옥이 치매 행세를 시작한 이유!",
+      "scenePlayerId": "0533CE66AB5EE77938C00C6D1B1808F8CCED"
+    },
+    {
+      "id": "s9mZQQ_u8vM",
+      "work": "욕망의 덫",
+      "quote": "그날 저희 아버지께서...",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-11-30T11:47:34+00:00",
+      "context": "아버지 사건을 조사하는 설정환"
+    },
+    {
+      "id": "tlTyHQILQU4",
+      "work": "욕망의 덫",
+      "quote": "무서운 일이 있었거든요",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-11-30T11:42:16+00:00",
+      "context": "서로 깊은 대화를 하는 서권순&박현정"
+    },
+    {
+      "id": "7rW-VpH1aII",
+      "work": "욕망의 덫",
+      "quote": "쪽 수로 움직여야 승산이 있는 거거든",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-11-30T11:38:26+00:00",
+      "context": "김광영의 말에 고민하는 장서희"
+    },
+    {
+      "id": "bwJLUrYuKPc",
+      "work": "욕망의 덫",
+      "quote": "이게 다 무슨 소리야?",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-11-30T11:36:23+00:00",
+      "context": "친 딸의 존재를 알게 된 윤해영"
+    },
+    {
+      "id": "heWipJXV8Ts",
+      "work": "가족관계증명서",
+      "quote": "엄마의 핏줄이 아니어서, 천만다행이에요",
+      "genre": "드라마",
+      "publisher": "MBCdrama",
+      "publishedAt": "2026-11-30T11:01:38+00:00",
+      "context": ""
+    },
+    {
+      "id": "Y358QDOkspE",
+      "work": "가족관계증명서",
+      "quote": "대체 나한테 뭔 짓을 한 거냐고!",
+      "genre": "드라마",
+      "publisher": "MBCdrama",
+      "publishedAt": "2026-11-30T10:51:47+00:00",
+      "context": "모든 사실을 알게 된 성이언"
+    },
+    {
+      "id": "CCS6g4424hA",
+      "work": "가족관계증명서",
+      "quote": "이거 뭐야..?",
+      "genre": "드라마",
+      "publisher": "MBCdrama",
+      "publishedAt": "2026-11-30T10:47:28+00:00",
+      "context": "성이언 사진을 본 전승빈"
+    },
+    {
+      "id": "yMIXjyssRh8",
+      "work": "가족관계증명서",
+      "quote": "언니 탓도 있어",
+      "genre": "드라마",
+      "publisher": "MBCdrama",
+      "publishedAt": "2026-11-30T10:37:35+00:00",
+      "context": "임지은 쫓아가는 한고은"
+    },
+    {
+      "id": "jTeYJcHMHX4",
+      "work": "가족관계증명서",
+      "quote": "이혼해, 지후야",
+      "genre": "드라마",
+      "publisher": "MBCdrama",
+      "publishedAt": "2026-11-30T10:26:27+00:00",
+      "context": "성이언을 잡아끄는 최수린"
+    },
+    {
+      "id": "SjIY17rcV0I",
+      "work": "가족관계증명서",
+      "quote": "너 지니 친구 아니야?",
+      "genre": "드라마",
+      "publisher": "MBCdrama",
+      "publishedAt": "2026-11-30T10:21:48+00:00",
+      "context": "윤지원에게 화내는 성이언"
+    },
+    {
       "id": "7UCe7-KvPfs",
       "work": "문무",
       "quote": "기다려",
@@ -293,181 +459,17 @@
       "publisher": "KBS Drama",
       "publishedAt": "2026-11-28T12:02:18+00:00",
       "context": "배윤규를 만나러 온 정보민의 엄마"
-    },
-    {
-      "id": "8rwc7p0jiEs",
-      "work": "사랑이 온다",
-      "quote": "너만 대체 왜 그래?",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-11-28T11:59:19+00:00",
-      "context": "이주연이 박유나를 집에 초대한 이유"
-    },
-    {
-      "id": "xEHJFQZexI0",
-      "work": "라이어",
-      "quote": "민준호 안 죽였어요",
-      "genre": "드라마",
-      "publisher": "MBCdrama",
-      "publishedAt": "2026-11-27T14:16:19+00:00",
-      "context": ""
-    },
-    {
-      "id": "coWH3C2VzyI",
-      "work": "라이어 용의자 엔딩",
-      "quote": "민준호 살해 용의자로",
-      "genre": "드라마",
-      "publisher": "MBCdrama",
-      "publishedAt": "2026-11-27T14:07:06+00:00",
-      "context": "서현진"
-    },
-    {
-      "id": "_qnbZncBhCI",
-      "work": "엄마가 미쳤어요",
-      "quote": "안 그래도 거슬리는데, 이름까지 비슷하네",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-11-27T13:23:51+00:00",
-      "context": "정민아가 신경 쓰이는 강경헌",
-      "scenePlayerId": "8F1A363D36E2E73C67985508428F425CE66C"
-    },
-    {
-      "id": "Xr___2eVfWc",
-      "work": "엄마가 미쳤어요",
-      "quote": "아버지는 아버지야",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-11-27T12:59:24+00:00",
-      "context": "이한위를 보고 흥분한 김종훈을 진정시키는 강은탁"
-    },
-    {
-      "id": "LJBAPVGJ-t4",
-      "work": "엄마가 미쳤어요",
-      "quote": "나는... 네 애비다!",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-11-27T12:47:23+00:00",
-      "context": "이한위를 도둑 취급하는 김종훈에게",
-      "scenePlayerId": "FA4638B29ECB6964B687E77B8BF50C066627"
-    },
-    {
-      "id": "p85A0xhmRZM",
-      "work": "엄마가 미쳤어요",
-      "quote": "사장님이 약속해 주실 차례",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-11-27T12:38:26+00:00",
-      "context": "김희정이 치료를 적극적으로 받길 원하는 공정환",
-      "scenePlayerId": "AA84D169DE01B9D820173EA0921C4D37B8D4"
-    },
-    {
-      "id": "1QIS_Rpj0bM",
-      "work": "엄마가 미쳤어요",
-      "quote": "살아야 할 이유를 알려 준 사람",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-11-27T12:32:33+00:00",
-      "context": "과거 인연을 털어놓는 공정환",
-      "scenePlayerId": "5E3B153A1478CAFC5C2006E673CEF2BE0FC5"
-    },
-    {
-      "id": "0CPBBVQROq4",
-      "work": "엄마가 미쳤어요",
-      "quote": "여기가 언니 사무실이에요?",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-11-27T12:24:11+00:00",
-      "context": "치매 증상을 보이는 김영옥",
-      "scenePlayerId": "BA3E6DEFABD7744690129A5E9BB1746B0AAC"
-    },
-    {
-      "id": "3v5kZeHe34c",
-      "work": "엄마가 미쳤어요",
-      "quote": "지금 당장 보내줄 거지?",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-11-27T12:17:44+00:00",
-      "context": "실종 전단지를 만들어 강경헌을 또 협박?!",
-      "scenePlayerId": "841E28EF51E0356D6588BB9EAD3D6B3A7A4A"
-    },
-    {
-      "id": "vDl37kQkSco",
-      "work": "욕망의 덫",
-      "quote": "진짜 원하는 게 뭐야",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-11-27T11:50:22+00:00",
-      "context": "장서희에게 분노한 전혜원"
-    },
-    {
-      "id": "Y3BGy-Dzvn0",
-      "work": "욕망의 덫",
-      "quote": "편안해 보이시네요?",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-11-27T11:48:09+00:00",
-      "context": "사우나에서 유태웅 압박하는 설정환"
-    },
-    {
-      "id": "CM7aDBJxz-U",
-      "work": "욕망의 덫",
-      "quote": "평소처럼 자연스럽게",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-11-27T11:44:54+00:00",
-      "context": "장서희 붙잡는 윤해영",
-      "scenePlayerId": "8A32F79B3F0453CFF69BCD9D25651C59FE16"
-    },
-    {
-      "id": "ht8wUCIKpUc",
-      "work": "욕망의 덫",
-      "quote": "누나 같아서요",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-11-27T11:41:57+00:00",
-      "context": "전혜원을 도우려는 유진석",
-      "scenePlayerId": "A5EC4496EA9222B90F2AB0C1EC00B5F6BD2E"
-    },
-    {
-      "id": "t-M7BZzZ7fE",
-      "work": "욕망의 덫",
-      "quote": "절대 들키면 안 돼",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-11-27T11:29:26+00:00",
-      "context": "과거의 기억을 꿈꾸는 박현정",
-      "scenePlayerId": "76CFD6019DF36B0D6FBD693FC12A4E395EB3"
-    },
-    {
-      "id": "t_Y68kxR8as",
-      "work": "욕망의 덫",
-      "quote": "결정적 증거 확보가 우선",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-11-27T11:26:26+00:00",
-      "context": "이혼 변호사 상담받는 윤해영"
-    },
-    {
-      "id": "B_PcQCCunrI",
-      "work": "욕망의 덫",
-      "quote": "차 실장, 잘 구슬려봐",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-11-27T11:23:05+00:00",
-      "context": "박현정 입원시키려는 유태웅"
-    },
-    {
-      "id": "L0YHPPxF0NI",
-      "work": "욕망의 덫",
-      "quote": "적당히 까부시라고요",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-11-27T11:11:28+00:00",
-      "context": "주새벽 불러 세우는 전혜원",
-      "scenePlayerId": "662D30725A3950515309385E7B25066D9397"
     }
   ],
   "clips": [
+    {
+      "id": "pKw3sjC40Qhh2sduzO",
+      "title": "GIF by Utah Jazz",
+      "publisher": "Utah Jazz",
+      "publishedAt": "2026-11-30T00:19:32Z",
+      "url": "https://media.giphy.com/media/pKw3sjC40Qhh2sduzO/giphy.mp4",
+      "hasOriginalAudio": false
+    },
     {
       "id": "ZoX7V7JwUi29AdAeJy",
       "title": "GIF by Utah Jazz",
