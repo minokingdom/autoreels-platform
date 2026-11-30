@@ -270,7 +270,8 @@ async function loadInstagramIndustry(industry,postsOnly,key) {
   return result;
 }
 function instagramIndustry(industry,postsOnly) {
-  const key=(postsOnly?'instagram_personal_photos_v2_':'instagram_public_kr_v4_')+industry;
+  const prefix=postsOnly && industry==='beauty'?'instagram_personal_photos_v3_':postsOnly?'instagram_personal_photos_v2_':'instagram_public_kr_v4_';
+  const key=prefix+industry;
   if (!instagramLoads.has(key)) instagramLoads.set(key,
     loadInstagramIndustry(industry,postsOnly,key).finally(()=>instagramLoads.delete(key)));
   return instagramLoads.get(key);
@@ -324,8 +325,9 @@ async function instagramRanking(scope, keyword = '', popularity = false, postsOn
   }
   const unique=[...new Map(items.map(p=>[p.videoId,p])).values()];
   const candidates=unique.filter(post=>!isPromotional(post) && !isEntertainmentPost(post) && (!postsOnly || isPersonalFeedPost(post)));
-  const scoped=scope==='all' ? candidates : candidates.filter(post=>domesticPost(post,scope,keyword));
-  const eligible=popularity ? scoped : findPosts(scoped.filter(post=>domesticPost(post)),keyword,postsOnly?'all':scope);
+  const domestic=(post,industry)=>domesticPost({...post,author:post.author || post.account},industry,keyword);
+  const scoped=scope==='all' ? candidates : candidates.filter(post=>domestic(post,scope));
+  const eligible=popularity ? scoped : findPosts(scoped.filter(post=>domestic(post,'all')),keyword,postsOnly?'all':scope);
   return { items:eligible, total:scoped.length, accounts:new Set((postsOnly || scope!=='all'?scoped:items).map(p=>p.account || p.author)).size,
     updatedAt:checkedAt, source:popularity?'instagram_popularity':'instagram_profiles' };
 }

@@ -403,7 +403,7 @@ function response(){return {statusCode:200,body:null,setHeader(){},status(n){thi
  }
  for(const [metric,expected] of [['plays','one,pet,three'],['comments','pet,two,three'],['likes','two,one,three']]) {
    const ranked=response();
-   await trends({method:'GET',query:{collection:'instagram',feed:'popularity',industry:'cafe',q:'무관한 키워드',metric},headers:{}},ranked);
+   await trends({method:'GET',query:{collection:'instagram',feed:'popularity',industry:'all',q:'무관한 키워드',metric},headers:{}},ranked);
    assert.equal(ranked.body.source,'instagram_popularity');
    assert.equal(ranked.body.items.map(p=>p.videoId).join(','),expected);
  }
@@ -413,7 +413,15 @@ function response(){return {statusCode:200,body:null,setHeader(){},status(n){thi
    assert.equal(result.body.source,"instagram_cardnews");
    assert.equal(result.body.items.map(p=>p.videoId).join(","),expected);
  }
- const {mediaKind,isPersonalFeedPost}=require('../lib/instagram-popular.cjs');
+ const scopedCafe=response();
+ await trends({method:'GET',query:{collection:'instagram',feed:'popularity',media:'posts',industry:'cafe',metric:'comments'},headers:{}},scopedCafe);
+ assert.equal(scopedCafe.body.items.some(p=>p.author==='zzangjeolmi'),false);
+ const {mediaKind,isPersonalFeedPost,domesticPost:matchesSector}=require('../lib/instagram-popular.cjs');
+ assert.equal(matchesSector({author:'ed.coduck_motd',fullCaption:'물고기모양 #힛팬'},'beauty'),true);
+ assert.equal(matchesSector({author:'ed.coduck_motd',fullCaption:'가을 산책 #이너뷰티'},'beauty'),false);
+ assert.equal(findPosts([{fullCaption:'오늘 립발색 #립발색추천'}],'#립발색','all').length,0);
+ assert.equal(findPosts([{fullCaption:'직접 써본 #립발색'}],'#립발색','all').length,1);
+ assert.equal(isPromotional({fullCaption:'[협찬 (단순선물)] 발색 사진'}),true);
  const personal={mediaKind:'photo',author:'@GRIM_B'};
  for (const author of ['2032_illust','eggrice_kim','jitotoon','inbongtoon']) assert.equal(isPersonalFeedPost({...personal,author}),false);
  for (const tag of ['#정보툰','#인스타툰','#네컷만화','#webcomic']) assert.equal(isPersonalFeedPost({...personal,fullCaption:tag}),false);
