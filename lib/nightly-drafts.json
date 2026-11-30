@@ -1,5 +1,79 @@
 {
-  "briefing": null,
+  "briefing": {
+    "badge": "오늘의 브리핑",
+    "cat": "쇼츠 포맷",
+    "color": "#203750",
+    "cuts": [
+      {
+        "line": "11월 30일 주요 뉴스",
+        "mediaType": "타이포그래피",
+        "role": "도입",
+        "sourceTag": "오늘의 브리핑"
+      },
+      {
+        "line": "'헌법재판관 미임명' 한덕수 1심 선고…남경주 참여재판도 결론",
+        "mediaType": "타이포그래피",
+        "role": "소식 1",
+        "sourceTag": "SBS"
+      },
+      {
+        "line": "서울시, 용산 등 글로벌 투자 유치…4,800억 원 호텔 투자협약",
+        "mediaType": "타이포그래피",
+        "role": "소식 2",
+        "sourceTag": "SBS"
+      },
+      {
+        "line": "서울 용산구, 후암·동자동 4곳 '골목형상점가' 신규 지정",
+        "mediaType": "타이포그래피",
+        "role": "소식 3",
+        "sourceTag": "SBS"
+      },
+      {
+        "line": "부안 서해안고속도로서 승용차 2대 추돌…2명 사망·2명 부상",
+        "mediaType": "타이포그래피",
+        "role": "소식 4",
+        "sourceTag": "SBS"
+      },
+      {
+        "line": "기사별 출처는 설명에서 확인하세요.",
+        "mediaType": "타이포그래피",
+        "role": "마무리",
+        "sourceTag": "오늘의 브리핑"
+      }
+    ],
+    "factNote": "SBS · https://news.sbs.co.kr/news/endPage.do?news_id=N1008869469\nSBS · https://news.sbs.co.kr/news/endPage.do?news_id=N1008869414\nSBS · https://news.sbs.co.kr/news/endPage.do?news_id=N1008869323\nSBS · https://news.sbs.co.kr/news/endPage.do?news_id=N1008869302",
+    "factoryType": "briefing",
+    "genre": "뉴스 브리핑",
+    "id": "briefing_2026-11-30",
+    "previewSheet": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 312 360\" font-family=\"sans-serif\"><g transform=\"translate(0 0)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">도입</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">11월 30일</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">주요 뉴스</text><text x=\"7\" y=\"160\" font-size=\"7\">오늘의 브리핑</text></g></g><g transform=\"translate(104 0)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">소식 1</text><text x=\"7\" y=\"64\" font-size=\"10\" font-weight=\"700\">'헌법재판관</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">미임명' 한덕수</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">1심 선고…남경주</text><text x=\"7\" y=\"106\" font-size=\"10\" font-weight=\"700\">참여재판도 결론</text><text x=\"7\" y=\"160\" font-size=\"7\">SBS</text></g></g><g transform=\"translate(208 0)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">소식 2</text><text x=\"7\" y=\"64\" font-size=\"10\" font-weight=\"700\">서울시, 용산 등</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">글로벌 투자</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">유치…4,800억</text><text x=\"7\" y=\"106\" font-size=\"10\" font-weight=\"700\">원 호텔 투자협약</text><text x=\"7\" y=\"160\" font-size=\"7\">SBS</text></g></g><g transform=\"translate(0 180)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">소식 3</text><text x=\"7\" y=\"64\" font-size=\"10\" font-weight=\"700\">서울 용산구,</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">후암·동자동 4곳</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">'골목형상점가'</text><text x=\"7\" y=\"106\" font-size=\"10\" font-weight=\"700\">신규 지정</text><text x=\"7\" y=\"160\" font-size=\"7\">SBS</text></g></g><g transform=\"translate(104 180)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">소식 4</text><text x=\"7\" y=\"57\" font-size=\"10\" font-weight=\"700\">부안</text><text x=\"7\" y=\"71\" font-size=\"10\" font-weight=\"700\">서해안고속도로서</text><text x=\"7\" y=\"85\" font-size=\"10\" font-weight=\"700\">승용차 2대</text><text x=\"7\" y=\"99\" font-size=\"10\" font-weight=\"700\">추돌…2명</text><text x=\"7\" y=\"113\" font-size=\"10\" font-weight=\"700\">사망·2명 부상</text><text x=\"7\" y=\"160\" font-size=\"7\">SBS</text></g></g><g transform=\"translate(208 180)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">마무리</text><text x=\"7\" y=\"71\" font-size=\"10\" font-weight=\"700\">기사별 출처는</text><text x=\"7\" y=\"85\" font-size=\"10\" font-weight=\"700\">설명에서</text><text x=\"7\" y=\"99\" font-size=\"10\" font-weight=\"700\">확인하세요.</text><text x=\"7\" y=\"160\" font-size=\"7\">오늘의 브리핑</text></g></g></svg>",
+    "sourceTag": "SBS",
+    "sourceUrl": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008869469",
+    "sources": [
+      {
+        "headline": "'헌법재판관 미임명' 한덕수 1심 선고…남경주 참여재판도 결론",
+        "name": "SBS",
+        "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008869469"
+      },
+      {
+        "headline": "서울시, 용산 등 글로벌 투자 유치…4,800억 원 호텔 투자협약",
+        "name": "SBS",
+        "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008869414"
+      },
+      {
+        "headline": "서울 용산구, 후암·동자동 4곳 '골목형상점가' 신규 지정",
+        "name": "SBS",
+        "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008869323"
+      },
+      {
+        "headline": "부안 서해안고속도로서 승용차 2대 추돌…2명 사망·2명 부상",
+        "name": "SBS",
+        "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008869302"
+      }
+    ],
+    "title": "11월 30일 주요 뉴스",
+    "why": "오늘 보도된 기사 제목을 한눈에 살펴보세요.",
+    "year": "2026-11-30"
+  },
   "date": "2026-11-30",
   "quotes": [
     {

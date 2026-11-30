@@ -245,7 +245,8 @@
       "genre": "드라마",
       "publisher": "KBS Drama",
       "publishedAt": "2026-11-28T12:48:53+00:00",
-      "context": "진경의 전화를 듣고 자신을 혹이라 생각하는 윤하빈"
+      "context": "진경의 전화를 듣고 자신을 혹이라 생각하는 윤하빈",
+      "scenePlayerId": "14429A47D8EF38C4C9BA8FFE2278EBF0FEB3"
     },
     {
       "id": "VKta2W2n5Hs",
@@ -537,14 +538,6 @@
       "publisher": "funimagesvip",
       "publishedAt": "2026-11-23T19:51:10Z",
       "url": "https://media.giphy.com/media/6XliIk55862tRJe1xZ/giphy.mp4",
-      "hasOriginalAudio": false
-    },
-    {
-      "id": "VdJDtLQcqBZAlWxqmH",
-      "title": "Happy Friends GIF",
-      "publisher": "AskAton",
-      "publishedAt": "2026-11-22T23:31:08Z",
-      "url": "https://media.giphy.com/media/VdJDtLQcqBZAlWxqmH/giphy.mp4",
       "hasOriginalAudio": false
     }
   ]
