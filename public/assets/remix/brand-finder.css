@@ -1,0 +1,17 @@
+#brandFinder {margin:0 0 1rem; min-width:0; padding:.8rem; border:1px solid #41444b; border-radius:12px}
+#brandFinder summary{cursor:pointer;font-weight:700;padding:.3rem 0}
+#brandFinder form,#brandShelf,#brandDetail{margin-top:.8rem}
+#brandFinder p,#brandFinder small{font-size:.8rem;line-height:1.45}
+#brandFinder p:empty,.brand-rail:empty{display:none}
+#brandFinder a{font-size:.85rem;color:#a6caff}
+.brand-rail,.brand-actions,.brand-marks{display:flex;gap:.5rem}
+.brand-rail{overflow-x:auto;scroll-snap-type:x mandatory;min-width:0;margin:.6rem 0}
+.brand-rail button{flex:0 0 min(73%,14rem);scroll-snap-align:start;text-align:left;white-space:normal;display:grid;align-content:start;gap:.3rem;padding:.7rem}
+.brand-rail img{width:100%;height:5rem;object-fit:cover;border-radius:.3rem}
+#brandVideo{display:block;width:100%;height:min(48vh,24rem);background:#111;object-fit:contain}
+#brandVideo[hidden]{display:none}
+#brandDetail label{display:grid;gap:.25rem;margin:.55rem 0;font-size:.86rem}
+.brand-marks figure{margin:.4rem 0;min-width:0;flex:1;font-size:.74rem}
+.brand-marks img{width:100%;height:4.5rem;object-fit:contain;background:#16181a}
+.brand-actions{flex-wrap:wrap;margin:.5rem 0}.brand-actions button{font-size:.82rem}
+#inputs,.remix-fields,#brandDetail{min-width:0}#brandPlan{white-space:pre-line}.brand-actions label{min-width:0;flex:1}.brand-actions input{width:100%;box-sizing:border-box}#brandFinder [hidden]{display:none}

@@ -1,4 +1,5 @@
-import {mediaEvent} from './analysis.mjs';
+import {setupBrandFinder} from './brand-finder.mjs';
+import {analyzeReference,mediaEvent} from './analysis.mjs';
 import {linkedFile,analyzeOnPhone,rewriteOnPhone} from './on-phone.mjs';
 
 import {nativeYouTube} from './native-reference.mjs';
@@ -166,6 +167,10 @@ function showScenes() {
 let storyContext;
 function showStory(context) {
   byId('referenceStory').hidden = false;
+  byId('referenceStoryTitle').textContent=context?.brandPlan?'참고 영상과 내 기획':'원본에서 찾은 주제';
+  byId('brandPlan').hidden=!context?.brandPlan;
+  byId('brandPlan').textContent=context?.brandPlan || '';
+  byId('sourceDetails').hidden=!!context?.brandPlan;
   byId('sourceTopic').textContent = context?.topic || context?.title || '확인된 주제 없음';
   byId('sourceLines').replaceChildren(...referenceScenes.map(scene=>{
     const item = document.createElement('li');
@@ -229,6 +234,19 @@ byId('adaptForm').addEventListener('submit',async e=>{
     scenes.forEach((s,i)=>s.caption=draft[i]);resetDownload();showScenes();rememberStory();msg.textContent='장면별 대본을 바꿨어요.';
   }catch(error){msg.textContent=error.message;}
   finally{busy=false;byId('inputs').disabled=false;}
+});
+setupBrandFinder(async(file,item,idea,range,selectionSignal,update)=>{
+  if(busy)throw Error('현재 편집 작업이 끝나면 다시 적용해 주세요.');
+  const previous=analysis;
+  const cuts=await analyzeReference(file,selectionSignal,pct=>update('원본의 컷 길이를 분석하고 있어요 · '+pct+'%'),range);
+  selectionSignal.throwIfAborted();
+  if(previous!==analysis || busy)throw Error('다른 편집 작업이 시작됐어요. 다시 적용해 주세요.');
+  startReference();
+  const end=range.from+cuts.at(-1).end/30;
+  const brandPlan=[item.brand+' · 원본 '+range.from.toFixed(1)+'–'+end.toFixed(1)+'초',item.tags,item.notes,idea && '내 기획 · '+idea].filter(Boolean).join('\n');
+  scenes=cuts;referenceScenes=structuredClone(cuts);storyContext={title:item.title,topic:item.title,brandPlan};
+  byId('arrange').hidden=false;showScenes();showStory(storyContext);byId('adaptChange').value=idea;
+  rememberStory();linkFeedback(cuts.length+'개 컷을 적용했어요. 내 사진과 영상을 선택해 주세요.');
 });
 byId('urlForm').addEventListener('submit',e=>{
   e.preventDefault();const url=byId('referenceUrl').value.trim();if(url)runReference(url,true);

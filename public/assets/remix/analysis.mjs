@@ -18,9 +18,9 @@ export function mediaEvent(video, name, start, signal) {
 }
 
 // 저해상도 RGB 프레임 간 차이의 국소 최댓값을 컷 전환 후보로 사용합니다.
-export async function analyzeReference(file, signal, progress) {
+export async function analyzeReference(file, signal, progress, range) {
   if (file.size > 250 * 1024 * 1024) throw Error('250MB 이내의 영상을 골라 주세요.');
-  const {duration,samples} = await sampleMotion(file,signal,progress,90.05);
+  const {duration,samples} = await sampleMotion(file,signal,progress,90.05,range);
   const median = samples.map(s => s.score).sort((a,b) => a-b)[Math.floor(samples.length/2)] || 0;
   const peaks = samples.filter((s,i) => s.score >= Math.max(24,median * 2.1) && s.score >= (samples[i-1]?.score || 0) && s.score > (samples[i+1]?.score || 0));
   const bounds = [0, duration];
@@ -34,13 +34,14 @@ export async function analyzeReference(file, signal, progress) {
   return frames.slice(1).map((end,i) => ({start:frames[i], end, caption:''}));
 }
 
-export async function sampleMotion(file, signal, progress, limit = Infinity) {
+export async function sampleMotion(file, signal, progress, limit = Infinity, range) {
   const video = document.createElement('video');
   video.muted = true; video.playsInline = true; video.preload = 'auto';
   const url = URL.createObjectURL(file);
   try {
     await mediaEvent(video, 'loadeddata', () => { video.src = url; }, signal);
-    const duration = video.duration;
+    const from=range?.from ?? 0;
+    const duration=Math.min(video.duration,range?.to ?? video.duration)-from;
     if (!Number.isFinite(duration) || duration <= 0 || duration > limit) throw Error('90초 이내의 참고 영상을 골라 주세요.');
     const canvas = document.createElement('canvas');
     canvas.width = 32; canvas.height = 32;
@@ -50,7 +51,7 @@ export async function sampleMotion(file, signal, progress, limit = Infinity) {
     const step = Math.max(.25,duration/110);
     let lastPct = -1;
     for (let t = 0; t < duration - .015; t += step) {
-      if (t) await mediaEvent(video, 'seeked', () => { video.currentTime = t; }, signal);
+      if (from+t>0) await mediaEvent(video, 'seeked', () => { video.currentTime = from+t; }, signal);
       ctx.drawImage(video, 0, 0, 32, 32);
       const pixels = ctx.getImageData(0, 0, 32, 32).data;
       let diff = 0;

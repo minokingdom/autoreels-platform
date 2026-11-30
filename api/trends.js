@@ -569,6 +569,9 @@ async function handler(req, res) {
   }
   if (req.method === 'OPTIONS') return res.status(200).end();
 
+  if (req.query?.collection==='brand-references' || req.query?.collection==='brand-worker') {
+    return require('../lib/brand-references.cjs').handle(req,res,{getPool:getTrendPool,resolveSubject,consume});
+  }
   if (req.method === 'GET' && req.query?.igCover !== undefined) return sendInstagramCover(req.query.igCover,res);
   const postsOnly = req.query?.media==='posts';
   if (req.method === 'GET' && req.query?.collection === 'instagram') {
