@@ -829,6 +829,7 @@
           <div id="photoStepTools" hidden>
             <p id="photoSlotSummary" class="studio-step-text"></p>
             <div class="photo-step-actions" role="group" aria-label="전체 컷 사진과 구도">
+              <button type="button" id="openWebPhotoSearch" class="btn-secondary">실사진 검색</button>
               <button type="button" id="regenTopicImgBtn" onclick="arRegenerateThemeImages()" class="btn-secondary">맞춤 이미지 생성</button>
               <button type="button" onclick="resetToAiPhotos()" class="btn-secondary">기본 사진 복원</button>
               <button type="button" onclick="arApplySinglePhotoAllCuts()" class="btn-secondary" title="현재 사진 한 장을 모든 컷에 적용합니다">한 장으로 통일</button>
@@ -1244,6 +1245,17 @@
           </div>
         </div>
 
+        <dialog id="webPhotoDialog" aria-labelledby="webPhotoTitle">
+          <header><strong id="webPhotoTitle">실사진 검색</strong><button type="button" class="btn-secondary" id="webPhotoClose">닫기</button></header>
+          <label for="webPhotoCut">적용할 컷</label><select id="webPhotoCut" class="studio-input"></select>
+          <form id="webPhotoForm">
+            <label for="webPhotoQuery">검색어</label>
+            <div><input id="webPhotoQuery" class="studio-input" type="search" maxlength="120" required placeholder="예: BMW 530i G60 interior"><button class="btn-primary" type="submit">검색</button></div>
+          </form>
+          <div id="webPhotoSuggestions"></div>
+          <p id="webPhotoStatus" role="status"></p>
+          <div id="webPhotoResults"></div>
+        </dialog>
         <div id="studioPanel_photo" role="tabpanel" aria-labelledby="studioTabBtn_photo" class="studio-panel hidden p-5 sm:p-6 space-y-5">
           <label id="storyMoveLabel" class="hidden text-sm">번호를 옮길 때 <select id="storyMoveMode" class="studio-input"><option value="photo">사진만 이동</option><option value="cut">사진·자막·음성 함께 이동</option></select></label>
           <!-- ★ 짧은 단일 영상 바로 편집 컨트롤 바 (연속 재생 · 구간 자르기 · 배속 · 원본 소리) -->

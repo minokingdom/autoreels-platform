@@ -4359,6 +4359,7 @@ function arBindMotionPanel(host,index,item) {
             <input type="file" accept="image/*,video/*" class="hidden"
                    onchange="replaceCutMedia(${targetIdx}, event);closeCutPhotoReplaceModal();renderCutEditorPanel();if(typeof renderInlineQuickEditBar==='function')renderInlineQuickEditBar();" />
           </label>
+          <button type="button" class="btn-secondary w-full" data-web-photo-search>실사진 검색</button>
           ${hasCustomMedia ? `
             <button type="button" onclick="clearCutUploadedPhoto(${targetIdx})"
                     class="w-full py-1.5 px-2.5 rounded-[10px] border border-white/15 bg-white/[0.04] hover:bg-white/[0.08] text-[11px] text-[#f87171] font-medium transition">
@@ -4386,6 +4387,10 @@ function arBindMotionPanel(host,index,item) {
           ` : ''}
         </div>
       `;
+      modal.querySelector('[data-web-photo-search]').onclick = () => {
+        closeCutPhotoReplaceModal();
+        arOpenWebPhotoSearch(targetIdx);
+      };
       modal.classList.remove('hidden');
     }
 

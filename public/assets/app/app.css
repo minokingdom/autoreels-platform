@@ -2152,3 +2152,16 @@ body.ar-cut-editing #previewEditEntry, #previewViewport:has([data-generation-sta
 @media (prefers-reduced-motion: no-preference) {
   .pv-live:not([hidden]) .pv-dot { animation: pv-record-pulse 1.4s ease-in-out infinite; }
 }
+#webPhotoDialog { position: fixed; inset: 0; margin: auto; width: min(94vw, 480px); max-height: 82dvh; overflow-y: auto; padding: 16px; border-radius: var(--studio-sheet); color: var(--foreground); background: var(--card); border: 1px solid var(--border-strong); }
+#webPhotoDialog::backdrop { background: rgb(0 0 0 / 65%); }
+#webPhotoDialog header, #webPhotoForm > div, #webPhotoSuggestions { display: flex; align-items: center; gap: 6px; }
+#webPhotoDialog header { justify-content: space-between; }
+#webPhotoDialog label { display: block; margin: 8px 0 3px; font-size: .8rem; }
+#webPhotoDialog .studio-input { width: 100%; min-width: 0; }
+#webPhotoDialog button { cursor: pointer; }
+#webPhotoSuggestions { flex-wrap: wrap; margin-top: 6px; }
+#webPhotoStatus, #webPhotoResults a { font-size: .78rem; margin-block: 8px; }
+#webPhotoResults { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px 8px; }
+#webPhotoResults button { width: 100%; text-align: left; }
+#webPhotoResults img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: contain; background: var(--bg-deep); border-radius: var(--studio-control); }
+#webPhotoResults span { display: block; font-size: .8rem; overflow-wrap: anywhere; }

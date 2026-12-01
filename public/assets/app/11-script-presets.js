@@ -1542,8 +1542,11 @@ POST https://graph.facebook.com/v19.0/${d.igUsername.replace('@', '')}/media
       if (typeof arToast === 'function') arToast(`CUT ${cutIdx + 1} 디자인 → ${wLbl}`, true);
     }
 
-    async function replaceCutMedia(cutIdx, event) {
-      const file = event?.target?.files && event.target.files[0];
+    function replaceCutMedia(cutIdx, event) {
+      return arReplaceCutMediaFile(cutIdx, event?.target?.files?.[0], event?.target);
+    }
+
+    async function arReplaceCutMediaFile(cutIdx, file, input, source) {
       if (!file) return;
       const jobs = replaceCutMedia.jobs || (replaceCutMedia.jobs = {});
       const job = jobs[cutIdx] = (jobs[cutIdx] || 0) + 1;
@@ -1591,17 +1594,21 @@ POST https://graph.facebook.com/v19.0/${d.igUsername.replace('@', '')}/media
         }, { once: true });
         campaign.hasCustomVideo = true;
         applyObj(vid);
-        event.target.value = '';
+        if(input) input.value = '';
         return;
       }
 
       // 같은 컷을 연속 교체하면 마지막 선택만 적용한다.
-      await arWithPhotoImport(event.target, async () => {
+      let applied = false;
+      await arWithPhotoImport(input, async () => {
         const img = await arImportPhoto(file);
-        if (jobs[cutIdx] !== job) { arReleasePhoto(img); return; }
-        img._label = `${cutIdx + 1}. ${cutIdx + 1}컷 내 사진`;
+        if (jobs[cutIdx] !== job || (source && !source.current())) { arReleasePhoto(img); return; }
+        img._label = source ? `${cutIdx + 1}. ${source.title}` : `${cutIdx + 1}. ${cutIdx + 1}컷 내 사진`;
+        if (source) img._sceneTitle = source.title;
         applyObj(img);
+        applied = true;
       });
+      return applied;
     }
 
     function resetToAiPhotos() {
