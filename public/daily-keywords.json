@@ -1,59 +1,106 @@
 {
   "source": "https://trends.google.com/trending/rss?geo=KR",
-  "collectedAt": "2026-11-30T22:26:41.782819+09:00",
+  "collectedAt": "2026-12-01T14:44:10.834380+09:00",
   "items": [
     {
-      "term": "에코프로 비엠",
-      "startedAt": "2026-11-30T04:10:00-08:00",
-      "traffic": "100+"
-    },
-    {
-      "term": "조진웅",
-      "startedAt": "2026-11-30T04:00:00-08:00",
-      "traffic": "100+"
-    },
-    {
-      "term": "김지찬",
-      "startedAt": "2026-11-30T03:50:00-08:00",
+      "term": "박동원",
+      "startedAt": "2026-11-30T20:30:00-08:00",
       "traffic": "5000+"
     },
     {
-      "term": "세종특별자치시",
-      "startedAt": "2026-11-30T03:30:00-08:00",
-      "traffic": "200+"
-    },
-    {
-      "term": "마라톤",
-      "startedAt": "2026-11-30T03:10:00-08:00",
-      "traffic": "200+"
-    },
-    {
-      "term": "국제 원자력 기구",
-      "startedAt": "2026-11-30T02:50:00-08:00",
-      "traffic": "200+"
-    },
-    {
-      "term": "김지훈",
-      "startedAt": "2026-11-30T02:30:00-08:00",
+      "term": "유해란",
+      "startedAt": "2026-11-30T20:20:00-08:00",
       "traffic": "1000+"
     },
     {
-      "term": "함양울산고속도로",
-      "startedAt": "2026-11-30T02:10:00-08:00",
+      "term": "박해민",
+      "startedAt": "2026-11-30T20:20:00-08:00",
+      "traffic": "200+"
+    },
+    {
+      "term": "강유정",
+      "startedAt": "2026-11-30T19:50:00-08:00",
       "traffic": "1000+"
     },
     {
-      "term": "케이뱅크",
-      "startedAt": "2026-11-30T02:00:00-08:00",
+      "term": "삼성전자",
+      "startedAt": "2026-11-30T19:50:00-08:00",
+      "traffic": "10000+"
+    },
+    {
+      "term": "sk텔레콤",
+      "startedAt": "2026-11-30T19:50:00-08:00",
+      "traffic": "500+"
+    },
+    {
+      "term": "빌보드",
+      "startedAt": "2026-11-30T19:50:00-08:00",
+      "traffic": "500+"
+    },
+    {
+      "term": "인플레이션",
+      "startedAt": "2026-11-30T19:50:00-08:00",
       "traffic": "200+"
     },
     {
-      "term": "채영인",
-      "startedAt": "2026-11-30T01:20:00-08:00",
+      "term": "아시아나",
+      "startedAt": "2026-11-30T19:50:00-08:00",
       "traffic": "200+"
+    },
+    {
+      "term": "법학적성시험",
+      "startedAt": "2026-11-30T19:50:00-08:00",
+      "traffic": "1000+"
     }
   ],
   "issues": [
+    {
+      "term": "AI 부정행위 논란",
+      "day": "2026-12-01",
+      "kind": "보도",
+      "publisher": "SBS",
+      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008872059",
+      "publishedAt": "2026-12-01T14:24:00+09:00",
+      "headline": "'세무사 시험 AI 부정행위' 한 모 씨 영장심사 받는다…목요일 구속기로"
+    },
+    {
+      "term": "주불 진화",
+      "day": "2026-12-01",
+      "kind": "보도",
+      "publisher": "SBS",
+      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008871813",
+      "publishedAt": "2026-12-01T14:25:00+09:00",
+      "headline": "'강릉 산불' 주불 진화…7시간 만에 잡혔다"
+    },
+    {
+      "term": "경찰",
+      "day": "2026-12-01",
+      "kind": "보도",
+      "publisher": "SBS",
+      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008872079",
+      "publishedAt": "2026-12-01T14:20:00+09:00",
+      "headline": "경찰, '김병기 공천헌금 탄원 묵인 의혹' 김현지·정청래 불송치"
+    },
+    {
+      "term": "서울 도봉구",
+      "day": "2026-12-01",
+      "kind": "보도",
+      "publisher": "SBS",
+      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008871996",
+      "publishedAt": "2026-12-01T13:54:00+09:00",
+      "headline": "서울 도봉구, 서울아레나 개관 앞두고 '공유 숙박 활성화' 착수"
+    },
+    {
+      "term": "오세훈",
+      "day": "2026-12-01",
+      "kind": "보도",
+      "publisher": "SBS",
+      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008871948",
+      "publishedAt": "2026-12-01T13:28:00+09:00",
+      "headline": "오세훈 \"이재명, 부동산 위기 초래해놓고 '적반하장'\""
+    }
+  ],
+  "previousIssues": [
     {
       "term": "AI 부정행위 논란",
       "day": "2026-11-30",
@@ -107,80 +154,6 @@
       "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008870723",
       "publishedAt": "2026-11-30T19:45:00+09:00",
       "headline": "교원단체, 학교 흉기 피습에 \"충격과 비통…외부인 출입제한해야\""
-    }
-  ],
-  "previousIssues": [
-    {
-      "term": "고 이진우 휴대폰",
-      "day": "2026-11-29",
-      "kind": "보도",
-      "publisher": "SBS",
-      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008868697",
-      "publishedAt": "2026-11-29T18:40:00+09:00",
-      "headline": "'리트 만점' 고 이진우 휴대폰 확보했다…공범 여부 수사"
-    },
-    {
-      "term": "소방 간부에",
-      "day": "2026-11-29",
-      "kind": "보도",
-      "publisher": "SBS",
-      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008868694",
-      "publishedAt": "2026-11-29T18:39:00+09:00",
-      "headline": "소방 간부에 '놈' vs '한 사람들'…인천시의원 모욕 발언 공방"
-    },
-    {
-      "term": "주말 추위 가고",
-      "day": "2026-11-29",
-      "kind": "보도",
-      "publisher": "SBS",
-      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008868834",
-      "publishedAt": "2026-11-29T18:25:00+09:00",
-      "headline": "주말 추위 가고 월요일 최고 20도…강풍 주의"
-    },
-    {
-      "term": "인천 대초지도 해상",
-      "day": "2026-11-29",
-      "kind": "보도",
-      "publisher": "SBS",
-      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008868587",
-      "publishedAt": "2026-11-29T16:12:00+09:00",
-      "headline": "인천 대초지도 해상 예인선·어선 충돌…50대 남성 실종"
-    },
-    {
-      "term": "서울대공원",
-      "day": "2026-11-29",
-      "kind": "보도",
-      "publisher": "SBS",
-      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008868713",
-      "publishedAt": "2026-11-29T14:36:00+09:00",
-      "headline": "서울대공원, '수도권 거점동물원' 지정…영남권만 남아"
-    },
-    {
-      "term": "내일부터 공공기관",
-      "day": "2026-11-29",
-      "kind": "보도",
-      "publisher": "SBS",
-      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008868693",
-      "publishedAt": "2026-11-29T14:10:00+09:00",
-      "headline": "내일부터 공공기관 '2도' 더 따뜻해진다…실내 온도 기준 개정"
-    },
-    {
-      "term": "오세훈",
-      "day": "2026-11-29",
-      "kind": "보도",
-      "publisher": "SBS",
-      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008868675",
-      "publishedAt": "2026-11-29T13:44:00+09:00",
-      "headline": "오세훈 \"이 대통령, '친중 논란' 국정원장 후보 지명 철회해야\""
-    },
-    {
-      "term": "서해안고속도로 줄포나들목서",
-      "day": "2026-11-29",
-      "kind": "보도",
-      "publisher": "SBS",
-      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008868672",
-      "publishedAt": "2026-11-29T13:42:00+09:00",
-      "headline": "서해안고속도로 줄포나들목서 차량 여러 대 부딪혀…4명 다쳐"
     }
   ]
 }

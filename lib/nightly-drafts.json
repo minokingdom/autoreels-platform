@@ -5,31 +5,31 @@
     "color": "#203750",
     "cuts": [
       {
-        "line": "11월 30일 주요 뉴스",
+        "line": "12월 1일 주요 뉴스",
         "mediaType": "타이포그래피",
         "role": "도입",
         "sourceTag": "오늘의 브리핑"
       },
       {
-        "line": "중등교원 임용시험서 부정행위 13건…\"AI 활용 적발 안돼\"",
+        "line": "'세무사 시험 AI 부정행위' 한 모 씨 영장심사 받는다…목요일 구속기로",
         "mediaType": "타이포그래피",
         "role": "소식 1",
         "sourceTag": "SBS"
       },
       {
-        "line": "법관회의 \"부당한 탄핵 등 정치적 시도 반대\"",
+        "line": "'강릉 산불' 주불 진화…7시간 만에 잡혔다",
         "mediaType": "타이포그래피",
         "role": "소식 2",
         "sourceTag": "SBS"
       },
       {
-        "line": "전 연인 스토킹 후 살해한 60대, \"우발적\" 주장에도 '보복살인' 혐의 구속기소",
+        "line": "경찰, '김병기 공천헌금 탄원 묵인 의혹' 김현지·정청래 불송치",
         "mediaType": "타이포그래피",
         "role": "소식 3",
         "sourceTag": "SBS"
       },
       {
-        "line": "'제자 성폭행 혐의' 남경주에 징역 5년 구형…\"죄질 불량\"",
+        "line": "서울 도봉구, 서울아레나 개관 앞두고 '공유 숙박 활성화' 착수",
         "mediaType": "타이포그래피",
         "role": "소식 4",
         "sourceTag": "SBS"
@@ -41,40 +41,40 @@
         "sourceTag": "오늘의 브리핑"
       }
     ],
-    "factNote": "SBS · https://news.sbs.co.kr/news/endPage.do?news_id=N1008870720\nSBS · https://news.sbs.co.kr/news/endPage.do?news_id=N1008870757\nSBS · https://news.sbs.co.kr/news/endPage.do?news_id=N1008870782\nSBS · https://news.sbs.co.kr/news/endPage.do?news_id=N1008870773",
+    "factNote": "SBS · https://news.sbs.co.kr/news/endPage.do?news_id=N1008872059\nSBS · https://news.sbs.co.kr/news/endPage.do?news_id=N1008871813\nSBS · https://news.sbs.co.kr/news/endPage.do?news_id=N1008872079\nSBS · https://news.sbs.co.kr/news/endPage.do?news_id=N1008871996",
     "factoryType": "briefing",
     "genre": "뉴스 브리핑",
-    "id": "briefing_2026-11-30",
-    "previewSheet": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 312 360\" font-family=\"sans-serif\"><g transform=\"translate(0 0)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">도입</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">11월 30일</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">주요 뉴스</text><text x=\"7\" y=\"160\" font-size=\"7\">오늘의 브리핑</text></g></g><g transform=\"translate(104 0)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">소식 1</text><text x=\"7\" y=\"57\" font-size=\"10\" font-weight=\"700\">중등교원</text><text x=\"7\" y=\"71\" font-size=\"10\" font-weight=\"700\">임용시험서</text><text x=\"7\" y=\"85\" font-size=\"10\" font-weight=\"700\">부정행위</text><text x=\"7\" y=\"99\" font-size=\"10\" font-weight=\"700\">13건…\"AI</text><text x=\"7\" y=\"113\" font-size=\"10\" font-weight=\"700\">활용 적발 안돼\"</text><text x=\"7\" y=\"160\" font-size=\"7\">SBS</text></g></g><g transform=\"translate(208 0)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">소식 2</text><text x=\"7\" y=\"71\" font-size=\"10\" font-weight=\"700\">법관회의 \"부당한</text><text x=\"7\" y=\"85\" font-size=\"10\" font-weight=\"700\">탄핵 등 정치적</text><text x=\"7\" y=\"99\" font-size=\"10\" font-weight=\"700\">시도 반대\"</text><text x=\"7\" y=\"160\" font-size=\"7\">SBS</text></g></g><g transform=\"translate(0 180)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">소식 3</text><text x=\"7\" y=\"43\" font-size=\"10\" font-weight=\"700\">전 연인 스토킹</text><text x=\"7\" y=\"57\" font-size=\"10\" font-weight=\"700\">후 살해한</text><text x=\"7\" y=\"71\" font-size=\"10\" font-weight=\"700\">60대,</text><text x=\"7\" y=\"85\" font-size=\"10\" font-weight=\"700\">\"우발적\"</text><text x=\"7\" y=\"99\" font-size=\"10\" font-weight=\"700\">주장에도</text><text x=\"7\" y=\"113\" font-size=\"10\" font-weight=\"700\">'보복살인' 혐의</text><text x=\"7\" y=\"127\" font-size=\"10\" font-weight=\"700\">구속기소</text><text x=\"7\" y=\"160\" font-size=\"7\">SBS</text></g></g><g transform=\"translate(104 180)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">소식 4</text><text x=\"7\" y=\"57\" font-size=\"10\" font-weight=\"700\">'제자 성폭행</text><text x=\"7\" y=\"71\" font-size=\"10\" font-weight=\"700\">혐의' 남경주에</text><text x=\"7\" y=\"85\" font-size=\"10\" font-weight=\"700\">징역 5년</text><text x=\"7\" y=\"99\" font-size=\"10\" font-weight=\"700\">구형…\"죄질</text><text x=\"7\" y=\"113\" font-size=\"10\" font-weight=\"700\">불량\"</text><text x=\"7\" y=\"160\" font-size=\"7\">SBS</text></g></g><g transform=\"translate(208 180)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">마무리</text><text x=\"7\" y=\"71\" font-size=\"10\" font-weight=\"700\">기사별 출처는</text><text x=\"7\" y=\"85\" font-size=\"10\" font-weight=\"700\">설명에서</text><text x=\"7\" y=\"99\" font-size=\"10\" font-weight=\"700\">확인하세요.</text><text x=\"7\" y=\"160\" font-size=\"7\">오늘의 브리핑</text></g></g></svg>",
+    "id": "briefing_2026-12-01",
+    "previewSheet": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 312 360\" font-family=\"sans-serif\"><g transform=\"translate(0 0)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">도입</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">12월 1일 주요</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">뉴스</text><text x=\"7\" y=\"160\" font-size=\"7\">오늘의 브리핑</text></g></g><g transform=\"translate(104 0)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">소식 1</text><text x=\"7\" y=\"50\" font-size=\"10\" font-weight=\"700\">'세무사 시험</text><text x=\"7\" y=\"64\" font-size=\"10\" font-weight=\"700\">AI 부정행위'</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">한 모 씨</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">영장심사</text><text x=\"7\" y=\"106\" font-size=\"10\" font-weight=\"700\">받는다…목요일</text><text x=\"7\" y=\"120\" font-size=\"10\" font-weight=\"700\">구속기로</text><text x=\"7\" y=\"160\" font-size=\"7\">SBS</text></g></g><g transform=\"translate(208 0)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">소식 2</text><text x=\"7\" y=\"71\" font-size=\"10\" font-weight=\"700\">'강릉 산불'</text><text x=\"7\" y=\"85\" font-size=\"10\" font-weight=\"700\">주불 진화…7시간</text><text x=\"7\" y=\"99\" font-size=\"10\" font-weight=\"700\">만에 잡혔다</text><text x=\"7\" y=\"160\" font-size=\"7\">SBS</text></g></g><g transform=\"translate(0 180)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">소식 3</text><text x=\"7\" y=\"57\" font-size=\"10\" font-weight=\"700\">경찰, '김병기</text><text x=\"7\" y=\"71\" font-size=\"10\" font-weight=\"700\">공천헌금 탄원</text><text x=\"7\" y=\"85\" font-size=\"10\" font-weight=\"700\">묵인 의혹'</text><text x=\"7\" y=\"99\" font-size=\"10\" font-weight=\"700\">김현지·정청래</text><text x=\"7\" y=\"113\" font-size=\"10\" font-weight=\"700\">불송치</text><text x=\"7\" y=\"160\" font-size=\"7\">SBS</text></g></g><g transform=\"translate(104 180)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">소식 4</text><text x=\"7\" y=\"57\" font-size=\"10\" font-weight=\"700\">서울 도봉구,</text><text x=\"7\" y=\"71\" font-size=\"10\" font-weight=\"700\">서울아레나 개관</text><text x=\"7\" y=\"85\" font-size=\"10\" font-weight=\"700\">앞두고 '공유</text><text x=\"7\" y=\"99\" font-size=\"10\" font-weight=\"700\">숙박 활성화'</text><text x=\"7\" y=\"113\" font-size=\"10\" font-weight=\"700\">착수</text><text x=\"7\" y=\"160\" font-size=\"7\">SBS</text></g></g><g transform=\"translate(208 180)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">마무리</text><text x=\"7\" y=\"71\" font-size=\"10\" font-weight=\"700\">기사별 출처는</text><text x=\"7\" y=\"85\" font-size=\"10\" font-weight=\"700\">설명에서</text><text x=\"7\" y=\"99\" font-size=\"10\" font-weight=\"700\">확인하세요.</text><text x=\"7\" y=\"160\" font-size=\"7\">오늘의 브리핑</text></g></g></svg>",
     "sourceTag": "SBS",
-    "sourceUrl": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008870720",
+    "sourceUrl": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008872059",
     "sources": [
       {
-        "headline": "중등교원 임용시험서 부정행위 13건…\"AI 활용 적발 안돼\"",
+        "headline": "'세무사 시험 AI 부정행위' 한 모 씨 영장심사 받는다…목요일 구속기로",
         "name": "SBS",
-        "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008870720"
+        "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008872059"
       },
       {
-        "headline": "법관회의 \"부당한 탄핵 등 정치적 시도 반대\"",
+        "headline": "'강릉 산불' 주불 진화…7시간 만에 잡혔다",
         "name": "SBS",
-        "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008870757"
+        "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008871813"
       },
       {
-        "headline": "전 연인 스토킹 후 살해한 60대, \"우발적\" 주장에도 '보복살인' 혐의 구속기소",
+        "headline": "경찰, '김병기 공천헌금 탄원 묵인 의혹' 김현지·정청래 불송치",
         "name": "SBS",
-        "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008870782"
+        "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008872079"
       },
       {
-        "headline": "'제자 성폭행 혐의' 남경주에 징역 5년 구형…\"죄질 불량\"",
+        "headline": "서울 도봉구, 서울아레나 개관 앞두고 '공유 숙박 활성화' 착수",
         "name": "SBS",
-        "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008870773"
+        "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008871996"
       }
     ],
-    "title": "11월 30일 주요 뉴스",
+    "title": "12월 1일 주요 뉴스",
     "why": "오늘 보도된 기사 제목을 한눈에 살펴보세요.",
-    "year": "2026-11-30"
+    "year": "2026-12-01"
   },
-  "date": "2026-11-30",
+  "date": "2026-12-01",
   "quotes": [
     {
       "badge": "최근 게시",
@@ -165,7 +165,7 @@
       "previewSheet": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 104 360\" font-family=\"sans-serif\"><g transform=\"translate(0 0)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#433954\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">대사</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">그날 저희</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">아버지께서...</text><text x=\"7\" y=\"160\" font-size=\"7\">KBS Drama</text></g></g><g transform=\"translate(0 180)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#433954\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">장면</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">아버지 사건을</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">조사하는 설정환</text><text x=\"7\" y=\"160\" font-size=\"7\">KBS Drama</text></g></g></svg>",
       "publishedAt": "2026-11-30T11:47:34+00:00",
       "quote": "그날 저희 아버지께서...",
-      "scenePlayerId": "",
+      "scenePlayerId": "CA3F970BC511589288034DF1BD16951C7DDF",
       "sourceTag": "KBS Drama",
       "sourceUrl": "https://www.youtube.com/watch?v=s9mZQQ_u8vM",
       "title": "그날 저희 아버지께서...",
@@ -197,7 +197,7 @@
       "previewSheet": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 104 360\" font-family=\"sans-serif\"><g transform=\"translate(0 0)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#433954\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">대사</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">무서운 일이</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">있었거든요</text><text x=\"7\" y=\"160\" font-size=\"7\">KBS Drama</text></g></g><g transform=\"translate(0 180)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#433954\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">장면</text><text x=\"7\" y=\"71\" font-size=\"10\" font-weight=\"700\">서로 깊은 대화를</text><text x=\"7\" y=\"85\" font-size=\"10\" font-weight=\"700\">하는</text><text x=\"7\" y=\"99\" font-size=\"10\" font-weight=\"700\">서권순&amp;박현정</text><text x=\"7\" y=\"160\" font-size=\"7\">KBS Drama</text></g></g></svg>",
       "publishedAt": "2026-11-30T11:42:16+00:00",
       "quote": "무서운 일이 있었거든요",
-      "scenePlayerId": "",
+      "scenePlayerId": "67C6404FF7F57DF907C5443A4E063DF6D9D5",
       "sourceTag": "KBS Drama",
       "sourceUrl": "https://www.youtube.com/watch?v=tlTyHQILQU4",
       "title": "무서운 일이 있었거든요",
