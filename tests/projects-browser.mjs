@@ -196,10 +196,6 @@ try{
  await page.route(/\/api\/account\?action=admin-/, async route => {
   const params = new URL(route.request().url()).searchParams;
   const action = params.get('action');
-  if (action === 'admin-console-login') {
-   adminAuthenticated = route.request().postDataJSON().token === 'local-admin';
-   return route.fulfill({status:adminAuthenticated ? 200 : 401,json:{ok:adminAuthenticated,message:'관리자 키가 올바르지 않습니다.'}});
-  }
   if (action === 'admin-console-logout') {
    adminAuthenticated = false;
    return route.fulfill({json:{ok:true}});
@@ -213,12 +209,13 @@ try{
  await page.route('**/assets/reference-styles.json', route => route.fulfill({json:[
   {id:'example',name:'검증용 포토 프레임',category:'감성',addedAt:new Date().toISOString()}
  ]}));
- await page.goto(`http://127.0.0.1:${srv.address().port}/admin`);
- await page.getByLabel('관리자 키').fill('wrong');
- await page.getByRole('button',{name:'로그인',exact:true}).click();
- await page.getByText('관리자 키가 올바르지 않습니다.',{exact:true}).waitFor();
- await page.getByLabel('관리자 키').fill('local-admin');
- await page.getByRole('button',{name:'로그인',exact:true}).click();
+ await page.route('**/api/account?action=kakao-start&from=admin', async route=>{
+   adminAuthenticated=true;
+   return route.fulfill({status:302,headers:{location:'/admin'}});
+ });
+ await page.goto(`http://127.0.0.1:${srv.address().port}/admin?kakao=denied`);
+ await page.getByText('운영 권한이 등록된 카카오 계정으로 로그인해 주세요.',{exact:true}).waitFor();
+ await page.getByRole('link',{name:'카카오 로그인'}).click();
  await page.getByText('치과 검진 안내',{exact:true}).waitFor();
  await page.getByText('참조 스타일 1개 등록 · 신규 1개',{exact:false}).waitFor();
  assert.match(await page.locator('#specialtyRunStatus').textContent(),/3개 시도, 1개 수집, 1개 결과 없음, 1개 실패/);

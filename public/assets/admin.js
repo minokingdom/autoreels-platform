@@ -2,7 +2,6 @@
 
 const byId = id => document.getElementById(id);
 const login = byId('adminLogin');
-const keyInput = byId('adminKey');
 const logout = byId('adminLogout');
 const dashboard = byId('adminDashboard');
 const filter = byId('industryFilter');
@@ -138,7 +137,7 @@ function showLogin() {
 
 function setPending(value) {
   pending = value;
-  const controls = [keyInput, login.querySelector('button'), logout, filter, refresh];
+  const controls = [logout, filter, refresh];
   for (const control of controls) control.disabled = value;
   previous.disabled = value || page <= 1;
   next.disabled = value || !hasNext;
@@ -199,7 +198,14 @@ async function loadDashboard(reloadCollections = false) {
   const result = await request('admin-specialties', undefined, {industry:filter.value, page});
   if (result.status === 401) {
     showLogin();
-    message('');
+    const reason = params.get('kakao');
+    const notices = new Map([
+      ['denied','운영 권한이 등록된 카카오 계정으로 로그인해 주세요.'],
+      ['cancel','카카오 로그인을 취소했습니다.'],
+      ['failed','카카오 인증에 실패했습니다. 다시 시도해 주세요.'],
+      ['unavailable','카카오 로그인을 사용할 수 없습니다.']
+    ]);
+    message(notices.get(reason) || '', notices.has(reason) && reason !== 'cancel');
     return;
   }
   if (!result.body.ok) throw new Error(result.body.message || '운영 현황을 불러오지 못했습니다.');
@@ -221,17 +227,6 @@ async function run(task) {
     setPending(false);
   }
 }
-
-login.addEventListener('submit', event => {
-  event.preventDefault();
-  void run(async () => {
-    const token = keyInput.value;
-    keyInput.value = '';
-    const result = await request('admin-console-login', { token });
-    if (!result.body.ok) throw new Error(result.body.message || '관리자 로그인에 실패했습니다.');
-    await loadDashboard();
-  });
-});
 
 logout.addEventListener('click', () => void run(async () => {
   const result = await request('admin-console-logout', {});

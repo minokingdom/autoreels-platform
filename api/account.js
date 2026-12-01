@@ -128,22 +128,14 @@ module.exports = async function handler(req, res) {
       if (!remix.verifyWorker(req.headers.authorization)) return send(res,403,{ok:false});
       return send(res,200,{ok:true,...await remix.worker(await readBody(req))});
     }
-    if (action === 'admin-console-login' && req.method === 'POST') {
-      const key = adminSession.adminKey();
-      if (!key) return send(res, 503, { ok: false, message: '관리자 키가 설정되지 않았습니다.' });
-      const body = await readBody(req);
-      await security.loginLimit(req, 'admin-console');
-      const given = typeof body.token === 'string' && body.token.length <= 512 ? body.token.trim() : '';
-      if (!adminSession.equalSecret(given, key)) return send(res, 401, { ok: false, message: '관리자 키가 올바르지 않습니다.' });
-      adminSession.openSession(req, res, key);
-      return send(res, 200, { ok: true });
-    }
     if (action === 'admin-console-logout' && req.method === 'POST') {
       adminSession.closeSession(req, res);
       return send(res, 200, { ok: true });
     }
     if (action === 'admin-specialties' && req.method === 'GET') {
-      if (!adminSession.isAdmin(req)) return send(res, 401, { ok: false, error: 'admin_session_required' });
+      const session = adminSession.readAdmin(req);
+      const allowed = session && adminSession.allowed(session.id) && (await db.query("SELECT 1 FROM ar_users u JOIN ar_login_identities i ON i.user_id=u.id WHERE u.id=$1 AND u.session_version=$2 AND i.provider='kakao' AND i.connected", [session.id,session.version])).rows.length;
+      if (!allowed) return send(res, 401, { ok: false, error: 'admin_session_required' });
       const industry = INDUSTRY_KEYS.includes(req.query?.industry) ? req.query.industry : '';
       const page = Math.min(10000, Math.max(1, Number.parseInt(req.query?.page, 10) || 1));
       return send(res, 200, { ok: true, ...await readAdminSpecialties(industry, (page - 1) * 30) });

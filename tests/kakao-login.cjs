@@ -12,14 +12,29 @@ function response(){return {headers:{},statusCode:200,setHeader(k,v){this.header
   let calls=0,providerId='3456789';
   const session={parseCookies:req=>Object.fromEntries((req.headers.cookie||'').split(';').filter(Boolean).map(x=>x.trim().split('='))),hashPassword:()=> 'hashed-random-password',setSession:(req,res,u)=>res.setHeader('Set-Cookie',`test_session=${u.id}`)};
   const env={KAKAO_REST_API_KEY:'test_key',KAKAO_CLIENT_SECRET:'test_secret',KAKAO_ADMIN_KEY:'test_admin',KAKAO_APP_ID:'123',KAKAO_LOGIN_ENABLED:'true'};
-  const kakao=load('lib/server/kakao-login.js',{'./db':db,'./session':session},env,{fetch:async(url)=>{calls++;return {ok:true,json:async()=>url.includes('/token')?{access_token:'test_token'}:{id:providerId}};}});
-  async function begin(user=null){const res=response();await kakao.begin({headers:{}},res,user);const url=new URL(res.headers.Location);return {state:url.searchParams.get('state'),cookie:res.headers['Set-Cookie'].split(';')[0]};}
+  env.AUTH_SECRET='test-secret-'.repeat(4);
+  const admin=load('lib/server/admin-session.js',{'./session':session},env);
+  const kakao=load('lib/server/kakao-login.js',{'./db':db,'./session':session,'./admin-session':admin},env,{fetch:async(url)=>{calls++;return {ok:true,json:async()=>url.includes('/token')?{access_token:'test_token'}:{id:providerId}};}});
+  async function begin(user=null,query={}){const res=response();await kakao.begin({headers:{},query},res,user);const url=new URL(res.headers.Location);return {state:url.searchParams.get('state'),cookie:res.headers['Set-Cookie'][0].split(';')[0]};}
   const first=await begin();
   let res=response();await kakao.complete({headers:{},query:{state:first.state,code:'test'}},res,null);assert.equal(calls,0);assert.match(res.headers.Location,/invalid/);
   res=response();await kakao.complete({headers:{cookie:first.cookie},query:{state:first.state,code:'test'}},res,null);assert.match(res.headers.Location,/success/);assert.equal(calls,2);
   assert.equal((await pg.query('SELECT count(*)::int n FROM ar_users')).rows[0].n,1);assert.equal((await pg.query('SELECT phone FROM ar_users')).rows[0].phone,null);
   res=response();await kakao.complete({headers:{cookie:first.cookie},query:{state:first.state,code:'test'}},res,null);assert.match(res.headers.Location,/invalid/);assert.equal(calls,2);
   const again=await begin();res=response();await kakao.complete({headers:{cookie:again.cookie},query:{state:again.state,code:'test'}},res,null);assert.match(res.headers.Location,/success/);assert.equal((await pg.query('SELECT count(*)::int n FROM ar_users')).rows[0].n,1);
+  async function adminLogin() {
+   const state=await begin(null,{from:'admin'}),out=response();
+   await kakao.complete({headers:{cookie:state.cookie},query:{state:state.state,code:'test'}},out,null);
+   return out;
+  }
+  res=await adminLogin();assert.equal(res.headers.Location,'/admin?kakao=denied');
+  env.ADMIN_CONSOLE_USER_IDS='1';
+  res=await adminLogin();assert.equal(res.headers.Location,'/admin');
+  const token=res.headers['Set-Cookie'].split(';')[0];
+  assert.equal(admin.readAdmin({headers:{cookie:token}}).id,'1');
+  providerId='77777';res=await adminLogin();assert.equal(res.headers.Location,'/admin?kakao=denied');
+  assert.equal((await pg.query('SELECT count(*)::int n FROM ar_users')).rows[0].n,1);
+  providerId='3456789';
   const cancel=await begin();res=response();await kakao.complete({headers:{cookie:cancel.cookie},query:{state:cancel.state,error:'access_denied'}},res,null);assert.match(res.headers.Location,/cancel/);
   const old=(await pg.query('INSERT INTO ar_users(phone,password_hash,name) VALUES ($1,$2,$3) RETURNING *',['010-1234-5678','old','기존'])).rows[0];
   providerId='4567890';const link=await begin(old);res=response();await kakao.complete({headers:{cookie:link.cookie},query:{state:link.state,code:'test'}},res,null);assert.match(res.headers.Location,/invalid/);

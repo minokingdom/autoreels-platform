@@ -2,7 +2,7 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
 const {PGlite}=require('@electric-sql/pglite');
 const root=path.resolve(__dirname,'..');
-function load(file,deps={},env={},extra={}){const module={exports:{}};vm.runInNewContext(fs.readFileSync(path.join(root,file),'utf8'),{module,exports:module.exports,require:n=>Object.hasOwn(deps,n)?deps[n]:require(n),process:{env},Buffer,URL,URLSearchParams,Date,AbortSignal,console,setTimeout,clearTimeout,...extra});return module.exports;}
+function load(file,deps={},env={},extra={}){const module={exports:{}};vm.runInNewContext(fs.readFileSync(path.join(root,file),'utf8'),{module,exports:module.exports,require:n=>Object.hasOwn(deps,n)?deps[n]:require('node:module').createRequire(path.join(root,file))(n),process:{env},Buffer,URL,URLSearchParams,Date,AbortSignal,console,setTimeout,clearTimeout,...extra});return module.exports;}
 (async()=>{
  const pg=new PGlite();
  try{
@@ -116,12 +116,12 @@ function load(file,deps={},env={},extra={}){const module={exports:{}};vm.runInNe
  const row=(await pg.query('SELECT * FROM ar_users WHERE id=1')).rows[0];assert.equal(row.session_version,2);assert.ok(session.checkPassword('new-test-password',row.password_hash));
  assert.equal(await security.verifyCode('010-0000-0001','reset',code.challengeId,sentCode),null);
  await pg.exec('DELETE FROM ar_auth_limits');
- code=await security.requestCode(req,'010-0000-0001','signup');
- for(let i=0;i<5;i++)assert.equal(await security.verifyCode('010-0000-0001','signup',code.challengeId,'000000'),null);
- assert.equal(await security.verifyCode('010-0000-0001','signup',code.challengeId,sentCode),null);
- await pg.exec('DELETE FROM ar_auth_limits');code=await security.requestCode(req,'010-0000-0001','signup');
+ code=await security.requestCode(req,'010-0000-0003','signup');
+ for(let i=0;i<5;i++)assert.equal(await security.verifyCode('010-0000-0003','signup',code.challengeId,'000000'),null);
+ assert.equal(await security.verifyCode('010-0000-0003','signup',code.challengeId,sentCode),null);
+ await pg.exec('DELETE FROM ar_auth_limits');code=await security.requestCode(req,'010-0000-0003','signup');
  await pg.query("UPDATE ar_phone_codes SET expires_at=now()-interval '1 second' WHERE id=$1",[code.challengeId]);
- assert.equal(await security.verifyCode('010-0000-0001','signup',code.challengeId,sentCode),null);
+ assert.equal(await security.verifyCode('010-0000-0003','signup',code.challengeId,sentCode),null);
  for(let i=0;i<10;i++)await security.loginLimit(req,'010-0000-0001');
  await assert.rejects(()=>security.loginLimit(req,'010-0000-0001'),e=>e.status===429);
  await security.loginLimit({headers:{'x-vercel-forwarded-for':'192.0.2.2'}},'010-0000-0001');
@@ -133,14 +133,14 @@ function load(file,deps={},env={},extra={}){const module={exports:{}};vm.runInNe
   smsReply=rejection;
   await pg.exec('DELETE FROM ar_auth_limits');
   const previousSends=sends;
-  await assert.rejects(()=>security.requestCode(req,'010-0000-0002','signup'),e=>e.code==='sms_failed');
-  await assert.rejects(()=>security.requestCode(req,'010-0000-0002','signup'),e=>e.status===429);
+  await assert.rejects(()=>security.requestCode(req,'010-0000-0002','reset'),e=>e.code==='sms_failed');
+  await assert.rejects(()=>security.requestCode(req,'010-0000-0002','reset'),e=>e.status===429);
   assert.equal(sends,previousSends+1);
   const failed=await pg.query("SELECT id,sent FROM ar_phone_codes WHERE phone='010-0000-0002'");
   assert.ok(failed.rows.length>0);
   for(const challenge of failed.rows){
    assert.equal(challenge.sent,false);
-   assert.equal(await security.verifyCode('010-0000-0002','signup',challenge.id,sentCode),null);
+   assert.equal(await security.verifyCode('010-0000-0002','reset',challenge.id,sentCode),null);
   }
  }
  smsReply={result_code:'1',success_cnt:'1',error_cnt:'0',msg_id:'12347'};
@@ -185,9 +185,11 @@ function load(file,deps={},env={},extra={}){const module={exports:{}};vm.runInNe
   return res;
  };
  assert.equal((await adminCall('admin-specialties',{headers:{cookie}})).statusCode,401);
- assert.equal((await adminCall('admin-console-login',{body:{token:'wrong'},headers:{'x-vercel-forwarded-for':'192.0.2.4'}})).statusCode,401);
- const loggedAdmin = await adminCall('admin-console-login',{body:{token:env.ADMIN_TOKEN},headers:{'x-vercel-forwarded-for':'192.0.2.4','x-forwarded-proto':'https'}});
- assert.equal(loggedAdmin.statusCode,200);
+ assert.equal((await adminCall('admin-console-login',{body:{token:env.ADMIN_TOKEN}})).statusCode,401);
+ await pg.query("INSERT INTO ar_login_identities(provider,provider_user_id,user_id) VALUES('kakao','test-operator',1)");
+ env.ADMIN_CONSOLE_USER_IDS='1';
+ const loggedAdmin=response();
+ adminSession.openSession({headers:{'x-forwarded-proto':'https'}},loggedAdmin,row);
  assert.match(loggedAdmin.headers['Set-Cookie'],/HttpOnly; SameSite=Strict; Max-Age=3600; Secure/);
  const adminCookie = loggedAdmin.headers['Set-Cookie'].split(';')[0];
  const overview = await adminCall('admin-specialties',{headers:{cookie:adminCookie},query:{industry:'clinic'}});
@@ -203,6 +205,11 @@ function load(file,deps={},env={},extra={}){const module={exports:{}};vm.runInNe
  assert.equal(overview.body.rows[0].last_result,'collected');
  assert.deepEqual(overview.body.rows[0].keywords,['치과 검진 안내']);
  assert.equal(overview.body.rows[0].phone,undefined);
+ env.ADMIN_CONSOLE_USER_IDS='';
+ assert.equal((await adminCall('admin-specialties',{headers:{cookie:adminCookie}})).statusCode,401);
+ env.ADMIN_CONSOLE_USER_IDS='1';
+ await pg.query('UPDATE ar_users SET session_version=session_version+1 WHERE id=1');
+ assert.equal((await adminCall('admin-specialties',{headers:{cookie:adminCookie}})).statusCode,401);
  assert.match((await adminCall('admin-console-logout',{body:{},headers:{cookie:adminCookie}})).headers['Set-Cookie'],/Max-Age=0/);
  assert.equal((await member('profile',{industry:'restaurant'})).body.user.specialty,'');
  assert.equal((await member('profile',{specialty:'태국  음식점'})).body.user.specialty,'태국 음식점');
