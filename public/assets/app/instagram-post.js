@@ -1,7 +1,11 @@
 'use strict';
 const byId = id => document.getElementById(id);
 const industry = byId('industry');
+const period = byId('postPeriod');
+const periods = Array.from(period.options, option => ({option,label:option.text,days:Number(option.value)}));
 try {
+  const savedPeriod = localStorage.getItem('autoreels_post_period');
+  if (periods.some(({option}) => option.value === savedPeriod)) period.value = savedPeriod;
   const saved = localStorage.getItem('autoreels_industry');
   if ([...industry.options].some(o => o.value === saved)) industry.value = saved;
 } catch {}
@@ -108,20 +112,26 @@ function renderPosts() {
   const list = byId('cards');
   previewObserver.disconnect();
   list.replaceChildren();
-  const days = byId('postPeriod').hidden ? 0 : Number(byId('postPeriod').value);
+  const days = period.hidden ? 0 : Number(period.value);
   const now = Date.now();
-  const inPeriod = days ? posts.filter(p => {
+  function within(p,span) {
+    if (!span) return true;
     const published = Date.parse(p.postedAt);
-    return published <= now && published >= now - days * 86400000;
-  }) : posts;
-  const visible = inPeriod.filter(p => (directLink || metric(p,rankMetric()) !== null) && [...document.querySelectorAll('[data-min]')].every(input => {
+    return published <= now && published >= now - span * 86400000;
+  }
+  const order = rankMetric();
+  const minima = [...document.querySelectorAll('[data-min]')];
+  const matching = posts.filter(p => (directLink || metric(p,order) !== null) && minima.every(input => {
     if (!input.value) return true;
     const count = metric(p, input.dataset.min);
     return count != null && count >= Number(input.value);
   }));
-  const order = rankMetric();
+  if (!period.hidden) for (const {option,label,days:span} of periods) {
+    option.text = label+' · '+matching.filter(p=>within(p,span)).length+'개';
+  }
+  const visible = matching.filter(p=>within(p,days));
   if (order) visible.sort((a,b) => (metric(b,order) ?? -1) - (metric(a,order) ?? -1) || (Date.parse(b.postedAt) || 0) - (Date.parse(a.postedAt) || 0));
-  byId('message').textContent = sourceDescription + (visible.length ? ' · '+visible.length+'개 표시' : days && !inPeriod.length ? ' · 이 기간에 올라온 게시물이 없어요.' : posts.length ? ' · 선택한 반응 수 조건에 맞는 게시물이 없어요.' : directLink ? ' · 표시할 수 있는 국내 공개 게시물이 없어요.' : ' · 일치하는 게시물이 없어요.');
+  byId('message').textContent = sourceDescription + (visible.length ? ' · '+visible.length+'개 표시' : days && !posts.some(p=>within(p,days)) ? ' · 이 기간에 올라온 게시물이 없어요.' : posts.length ? ' · 선택한 반응 수 조건에 맞는 게시물이 없어요.' : directLink ? ' · 표시할 수 있는 국내 공개 게시물이 없어요.' : ' · 일치하는 게시물이 없어요.');
   for (const [index,post] of visible.entries()) {
     const box = el('article', '', 'card studio-card');
     box.setAttribute('aria-roledescription','슬라이드');
@@ -306,7 +316,10 @@ byId('postLookup').addEventListener('toggle',()=>{
 });
 byId('search').addEventListener('submit', e => {e.preventDefault(); searchPosts();});
 byId('metrics').addEventListener('change',()=>{if(sourceDescription) renderPosts();});
-byId('postPeriod').addEventListener('change',()=>{if(sourceDescription) renderPosts();});
+period.addEventListener('change',()=>{
+  try { localStorage.setItem('autoreels_post_period',period.value); } catch {}
+  if(sourceDescription) renderPosts();
+});
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && !byId('browse').hidden && !previewDialog.open && !byId('query').value.trim() &&
       Date.now() - lastFeedRequest >= 3600000) searchPosts();
