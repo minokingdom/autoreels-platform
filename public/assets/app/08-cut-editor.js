@@ -4628,9 +4628,13 @@ function arBindMotionPanel(host,index,item) {
     function arMoveCutTo(i, j, openEditor = true) {
       const n = getTargetCutCount();
       if (i === j || i < 0 || j < 0 || i >= n || j >= n || arExportBusy) return;
+      const order=storyCutMoveOrder(i,j,n);
+      if (!order) { storyMovePhoto(i,j); return; }
+      const focus=order.indexOf(i);
       const arrays = arPerCutArrays();
       const photos = campaign.uploadedPhotos || [];
-      for (let k = Math.min(i, j); k <= Math.max(i, j); k++) {
+      for (let k=0;k<n;k++) {
+        if(order[k]===k) continue;
         const plan = campaign.scenePlan[k] ||= {};
         if (photos.length) {
           if (!photos[plan.photoIdx]) plan.photoIdx = arDefaultCutPhotoIndex(k, photos.length, n);
@@ -4639,14 +4643,14 @@ function arBindMotionPanel(host,index,item) {
       }
       if (Array.isArray(campaign.cutDesigns)) arrays.push(campaign.cutDesigns);
       if (arActiveMemeDialogue() && Array.isArray(window.__arCurrentMemeItem.cuts)) arrays.push(window.__arCurrentMemeItem.cuts);
-      for (const arr of arrays) arr.splice(j, 0, arr.splice(i, 1)[0]);
-      for (let k = Math.min(i, j); k <= Math.max(i, j); k++) campaign.scenePlan[k].cut = k + 1;
+      for (const arr of arrays) arr.splice(0,n,...order.map(k=>arr[k]));
+      for (let k=0;k<n;k++) (campaign.scenePlan[k] ||= {}).cut=k+1;
       arPendingExport = null;
       window.lastRecordedVideoBlob = null;
       if (window.lastRecordedVideoUrl) URL.revokeObjectURL(window.lastRecordedVideoUrl);
       window.lastRecordedVideoUrl = null;
-      storyReorderAudio(i,j);
-      arAfterCutStructureChange(j, openEditor);
+      storyReorderAudio(order);
+      arAfterCutStructureChange(focus, openEditor);
       document.getElementById('cutMediaCardsContainer')?.dispatchEvent(new Event('change', { bubbles: true }));
     }
     function arMoveCut(i, dir) {

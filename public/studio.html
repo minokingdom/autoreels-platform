@@ -805,7 +805,7 @@
         <!-- 단계 안내: 탭을 바꾸면 문구가 바뀜 -->
         <div id="easyStepGuide" class="mx-5 sm:mx-6 mt-4 studio-step-guide" aria-live="polite">
           <div class="studio-step-heading studio-step-label">
-            <span id="easyStepCount">1 / 6</span>
+            <span id="easyStepCount">1 / 6단계</span>
             <div class="studio-step-title-help">
               <span id="easyStepTitle">오늘의 주제</span>
               <details id="easyStepHelp">
@@ -823,6 +823,7 @@
             </div>
           </div>
           <div id="photoStepTools" hidden>
+            <p id="photoSlotSummary" class="studio-step-text"></p>
             <div class="photo-step-actions" role="group" aria-label="전체 컷 사진과 구도">
               <button type="button" id="regenTopicImgBtn" onclick="arRegenerateThemeImages()" class="btn-secondary">맞춤 이미지 생성</button>
               <button type="button" onclick="resetToAiPhotos()" class="btn-secondary">기본 사진 복원</button>
@@ -3203,7 +3204,7 @@
       document.body.className = '';
       document.body.innerHTML = '<div class="bar"><span>모바일 화면 (390×844)</span><a href="/studio">PC 버전으로</a></div><div class="frame"><iframe src="/studio?v=20261120b" title="오토릴스메이커 모바일 스튜디오"></iframe></div>';
     } else {
-      document.write('<script src="/assets/shorts/sns-transport.js"><\/script><script src="/assets/app/app.js?v=sentence-scenes-1"><\/script>');
+      document.write('<script src="/assets/shorts/sns-transport.js"><\/script><script src="/assets/app/app.js?v=photo-slots-1"><\/script>');
     }
   </script>
   <!--

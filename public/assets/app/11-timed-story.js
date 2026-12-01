@@ -9,7 +9,9 @@ function storyBegin() {
   if (!storySupported()) return;
   storyStop();
   const lines = (campaign.ttsLines || []).filter(Boolean);
-  campaign.scriptReview = {text:lines.join('\n'), writtenFor:BASE_DURATION, count:Math.min(10, lines.length)};
+  const previous=storyDraft();
+  campaign.scriptReview = {text:lines.join('\n'), writtenFor:BASE_DURATION, manualCount:!!previous?.manualCount,
+    count:previous?.manualCount ? previous.count : Math.min(10,lines.length)};
   campaign.cutCountOverride = Math.min(10, Math.max(1, lines.length));
   storyState().message = ''; storyState().reviewed = '';
   storyRender();
@@ -76,6 +78,37 @@ function storyRecordedLines(draft, outro) {
   if (outro) lines.pop();
   return lines.join(' ') === AudioEngine.cleanNarration(draft.text) ? lines : null;
 }
+// 문장과 녹음은 그대로 두고, 긴 문장부터 추가 사진을 배치한다.
+function storyPhotoSlots(scenes, count, wordTimes, previous) {
+  if (!scenes.length) return [];
+  let allocation = scenes.map(()=>1);
+  const reuse = previous?.length === scenes.length && previous.every(n=>Number.isInteger(n) && n>0)
+    && previous.reduce((sum,n)=>sum+n,0)===count;
+  if (reuse) allocation = previous;
+  else for(let n=scenes.length;n<count;n++) {
+    let longest=0;
+    const span=i=>(scenes[i].end-scenes[i].start)/allocation[i];
+    for(let i=1;i<scenes.length;i++) if(span(i)>span(longest)) longest=i;
+    allocation[longest]++;
+  }
+  const slots=[];
+  scenes.forEach((scene,index)=>{
+    const size=allocation[index], span=(scene.end-scene.start)/size;
+    const landmarks=wordTimes.filter(w=>w.start>scene.start && w.start<scene.end);
+    let start=scene.start;
+    for(let j=1;j<=size;j++){
+      let end=scene.end;
+      if(j<size){
+        const target=scene.start+span*j;
+        const nearby=landmarks.filter(w=>Math.abs(w.start-target)<span*.35);
+        end=nearby.reduce((best,w)=>!best || Math.abs(w.start-target)<Math.abs(best.start-target)?w:best,null)?.start ?? target;
+      }
+      slots.push({scene:index,start,end});
+      start=end;
+    }
+  });
+  return slots;
+}
 function storyBuild(draft) {
   const sentences = storySentences(draft.text);
   const outro = AudioEngine.getCutNarration(getTargetCutCount());
@@ -106,7 +139,7 @@ function storyBuild(draft) {
   const end = phrases[lines.length-1]?.end || 0;
   const suggested = Math.min(10, sentences.length);
   const requested = draft.manualCount || draft.approved ? Number(draft.count) : suggested;
-  const count = Math.max(1, Math.min(suggested, Math.round(requested) || 1));
+  const count = Math.max(1, Math.min(10, Math.round(requested) || 1));
   const groups = storySceneGroups(sentences, count);
   // 음성 요청은 긴 문장을 나누거나 짧은 문장을 묶을 수 있다. 녹음 구간과
   // 대본을 같은 글자 위치로 연결해 전송 단위가 사진 경계가 되지 않게 한다.
@@ -124,7 +157,8 @@ function storyBuild(draft) {
     start = finish;
     return scene;
   });
-  return {key,master,spoken,phrases,scenes,suggested,end,total,outro,wordTimes:words.map((w,i)=>({...w,end:words[i+1]?.start ?? end}))};
+  const slots=storyPhotoSlots(scenes,count,words,saved?.photosPerScene);
+  return {key,master,spoken,phrases,scenes,slots,suggested,end,total,outro,wordTimes:words.map((w,i)=>({...w,end:words[i+1]?.start ?? end}))};
 }
 function storyValidApproval() {
   const d=storyDraft(), a=d?.approved;
@@ -168,11 +202,11 @@ function storyRender() {
   const suggested=p.suggested;
   storyById('storyTarget').textContent=(p.master || d.approved?.canonical===p.key ? '녹음 ' : '예상 ')+Number(p.total.toFixed(1))+'초';
   storyById('storyDuration').value=BASE_DURATION;
-  storyById('storyRecommend').textContent=suggested ? '문장 기준 '+suggested+'장' : '대본을 입력해 주세요';
-  storyById('storyPhotoCount').value=p.scenes.length;
-  storyById('storyPhotoCount').max=Math.max(1,suggested);
-  storyById('storyLess').disabled=p.scenes.length<=1;
-  storyById('storyMore').disabled=p.scenes.length>=suggested;
+  storyById('storyRecommend').textContent=suggested ? '권장 '+suggested+'장 · 최대 10장' : '대본을 입력해 주세요';
+  storyById('storyPhotoCount').value=p.slots.length || (d.manualCount ? d.count : 1);
+  storyById('storyPhotoCount').max=10;
+  storyById('storyLess').disabled=p.slots.length<=1;
+  storyById('storyMore').disabled=!p.scenes.length || p.slots.length>=10;
   const bar=storyById('scriptDurRewriteBar');
   bar.classList.toggle('hidden',d.writtenFor===BASE_DURATION);
   if (d.writtenFor!==BASE_DURATION) {
@@ -197,7 +231,13 @@ function storyRender() {
     row.append(meta,line);
     rows.append(row);
   }
-  p.scenes.forEach((scene,i)=>addScene('사진 '+String(i+1).padStart(2,'0'),scene.start,scene.end,scene.text));
+  p.scenes.forEach((scene,i)=>{
+    const first=p.slots.findIndex(slot=>slot.scene===i)+1;
+    const last=first+p.slots.filter(slot=>slot.scene===i).length-1;
+    const number=n=>String(n).padStart(2,'0');
+    const label=first===last ? number(first) : number(first)+'–'+number(last);
+    addScene('사진 '+label,scene.start,scene.end,scene.text);
+  });
   if (p.outro && p.scenes.length) addScene('엔딩',p.end,p.total,p.outro);
   const seconds=storyById('storySeconds'); seconds.replaceChildren();
   if (p.scenes.length) for(let t=0;t<Math.ceil(p.total);t++) {
@@ -216,7 +256,7 @@ function storyRender() {
   storyById('storyListen').disabled=state.busy || !p.scenes.length;
   storyById('storyListen').textContent=state.busy?'음성 준비 중…':state.player?'듣기 멈추기':p.master?'다시 듣기':'음성 만들고 듣기';
   const hints=[];
-  if(d.approved && p.scenes.map(s=>s.text).join('\n')!==d.approved.transcript) hints.push('음성을 듣고 사진 배치를 확인하면 새 문장 구간을 적용해요.');
+  if(d.approved && p.scenes.map(s=>s.text).join('\n')!==d.approved.transcript.split('\n').filter(Boolean).join('\n')) hints.push('음성을 듣고 사진 배치를 확인하면 새 문장 구간을 적용해요.');
   storyById('storyStatus').textContent=[state.message,...hints].filter(Boolean).join(' · ');
 }
 async function storyListen() {
@@ -250,23 +290,29 @@ async function storyListen() {
   } catch (e) { if(current()) state.message=/[가-힣]/.test(e.message)?e.message:'음성을 준비하지 못했어요. 다시 시도해 주세요.'; }
   finally { if(current()){state.busy=false; storyRender();} }
 }
+function storyPlaybackKey(lines,outro) {
+  return AudioEngine.scriptKeyFor(outro?[...lines,outro]:lines);
+}
 function storyPlace(d,p) {
-  const scenes=p.scenes, lines=scenes.map(s=>s.text);
-  const bounds=[0,...scenes.map(s=>s.end)];
+  const scenes=p.scenes, slots=p.slots;
+  const captions=slots.map(slot=>scenes[slot.scene].text);
+  const lines=slots.map((slot,i)=>slot.scene===slots[i-1]?.scene ? '' : captions[i]);
+  const photosPerScene=scenes.map((_,i)=>slots.filter(slot=>slot.scene===i).length);
+  const bounds=[0,...slots.map(s=>s.end)];
   if(p.outro) bounds.push(p.total);
-  const key=AudioEngine.scriptKeyFor(p.outro?[...lines,p.outro]:lines);
-  campaign.cutCountOverride=scenes.length;
-  campaign.ttsLines=lines; campaign.cutCaptions=[...lines]; campaign.cutLenScale=[];
-  campaign.scenePlan=(campaign.scenePlan||[]).slice(0,scenes.length);
+  const key=storyPlaybackKey(lines,p.outro);
+  campaign.cutCountOverride=slots.length;
+  campaign.ttsLines=lines; campaign.cutCaptions=captions; campaign.cutLenScale=[];
+  campaign.scenePlan=(campaign.scenePlan||[]).slice(0,slots.length);
   const photos=campaign.uploadedPhotos||[];
-  d.count=scenes.length;
+  d.count=slots.length;
   d.approved={key, canonical:p.key, voice:AudioEngine.ttsVoice,speed:AudioEngine.ttsSpeed,closing:p.outro,transcript:lines.join('\n'),
-    bounds, sourceBounds:[...p.master.bounds], recordingId:crypto.getRandomValues(new Uint32Array(4)).join('-'), total:p.total,outro:p.total-p.end,lengths:scenes.map(s=>s.end-s.start)};
+    photosPerScene, bounds, sourceBounds:[...p.master.bounds], recordingId:crypto.getRandomValues(new Uint32Array(4)).join('-'), total:p.total,outro:p.total-p.end,lengths:slots.map(s=>s.end-s.start)};
   storySaveAudio(d,p.master);
   arMatchPhotosToCaptions();
-  for(let i=0;i<scenes.length;i++) {
+  for(let i=0;i<slots.length;i++) {
     const plan=campaign.scenePlan[i]||={cut:i+1};
-    if(photos.length && (!plan.photoManual || !photos[plan.photoIdx])) plan.photoIdx=arDefaultCutPhotoIndex(i,photos.length,scenes.length);
+    if(photos.length && (!plan.photoManual || !photos[plan.photoIdx])) plan.photoIdx=arDefaultCutPhotoIndex(i,photos.length,slots.length);
   }
   AudioEngine.scriptMasters.set(key,{...p.master,bounds});
   AudioEngine.masterWantKey=key; AudioEngine.useScriptMaster(key);
@@ -292,14 +338,16 @@ function storyMovePhoto(from,to) {
 }
 async function storyCount(value) {
   const d=storyDraft(); if (!d || !Number.isFinite(value))return;
-  const next=Math.max(1,Math.min(storyBuild(d).suggested,Math.round(value)));
+  const next=Math.max(1,Math.min(10,Math.round(value)));
+  const state=storyState();
+  const revision=state.countRevision=(state.countRevision || 0)+1;
   if(d.approved && !AudioEngine.scriptMasters.has(d.approved.canonical)) {
-    await storyRestoreAudio(d); if (storyDraft()!==d)return;
+    await storyRestoreAudio(d); if (storyDraft()!==d || revision!==state.countRevision)return;
   }
   d.count=next; d.manualCount=true;
   const p=storyBuild(d);
   if(storyValidApproval() && p.master) storyPlace(d,p);
-  else if(d.approved && d.approved.lengths.length!==p.scenes.length) delete d.approved;
+  else if(d.approved && d.approved.lengths.length!==p.slots.length) delete d.approved;
   storyRender(); saveAiScriptPrefs();
 }
 (function bindStoryReview(){
@@ -348,7 +396,22 @@ async function storyRestoreAudio(d) {
   return true;
 }
 // 현재 편집 세션에서 직접 옮긴 컷은 확인한 녹음의 같은 샘플 구간을 함께 옮깁니다.
-function storyReorderAudio(i,j) {
+// 한 문장에 여러 사진이 있는 경우, 전체 컷 이동은 문장 단위로 처리한다.
+function storyCutMoveOrder(i,j,n) {
+  const counts=storyDraft()?.approved?.photosPerScene;
+  const order=Array.from({length:n},(_,k)=>k);
+  if (!counts?.some(count=>count>1) || counts.reduce((sum,k)=>sum+k,0)!==n) {
+    order.splice(j,0,order.splice(i,1)[0]);
+    return order;
+  }
+  let start=0;
+  const groups=counts.map(count=>{ const group=order.slice(start,start+count); start+=count; return group; });
+  const from=groups.findIndex(group=>group.includes(i)), to=groups.findIndex(group=>group.includes(j));
+  if(from===to) return null;
+  groups.splice(to,0,groups.splice(from,1)[0]);
+  return groups.flat();
+}
+function storyReorderAudio(order) {
   const d=storyDraft(), a=d?.approved;
   if(!a) return;
   const old=AudioEngine.scriptMasters.get(a.key);
@@ -356,8 +419,8 @@ function storyReorderAudio(i,j) {
     delete d.approved; d.text=campaign.ttsLines.join('\n');
     storyState().message='컷 순서가 바뀌었어요. 새 순서로 음성을 확인해 주세요.'; return;
   }
-  const n=a.lengths.length, indices=Array.from({length:n},(_,k)=>k);
-  indices.splice(j,0,indices.splice(i,1)[0]); if(a.outro>0)indices.push(n);
+  const n=a.lengths.length, indices=[...order];
+  if(a.outro>0)indices.push(n);
   const src=old.full, ctx=AudioEngine.ensureContext();
   const full=ctx.createBuffer(src.numberOfChannels,src.length,src.sampleRate);
   const bounds=[0]; let dst=0;
@@ -367,10 +430,20 @@ function storyReorderAudio(i,j) {
     for(let c=0;c<src.numberOfChannels;c++) full.copyToChannel(src.getChannelData(c).subarray(start,end),c,dst);
     dst+=end-start; bounds.push(dst/src.sampleRate);
   }
-  d.text=campaign.ttsLines.slice(0,n).join('\n'); d.voiceLines=campaign.ttsLines.slice(0,n);
+  const reordered=campaign.ttsLines.slice(0,n);
+  d.voiceLines=reordered.filter(Boolean); d.text=d.voiceLines.join('\n');
   const spoken=a.closing?[...d.voiceLines,a.closing]:d.voiceLines;
-  const key=AudioEngine.scriptKeyFor(spoken), master={full,peak:old.peak,bounds};
-  Object.assign(a,{key,canonical:key,transcript:d.text,bounds,sourceBounds:bounds,recordingId:crypto.getRandomValues(new Uint32Array(4)).join('-'),
+  const canonical=AudioEngine.scriptKeyFor(spoken), key=storyPlaybackKey(reordered,a.closing);
+  const groups=reordered.flatMap((line,k)=>line?[k]:[]);
+  const sourceBounds=groups.map(k=>bounds[k]);
+  if(a.outro>0) sourceBounds.push(bounds[n]);
+  sourceBounds.push(full.duration);
+  const photosPerScene=groups.map((k,i)=>(groups[i+1]??n)-k);
+  const master={full,peak:old.peak,bounds:sourceBounds};
+  Object.assign(a,{key,canonical,transcript:reordered.join('\n'),bounds,sourceBounds,photosPerScene,
+    recordingId:crypto.getRandomValues(new Uint32Array(4)).join('-'),
     lengths:bounds.slice(1,n+1).map((t,k)=>t-bounds[k])});
-  AudioEngine.scriptMasters.set(key,master); storySaveAudio(d,master); storyState().reviewed=key;
+  AudioEngine.scriptMasters.set(canonical,master);
+  AudioEngine.scriptMasters.set(key,{...master,bounds});
+  storySaveAudio(d,master); storyState().reviewed=canonical;
 }

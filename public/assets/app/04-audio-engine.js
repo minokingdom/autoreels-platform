@@ -447,6 +447,7 @@
         const totalCuts = getTargetCutCount();
         let text = '';
         if (cutIdx < totalCuts) {
+          if (storyDraft()?.approved?.photosPerScene && campaign.ttsLines?.[cutIdx]==='') return '';
           text =
             (campaign.ttsLines && campaign.ttsLines[cutIdx]) ||
             (campaign.cutCaptions && campaign.cutCaptions[cutIdx]) ||
@@ -971,7 +972,8 @@
       // 편집 중(재생 일시정지 상태)에는 크레딧/속도 낭비를 막기 위해 자동 호출하지 않고 재생·발행·내보내기(force) 시 1회만 생성
       prefetchTtsBuffers(force) {
         const reviewed = storyDraft()?.approved;
-        if (reviewed && storyValidApproval() && !this.scriptMasters.has(reviewed.key)) {
+        if (reviewed && storyValidApproval()) {
+          if (this.useScriptMaster(reviewed.key)) { this.masterWantKey=reviewed.key; this.ttsDirty=false; return Promise.resolve([]); }
           if (!force) return Promise.resolve([]);
           const draft = storyDraft();
           return storyRestoreAudio(draft).then(ok => {

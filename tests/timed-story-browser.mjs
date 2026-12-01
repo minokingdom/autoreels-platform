@@ -8,13 +8,22 @@ try {
   const page=await browser.newPage({viewport:{width:390,height:844}});
   const script=['아침에 문을 열어요.','오늘은 따뜻한 빵을 준비했어요.','따끈할 때 한 입 드세요.','내일도 여기서 만나요.'];
   let voiceCalls=0, generationCalls=0;
-  const requests=[], errors=[];
+  const requests=[], photoRequests=[], errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   await page.route('**/*',async route=>{
     const u=new URL(route.request().url());
     if(u.host!=='studio.test') return route.abort();
     if(u.pathname==='/api/generate-script'){
-      const body=route.request().postDataJSON(); requests.push(body); generationCalls++;
+      const body=route.request().postDataJSON();
+      if (body.mode==='scene-prompts') {
+        photoRequests.push({count:body.count,total:body.totalCuts});
+        return route.fulfill({json:{ok:true,prompts:Array.from({length:body.count},(_,i)=>'photo '+i)}});
+      }
+      if (body.mode==='scene-image') {
+        const svg='<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><rect width="16" height="16" fill="rgb('+body.index*20+',40,180)"/></svg>';
+        return route.fulfill({json:{ok:true,image:{dataUrl:'data:image/svg+xml;base64,'+Buffer.from(svg).toString('base64')}}});
+      }
+      requests.push(body); generationCalls++;
       const lines=body.sourceScript ? [...script,'오후에도 한 번 더 구워요.'] : script;
       const data={hook:'오늘의 빵',cutCaptions:lines,ttsLines:lines};
       return route.fulfill({json:{ok:true,data,variants:[data]}});
@@ -86,7 +95,8 @@ try {
   await input.fill(example.join(' '));
   const scenes=page.locator('#storyIntervals > li > p');
   assert.deepEqual(await scenes.allTextContents(),example);
-  assert(await page.locator('#storyMore').isDisabled());
+  assert(await page.locator('#storyMore').isEnabled());
+  await count.fill('3'); await count.press('Tab');
   await page.locator('#storyLess').click();
   const grouped=await scenes.allTextContents();
   assert.equal(grouped.length,2);
@@ -95,11 +105,38 @@ try {
   const single='매일 반복되는 일상에서 '+('바쁜 하루에도 잠깐 시간을 내서 ').repeat(12)+'동네 한 바퀴를 걸었습니다.';
   await input.fill(single);
   assert.deepEqual(await scenes.allTextContents(),[single]);
-  assert(await page.locator('#storyMore').isDisabled());
+  assert(await page.locator('#storyMore').isEnabled());
   const price='첫 주문은 3.5% 할인입니다. 두 번째 주문은 정상 가격입니다.';
   await input.fill(price);
   assert.deepEqual(await scenes.allTextContents(),price.split(/(?<=입니다\.) /));
   assert.equal(voiceCalls,1);
+  const six=['아침이 밝았어요.','문을 열었어요.','오늘은 빵을 구워요.','따뜻한 커피가 준비됐어요.','이제 한 입 드세요.','즐거운 하루 보내세요.'];
+  await input.fill(six.join(' '));
+  await count.fill('10'); await count.press('Tab');
+  assert.equal(await count.inputValue(),'10'); assert.deepEqual(await scenes.allTextContents(),six);
+  await page.locator('#storyListen').click();
+  await page.waitForFunction(()=>!document.querySelector('#storyConfirm').disabled);
+  await page.locator('#storyConfirm').click();
+  assert.equal((await verify()).count,10);
+  assert.equal(await page.locator('#cutMediaJumpBar button').count(),10);
+  assert.match(await page.locator('#easyStepCount').innerText(),/3\s*\/\s*6단계/);
+  assert.match(await page.locator('#photoSlotSummary').innerText(),/10장.*4장/);
+  for(const tier of ['standard','pro']){
+    await page.evaluate(tier=>{window.AR_SERVER.me.entitlement={tier};},tier);
+    await page.locator('#regenTopicImgBtn').click();
+    await page.waitForFunction(()=>!document.getElementById('regenTopicImgBtn').disabled);
+    const unique=tier==='pro'?10:4;
+    assert.deepEqual(photoRequests.at(-1),{count:unique,total:10});
+    assert.equal(await page.evaluate(()=>new Set(campaign.uploadedPhotos.map(photo=>photo._dataUrl)).size),unique);
+  }
+  await page.evaluate(()=>{arMoveCutTo(0,9,false);});
+  const reordered=await page.evaluate(async()=>{
+    const d=storyDraft(); await AudioEngine.prefetchTtsBuffers(true);
+    return {lines:campaign.ttsLines.filter(Boolean), valid:storyValidApproval(),slots:getTargetCutCount(),
+      audio:AudioEngine.masterBuffer.duration, end:d.approved.total};
+  });
+  assert.deepEqual([...reordered.lines].sort(),[...six].sort()); assert.equal(reordered.slots,10);
+  assert(reordered.valid);assert.equal(reordered.audio,reordered.end);assert.equal(voiceCalls,2);
   assert.deepEqual(errors,[]);
   console.log('PASS duration rewrite, 1-second script, reviewed audio timing, photo count changes, scene reorder and saved audio');
 } finally {await browser.close();}

@@ -1358,7 +1358,8 @@
       if (idx < 0 || !step) return;
       document.getElementById('easyStepHelp').open = false;
       const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
-      set('easyStepCount', `${idx + 1} / ${STUDIO_TABS.length}`);
+      set('easyStepCount', `${idx+1} / ${STUDIO_TABS.length}단계`);
+      if(key==='photo') arUpdatePhotoSlotSummary();
       set('easyStepTitle', step[0]);
       set('easyStepText', step[1]);
       document.getElementById('soundStepActions').hidden = key !== 'sound';
@@ -2849,6 +2850,18 @@
       }
     }
 
+    function arSceneImageCount(total) {
+      const me=window.AR_SERVER?.me;
+      const tier=String(me?.entitlement?.tier || me?.subscription?.plan || '').toLowerCase();
+      const full=tier==='pro' || me?.subscription?.comp || me?.user?.role==='admin';
+      return Math.min(total, (arUseLocalSceneImages() || full) ? 10 : 4);
+    }
+    function arUpdatePhotoSlotSummary() {
+      const total=getTargetCutCount(), unique=arSceneImageCount(total);
+      const summary=document.getElementById('photoSlotSummary');
+      if (summary) summary.textContent='사진 배치 '+total+'장 · '+(unique<total
+        ? '맞춤 생성 시 '+unique+'장을 돌려 써요' : '맞춤 생성 시 '+unique+'장');
+    }
     function arRegenerateThemeImages() {
       if (!arUseLocalSceneImages() && !arRequireAiAccess()) return;
       arPauseForStudioEdit();
@@ -2867,13 +2880,8 @@
       const th = arBuildThemeContextForImages();
       if (btn) { btn.disabled = true; btn.textContent = '생성 중…'; }
       if (typeof arToast === 'function') arToast(`[${topicText}] · [${th.designName || '기본'} / ${th.themeName || '테마'}] 맞춤 이미지를 만들고 있어요`);
-      const isProPlan = (() => {
-        const me = window.AR_SERVER && AR_SERVER.mode ? AR_SERVER.me : null;
-        if (!me) return false;
-        const tier = String((me.entitlement && me.entitlement.tier) || (me.subscription && me.subscription.plan) || '').toLowerCase();
-        return tier === 'pro' || Boolean(me.subscription && me.subscription.comp) || (me.user && me.user.role === 'admin');
-      })();
-      const sceneImgCount = (arUseLocalSceneImages() || isProPlan) ? Math.min(10, totalCuts) : Math.min(4, totalCuts);
+      const sceneImgCount = arSceneImageCount(totalCuts);
+      arUpdatePhotoSlotSummary();
       return Promise.resolve(arApplyTopicSceneImages({
         prompt: rawPrompt || topicText,
         subjectLabel: topicText,
@@ -2885,7 +2893,6 @@
         captions: Array.isArray(campaign.cutCaptions) ? campaign.cutCaptions : [],
         count: sceneImgCount,
         totalCuts,
-        isProPlan,
         adminGeminiKey: localStorage.getItem('autoreels_admin_gemini_key') || ''
       })).finally(() => {
         if (btn) { btn.disabled = false; btn.textContent = idleLabel; }
