@@ -312,6 +312,21 @@
       if (line) lines.push(line);
       return { lines: lines.slice(0, limit), overflow: lines.length > limit };
     }
+    // 부사와 서술어, 본용언과 보조 용언은 줄이나 재생 중 자막이 바뀔 때도 함께 읽힌다.
+    function gCaptionPredicateLink(left, right) {
+      if (!left || !right || /[,.!?，。！？…]["'”’)]*$/.test(left)) return false;
+      const adverb = /(?:하게|롭게|스럽게|깊게|쉽게|빠르게|고르게)$/.test(left)
+        || /^(?:직접|조금|함께|다시|미리|차근차근|천천히|자세히|꼼꼼히|꾸준히|가장|더욱)$/.test(left);
+      const auxiliary = /(?:해|어|아|여|춰|워|려|겨|켜|봐|줘|지)$/.test(left)
+        && /^(?:드리|드립|드려|드릴|드렸|드린|주세|주셨|줍니|줘요|보세|봅니|않)/.test(right);
+      if (/^(?:수|수가|수는|수도)$/.test(right) && /[가-힣]$/.test(left)) return true;
+      if (/^수(?:가|는|도)?$/.test(left) && /^(?:있|없)/.test(right)) return true;
+      return adverb || auxiliary;
+    }
+    function gCaptionPhraseEnd(word) {
+      return /[,.!?，。！？…]["'”’)]*$/.test(word)
+        || /(?:맞춰|따라|통해|위해|지만|면서|니까|하면|과는|와는)$/.test(word);
+    }
     // 어절·구절을 지킨 뒤, 같은 줄 수 안에서 전체 줄 너비의 편차를 최소화한다.
     function gWrap(c, text, maxW, maxLines, size, minSize, family, weight) {
       // 사장님이 직접 넣은 줄바꿈(Enter)은 그 자리에서 꼭 나누고, 나머지는 자동으로 균형 있게 나눔
@@ -338,15 +353,11 @@
       const breaks = words.map((word, i) => {
         const left = bare(word), right = bare(words[i + 1] || '');
         if (!right || /[,.!?，。！？…]["'”’)]*$/.test(word)) return 0;
-        const adverb = /^(?:직접|함께|다시|미리|차근차근|천천히|빠르게|자세히|꼼꼼히|꾸준히|가장|더욱)$/.test(left);
         const dependent = /^(?:수|줄|것|때|듯|만큼|때문)(?:이|가|을|를|에|도|은|는|만)?$/.test(right);
-        const auxiliary = /(?:해|어|아|여|춰|워|려|겨|켜|봐|줘|지)$/.test(left)
-          && /^(?:드리|드립|드려|드릴|드렸|드린|주세|주셨|줍니|줘요|보세|봅니|않)/.test(right);
-        return short(word) === 1 || tight(word) || adverb || dependent || auxiliary ? 1 : 0;
+        return short(word) === 1 || tight(word) || dependent || gCaptionPredicateLink(left, right) ? 1 : 0;
       });
       // 같은 줄 수와 글자 크기라면 너비가 조금 달라도 의미 단위가 끝난 곳을 우선한다.
-      const phraseEnds = words.map(word => /[,.!?，。！？…]["'”’)]*$/.test(word)
-        || /(?:맞춰|따라|통해|위해|지만|면서|니까|하면|[을를])$/.test(word));
+      const phraseEnds = words.map(word => gCaptionPhraseEnd(word) || /[을를]$/.test(word));
       const better = (a, b) => !b || a.bad < b.bad || (a.bad === b.bad && a.cost < b.cost);
       if (!words.length) { c.font = gFont(weight, size, family); return { lines: [], size }; }
       c.font = gFont(weight, smallest, family);

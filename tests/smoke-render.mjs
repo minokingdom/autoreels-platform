@@ -77,6 +77,16 @@ const result = await page.evaluate(async () => {
       wrapped.lines.some(line => measure.measureText(line).width > 220)) {
     out.errors.push('띄어쓰기 없는 한글 자막이 세 줄 안에 표시되지 않음');
   }
+  for (const phrase of ['안전하게 이끌어 드립니다.', '편안하게 안내해 드려요.']) {
+    measure.font = gFont(700, 26, 'sans-serif');
+    const width = Math.ceil(measure.measureText(phrase).width);
+    for (const prefix of ['', '처음부터 끝까지 ']) {
+      const text = prefix + phrase;
+      const wrap = gWrap(measure, text, width, 3, 32, 24, 'sans-serif', 700);
+      if (!wrap.lines.includes(phrase) || wrap.lines.join(' ') !== text ||
+          wrap.lines.some(line => measure.measureText(line).width > width)) out.errors.push('서술어 구절 줄바꿈: ' + wrap.lines.join(' / '));
+    }
+  }
   const inds = ['auto', 'restaurant', 'cafe', 'clinic', 'beauty', 'personal'];
   for (const ind of inds) {
     try { setIndustry(ind); } catch (e) { out.errors.push(`setIndustry(${ind}): ${e.message}`); continue; }

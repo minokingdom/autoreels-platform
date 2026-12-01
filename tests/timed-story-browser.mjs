@@ -163,6 +163,17 @@ try {
     return {frames,actual,custom:campaign.cutCaptions[1]};
   } finally {Object.assign(campaign,saved);applyVideoDurations();window.__timelines.main.seek(beforeT);}
 });
+  const cueExamples=await page.evaluate(()=>{
+    const examples=[
+      '개개인의 체형과 체력 수준에 맞춰 운동 강도를 직접 조절해 드립니다.',
+      '어릴 때 떠올리던 건강하고 멋진 어른의 모습과는 조금 다를 수 있습니다.',
+      '운동이 처음이라도 코치가 곁에서 안전하게 이끌어 드립니다.'
+    ];
+    return examples.map(sentence=>storyCaptionCues(sentence.split(' ').map((text,time)=>({text,time})),0).map(c=>c.text));
+  });
+  assert.deepEqual(cueExamples[0],['개개인의 체형과 체력 수준에 맞춰','운동 강도를 직접 조절해 드립니다.']);
+  assert.deepEqual(cueExamples[1],['어릴 때 떠올리던 건강하고 멋진 어른의 모습과는','조금 다를 수 있습니다.']);
+  assert(cueExamples[2].some(c=>c.includes('안전하게 이끌어 드립니다.')));
   assert.notEqual(preview.frames[0].text,preview.frames[1].text);
   const plain=s=>s.replace(/[\s/]/g,'');
   assert(preview.frames[0].text.includes('개개인의'));

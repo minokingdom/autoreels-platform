@@ -334,13 +334,39 @@ function storyPlaybackKey(lines,outro) {
   return AudioEngine.scriptKeyFor(outro?[...lines,outro]:lines);
 }
 // 음성은 문장 전체로 재생한다. 자막은 녹음 구간에 속한 낱말을 한 번씩만 표시한다.
-function storyCaptionTrack() {
+// 긴 자막은 앞 화면을 글자 수대로 채우지 않고, 가까운 구절 끝에서 다음 화면으로 넘긴다.
+function storyCaptionCues(words,start) {
+  const cues=[];
+  const groups=[];
+  for(let i=0;i<words.length;i++){
+    const word=words[i];
+    let text=word.text;
+    while(i+1<words.length && gCaptionPredicateLink(words[i].text,words[i+1].text)) text+=' '+words[++i].text;
+    groups.push({text,time:word.time});
+  }
+  for(let i=0;i<groups.length;){
+    let stop=i+1, length=groups[i].text.length, clause=0;
+    while(stop<groups.length){
+      const previous=groups[stop-1].text;
+      if(length>=12 && /[.!?。！？,，]$/.test(previous)) break;
+      if(length>=10 && gCaptionPhraseEnd(previous)) clause=stop;
+      const nextLength=length+1+groups[stop].text.length;
+      if(nextLength>29){ if(clause>i) stop=clause; break; }
+      length=nextLength;
+      stop++;
+    }
+    cues.push({start:i ? groups[i].time : start,text:groups.slice(i,stop).map(w=>w.text).join(' ')});
+    i=stop;
+  }
+  return cues;
+}
+function storyCaptionTrack(legacy = false) {
   const draft = storyDraft();
   const a = draft?.approved;
   if (!a?.photosPerScene || campaign.noDefaultCaptions) return null;
   const state = storyState();
   const cached = state.captionTrack;
-  if (cached?.approval === a && cached.bounds === a.bounds) return cached.slots;
+  if (!legacy && cached?.approval === a && cached.bounds === a.bounds) return cached.slots;
   const size = a.photosPerScene.reduce((n,k)=>n+k,0);
   const narration = a.transcript.split('\n');
   if (!size || size !== narration.length || a.bounds.length < size+1 ||
@@ -393,30 +419,40 @@ function storyCaptionTrack() {
           }
         }
       }
-      const part=words.slice(first,last);
-      const cues=[];
-      let cue=null;
-      for(const word of part){
-        if(!cue || (cue.text.length>=12 && (cue.text.length+word.text.length>29 || /[.!?。！？,，]$/.test(cue.text)))){
-          cue={start:cues.length ? word.time : a.bounds[slotIndex+j],text:word.text};
-          cues.push(cue);
-        } else cue.text+=' '+word.text;
+      // 예전 프로젝트의 자동 자막만 식별할 때는 당시 사진 경계를 사용한다.
+      if(!legacy && j<count-1 && last>first && last<words.length && words.length>=count) {
+        const linked=k=>gCaptionPredicateLink(words[k-1].text,words[k].text);
+        if(linked(last)){
+          const limit=words.length-(count-j-1);
+          let best=last, cost=Infinity;
+          for(let k=Math.max(first+1,last-4);k<=Math.min(limit,last+4);k++){
+            if(linked(k)) continue;
+            const gap=Math.abs(words[k].time-stop);
+            const score=gap+(gCaptionPhraseEnd(words[k-1].text)?0:.65);
+            if(score<cost){best=k; cost=score;}
+          }
+          last=best;
+        }
       }
+      const part=words.slice(first,last);
+      const cues=legacy ? [] : storyCaptionCues(part,a.bounds[slotIndex+j]);
       slots.push({original:sentence,caption:part.map(w=>w.text).join(' ') || ' ',cues});
       first=last;
     }
     slotIndex+=count;
   }
-  state.captionTrack={approval:a,bounds:a.bounds,slots};
+  if(!legacy) state.captionTrack={approval:a,bounds:a.bounds,slots};
   return slots;
 }
 function storySyncPhotoCaptions() {
   const slots=storyCaptionTrack(), a=storyDraft()?.approved;
-  if (!slots || a.captionTimingVersion===1 || !Array.isArray(campaign.cutCaptions) || campaign.cutCaptions.length<slots.length) return slots;
+  if (!slots || a.captionTimingVersion===2 || !Array.isArray(campaign.cutCaptions) || campaign.cutCaptions.length<slots.length) return slots;
+  const previous=a.captionTimingVersion===1 ? storyCaptionTrack(true) : null;
   slots.forEach((slot,i)=>{
-    if(campaign.cutCaptions[i]===slot.original) campaign.cutCaptions[i]=slot.caption;
+    const automatic=previous ? previous[i].caption : slot.original;
+    if(campaign.cutCaptions[i]===automatic) campaign.cutCaptions[i]=slot.caption;
   });
-  a.captionTimingVersion=1;
+  a.captionTimingVersion=2;
   return slots;
 }
 function storyFrameCaption(index,time) {
@@ -429,7 +465,7 @@ function storyPlace(d,p,{retime=false}={}) {
   const prior=d.approved;
   const keepLayout=retime && prior && prior.transcript===campaign.ttsLines.slice(0,getTargetCutCount()).join('\n') &&
     prior.lengths.length===p.slots.length;
-  const oldTrack=keepLayout ? storyCaptionTrack() : null;
+  const oldTrack=keepLayout ? storySyncPhotoCaptions() : null;
   const editedCaptions=oldTrack?.map((slot,i)=>campaign.cutCaptions[i]!==slot.caption ? campaign.cutCaptions[i] : null);
   const scenes=p.scenes, slots=p.slots;
   const captions=slots.map(slot=>scenes[slot.scene].text);

@@ -2143,23 +2143,10 @@ function arBindMotionPanel(host,index,item) {
             const fontSpec = resolveArFontSpec(cap.font, 800, 34, sc);
             const ast = computeArElementAnimState(cap.anim || 'default', localT);
             c.save();
-            c.font = `${fontSpec.weight} ${fontSpec.fs}px ${fontSpec.css}`;
-            const maxLineW = W - 84;
-            const words = clean.split(' ');
-            const lines = [];
-            let curLine = '';
-            words.forEach((w) => {
-              const test = curLine ? `${curLine} ${w}` : w;
-              if (c.measureText(test).width > maxLineW && curLine) {
-                lines.push(curLine);
-                curLine = w;
-              } else {
-                curLine = test;
-              }
-            });
-            if (curLine) lines.push(curLine);
+            const wrapped = gWrap(c, clean, W - 84, 3, fontSpec.fs, Math.round(fontSpec.fs * .8), fontSpec.css, fontSpec.weight);
             c.restore();
-            const finalLines = lines.slice(0, 3);
+            fontSpec.fs = wrapped.size;
+            const finalLines = wrapped.lines;
             const rBox = drawStyledArBoxAndText(c, W, H, {
               lines: finalLines,
               rawText: finalLines.join(' '),
