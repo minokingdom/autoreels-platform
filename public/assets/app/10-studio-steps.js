@@ -1434,6 +1434,7 @@
           </div>
         </div>
         <fieldset class="voice-speed-setting"><legend>말하는 속도</legend><div class="voice-speed-options"></div></fieldset>
+        <details class="personal-voice"><summary>내 목소리 <span class="voice-pro-tag">Pro</span></summary></details>
         <div class="bgm-list"><div id="arProVoiceList"></div><div class="voice-standard-list"></div></div>
         <audio preload="none"></audio>
       </div>`;
@@ -1545,7 +1546,8 @@
         if (voice === 'off' || wasPlaying) return;
         currentRow = row;
         const file = encodeURIComponent(voice);
-        player.src = AudioEngine.isGoogleVoice(voice) ? '/assets/voice-previews/' + file + '.mp3'
+        player.src = voice.startsWith('myvoice-') ? arPersonalPreviewUrl(voice)
+          : AudioEngine.isGoogleVoice(voice) ? '/assets/voice-previews/' + file + '.mp3'
           : '/api/tts-voices?action=voice-preview&ref=' + file;
         row.lastElementChild.textContent = 'Ⅱ';
         player.play().catch(error => {
@@ -1560,6 +1562,26 @@
         sel.value = choice;
         sel.dispatchEvent(new Event('change', { bubbles: true }));
       };
+      el.releasePersonalVoice = arPersonalVoiceControls(el.querySelector('.personal-voice'), player, (id,previous) => {
+        stopSample();
+        AudioEngine.voiceListRevision++;
+        AudioEngine.voiceListRequest = null;
+        AudioEngine.voiceListLoaded = false;
+        const wasSelected = AudioEngine.ttsVoice === previous;
+        for (const opt of Array.from(sel.options)) if (opt.value.startsWith('myvoice-')) opt.remove();
+        if (id) {
+          const opt = new Option('내 목소리',id);
+          opt.dataset.voiceTier = 'pro';
+          sel.prepend(opt);
+        }
+        if (id || wasSelected) {
+          sel.value = id || 'off';
+          sel.dispatchEvent(new Event('change',{bubbles:true}));
+        }
+        choice = sel.value;
+        hasChosen = true;
+        render();
+      });
       render();
       if (!AudioEngine.voiceListLoaded) {
         AudioEngine.loadVoiceList().then(() => {
@@ -1572,6 +1594,8 @@
     function arCloseOptionSheet() {
       const el = document.getElementById('arOptionSheet');
       if (el) {
+        el.releasePersonalVoice?.();
+        el.releasePersonalVoice = null;
         const audio = el.querySelector('audio');
         if (audio) { audio.onerror = null; audio.pause(); audio.removeAttribute('src'); audio.load(); }
         el.classList.add('hidden');
@@ -1589,6 +1613,8 @@
         document.body.appendChild(el);
       }
       el.dataset.sourceSelect = sel.id;
+      el.releasePersonalVoice?.();
+      el.releasePersonalVoice = null;
       arWatchEditSheet(el);
       if (sel.id === 'ttsVoiceSelect') {
         arShowVoiceChoices(el, sel);

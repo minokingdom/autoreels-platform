@@ -17,6 +17,7 @@ const {
 // 유료 크레딧이 없을 때 쓰는 Fish Audio 무료 모델
 
 const FISH_TS_URL = 'https://api.fish.audio/v1/tts/stream/with-timestamp';
+const personalVoice = require('../lib/server/personal-voice');
 const TONE_TAGS = { bright: '[happy]', excited: '[excited]', plain: '' };
 const MAX_LINES = 12;
 const MAX_LINE_LENGTH = 200;
@@ -64,7 +65,7 @@ async function handler(req, res) {
     return res.status(403).json({ ok: false, error: 'forbidden_origin' });
   }
   const apiKey = (process.env.FISH_API_KEY || '').trim();
-  const airy = usesAiry(input.provider);
+  const airy = !personalVoice.isPersonal(input.ref) && usesAiry(input.provider);
   if (!google && airy && !(Number(req.query?.v) >= 10)) {
     res.setHeader('Cache-Control', 'no-store');
     return res.status(409).json({
@@ -127,34 +128,29 @@ async function handler(req, res) {
     .map((l) => (/[.!?~…。]$/.test(l) ? l : `${l}.`))
     .join(' ');
 
-  const callFish = (model) =>
-    fetch(FISH_TS_URL, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        'Content-Type': 'application/json',
-        model
-      },
-      body: JSON.stringify({
-        text: fullText,
-        reference_id: referenceId,
-        format: 'mp3',
-        mp3_bitrate: 192,
-        normalize: true,
-        chunk_length: 200,
-        temperature: 0.72,
-        top_p: 0.78,
-        latency: 'normal',
-        prosody: { speed, volume: 0 }
-      })
-    });
+  const encoded = await personalVoice.fishBody(req,res,ref,{
+    text: fullText,
+    reference_id: referenceId,
+    format: 'mp3',
+    mp3_bitrate: 192,
+    normalize: true,
+    chunk_length: 200,
+    temperature: 0.72,
+    top_p: 0.78,
+    latency: 'normal',
+    prosody: { speed, volume: 0 }
+  });
+  if (!encoded) return;
+  const callFish = model => fetch(FISH_TS_URL,{
+    method:'POST', headers:{Authorization:`Bearer ${apiKey}`,'Content-Type':encoded.type,model}, body:encoded.body
+  });
   try {
     const modelUsed = process.env.FISH_TTS_MODEL === 's2-pro' ? 's2-pro' : 's2.1-pro';
     const upstream = await callFish(modelUsed);
     res.setHeader('X-TTS-Model', modelUsed);
     if (!upstream.ok) {
       let detail = '';
-      try { detail = (await upstream.text()).slice(0, 300); } catch (e) {}
+      try { if (!personalVoice.isPersonal(ref)) detail = (await upstream.text()).slice(0, 300); } catch (e) {}
       res.setHeader('Cache-Control', 'no-store');
       return res.status(upstream.status === 401 || upstream.status === 402 ? upstream.status : 502).json({
         ok: false, error: 'fish_tts_failed', upstreamStatus: upstream.status, detail
@@ -257,5 +253,5 @@ module.exports = withMeter(handler, 'tts', (req) => {
   return req.method === 'GET' ? rawLines.join('').replace(/\s+/g, ' ').length : 0;
 }, (req, kind, units) => {
   const input = scriptInput(req);
-  return consume(req, kind, units, { requirePro: !googleVoiceModel(input.ref) && !usesAiry(input.provider) });
+  return consume(req, kind, units, { requirePro: personalVoice.isPersonal(input.ref) || (!googleVoiceModel(input.ref) && !usesAiry(input.provider)) });
 });

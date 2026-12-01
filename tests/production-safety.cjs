@@ -80,6 +80,7 @@ function response(){return {statusCode:200,body:null,setHeader(){},status(n){thi
  balances.clear();
  const guardedMeter = load('lib/server/meter.js', {'./usage':usage});
  const deps = {
+   '../lib/server/personal-voice':require('../lib/server/personal-voice'),
    '../lib/server/usage':usage,
    '../lib/server/meter':guardedMeter,
    '../lib/topic-references.cjs':require('../lib/topic-references.cjs'),'../lib/business-specialty.cjs':require('../lib/business-specialty.cjs'),

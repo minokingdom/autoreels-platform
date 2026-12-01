@@ -508,7 +508,7 @@
         return /^ko-KR-(?:Wavenet-[A-D]|Chirp3-HD-[A-Za-z]+)$/.test(voice);
       },
       isFishVoice(voice) {
-        return /^[a-f0-9]{16,64}$/i.test(voice);
+        return /^[a-f0-9]{16,64}$/i.test(voice) || String(voice).startsWith('myvoice-');
       },
       isTtsServiceError(code) {
         return /^(airy|google)_/.test(code);
@@ -522,7 +522,7 @@
         if (!Array.from(sel.options).some((option) => option.value === voice)) {
           if (this.isGoogleVoice(voice)) {
             sel.add(new Option('저장된 성우', voice), sel.querySelector('[value="off"]'));
-          } else if (/^[a-f0-9]{16,64}$/i.test(voice)) {
+          } else if (this.isFishVoice(voice)) {
             // 목록에서 숨긴 성우라도 기존 프로젝트의 선택값은 복원합니다.
             const saved = new Option('저장된 성우', voice);
             saved.hidden = true;
@@ -539,7 +539,7 @@
         const revision = this.voiceListRevision;
         this.voiceListRequest = (async () => {
           try {
-            const response = await fetch('/api/tts-voices?v=4', { signal: AbortSignal.timeout(5000), cache: 'no-store' });
+            const response = await fetch('/api/tts-voices?v=5', { signal: AbortSignal.timeout(5000), cache: 'no-store' });
             if (!response.ok) return;
             const { voices } = await response.json();
             if (revision !== this.voiceListRevision) return;

@@ -27,6 +27,7 @@ const { CHIRP_MODEL, googleVoiceModel, isGoogleVoice, chirpNarrationText, synthe
 const TONE_TAGS = { bright: '[happy]', excited: '[excited]', plain: '' };
 
 const FISH_TTS_URL = 'https://api.fish.audio/v1/tts';
+const personalVoice = require('../lib/server/personal-voice');
 const MAX_TEXT_LENGTH = 200;
 
 const VOICE_PRESETS = {
@@ -82,7 +83,7 @@ async function handler(req, res) {
   const input = ttsInput(req);
   const apiKey = (process.env.FISH_API_KEY || '').trim();
   const google = googleVoiceModel(input.ref);
-  const airy = usesAiry(input.provider);
+  const airy = !personalVoice.isPersonal(input.ref) && usesAiry(input.provider);
   if (!google && !airy && !apiKey) {
     res.setHeader('Cache-Control', 'no-store');
     return res.status(503).json({
@@ -144,16 +145,17 @@ async function handler(req, res) {
   };
   payload.reference_id = referenceId;
 
-  // 크레딧이 떨어지면(402) Fish Audio 무료 모델로 한 번 더 시도
+  const encoded = await personalVoice.fishBody(req,res,input.ref,payload);
+  if (!encoded) return;
   const callFish = (model) =>
     fetch(FISH_TTS_URL, {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${apiKey}`,
-        'Content-Type': 'application/json',
+        'Content-Type': encoded.type,
         model
       },
-      body: JSON.stringify(payload)
+      body: encoded.body
     });
   try {
     const modelUsed = process.env.FISH_TTS_MODEL === 's2-pro' ? 's2-pro' : 's2.1-pro';
@@ -163,7 +165,7 @@ async function handler(req, res) {
     if (!upstream.ok) {
       let detail = '';
       try {
-        detail = (await upstream.text()).slice(0, 300);
+        if (!personalVoice.isPersonal(input.ref)) detail = (await upstream.text()).slice(0, 300);
       } catch (e) {}
       res.setHeader('Cache-Control', 'no-store');
       // 401 키 오류, 402 크레딧 부족 등 Fish Audio 상태 코드를 그대로 전달
@@ -201,7 +203,7 @@ const studioTts = withMeter(handler, 'tts', (req) => {
   return isGoogleVoice(input.ref) ? normalizeKoreanNumbers(text).length : text.length;
 }, (req, kind, units) => {
   const input = ttsInput(req);
-  return consume(req, kind, units, { requirePro: !isGoogleVoice(input.ref) && !usesAiry(input.provider) });
+  return consume(req, kind, units, { requirePro: personalVoice.isPersonal(input.ref) || (!isGoogleVoice(input.ref) && !usesAiry(input.provider)) });
 });
 
 module.exports = (req, res) => req.query?.mode === 'tokyobike-voice'

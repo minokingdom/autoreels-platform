@@ -17,6 +17,7 @@
 | `07-reference-styles.js` | URL 분석 카탈로그 등록·선언형 스타일 렌더 |
 | `08-cut-editor.js` | 컷 편집(스티커·필터·그리기) |
 | `09-renderer.js` | 한 프레임 그리기(`renderHyperFramesComposition`), 재생 루프 |
+| `10-personal-voice.js` | 성우 선택창에서 본인 음성 녹음·등록·교체·미리듣기·삭제 |
 | `10-studio-steps.js` | 오늘의 주제, 단계 진행, 쉬운 모드, 명함 |
 | `11-script-presets.js` | AI 대본, 프리셋, 영상 저장, 내장 사진 |
 | `12-account-billing-sns.js` | 관리자 모드, 로그인·가입, 구독 결제, 서버 모드, SNS 연결 |

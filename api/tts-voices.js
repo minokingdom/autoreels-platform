@@ -111,6 +111,10 @@ async function callGeminiLyria(prompt, apiKey) {
 
 module.exports = async function handler(req, res) {
   const action = String((req.query && req.query.action) || '').trim();
+  if (action === 'personal-voice') {
+    try { return await require('../lib/server/personal-voice').manage(req,res); }
+    catch { return res.status(503).json({ok:false,message:'내 목소리를 불러오지 못했습니다. 다시 시도해 주세요.'}); }
+  }
 
   if (action === 'voice-preview') {
     if (req.method !== 'GET') return res.status(405).json({ ok: false, error: 'method_not_allowed' });
@@ -240,6 +244,10 @@ module.exports = async function handler(req, res) {
       id: voice.id, title: voice.title, group: 'Pro', tier: 'pro',
       locked, preferred: !locked && index === 0
     }));
+    if (version >= 5 && !locked && subject?.userId) {
+      const id = await require('../lib/server/personal-voice').metadata(subject.userId);
+      if (id) voices.unshift({id,title:'내 목소리',group:'Pro',tier:'pro',locked:false});
+    }
     return res.status(200).json({ ok: true, fishConfigured: Boolean(apiKey), voices: [
       ...voices, ...googleVoices.map(voice => ({ ...voice, preferred: locked && voice.preferred }))
     ] });
