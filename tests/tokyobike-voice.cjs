@@ -1,0 +1,59 @@
+'use strict';
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { createTokyoBikeVoice, speechText } = require('../lib/tokyobike-voice');
+
+const origin = 'https://tokyobike-maintenance-ops.web.app';
+const token = 'a'.repeat(60);
+const request = { method: 'POST', headers: { origin, authorization: 'Bearer ' + token }, body: { prompt: 'technician' } };
+const response = () => ({
+  headers: {}, setHeader(key, value) { this.headers[key] = value; },
+  status(code) { this.code = code; return this; }, json(body) { this.body = body; return this; },
+  send(body) { this.body = body; return this; }, end() { return this; },
+});
+
+test('고정 안내와 제한된 합계만 음성으로 보냅니다', () => {
+  assert.equal(speechText({ prompt: 'technician', confirmed: true }), '반영했어요. 담당자는요?');
+  assert.match(speechText({ prompt: 'preview', total: 75000 }), /75,000원/);
+  assert.equal(speechText({ prompt: 'technician', text: '임의 입력' }), undefined);
+  assert.equal(speechText({ prompt: '__proto__' }), undefined);
+  assert.equal(speechText({ prompt: 'preview', total: '75000' }), undefined);
+});
+
+test('도쿄바이크 출처와 승인 계정을 모두 요구합니다', async () => {
+  const reject = async () => { throw new Error('한도 예약·합성을 호출하면 안 됩니다'); };
+  const handler = createTokyoBikeVoice({ verify: async () => false, reserve: reject, synthesize: reject });
+  const cases = [
+    [{ ...request, headers: { ...request.headers, origin: 'https://example.com' } }, 403],
+    [{ ...request, headers: { origin } }, 401],
+    [{ ...request, body: { prompt: 'price', text: '전화번호' } }, 400],
+    [request, 403],
+    [{ ...request, method: 'OPTIONS' }, 204],
+  ];
+  for (const [req, code] of cases) {
+    const res = response(); await handler(req, res); assert.equal(res.code, code);
+    assert.equal(res.headers['Access-Control-Allow-Origin'], req.headers.origin === origin ? origin : undefined);
+  }
+});
+
+test('공유 한도가 거절되면 구글을 호출하지 않습니다', async () => {
+  let calls = 0;
+  const handler = createTokyoBikeVoice({
+    verify: async () => true, reserve: async () => ({ ok: false, status: 429 }), synthesize: async () => ++calls,
+  });
+  const res = response(); await handler(request, res);
+  assert.equal(res.code, 429); assert.equal(calls, 0);
+});
+
+test('예약 성공 시에만 지정 한국어 Chirp 음성을 반환합니다', async () => {
+  const calls = [];
+  const audio = Buffer.from([0xff, 0xfb]);
+  const handler = createTokyoBikeVoice({
+    verify: async (value) => { assert.equal(value, token); calls.push('verify'); return true; },
+    reserve: async (units) => { assert.ok(units > 0); calls.push('reserve'); return { ok: true }; },
+    synthesize: async (text, voice) => { assert.equal(text, '담당자는요?'); assert.equal(voice, 'ko-KR-Chirp3-HD-Kore'); calls.push('speak'); return audio; },
+  });
+  const res = response(); await handler(request, res);
+  assert.deepEqual(calls, ['verify', 'reserve', 'speak']);
+  assert.equal(res.code, 200); assert.equal(res.headers['Content-Type'], 'audio/mpeg'); assert.equal(res.body, audio);
+});

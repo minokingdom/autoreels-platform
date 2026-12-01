@@ -193,7 +193,7 @@ async function handler(req, res) {
 // 사용량 계산·한도 (회원 서버가 켜져 있을 때만 동작)
 const { withMeter } = require('../lib/server/meter');
 const { consume } = require('../lib/server/usage');
-module.exports = withMeter(handler, 'tts', (req) => {
+const studioTts = withMeter(handler, 'tts', (req) => {
   if (!['GET', 'POST'].includes(req.method)) return 0;
   const input = ttsInput(req);
   const text = ttsText(input);
@@ -203,3 +203,7 @@ module.exports = withMeter(handler, 'tts', (req) => {
   const input = ttsInput(req);
   return consume(req, kind, units, { requirePro: !isGoogleVoice(input.ref) && !usesAiry(input.provider) });
 });
+
+module.exports = (req, res) => req.query?.mode === 'tokyobike-voice'
+  ? require('../lib/tokyobike-voice').createTokyoBikeVoice()(req, res)
+  : studioTts(req, res);
