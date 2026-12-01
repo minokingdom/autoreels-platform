@@ -339,7 +339,20 @@ function storyCaptionTrack() {
       const stop=a.bounds[slotIndex+j+1];
       let last=first;
       while(last<words.length && (j===count-1 || words[last].time<stop-.001)) last++;
-      if(words.length>=count) last=Math.min(words.length-(count-j-1),Math.max(first+1,last));
+      if(words.length>=count) {
+        const limit=words.length-(count-j-1);
+        last=Math.min(limit,Math.max(first+1,last));
+        if(j<count-1) {
+          // '맞춰 | 운동 강도를'처럼 가까운 구절 경계가 있으면 명사구를 한 화면에 둔다.
+          let distance=Math.min(.85,(stop-a.bounds[slotIndex+j])*.35);
+          for(let k=Math.max(first+1,last-2),to=Math.min(limit,last+2,words.length-1);k<=to;k++){
+            const gap=Math.abs(words[k].time-stop);
+            if(gap<=distance && /(?:[,.!?，。！？]|맞춰|따라|위해|통해|하며|지만|면서|니까|하면)$/.test(words[k-1].text)){
+              distance=gap; last=k;
+            }
+          }
+        }
+      }
       const part=words.slice(first,last);
       const cues=[];
       let cue=null;

@@ -166,6 +166,8 @@ try {
   assert.notEqual(preview.frames[0].text,preview.frames[1].text);
   const plain=s=>s.replace(/[\s/]/g,'');
   assert(preview.frames[0].text.includes('개개인의'));
+  assert(preview.actual[0].endsWith('맞춰'));
+  assert(preview.actual[1].startsWith('운동 강도'));
   assert(plain(preview.frames[1].text).includes('조절해드립니다'));
   assert(!preview.frames[1].text.includes('개개인의'));
   assert.equal(plain(preview.actual.join(' ')),plain('개개인의 체형과 체력 수준에 맞춰 운동 강도를 직접 조절해 드립니다.'));
