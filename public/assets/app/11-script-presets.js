@@ -63,7 +63,7 @@
           if (d.variation) d.variation.hook = campaign.hook;
         }
         // AI가 영상 컷 수만큼 써 주면 전부 반영 (모자라면 화면이 나머지를 채움)
-        const nCuts = Math.max(4, getTargetCutCount());
+        const nCuts = Math.max(4, Math.min(10, ai.ttsLines?.length || ai.cutCaptions?.length || getTargetCutCount()));
         if (Array.isArray(ai.cutCaptions) && ai.cutCaptions.length >= 4) {
           campaign.cutCaptions = ai.cutCaptions.slice(0, nCuts).map(stripExcludedLocal);
         }
@@ -101,7 +101,6 @@
           proceduralRestyleCurrentScene();
         }
         arSyncEndingContactCopy();
-        arMatchPhotosToCaptions();
         if (typeof saveAiScriptPrefs === 'function') saveAiScriptPrefs();
     }
 
@@ -135,6 +134,7 @@
       return set;
     }
     function arMatchPhotosToCaptions() {
+      if (window.__arScriptGenerating || (storyDraft() && !storyDraft().approved)) return;
       if (campaign.isUserCustomPhotos) return;
       if (Array.isArray(campaign.scenePlan) && campaign.scenePlan.some((p) => p && p.photoManual)) return;
       const photos = Array.isArray(campaign.uploadedPhotos) ? campaign.uploadedPhotos.filter(Boolean) : [];
@@ -251,6 +251,7 @@
           kakaoChat: Array.isArray(campaign.kakaoChat) ? campaign.kakaoChat : [],
           bullets: Array.isArray(campaign.bullets) ? campaign.bullets : [],
           priceTag: campaign.priceTag || '',
+          scriptReview: campaign.scriptReview, targetSeconds: BASE_DURATION,
           rawPrompt: promptEl ? promptEl.value : ''
         };
         localStorage.setItem('autoreels_saved_ai_script_'+(window.AR_SERVER?.me?.user?.id||'guest'), JSON.stringify(payload));
@@ -262,13 +263,14 @@
         if (!raw) return false;
         const s = JSON.parse(raw);
         if (!s || s.industry !== (typeof IND !== 'undefined' ? IND.key : 'auto')) return false;
-        if (!Array.isArray(s.cutCaptions) || s.cutCaptions.length < 4) return false;
+        if (!Array.isArray(s.cutCaptions) || s.cutCaptions.length < (s.scriptReview ? 1 : 4)) return false;
         if (typeof s.vehicle === 'string') campaign.vehicle = s.vehicle;
         campaign.vehicleEntered = s.vehicleEntered ?? (IND.key === 'auto' && Boolean(s.vehicle));
         if (s.discountNum !== undefined) campaign.discountNum = s.discountNum;
         if (typeof s.discount === 'string') campaign.discount = s.discount;
         if (s.hook) campaign.hook = s.hook;
         campaign.cutCaptions = [...s.cutCaptions];
+        if (s.scriptReview && typeof s.scriptReview.text === 'string') { campaign.scriptReview = s.scriptReview; campaign.cutCountOverride = s.cutCaptions.length; if (s.targetSeconds >= 6 && s.targetSeconds <= 90) BASE_DURATION = s.targetSeconds; }
         campaign.ttsLines = Array.isArray(s.ttsLines) && s.ttsLines.length ? [...s.ttsLines] : [...s.cutCaptions];
         if (Array.isArray(s.kakaoChat) && s.kakaoChat.length) campaign.kakaoChat = s.kakaoChat;
         if (Array.isArray(s.bullets) && s.bullets.length) campaign.bullets = [...s.bullets];
@@ -286,6 +288,7 @@
 
     // 대본 반영 후 컷과 미리보기를 갱신하고, 정지한 위치에서 재생할 때 음성을 준비합니다.
     function arFinishScriptApply(totalCuts) {
+      storyBegin();
       saveAiScriptPrefs();
       const noticeEl = document.getElementById('aiGenNotice');
       // 설정된 영상 길이(4~10컷)에 맞춰 추가 사진 및 추가 컷 대본·성우 문장 자동 확장!

@@ -1053,7 +1053,7 @@
           </div>
           <div id="scriptDurRewriteBar" class="hidden flex items-center justify-between gap-2 p-3 rounded-[10px] bg-[#141415] border border-[#f5a524]/40">
             <span id="scriptDurRewriteText" class="text-[11px] text-[#f5a524]">컷 수가 바뀌었어요. 새 길이에 맞춰 대본을 다시 쓸까요?</span>
-            <button type="button" onclick="generateStoryboardFromPrompt()" class="h-7 px-2.5 rounded-[6px] bg-[#3b82f6] hover:bg-[#2563eb] text-white text-[11px] font-semibold shrink-0 cursor-pointer">AI 대본 다시 쓰기</button>
+            <button type="button" onclick="generateStoryboardFromPrompt({rewriteForDuration:true})" class="h-7 px-2.5 rounded-[6px] bg-[#3b82f6] hover:bg-[#2563eb] text-white text-[11px] font-semibold shrink-0 cursor-pointer">AI 대본 다시 쓰기</button>
           </div>
           <p id="todayTopicBadge" class="hidden text-[12px] text-[#4cc38a]"></p>
           <div id="scriptGeneratingStatus" class="studio-sub ar-script-loading hidden" role="status" aria-live="polite">
@@ -1099,6 +1099,16 @@
             </details>
           </div>
 
+          <section id="storyReview" class="studio-sub p-4 space-y-3 hidden" aria-label="대본과 사진 계획">
+            <div class="flex items-center justify-between gap-2"><label for="storyText" class="font-semibold">전체 대본</label><span id="storyTarget"></span></div>
+            <label class="flex items-center gap-2 text-sm">영상 길이 <input id="storyDuration" class="studio-input max-w-20" type="number" min="6" max="90" step="1" inputmode="numeric"> 초</label>
+            <textarea id="storyText" class="studio-input" rows="5" maxlength="1400" placeholder="읽어 줄 대본을 입력하세요"></textarea>
+            <div class="flex items-center flex-wrap gap-2"><label for="storyPhotoCount">사진 수</label><button type="button" id="storyLess" class="ig-ctx-chip" aria-label="사진 한 장 줄이기">−</button><input id="storyPhotoCount" class="studio-input max-w-20" size="3" type="number" min="1" max="10" step="1" inputmode="numeric"><button type="button" id="storyMore" class="ig-ctx-chip" aria-label="사진 한 장 늘리기">＋</button><span id="storyRecommend" class="text-xs"></span></div>
+            <div id="storyIntervals" aria-label="사진별 대본 구간" class="space-y-1 text-sm max-h-52 overflow-y-auto"></div>
+            <details><summary class="cursor-pointer text-sm">1초 단위로 대본 보기</summary><ol id="storySeconds" class="space-y-1 text-sm max-h-48 overflow-y-auto"></ol></details>
+            <p id="storyStatus" class="text-sm" role="status"></p>
+            <div class="flex flex-wrap gap-2"><button type="button" id="storyListen" class="ig-ctx-chip">음성 만들고 듣기</button><button type="button" id="storyConfirm" class="btn-primary" disabled>이 음성으로 사진 배치</button></div>
+          </section>
           <div id="scriptCutsPanel" class="studio-sub p-4 space-y-3">
             <!-- 컷별 자막과 성우 대사는 대본을 고르거나 다시 쓴 뒤 편집한다. -->
             <div id="dynamicCutCardsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 lg:max-h-[600px] overflow-y-auto pr-1"></div>
@@ -1227,6 +1237,7 @@
         </div>
 
         <div id="studioPanel_photo" role="tabpanel" aria-labelledby="studioTabBtn_photo" class="studio-panel hidden p-5 sm:p-6 space-y-5">
+          <label id="storyMoveLabel" class="hidden text-sm">번호를 옮길 때 <select id="storyMoveMode" class="studio-input"><option value="photo">사진만 이동</option><option value="cut">사진·자막·음성 함께 이동</option></select></label>
           <!-- ★ 짧은 단일 영상 바로 편집 컨트롤 바 (연속 재생 · 구간 자르기 · 배속 · 원본 소리) -->
           <section id="arShortVideoBar" class="hidden studio-sub p-4 space-y-3" style="border-color:rgba(96,165,250,0.42)" aria-label="짧은 영상 편집">
             <div class="flex items-center justify-between gap-2 flex-wrap">
@@ -3189,7 +3200,7 @@
       document.body.className = '';
       document.body.innerHTML = '<div class="bar"><span>모바일 화면 (390×844)</span><a href="/studio">PC 버전으로</a></div><div class="frame"><iframe src="/studio?v=20261120b" title="오토릴스메이커 모바일 스튜디오"></iframe></div>';
     } else {
-      document.write('<script src="/assets/shorts/sns-transport.js"><\/script><script src="/assets/app/app.js?v=20261128-postcard-reference"><\/script>');
+      document.write('<script src="/assets/shorts/sns-transport.js"><\/script><script src="/assets/app/app.js?v=timed-story-1"><\/script>');
     }
   </script>
   <!--

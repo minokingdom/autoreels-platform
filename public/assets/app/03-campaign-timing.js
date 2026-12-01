@@ -738,7 +738,8 @@
         bar.setAttribute('aria-label', kind === 'script' ? '대본 컷 빠른 이동' : '사진 컷 빠른 이동');
         container.parentNode.insertBefore(bar, container);
         if (kind === 'photo') arBindCutReorder(bar, '[data-jump-cut]', (from, to) => {
-          arMoveCutTo(from, to, false);
+          if (storyDraft()?.approved && document.getElementById('storyMoveMode')?.value === 'photo') storyMovePhoto(from, to);
+          else arMoveCutTo(from, to, false);
           arJumpToCutCard('photo', to);
         });
       }
@@ -992,6 +993,8 @@
           return {total, outro:0, lengths:[total]};
         }
       }
+      const approved = typeof storyDraft === 'function' && storyDraft()?.approved;
+      if (approved && approved.lengths.length === cuts && storyValidApproval()) return {total:approved.total, outro:approved.outro, lengths:[...approved.lengths]};
       const baseOutro = hideOutro ? 0 : (BASE_DURATION <= 8 ? 2.4 : BASE_DURATION >= 20 ? 4.0 : 3.5);
       let mainDur = Math.max(4.0, BASE_DURATION - baseOutro);
       let outro = baseOutro;
@@ -1142,7 +1145,7 @@
       const prevCuts = getTargetCutCount();
       BASE_DURATION = Math.max(6, Math.min(90, Number(sec) || 12));
       if (typeof campaign !== 'undefined') {
-        if (!document.body.classList.contains('ar-meme-mode') || !window.__arCurrentMemeItem) delete campaign.cutCountOverride;
+        if (!storyDraft() && (!document.body.classList.contains('ar-meme-mode') || !window.__arCurrentMemeItem)) delete campaign.cutCountOverride;
         campaign.cutLenScale = [];
         // 컷 수가 바뀌면 컷마다 섞기도 새 컷 수에 맞춰 다시
         if (campaign.cutDesigns && typeof arBuildCutDesignMix === 'function') setTimeout(() => { campaign.cutDesigns = arBuildCutDesignMix(); if (typeof arRenderCutMixRow === 'function') arRenderCutMixRow(); }, 0);
@@ -1159,6 +1162,7 @@
           rwBar.classList.add('hidden');
         }
       }
+      if (storyDraft()) { storyTargetChanged(); return; }
       // 컷 수가 바뀌면 새 컷의 성우 음성을 받아 길이를 다시 맞춤
       if (audioEngineReady() && AudioEngine.enabled) AudioEngine.prefetchTtsBuffers();
     }

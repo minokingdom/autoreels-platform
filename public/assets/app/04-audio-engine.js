@@ -463,12 +463,15 @@
           const ask = `댓글에 ${IND.cta || (IND.outroMode === 'store' ? '예약' : '문의')} 남겨주세요!`;
           text = who ? `${who}입니다. ${ask}` : ask;
         }
+        if (cutIdx < totalCuts && storyDraft()?.approved) return this.cleanNarration(text);
+        return this.cleanNarration(text).slice(0,200);
+      },
+      cleanNarration(text) {
         return indWord(String(text || ''))
           .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '')
           .replace(/[✔🚨✨💰🔑🏢📞🎁💬★]/g, '')
           .replace(/\s+/g, ' ')
-          .trim()
-          .slice(0, 200);
+          .trim();
       },
 
       setTtsProvider(provider, errorCode) {
@@ -967,6 +970,17 @@
       // 모든 컷 + 마지막 명함 멘트 음성을 미리 받아 두고, 받은 길이에 맞춰 영상 길이를 조정
       // 편집 중(재생 일시정지 상태)에는 크레딧/속도 낭비를 막기 위해 자동 호출하지 않고 재생·발행·내보내기(force) 시 1회만 생성
       prefetchTtsBuffers(force) {
+        const reviewed = storyDraft()?.approved;
+        if (reviewed && storyValidApproval() && !this.scriptMasters.has(reviewed.key)) {
+          if (!force) return Promise.resolve([]);
+          const draft = storyDraft();
+          return storyRestoreAudio(draft).then(ok => {
+            if (draft !== storyDraft() || reviewed !== draft.approved) return [];
+            if (ok) { this.masterWantKey=reviewed.key; this.useScriptMaster(reviewed.key); return []; }
+            delete draft.approved; storyState().message='대본에서 음성을 다시 확인해 주세요.'; storyRender(); saveAiScriptPrefs(); switchStudioTab('script');
+            throw new Error('reviewed_audio_unavailable');
+          });
+        }
         if (!arCanUseAi()) {
           this.setTtsProvider('browser');
           refitDurationToNarration();

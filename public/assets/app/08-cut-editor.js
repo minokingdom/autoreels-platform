@@ -4645,6 +4645,7 @@ function arBindMotionPanel(host,index,item) {
       window.lastRecordedVideoBlob = null;
       if (window.lastRecordedVideoUrl) URL.revokeObjectURL(window.lastRecordedVideoUrl);
       window.lastRecordedVideoUrl = null;
+      storyReorderAudio(i,j);
       arAfterCutStructureChange(j, openEditor);
       document.getElementById('cutMediaCardsContainer')?.dispatchEvent(new Event('change', { bubbles: true }));
     }

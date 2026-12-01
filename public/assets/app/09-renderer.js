@@ -4103,7 +4103,12 @@
       campaign.uploadedPhotos.forEach(arReleasePhoto);
       campaign.uploadedPhotos = items;
       if (typeof window.arVaultSaveImages === 'function') window.arVaultSaveImages(items, 'upload');
-      if (Array.isArray(campaign.scenePlan)) campaign.scenePlan.forEach((p) => { if (p) { delete p.photoIdx; delete p.photoManual; } });
+      if (Array.isArray(campaign.scenePlan)) campaign.scenePlan.forEach((p,i) => {
+        if (!p) return;
+        delete p.photoManual;
+        if (storyDraft()?.approved && items.length) p.photoIdx=arDefaultCutPhotoIndex(i,items.length,getTargetCutCount());
+        else delete p.photoIdx;
+      });
       if (finished && items.length > 1) {
         campaign.cutCountOverride = items.length;
         if (!Array.isArray(campaign.scenePlan)) campaign.scenePlan = [];

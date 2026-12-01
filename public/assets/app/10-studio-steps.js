@@ -841,7 +841,7 @@
     }
     // ★ 2026-11-17 사장님 요청: 성우 목소리를 첫 화면부터 바로 들려줌 (발행 단계까지 기다리지 않음)
     //   크레딧 절약은 '소리를 켰을 때만 녹음'(prefetchTtsBuffers)으로, 이전 대본 목소리 섞임은 대본별 녹음(masterWantKey)으로 막음
-    function arVoiceAllowed() { return !window.__arScriptGenerating && !(document.body.classList.contains('ar-meme-mode') && window.__arKeepMemeOrigAudio); }
+    function arVoiceAllowed() { return (!storyDraft() || storyValidApproval()) && !window.__arScriptGenerating && !(document.body.classList.contains('ar-meme-mode') && window.__arKeepMemeOrigAudio); }
     function arHasGenerationAccount() { return Boolean(window.AR_SERVER?.me?.user); }
     function arTrialIsActive(trial) {
       return trial.active && Date.parse(trial.endsAt) > Date.now();
@@ -899,6 +899,14 @@
       if (key !== 'topic') arShowStudioServices(false);
       if (key !== 'sound' && document.querySelector('#arOptionSheet[data-source-select="ttsVoiceSelect"]:not(.hidden)')) arCloseOptionSheet();
       if (!STUDIO_TABS.includes(key)) return;
+      if (storyDraft() && ['photo','publish'].includes(key) && !storyValidApproval()) {
+        key = 'script';
+        if (typeof arToast === 'function') arToast('대본에서 음성을 듣고 사진 배치를 확인해 주세요.');
+      }
+      if (key === 'script' && document.body.classList.contains('ar-cut-editing')) closeCutEditor();
+      if (key === 'script' && !storyDraft() && storySupported() && !window.__arScriptGenerating && campaign.ttsLines?.some(Boolean)) storyBegin();
+      if (key !== 'script') storyStop();
+      storyRender();
       // 발행 단계는 명함까지 순서대로 마쳐야 열림
       if (key === 'publish' && !arFinalAudioUnlocked) {
         const missing = arFirstMissingStep();
@@ -2528,7 +2536,7 @@
       });
     }
 
-    async function generateStoryboardFromPrompt({ useCurrentProduct = false } = {}) {
+    async function generateStoryboardFromPrompt({ useCurrentProduct = false, rewriteForDuration = false } = {}) {
       if (window.__arScriptGenerating) return;
       if (!arRequireAiAccess()) return;
       arPauseForStudioEdit();
@@ -2555,7 +2563,9 @@
         return out.replace(/\s{2,}/g, ' ').trim();
       };
       const d = getSelectedDealer();
-      const totalCuts = getTargetCutCount();
+      const requestedDuration = BASE_DURATION;
+      const priorDraft = storyDraft();
+      const totalCuts = requestedDuration >= 26 ? 10 : requestedDuration >= 18 ? 8 : requestedDuration >= 14 ? 6 : 4;
       let aiUsedFallback = false;
 
       // 대본 생성 중에는 배경음악을 임의로 켜지 않고 오디오 컨텍스트만 준비
@@ -2597,13 +2607,6 @@
         noticeEl.textContent = `[${raw || campaign.vehicle}] 맞춤 ${totalCuts}컷 대본을 만들고 있어요...`;
       }
 
-      const triggerTopicImages = () => {
-        // 고객 클릭마다 유료 이미지 API가 자동 과금되지 않도록, 사전 제작 이미지(/assets/scenes, /assets/topics)를 0원으로 매칭하고
-        // 필요 시 사진 단계의 맞춤 이미지 생성 버튼에서 직접 생성
-        if (!campaign.isUserCustomPhotos && typeof arMatchPhotosToCaptions === 'function') {
-          try { arMatchPhotosToCaptions(); } catch (e) {}
-        }
-      };
 
       try {
         const adminOpenAiKey = localStorage.getItem('autoreels_admin_openai_key') || '';
@@ -2625,7 +2628,7 @@
             dealerTitle: card.title,
             dealerBranch: card.branch,
             dealerPromo: card.promoTag,
-            cutCount: totalCuts,
+            cutCount: totalCuts, targetSeconds: requestedDuration, sourceScript: rewriteForDuration ? priorDraft?.text : undefined,
             bullets: includeProduct ? campaign.bullets : [],
             // 오늘의 주제로 만든 대본이면 주제(계기·이유)를 같이 보내 "계기 → 손님 마음 → 우리 가게" 이야기로 이어지게 함
             topic: (window.arTodayTopic && raw === window.arTodayTopic.prompt) ? { title: window.arTodayTopic.title, why: window.arTodayTopic.why, prompt: raw, origin: window.arTodayTopic.origin } : null,
@@ -2654,24 +2657,29 @@
           throw Object.assign(new Error(result.error || 'AI 서버 응답 오류'), {status:response.status});
         }
 
+        if (BASE_DURATION !== requestedDuration) return;
+        if (rewriteForDuration && priorDraft && result.aiFallback) throw new Error('기본 대본 응답');
         // 대본 3안 저장 (예전 서버 응답이면 data 1개만)
         const variants = Array.isArray(result.variants) && result.variants.length ? result.variants : [result.data];
         arScriptVariants.list = variants;
         arScriptVariants.index = 0;
         arScriptVariants.strip = stripExcludedLocal;
         arScriptVariants.keepProduct = vehicleLocked;
+        if (rewriteForDuration && priorDraft) storySaveVersion(priorDraft);
+        else storyState().versions = new Map();
         applyAiScriptToCampaign(variants[0], d, stripExcludedLocal, vehicleLocked);
         renderScriptVariantPicker();
         aiUsedFallback = Boolean(result.aiFallback);
         if (noticeEl) noticeEl.title = aiUsedFallback ? '기본 대본' : String(result.provider || '');
         if (aiUsedFallback) progressError = arScriptFallbackNotice(result.aiFallback);
-        triggerTopicImages(variants[0]?.cutCaptions);
+
       } catch (err) {
         if (generationId !== arScriptGenerationId || staleProduct()) return;
         const cause = err.status === 504 ? '대본 서버의 응답 시간이 초과됐습니다.'
           : err.status ? '대본 서버에서 사용할 응답을 받지 못했습니다.'
           : err instanceof TypeError ? '대본 생성 요청을 마치지 못했습니다. 네트워크 연결을 확인해 주세요.'
           : '대본을 적용하는 중 오류가 발생했습니다.';
+        if (priorDraft) { progressError = cause + ' 기존 대본을 유지했어요.'; if (noticeEl) noticeEl.textContent = progressError; return; }
         progressError = cause + ' 기본 대본을 표시합니다.';
         arScriptVariants.list = [];
         renderScriptVariantPicker();
@@ -2703,21 +2711,21 @@
             arSetScriptGenerating(false);
             arFinishScriptApply(totalCuts);
             if (noticeEl) noticeEl.textContent = progressError;
-            triggerTopicImages(campaign.cutCaptions);
+
             return;
           } else {
             if (campaign.presetKey && (AR_INDUSTRY_PRESETS[IND.key] || {})[campaign.presetKey]) applyIndustryPreset(campaign.presetKey);
             if (noticeEl) noticeEl.textContent = progressError;
-            triggerTopicImages(campaign.cutCaptions);
+
             return;
           }
         }
         arFillAutoScriptOffline(parsedLocal, d);
-        triggerTopicImages(campaign.cutCaptions);
+
       } finally {
         if (progressError) activity.fail(progressError);
         else activity.end();
-        if (generationId === arScriptGenerationId) arSetScriptGenerating(false);
+        if (generationId === arScriptGenerationId) { arSetScriptGenerating(false); storyRender(); }
         if (btnEl && generationId === arScriptGenerationId) {
           btnEl.disabled = false;
           btnEl.textContent = '다시 쓰기';
@@ -2725,6 +2733,7 @@
       }
 
       arFinishScriptApply(totalCuts);
+      if (rewriteForDuration && priorDraft && storyDraft()) { storyDraft().versionGroup = priorDraft.versionGroup; saveAiScriptPrefs(); }
       if (progressError && noticeEl) noticeEl.textContent = progressError;
     }
 
