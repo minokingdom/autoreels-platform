@@ -1602,7 +1602,7 @@
                   <span class="text-[13px] font-semibold text-[#ededed]">🎵 음악 박자(BPM) 자동 컷 싱크</span>
                   <span id="arBeatBpmBadge" class="px-2 py-0.5 rounded-full bg-white/8 text-[10.5px] font-mono text-[#93c5fd]">118 BPM 감지됨</span>
                 </div>
-                <p class="text-[11.5px] text-[#85858b] mt-0.5">배경음악의 정박에 맞춰 컷이 전환되고 미세한 리듬 줌 펀치가 들어갑니다.</p>
+                <p class="text-[11.5px] text-[#85858b] mt-0.5">배경음악의 박자에 맞춰 사진이 바뀝니다.</p>
               </div>
               <label class="ig-switch shrink-0" aria-label="음악 박자 자동 컷 싱크 켜기/끄기">
                 <input id="arBeatSyncToggle" type="checkbox" onchange="arToggleBeatSync(this.checked)" />
@@ -1611,9 +1611,10 @@
             </div>
             <div class="flex items-center justify-between gap-2 flex-wrap pt-2 border-t border-[var(--border)]">
               <div class="flex items-center gap-1 text-[11px]">
-                <span class="text-[#85858b] mr-1">비트 펀치</span>
+                <span class="text-[#85858b] mr-1">박자 줌</span>
+                <button type="button" data-beat-lvl="off" onclick="arSetBeatPunchLevel('off')" class="ar-beat-lvl-btn active px-2 py-1 rounded-[6px] bg-white/6 text-[#a1a1aa] cursor-pointer">없음</button>
                 <button type="button" data-beat-lvl="soft" onclick="arSetBeatPunchLevel('soft')" class="ar-beat-lvl-btn px-2 py-1 rounded-[6px] bg-white/6 text-[#a1a1aa] cursor-pointer">부드럽게</button>
-                <button type="button" data-beat-lvl="medium" onclick="arSetBeatPunchLevel('medium')" class="ar-beat-lvl-btn active px-2 py-1 rounded-[6px] bg-white/6 text-[#a1a1aa] cursor-pointer">선명하게</button>
+                <button type="button" data-beat-lvl="medium" onclick="arSetBeatPunchLevel('medium')" class="ar-beat-lvl-btn px-2 py-1 rounded-[6px] bg-white/6 text-[#a1a1aa] cursor-pointer">선명하게</button>
                 <button type="button" data-beat-lvl="strong" onclick="arSetBeatPunchLevel('strong')" class="ar-beat-lvl-btn px-2 py-1 rounded-[6px] bg-white/6 text-[#a1a1aa] cursor-pointer">강하게</button>
               </div>
               <button type="button" onclick="arApplyOneTakeMorphPack()" class="btn-secondary h-8 px-3 text-[11.5px] font-semibold text-[#93c5fd] border-[#60a5fa]/40 cursor-pointer">✨ 원테이크 모핑 전환 적용</button>
@@ -3224,7 +3225,7 @@
       document.body.className = '';
       document.body.innerHTML = '<div class="bar"><span>모바일 화면 (390×844)</span><a href="/studio">PC 버전으로</a></div><div class="frame"><iframe src="/studio?v=20261120b" title="오토릴스메이커 모바일 스튜디오"></iframe></div>';
     } else {
-      document.write('<script src="/assets/shorts/sns-transport.js"><\/script><script src="/assets/app/app.js?v=caption-steady-2"><\/script>');
+      document.write('<script src="/assets/shorts/sns-transport.js"><\/script><script src="/assets/app/app.js?v=beat-zoom-opt-in-1"><\/script>');
     }
   </script>
   <!--

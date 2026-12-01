@@ -2572,7 +2572,7 @@
     function arSyncBeatSyncUI() {
       const bpm = arGetActiveBgmBpm();
       const on = Boolean(typeof campaign !== 'undefined' && campaign && campaign.beatSyncMode);
-      const lvl = (typeof campaign !== 'undefined' && campaign && campaign.beatPunchLevel) || 'medium';
+      const lvl = (typeof campaign !== 'undefined' && campaign && campaign.beatPunchLevel) || 'off';
       const chk = document.getElementById('arBeatSyncToggle');
       if (chk) chk.checked = on;
       const badge = document.getElementById('arBeatBpmBadge');
@@ -2581,7 +2581,9 @@
         badge.textContent = on ? `🎵 ${bpm} BPM · ${barSec}초/마디 싱크 ON` : `${bpm} BPM 감지됨`;
       }
       document.querySelectorAll('[data-beat-lvl]').forEach((b) => {
-        b.classList.toggle('active', b.dataset.beatLvl === lvl);
+        const selected = b.dataset.beatLvl === lvl;
+        b.classList.toggle('active', selected);
+        b.setAttribute('aria-pressed', String(selected));
       });
     }
     if (typeof window !== 'undefined') {

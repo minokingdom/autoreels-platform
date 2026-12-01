@@ -60,11 +60,9 @@
         if (phone) { c.fillStyle = sp.accent; gDrawLine(c, `📞 예약·문의 ${phone}`, W / 2, ny + 172, W - 70, 22, 14, GENRE_FONTS.sans, 800); }
       }
       // 댓글 안내
-      const pulse = 1 + Math.sin(t * 5) * 0.025;
       c.globalAlpha = mEase((lt - 0.6) / 0.4);
       c.save();
       c.translate(W / 2, H * 0.8);
-      c.scale(pulse, pulse);
       gRoundRect(c, -W * 0.36, -32, W * 0.72, 64, 32);
       c.fillStyle = sp.light ? '#111111' : '#ffffff';
       c.fill();
@@ -6090,16 +6088,15 @@ function arBindMotionPanel(host,index,item) {
       c.globalAlpha = 1;
       c.setLineDash([]);
       c.shadowBlur = 0;
-      // ★ 음악 박자(BPM) 비트 줌 펀치: 정박마다 미세한 리듬 탄력
-      if (t < mainDuration && campaign && campaign.beatSyncMode && !campaign.isPhotoCollageMode) {
+      // 컷 타이밍 자동 보정과 화면 줌은 별개다. 줌 강도를 직접 선택한 경우에만 적용한다.
+      const zoomAmplitude = { soft: 0.015, medium: 0.026, strong: 0.042 }[campaign.beatPunchLevel] || 0;
+      if (zoomAmplitude && t < mainDuration && campaign.beatSyncMode && !campaign.isPhotoCollageMode) {
         const bpm = (typeof arGetActiveBgmBpm === 'function') ? arGetActiveBgmBpm() : 118;
         const beatSec = 60 / Math.max(60, Math.min(180, bpm));
         const realT = (window.__timelines && window.__timelines.main && typeof window.__timelines.main.currentTime === 'number')
           ? window.__timelines.main.currentTime : t;
         const beatPos = ((realT % beatSec) + beatSec) % beatSec / beatSec;
-        const lvl = campaign.beatPunchLevel || 'medium';
-        const amp = lvl === 'soft' ? 0.015 : (lvl === 'strong' ? 0.042 : 0.026);
-        const punch = 1 + amp * Math.exp(-beatPos * 14);
+        const punch = 1 + zoomAmplitude * Math.exp(-beatPos * 14);
         if (punch > 1.001) {
           c.translate(W / 2, H / 2);
           c.scale(punch, punch);
@@ -6319,20 +6316,21 @@ function arBindMotionPanel(host,index,item) {
       const bpm = (typeof arGetActiveBgmBpm === 'function') ? arGetActiveBgmBpm() : 118;
       if (typeof arToast === 'function') {
         arToast(campaign.beatSyncMode
-          ? `🎵 ${bpm} BPM 박자 컷 싱크 ON — 컷 전환과 줌 펀치가 비트에 맞춰집니다.`
+          ? `🎵 ${bpm} BPM에 맞춰 컷을 전환합니다.`
           : '음악 박자 싱크를 껐습니다.', true);
       }
     }
     function arSetBeatPunchLevel(lvl) {
       if (typeof campaign === 'undefined' || !campaign) return;
-      campaign.beatPunchLevel = ['soft', 'medium', 'strong'].includes(lvl) ? lvl : 'medium';
-      if (!campaign.beatSyncMode) {
+      campaign.beatPunchLevel = ['soft', 'medium', 'strong'].includes(lvl) ? lvl : 'off';
+      if (!campaign.beatSyncMode && campaign.beatPunchLevel !== 'off') {
         arToggleBeatSync(true);
         return;
       }
       if (typeof arSyncBeatSyncUI === 'function') arSyncBeatSyncUI();
+      if (window.__timelines?.main && !arExportBusy) window.__timelines.main.seek(window.__timelines.main.currentTime);
       if (typeof arToast === 'function') {
-        const names = { soft: '부드럽게', medium: '선명하게', strong: '강하게' };
+        const names = { off: '없음', soft: '부드럽게', medium: '선명하게', strong: '강하게' };
         arToast(`🎵 비트 펀치 강도: ${names[campaign.beatPunchLevel] || '선명하게'}`, true);
       }
     }

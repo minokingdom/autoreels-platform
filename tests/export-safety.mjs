@@ -74,7 +74,31 @@ try {
   assert.equal(await page.evaluate(()=>window.__charges.length),0);
   assert.equal(await page.evaluate(()=>arExportBusy),false);
   await prepare();
-  await page.evaluate(async()=>{await exportSynthesizedVideo()});
+  // 박자 컷 싱크만 켜고 발행해도 화면 테두리와 자막의 확대율은 일정해야 한다.
+  const scales = await page.evaluate(async () => {
+    const originalStyle = campaign.designStyle;
+    const originalSync = campaign.beatSyncMode;
+    const originalLevel = campaign.beatPunchLevel;
+    const originalFill = ctx.fillText;
+    const result = [];
+    try {
+      campaign.designStyle = 's100_fd_wine';
+      campaign.beatSyncMode = true;
+      delete campaign.beatPunchLevel;
+      ctx.fillText = function (text, ...rest) {
+        if (window.__exportingVideo && String(text).includes('GRAND RESERVE')) result.push(this.getTransform().a);
+        return originalFill.call(this, text, ...rest);
+      };
+      await exportSynthesizedVideo();
+      return result;
+    } finally {
+      campaign.designStyle = originalStyle;
+      campaign.beatSyncMode = originalSync;
+      campaign.beatPunchLevel = originalLevel;
+      ctx.fillText = originalFill;
+    }
+  });
+  assert.ok(scales.length > 1 && scales.every(scale => scale === 2), '발행 중 비트 줌이 자동으로 적용됨');
   const result=await page.evaluate(async()=>{
     const b=window.lastRecordedVideoBlob;const v=document.createElement('video');v.src=window.lastRecordedVideoUrl;
     await new Promise((resolve,reject)=>{v.onloadedmetadata=resolve;v.onerror=reject});
