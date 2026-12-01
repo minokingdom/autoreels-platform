@@ -479,6 +479,7 @@
     }
 
     function renderDynamicCutCardsUI() {
+      storySyncPhotoCaptions();
       const container = document.getElementById('dynamicCutCardsContainer');
       if (!container) return;
       const targetCuts = getTargetCutCount();

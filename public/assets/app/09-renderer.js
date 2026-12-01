@@ -5,7 +5,16 @@
     function renderHyperFramesComposition(t) {
       ctx.save();
       ctx.setTransform(canvas.width / 540, 0, 0, canvas.height / 960, 0, 0);
-      try { arRenderLogicalComposition(t); } finally { ctx.restore(); }
+      const index=t<getMainDuration() ? Math.min(getTargetCutCount()-1,Math.floor(t/getMainDuration()*getTargetCutCount())) : -1;
+      const cue=index>=0 ? storyFrameCaption(index,toRealTime(t)) : null;
+      const previous=cue===null ? null : campaign.cutCaptions[index];
+      try {
+        if(cue!==null) campaign.cutCaptions[index]=cue;
+        arRenderLogicalComposition(t);
+      } finally {
+        if(cue!==null) campaign.cutCaptions[index]=previous;
+        ctx.restore();
+      }
     }
     function arRenderLogicalComposition(t) {
       const d = arDisplayDealer(getSelectedDealer());

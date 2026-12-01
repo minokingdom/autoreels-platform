@@ -137,6 +137,39 @@ try {
   });
   assert.deepEqual([...reordered.lines].sort(),[...six].sort()); assert.equal(reordered.slots,10);
   assert(reordered.valid);assert.equal(reordered.audio,reordered.end);assert.equal(voiceCalls,2);
+  await page.evaluate(()=>{closeCutEditor();selectDesignStyle('pro_punch_hook');});
+  const preview=await page.evaluate(function checkCaptionFrames(){
+  const saved={ttsLines:campaign.ttsLines,cutCaptions:campaign.cutCaptions,cutCountOverride:campaign.cutCountOverride,scriptReview:campaign.scriptReview,hideCardOnVideo:campaign.hideCardOnVideo,scenePlan:campaign.scenePlan};
+  const beforeT=window.__timelines.main.currentTime;
+  try {
+    const line='개개인의 체형과 체력 수준에 맞춰 운동 강도를 직접 조절해 드립니다.';
+    const expected=['개개인의 체형과 체력 수준에 맞춰','운동 강도를 직접 조절해 드립니다.'];
+    const lines=[line,''];
+    campaign.ttsLines=lines; campaign.cutCaptions=[line,line];campaign.cutCountOverride=2;campaign.hideCardOnVideo=true;
+    campaign.scenePlan=[{cut:1,photoIdx:0},{cut:2,photoIdx:1}];
+    const key=AudioEngine.scriptKeyFor([line]);campaign.scriptReview={text:line,count:2,manualCount:true,approved:{voice:AudioEngine.ttsVoice,speed:AudioEngine.ttsSpeed,key:AudioEngine.scriptKeyFor(lines),canonical:key,closing:'',transcript:lines.join('\n'),lengths:[3,3],photosPerScene:[2],bounds:[0,3,6],sourceBounds:[0,6],total:6,outro:0}};
+    applyVideoDurations();
+    const frames=[];
+    for(const t of [1.8,4.8]){
+      const text=[];
+      const orig=ctx.fillText;
+      ctx.fillText=function(value,...args){text.push(String(value));return orig.call(this,value,...args);};
+      try{window.__timelines.main.seek(t);}finally{ctx.fillText=orig;}
+      frames.push({time:t,cut:window.__arActiveRenderCutIdx,text:[...new Set(text)].join(' / ').slice(0,450)});
+    }
+    const actual=campaign.cutCaptions.slice();
+    const custom='직접 고친 자막';campaign.cutCaptions[1]=custom;
+    window.__timelines.main.seek(4.9);
+    return {frames,actual,custom:campaign.cutCaptions[1]};
+  } finally {Object.assign(campaign,saved);applyVideoDurations();window.__timelines.main.seek(beforeT);}
+});
+  assert.notEqual(preview.frames[0].text,preview.frames[1].text);
+  const plain=s=>s.replace(/[\s/]/g,'');
+  assert(preview.frames[0].text.includes('개개인의'));
+  assert(plain(preview.frames[1].text).includes('조절해드립니다'));
+  assert(!preview.frames[1].text.includes('개개인의'));
+  assert.equal(plain(preview.actual.join(' ')),plain('개개인의 체형과 체력 수준에 맞춰 운동 강도를 직접 조절해 드립니다.'));
+  assert.equal(preview.custom,'직접 고친 자막');
   assert.deepEqual(errors,[]);
   console.log('PASS duration rewrite, 1-second script, reviewed audio timing, photo count changes, scene reorder and saved audio');
 } finally {await browser.close();}

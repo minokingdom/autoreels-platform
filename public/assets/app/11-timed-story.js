@@ -34,7 +34,7 @@ function storySentences(text) {
     ? Array.from(new Intl.Segmenter('ko', {granularity:'sentence'}).segment(clean), item => item.segment)
     : clean.split(/(?<=[.!?。！？]["'”’」』]?)\s+/u);
   // 생성 대본에는 물음표와 마침표가 생략되기도 한다. 분명한 종결 어미만 경계로 인정한다.
-  const ending = /(?<=(?:습니다|습니까|입니다|겁니다|합니다|됩니다|네요|군요|까요|인가요|신가요|했나요|잖아요|거예요|이에요|예요|세요|해요|어요|아요|죠))\s+/u;
+  const ending = /(?<=(?:습니다|습니까|입니다|겁니다|합니다|됩니다|드립니다|봅니다|갑니다|옵니다|네요|군요|까요|인가요|신가요|했나요|잖아요|거예요|이에요|예요|세요|해요|어요|아요|죠))\s+/u;
   return parts.flatMap(part => part.trim().split(ending)).filter(Boolean);
 }
 function storyLines(sentences) {
@@ -293,6 +293,85 @@ async function storyListen() {
 function storyPlaybackKey(lines,outro) {
   return AudioEngine.scriptKeyFor(outro?[...lines,outro]:lines);
 }
+// 음성은 문장 전체로 재생한다. 자막은 녹음 구간에 속한 낱말을 한 번씩만 표시한다.
+function storyCaptionTrack() {
+  const draft = storyDraft();
+  const a = draft?.approved;
+  if (!a?.photosPerScene || campaign.noDefaultCaptions) return null;
+  const state = storyState();
+  const cached = state.captionTrack;
+  if (cached?.approval === a && cached.bounds === a.bounds) return cached.slots;
+  const size = a.photosPerScene.reduce((n,k)=>n+k,0);
+  const narration = a.transcript.split('\n');
+  if (!size || size !== narration.length || a.bounds.length < size+1 ||
+      !a.photosPerScene.every(k=>Number.isInteger(k) && k>=1)) return null;
+  const sentences = narration.filter(Boolean);
+  if (sentences.length !== a.photosPerScene.length) return null;
+  const strip = s => s.replace(/\s+/g,'');
+  const prefix = a.voice+'@'+a.speed+'|';
+  const recorded = a.canonical?.startsWith(prefix) ? a.canonical.slice(prefix.length).split('\n') : [];
+  if (a.closing) recorded.pop();
+  const precise = a.sourceBounds?.length >= recorded.length+1 &&
+    strip(recorded.join(' ')) === strip(sentences.join(' '));
+  // 경계는 문장 녹음에서 받고, 문장 안에서만 낱말 길이로 보간한다.
+  const anchors = [];
+  let length=0;
+  if (precise) recorded.forEach((line,i)=>{
+    length+=strip(line).length;
+    anchors.push({offset:length,time:a.sourceBounds[i+1]});
+  });
+  let slotIndex=0, offset=0, anchor=0;
+  const slots=[];
+  for (const [group,sentence] of sentences.entries()) {
+    const count=a.photosPerScene[group], start=a.bounds[slotIndex], end=a.bounds[slotIndex+count];
+    const groupOffset=offset, weight=strip(sentence).length;
+    const words=sentence.trim().split(/\s+/).map(text=>{
+      while(anchor<anchors.length-1 && offset>=anchors[anchor].offset) anchor++;
+      const left=anchors[anchor-1], right=anchors[anchor];
+      const time=right ? (left?.time || 0)+(right.time-(left?.time || 0))*
+        (offset-(left?.offset || 0))/Math.max(1,right.offset-(left?.offset || 0))
+        : start+(end-start)*(offset-groupOffset)/Math.max(1,weight);
+      offset+=text.length;
+      return {text,time};
+    });
+    let first=0;
+    for(let j=0;j<count;j++){
+      const stop=a.bounds[slotIndex+j+1];
+      let last=first;
+      while(last<words.length && (j===count-1 || words[last].time<stop-.001)) last++;
+      if(words.length>=count) last=Math.min(words.length-(count-j-1),Math.max(first+1,last));
+      const part=words.slice(first,last);
+      const cues=[];
+      let cue=null;
+      for(const word of part){
+        if(!cue || (cue.text.length>=12 && (cue.text.length+word.text.length>29 || /[.!?。！？,，]$/.test(cue.text)))){
+          cue={start:cues.length ? word.time : a.bounds[slotIndex+j],text:word.text};
+          cues.push(cue);
+        } else cue.text+=' '+word.text;
+      }
+      slots.push({original:sentence,caption:part.map(w=>w.text).join(' ') || ' ',cues});
+      first=last;
+    }
+    slotIndex+=count;
+  }
+  state.captionTrack={approval:a,bounds:a.bounds,slots};
+  return slots;
+}
+function storySyncPhotoCaptions() {
+  const slots=storyCaptionTrack(), a=storyDraft()?.approved;
+  if (!slots || a.captionTimingVersion===1 || !Array.isArray(campaign.cutCaptions) || campaign.cutCaptions.length<slots.length) return slots;
+  slots.forEach((slot,i)=>{
+    if(campaign.cutCaptions[i]===slot.original) campaign.cutCaptions[i]=slot.caption;
+  });
+  a.captionTimingVersion=1;
+  return slots;
+}
+function storyFrameCaption(index,time) {
+  const slot=storySyncPhotoCaptions()?.[index];
+  if (!slot || campaign.cutCaptions[index]!==slot.caption || slot.cues.length<2) return null;
+  for (let i=slot.cues.length-1;i>0;i--) if(slot.cues[i].start<=time) return slot.cues[i].text;
+  return slot.cues[0].text;
+}
 function storyPlace(d,p) {
   const scenes=p.scenes, slots=p.slots;
   const captions=slots.map(slot=>scenes[slot.scene].text);
@@ -308,6 +387,7 @@ function storyPlace(d,p) {
   d.count=slots.length;
   d.approved={key, canonical:p.key, voice:AudioEngine.ttsVoice,speed:AudioEngine.ttsSpeed,closing:p.outro,transcript:lines.join('\n'),
     photosPerScene, bounds, sourceBounds:[...p.master.bounds], recordingId:crypto.getRandomValues(new Uint32Array(4)).join('-'), total:p.total,outro:p.total-p.end,lengths:slots.map(s=>s.end-s.start)};
+  storySyncPhotoCaptions();
   storySaveAudio(d,p.master);
   arMatchPhotosToCaptions();
   for(let i=0;i<slots.length;i++) {
