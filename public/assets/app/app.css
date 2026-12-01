@@ -1865,6 +1865,12 @@ body.ar-cut-editing #arQuickBar { display: none; }
 .ar-voice-sample { width: 100%; height: 34px; margin: .4rem 0; }
 @keyframes ar-generation-turn { to { transform: rotate(1turn); } }
 
+#cutMediaJumpBar button, #previewCutPinBar button {
+  touch-action: pan-y; user-select: none; -webkit-touch-callout: none;
+}
+#cutMediaJumpBar .ar-cut-held, #previewCutPinBar .ar-cut-held { opacity: .65; cursor: grabbing; }
+#cutMediaJumpBar .ar-cut-drop, #previewCutPinBar .ar-cut-drop { outline: 2px solid #60a5fa; outline-offset: -2px; }
+
 /* 대본·사진 탭 상단 컷 빠른 점프 바 ([1컷][2컷][3컷]...) */
 .ar-cut-jumpbar {
   display: flex;
@@ -2078,3 +2084,22 @@ body.ar-work-docked #cutEditorPanel .ar-preview-bottom-sheet{max-height:none;ove
 .ar-duration-control #topCustomDurationInput{width:4ch;min-width:32px}
 body.ar-meme-mode #studioPanel_topic > :not(#arMemeShortsBox){display:none!important}
 body.ar-meme-mode #arMemeShortsBox{display:block!important}
+
+/* 인스타 발행 방식 안내 */
+#arIgPublishGuide {
+  box-sizing: border-box; width: min(28rem, calc(100% - 2rem)); max-height: 86dvh;
+  margin: auto; padding: 1.25rem; overflow-y: auto; color: #ededed;
+  background: #1a1b20; border: 1px solid #424349; border-radius: 1rem;
+  word-break: keep-all; overflow-wrap: anywhere;
+}
+#arIgPublishGuide[open] { display: grid; gap: .875rem; }
+#arIgPublishGuide::backdrop { background: rgb(0 0 0 / .65); }
+#arIgPublishGuide h3 { font-size: 1rem; font-weight: 650; }
+#arIgPublishGuide p, #arIgPublishGuide li { font-size: .875rem; line-height: 1.55; }
+#arIgPublishGuide > button { width: 100%; min-height: 44px; }
+#arIgPublishGuide summary { padding-block: .5rem; cursor: pointer; font-size: .875rem; }
+#arIgPublishGuide ol { list-style: decimal; padding-inline-start: 1.5rem; margin-block: .5rem; }
+@media (max-width: 600px) {
+  #arIgPublishGuide { width: 100%; margin: auto 0 0; border-radius: 1rem 1rem 0 0;
+    padding-bottom: max(1.25rem, env(safe-area-inset-bottom)); }
+}

@@ -474,6 +474,10 @@
       renderDynamicCutCardsUI();
     }
 
+    function arDefaultCutPhotoIndex(index, photos, cuts) {
+      return photos ? Math.min(photos - 1, Math.round(index * photos / cuts)) : -1;
+    }
+
     function renderDynamicCutCardsUI() {
       const container = document.getElementById('dynamicCutCardsContainer');
       if (!container) return;
@@ -498,7 +502,7 @@
 
         const activePhotoIdx = (plan.photoIdx !== undefined && photos[plan.photoIdx])
           ? plan.photoIdx
-          : (photos.length > 0 ? Math.min(photos.length - 1, Math.round((i * photos.length) / targetCuts)) : -1); // 화면은 사진을 컷 길이에 나눠 보여 주므로 그 컷 구간의 첫 사진
+          : arDefaultCutPhotoIndex(i, photos.length, targetCuts); // 화면은 사진을 컷 길이에 나눠 보여 주므로 그 컷 구간의 첫 사진
         const activeImg = activePhotoIdx >= 0 ? photos[activePhotoIdx] : null;
         const thumbUrl = activeImg ? (activeImg._dataUrl || activeImg.src || '') : '';
         const seekSec = (getCutStart(i) + 0.1).toFixed(2);
@@ -630,7 +634,7 @@
           hint.className = 'lg:hidden text-[11px] text-[#85858b] mb-1';
           mediaBox.parentNode.insertBefore(hint, document.getElementById('cutMediaJumpBar') || mediaBox);
         }
-        hint.textContent = `컷 ${targetCuts}개 · 번호를 누르거나 옆으로 넘겨 보세요`;
+        hint.textContent = `컷 ${targetCuts}개 · 번호를 꾹 눌러 옮기면 사진과 성우 대사가 함께 이동해요`;
       }
     }
 
@@ -644,6 +648,85 @@
       });
     }
 
+    function arBindCutReorder(bar, selector, move) {
+      let press = null;
+      let suppressClick = false;
+      const indexOf = button => Array.from(bar.querySelectorAll(selector)).indexOf(button);
+      function markTarget() {
+        const button = document.elementFromPoint(press.x, press.y)?.closest(selector);
+        const target = button && bar.contains(button) ? button : null;
+        if (press.target !== target) {
+          press.target?.classList.remove('ar-cut-drop');
+          target?.classList.add('ar-cut-drop');
+          press.target = target;
+        }
+      }
+      function trackEdge() {
+        if (!press?.held) return;
+        const rect = bar.getBoundingClientRect();
+        if (press.y >= rect.top && press.y <= rect.bottom) {
+          if (press.x < rect.left + 18) bar.scrollLeft -= 4;
+          else if (press.x > rect.right - 18) bar.scrollLeft += 4;
+        }
+        markTarget();
+        press.frame = requestAnimationFrame(trackEdge);
+      }
+      function finish(event) {
+        if (!press || (event.pointerId != null && event.pointerId !== press.id)) return;
+        const p = press;
+        if (event.type === 'pointerup' && p.held) {
+          p.x = event.clientX;
+          p.y = event.clientY;
+          markTarget();
+        }
+        const to = indexOf(p.target);
+        press = null;
+        clearTimeout(p.timer);
+        cancelAnimationFrame(p.frame);
+        p.button.classList.remove('ar-cut-held');
+        p.target?.classList.remove('ar-cut-drop');
+        if (bar.hasPointerCapture(p.id)) bar.releasePointerCapture(p.id);
+        if (event.type === 'pointerup' && p.held && to >= 0 && to !== p.from) move(p.from, to);
+      }
+      bar.addEventListener('pointerdown', e => {
+        if (!e.isPrimary || e.button !== 0 || press) return;
+        const button = e.target.closest(selector);
+        if (!button) return;
+        suppressClick = false;
+        const p = press = { id: e.pointerId, button, from: indexOf(button), x: e.clientX, y: e.clientY,
+          startX: e.clientX, startY: e.clientY, scroll: bar.scrollLeft };
+        p.timer = setTimeout(() => {
+          if (!bar.contains(button)) { finish({type:'cancel'}); return; }
+          p.held = true;
+          suppressClick = true;
+          bar.setPointerCapture(p.id);
+          button.classList.add('ar-cut-held');
+          trackEdge();
+        }, 420);
+      });
+      bar.addEventListener('pointermove', e => {
+        if (!press || e.pointerId !== press.id) return;
+        press.x = e.clientX;
+        press.y = e.clientY;
+        if (press.held) return;
+        const dx = e.clientX - press.startX;
+        if (Math.hypot(dx, e.clientY - press.startY) > 8) {
+          clearTimeout(press.timer);
+          suppressClick = true;
+          bar.setPointerCapture(press.id);
+          bar.scrollLeft = press.scroll - dx;
+        }
+      });
+      bar.addEventListener('pointerleave', e => {
+        if (press && !bar.hasPointerCapture(press.id)) finish(e);
+      });
+      for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) bar.addEventListener(event, finish);
+      bar.addEventListener('contextmenu', e => { if (press) e.preventDefault(); });
+      bar.addEventListener('click', e => {
+        if (suppressClick && e.detail) { e.preventDefault(); e.stopImmediatePropagation(); }
+      }, true);
+    }
+
     function arRenderCutJumpBar(barId, container, kind, targetCuts) {
       if (!container || !container.parentNode) return;
       let bar = document.getElementById(barId);
@@ -654,6 +737,10 @@
         bar.setAttribute('role', 'tablist');
         bar.setAttribute('aria-label', kind === 'script' ? '대본 컷 빠른 이동' : '사진 컷 빠른 이동');
         container.parentNode.insertBefore(bar, container);
+        if (kind === 'photo') arBindCutReorder(bar, '[data-jump-cut]', (from, to) => {
+          arMoveCutTo(from, to, false);
+          arJumpToCutCard('photo', to);
+        });
       }
       let activeIdx = 0;
       const curT = (window.__timelines && window.__timelines.main) ? (window.__timelines.main.currentTime || 0) : 0;

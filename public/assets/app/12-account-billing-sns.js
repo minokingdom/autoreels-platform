@@ -1144,7 +1144,25 @@
       else arToast(r.body.message || '페이지를 바꾸지 못했습니다.');
     }
 
-    async function arSnsConnectClick(code) {
+    function arShowIgPublishGuide() {
+      const dialog = document.getElementById('arIgPublishGuide');
+      if (dialog.open) return;
+      const save = document.getElementById('arIgGuideSave');
+      save.textContent = window.lastRecordedVideoBlob ? '영상 저장하기' : '저장할 영상 만들기';
+      save.onclick = () => {
+        dialog.close();
+        if (window.lastRecordedVideoBlob) return saveRecordedVideoToDisk();
+        return exportSynthesizedVideo();
+      };
+      document.getElementById('arIgGuideConnect').onclick = () => {
+        dialog.close();
+        return arSnsConnectClick('ig', true);
+      };
+      dialog.querySelector('details').open = false;
+      dialog.showModal();
+    }
+
+    async function arSnsConnectClick(code, igGuideConfirmed = false) {
       const target = Object.keys(AR_SNS_ROWS).find((t) => AR_SNS_ROWS[t] === code);
       if (!AR_SERVER.me) return openDealerAuthModal();
       const info = AR_SNS_STATE && AR_SNS_STATE.targets ? AR_SNS_STATE.targets[target] : null;
@@ -1155,6 +1173,7 @@
         if (r.ok) { AR_SNS_STATE = r.body; arSnsRender(); }
         return;
       }
+      if (target === 'instagram' && !igGuideConfirmed) return arShowIgPublishGuide();
       const r = await arSnsApi('connect', { target });
       if (r.ok && r.body.url) {
         if (typeof window.arSaveLocalSnapshot === 'function') {
@@ -1199,6 +1218,10 @@
       const targets = Object.entries(AR_SNS_ROWS)
         .filter(([, k]) => document.getElementById(`snsCheck${k[0].toUpperCase()}${k[1]}`)?.checked)
         .map(([t]) => t);
+      if (!targets.length && AR_SNS_STATE?.targets?.instagram?.ready &&
+          !Object.values(AR_SNS_STATE.targets).some(channel => channel.connected)) {
+        return arShowIgPublishGuide();
+      }
       if (!targets.length) { arSnsLog('발행할 SNS를 골라 주세요. 먼저 계정을 연결해야 고를 수 있습니다.', 'err'); return; }
       const blob = window.lastRecordedVideoBlob;
       if (!blob) { arSnsLog('먼저 [영상 만들기]로 영상을 만든 다음 발행해 주세요.', 'err'); return; }

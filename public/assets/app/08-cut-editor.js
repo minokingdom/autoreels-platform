@@ -2364,6 +2364,7 @@ function arBindMotionPanel(host,index,item) {
         e.preventDefault();
       }, { passive: false });
       row.addEventListener('pointerdown', (e) => {
+        if (row.dataset.reorderBound && e.target.closest('button')) return;
         if (e.pointerType !== 'mouse' || e.button !== 0) return; // 손가락은 브라우저 기본 스크롤
         down = true; moved = false; startX = e.clientX; startLeft = row.scrollLeft;
       });
@@ -2401,6 +2402,10 @@ function arBindMotionPanel(host,index,item) {
       }).join('');
       const clearBtn = document.getElementById('clearAllCutEditsBtn');
       if (clearBtn) clearBtn.classList.toggle('hidden', !anyEdited);
+      if (!bar.dataset.reorderBound) {
+        bar.dataset.reorderBound = '1';
+        arBindCutReorder(bar, 'button', (from, to) => arMoveCutTo(from, to, Boolean(window.__arCutEditorOpen)));
+      }
       arInitSwipeRow(bar);
       if (typeof window.__arPinnedCut === 'number' && bar.children[window.__arPinnedCut]) {
         const b = bar.children[window.__arPinnedCut];
@@ -4608,7 +4613,7 @@ function arBindMotionPanel(host,index,item) {
       list.forEach((arr) => { if (arr.length < n) arr.length = n; });
       return list;
     }
-    function arAfterCutStructureChange(focusIdx) {
+    function arAfterCutStructureChange(focusIdx, openEditor = true) {
       window.cutElementOverrides = cutElementOverrides;
       campaign.cutElementOverrides = cutElementOverrides;
       if (typeof applyVideoDurations === 'function') applyVideoDurations();
@@ -4618,14 +4623,33 @@ function arBindMotionPanel(host,index,item) {
       window.__arPinnedCut = focusIdx;
       if (typeof renderPreviewCutPinBar === 'function') renderPreviewCutPinBar();
       if (typeof seekToTime === 'function' && typeof getCutStart === 'function') seekToTime(getCutStart(focusIdx) + 0.1);
-      openCutEditor(focusIdx, window.__arActiveCutElKey || 'caption');
+      if (openEditor) openCutEditor(focusIdx, window.__arActiveCutElKey || 'caption');
+    }
+    function arMoveCutTo(i, j, openEditor = true) {
+      const n = getTargetCutCount();
+      if (i === j || i < 0 || j < 0 || i >= n || j >= n || arExportBusy) return;
+      const arrays = arPerCutArrays();
+      const photos = campaign.uploadedPhotos || [];
+      for (let k = Math.min(i, j); k <= Math.max(i, j); k++) {
+        const plan = campaign.scenePlan[k] ||= {};
+        if (photos.length) {
+          if (!photos[plan.photoIdx]) plan.photoIdx = arDefaultCutPhotoIndex(k, photos.length, n);
+          plan.photoManual = true;
+        }
+      }
+      if (Array.isArray(campaign.cutDesigns)) arrays.push(campaign.cutDesigns);
+      if (arActiveMemeDialogue() && Array.isArray(window.__arCurrentMemeItem.cuts)) arrays.push(window.__arCurrentMemeItem.cuts);
+      for (const arr of arrays) arr.splice(j, 0, arr.splice(i, 1)[0]);
+      for (let k = Math.min(i, j); k <= Math.max(i, j); k++) campaign.scenePlan[k].cut = k + 1;
+      arPendingExport = null;
+      window.lastRecordedVideoBlob = null;
+      if (window.lastRecordedVideoUrl) URL.revokeObjectURL(window.lastRecordedVideoUrl);
+      window.lastRecordedVideoUrl = null;
+      arAfterCutStructureChange(j, openEditor);
+      document.getElementById('cutMediaCardsContainer')?.dispatchEvent(new Event('change', { bubbles: true }));
     }
     function arMoveCut(i, dir) {
-      const n = getTargetCutCount();
-      const j = i + dir;
-      if (j < 0 || j >= n) return;
-      arPerCutArrays().forEach((arr) => { const t = arr[i]; arr[i] = arr[j]; arr[j] = t; });
-      arAfterCutStructureChange(j);
+      arMoveCutTo(i, i + dir);
     }
     function arDuplicateCut(i) {
       const n = getTargetCutCount();
