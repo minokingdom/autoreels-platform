@@ -1434,7 +1434,7 @@
           </div>
         </div>
         <fieldset class="voice-speed-setting"><legend>말하는 속도</legend><div class="voice-speed-options"></div></fieldset>
-        <details class="personal-voice"><summary>내 목소리 <span class="voice-pro-tag">Pro</span></summary></details>
+        <details class="personal-voice"><summary><span class="pv-mic" aria-hidden="true">${arQbSvg('voice')}</span>내 목소리 <span class="voice-pro-tag">Pro</span></summary></details>
         <div class="bgm-list"><div id="arProVoiceList"></div><div class="voice-standard-list"></div></div>
         <audio preload="none"></audio>
       </div>`;

@@ -293,15 +293,13 @@
       const r = mFit(c, text, maxW, maxLines, size, Math.round(size * 0.55), fontKey);
       const total = r.lines.length * r.lh;
       const top = y + Math.max(0, (maxH - total) / 2);
-      const localSec = typeof window.__arActiveRenderLocalSec === 'number' ? Math.max(0, window.__arActiveRenderLocalSec) : e * 0.6;
+      // 자막은 등장할 때도 줄 기준선을 고정하고 글자 전체를 함께 밝힌다.
       c.save();
       c.textAlign = align;
       c.textBaseline = 'middle';
       c.font = gFont(F.w, r.size, F.f);
       r.lines.forEach((ln, i) => {
-        const lineP = mClamp((e - i * 0.11) / 0.46);
-        const spP = mClamp(arPmSpring(Math.max(0, localSec - i * 0.11) * 1.35, 8.2, 9.0), 0, 1.02);
-        const p = Math.min(1, Math.max(mEase(lineP), Math.min(1, spP)));
+        const p = mEase(e / 0.18);
         const ly = top + i * r.lh + r.lh / 2;
         const wText = c.measureText(ln).width;
         const leftX = align === 'center' ? x - wText / 2 : (align === 'right' ? x - wText : x);
@@ -312,14 +310,13 @@
           const bw = wText + 28;
           const bx = align === 'center' ? x - bw / 2 : (align === 'right' ? x - bw + 14 : x - 14);
           c.fillStyle = box;
-          c.fillRect(bx, ly - r.lh / 2 + 3, bw * p, r.lh - 6);
+          c.fillRect(bx, ly - r.lh / 2 + 3, bw, r.lh - 6);
         }
         c.beginPath();
         c.rect(leftX - 14, ly - r.lh * 0.62, wText + 28, r.lh * 1.24);
         c.clip();
-        const slideY = (1 - Math.min(1, p)) * (r.lh * 0.65);
         c.fillStyle = color;
-        c.fillText(ln, x, ly + slideY);
+        c.fillText(ln, x, ly);
         c.restore();
       });
       c.restore();
@@ -2573,7 +2570,7 @@
         inPhotoFade(c, S, cutIdx, local, 0, 0, W, H, 1.05 + lp * 0.04, 1.1);
         c.fillStyle = 'rgba(24,18,14,0.28)';
         c.fillRect(0, 0, W, H);
-        const bw = W - 136, bh = Math.round(H * 0.44), by = Math.round(H * 0.42) + (1 - ent) * 22;
+        const bw = W - 136, bh = Math.round(H * 0.44), by = Math.round(H * 0.42);
         c.save();
         c.globalAlpha = 0.92 * ent;
         inCaptionScrim(c, 0, 0, W, H, (by + bh / 2) / H);
@@ -4507,7 +4504,7 @@
           c.rect(0, ly - r.lh * 0.58, W, r.lh * 1.16);
           c.clip();
           c.globalAlpha = lpLine;
-          c.fillText(ln, W / 2, ly + (1 - lpLine) * r.lh * 0.65);
+          c.fillText(ln, W / 2, ly);
           c.restore();
         });
         c.restore();

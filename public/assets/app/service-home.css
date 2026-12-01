@@ -43,11 +43,11 @@ body:has(#viewPreview.ar-service-home:not(.hidden)) .service-settings-icon { dis
   border: 1px solid #213d75;
 }
 #viewPreview.ar-service-home #studioServices #startAutoReels:hover { background: linear-gradient(115deg, #173982, #0a2050); }
-#studioServices .service-hero-copy { display: grid; justify-items: start; gap: 5px; width: 62%; z-index: 1; }
+#studioServices .service-hero-copy { display: grid; grid-template-columns: max-content minmax(0, 1fr); justify-items: start; gap: 5px; width: 62%; z-index: 1; }
 #studioServices strong, #studioServices small { display: block; }
-#studioServices .service-hero strong { color: #fafbff; font-size: clamp(19px, 5vw, 29px); font-weight: 800; letter-spacing: -.055em; line-height: 1.2; }
-#studioServices .service-hero small { color: #d0def3; font-size: clamp(11px, 2.9vw, 14px); }
-#studioServices .service-cta { margin-top: 8px; padding: 6px 12px; border-radius: 6px; background: #83caff; color: #082544; font-size: 12px; font-weight: 750; }
+#studioServices .service-hero strong { grid-column: 1; color: #fafbff; font-size: clamp(19px, 5vw, 29px); font-weight: 800; letter-spacing: -.055em; line-height: 1.2; }
+#studioServices .service-hero small { grid-column: 1 / -1; color: #d0def3; font-size: clamp(11px, 2.9vw, 14px); }
+#studioServices .service-cta { grid-column: 1; justify-self: stretch; text-align: center; margin-top: 8px; padding: 6px 12px; border-radius: 6px; background: #83caff; color: #082544; font-size: 12px; font-weight: 750; }
 .service-photos { position: absolute; inset: 10% 4% 10% auto; width: 34%; pointer-events: none; }
 .service-photos img { position: absolute; height: 90%; width: 59%; top: 7%; right: 2%; object-fit: cover; border: 1px solid #c5a987; border-radius: 7px; transform: rotate(6deg); box-shadow: 0 2px 6px #020c27aa; }
 .service-photos img + img { top: 0; right: 39%; height: 100%; transform: rotate(-5deg); }

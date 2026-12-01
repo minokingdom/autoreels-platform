@@ -202,10 +202,8 @@
       if (shadow) { c.shadowColor = shadow; c.shadowBlur = 16; c.shadowOffsetY = 3; }
 
       fit.lines.forEach((ln, li) => {
-        const lineEnt = mEase((local - li * 0.10) / 0.48);
-        const ly = startY + li * fit.lh + (1 - lineEnt) * 14;
+        const ly = startY + li * fit.lh;
         c.save();
-        c.globalAlpha *= Math.min(1, lineEnt * 1.35);
         if (offsetColor) { c.fillStyle = offsetColor; c.fillText(ln, x + offsetDx, ly + offsetDy, maxW); }
         if (strokeCol && strokeW > 0) {
           c.lineJoin = 'round'; c.lineWidth = strokeW; c.strokeStyle = strokeCol;
