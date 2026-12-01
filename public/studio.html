@@ -1099,15 +1099,18 @@
             </details>
           </div>
 
-          <section id="storyReview" class="studio-sub p-4 space-y-3 hidden" aria-label="대본과 사진 계획">
-            <div class="flex items-center justify-between gap-2"><label for="storyText" class="font-semibold">전체 대본</label><span id="storyTarget"></span></div>
-            <label class="flex items-center gap-2 text-sm">영상 길이 <input id="storyDuration" class="studio-input max-w-20" type="number" min="6" max="90" step="1" inputmode="numeric"> 초</label>
-            <textarea id="storyText" class="studio-input" rows="5" maxlength="1400" placeholder="읽어 줄 대본을 입력하세요"></textarea>
-            <div class="flex items-center flex-wrap gap-2"><label for="storyPhotoCount">사진 수</label><button type="button" id="storyLess" class="ig-ctx-chip" aria-label="사진 한 장 줄이기">−</button><input id="storyPhotoCount" class="studio-input max-w-20" size="3" type="number" min="1" max="10" step="1" inputmode="numeric"><button type="button" id="storyMore" class="ig-ctx-chip" aria-label="사진 한 장 늘리기">＋</button><span id="storyRecommend" class="text-xs"></span></div>
-            <div id="storyIntervals" aria-label="사진별 대본 구간" class="space-y-1 text-sm max-h-52 overflow-y-auto"></div>
-            <details><summary class="cursor-pointer text-sm">1초 단위로 대본 보기</summary><ol id="storySeconds" class="space-y-1 text-sm max-h-48 overflow-y-auto"></ol></details>
-            <p id="storyStatus" class="text-sm" role="status"></p>
-            <div class="flex flex-wrap gap-2"><button type="button" id="storyListen" class="ig-ctx-chip">음성 만들고 듣기</button><button type="button" id="storyConfirm" class="btn-primary" disabled>이 음성으로 사진 배치</button></div>
+          <section id="storyReview" class="studio-sub hidden" aria-label="대본과 사진 계획">
+            <div class="story-heading"><label for="storyText">전체 대본</label><label class="story-duration">목표 <input id="storyDuration" aria-label="목표 영상 길이" type="number" min="6" max="90" step="1" inputmode="numeric">초</label></div>
+            <textarea id="storyText" class="studio-input" rows="4" maxlength="1400" placeholder="읽어 줄 대본을 입력하세요"></textarea>
+            <div class="story-count-row">
+              <div><label for="storyPhotoCount">사진 수</label><div id="storyRecommend"></div></div>
+              <div class="story-stepper"><button type="button" id="storyLess" aria-label="사진 한 장 줄이기">−</button><input id="storyPhotoCount" aria-label="사진 수" type="number" min="1" max="10" step="1" inputmode="numeric"><button type="button" id="storyMore" aria-label="사진 한 장 늘리기">+</button></div>
+            </div>
+            <div class="story-heading story-scene-heading"><h3>장면별 대본</h3><span id="storyTarget"></span></div>
+            <ol id="storyIntervals" aria-label="사진별 대본 구간"></ol>
+            <details class="story-detail"><summary>1초 단위로 보기</summary><p>문장 안의 낱말 길이로 추정한 시간이에요.</p><ol id="storySeconds"></ol></details>
+            <p id="storyStatus" role="status"></p>
+            <div class="story-actions"><button type="button" id="storyListen">음성 만들고 듣기</button><button type="button" id="storyConfirm" disabled>이 음성으로 사진 배치</button></div>
           </section>
           <div id="scriptCutsPanel" class="studio-sub p-4 space-y-3">
             <!-- 컷별 자막과 성우 대사는 대본을 고르거나 다시 쓴 뒤 편집한다. -->
@@ -3200,7 +3203,7 @@
       document.body.className = '';
       document.body.innerHTML = '<div class="bar"><span>모바일 화면 (390×844)</span><a href="/studio">PC 버전으로</a></div><div class="frame"><iframe src="/studio?v=20261120b" title="오토릴스메이커 모바일 스튜디오"></iframe></div>';
     } else {
-      document.write('<script src="/assets/shorts/sns-transport.js"><\/script><script src="/assets/app/app.js?v=timed-story-1"><\/script>');
+      document.write('<script src="/assets/shorts/sns-transport.js"><\/script><script src="/assets/app/app.js?v=timed-story-2"><\/script>');
     }
   </script>
   <!--
@@ -3210,7 +3213,7 @@
     - 원래 클래스는 그대로 두었으니, 이 블록만 지우면 이전 모양으로 돌아갑니다.
   -->
   <link rel="stylesheet" href="/assets/app/readability.css" id="ar-readability" />
-  <link rel="stylesheet" href="/assets/app/studio-polish.css?v=20261121a" />
+  <link rel="stylesheet" href="/assets/app/studio-polish.css?v=story-layout-2" />
   <link rel="stylesheet" href="/assets/shorts/launch.css">
   <script src="/assets/shorts/launch.js?v=cuts2"></script>
 <script defer src="/assets/shorts/lottie-canvas.js"></script><script defer src="/assets/shorts/motion-library.js"></script>

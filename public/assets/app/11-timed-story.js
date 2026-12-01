@@ -136,7 +136,7 @@ function storyRender() {
   const p=storyBuild(d), field=storyById('storyText');
   if (field.value!==d.text) field.value=d.text;
   const suggested=storyRecommendation(BASE_DURATION);
-  storyById('storyTarget').textContent='목표 '+BASE_DURATION+'초';
+  storyById('storyTarget').textContent=(p.master || d.approved?.canonical===p.key ? '녹음 ' : '예상 ')+Number(p.total.toFixed(1))+'초';
   storyById('storyDuration').value=BASE_DURATION;
   storyById('storyRecommend').textContent='권장 '+suggested+'장 · 최대 10장';
   storyById('storyPhotoCount').value=d.count;
@@ -150,22 +150,41 @@ function storyRender() {
   }
   const rows=storyById('storyIntervals');
   rows.replaceChildren();
-  const add=(root,tag,label) => { const el=document.createElement(tag); el.textContent=label; root.append(el); };
-  const timing=(n)=>Number(n.toFixed(1))+'초';
-  for (const [i,s] of p.scenes.entries()) add(rows,'p',timing(s.start)+'–'+timing(s.end)+' · 사진 '+(i+1)+'　'+s.text);
-  if (p.outro && p.scenes.length) add(rows,'p',timing(p.end)+'–'+timing(p.total)+' · 엔딩　'+p.outro);
+  const timing=n=>Number(n.toFixed(1))+'초';
+  const range=(start,end)=>Number(start.toFixed(1))+'–'+timing(end);
+  function addScene(label,start,end,copy) {
+    const row=document.createElement('li');
+    const meta=document.createElement('div');
+    meta.className='story-scene-meta';
+    const name=document.createElement('span');
+    name.textContent=label;
+    const time=document.createElement('span');
+    time.textContent=range(start,end);
+    meta.append(name,time);
+    const line=document.createElement('p');
+    line.textContent=copy;
+    row.append(meta,line);
+    rows.append(row);
+  }
+  p.scenes.forEach((scene,i)=>addScene('사진 '+String(i+1).padStart(2,'0'),scene.start,scene.end,scene.text));
+  if (p.outro && p.scenes.length) addScene('엔딩',p.end,p.total,p.outro);
   const seconds=storyById('storySeconds'); seconds.replaceChildren();
   if (p.scenes.length) for(let t=0;t<Math.ceil(p.total);t++) {
     const active=p.wordTimes.filter(s=>s.start<t+1 && s.end>t);
     if(p.outro && t+1>p.end)active.push({text:p.outro});
-    add(seconds,'li',t+'–'+timing(Math.min(p.total,t+1))+'　'+active.map(s=>s.text).join(' '));
+    const row=document.createElement('li');
+    const time=document.createElement('span');
+    time.textContent=range(t,Math.min(p.total,t+1));
+    const line=document.createElement('span');
+    line.textContent=active.map(s=>s.text).join(' ');
+    row.append(time,line);
+    seconds.append(row);
   }
   const heard=state.reviewed===p.key && !!p.master;
   storyById('storyConfirm').disabled=!heard || state.busy || !p.scenes.length;
   storyById('storyListen').disabled=state.busy || !p.scenes.length;
   storyById('storyListen').textContent=state.busy?'음성 준비 중…':state.player?'듣기 멈추기':p.master?'다시 듣기':'음성 만들고 듣기';
-  const hints=[(p.master || d.approved?.canonical===p.key)?'녹음 '+timing(p.total):'음성 확인 전 예상 시간'];
-  if (p.scenes.length) hints.push('1초 표시는 문장 안의 낱말 길이로 추정해요');
+  const hints=[];
   if(p.words && p.words<d.count) hints.push('대본이 짧아 '+p.scenes.length+'장으로 배치해요');
   if(p.scenes.some(s=>s.end-s.start>7)) hints.push('오래 보이는 사진이 있어요. 사진 수를 늘릴 수 있어요');
   storyById('storyStatus').textContent=[state.message,...hints].filter(Boolean).join(' · ');
