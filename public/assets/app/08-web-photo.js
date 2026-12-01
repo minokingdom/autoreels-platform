@@ -1,6 +1,31 @@
 // 위키미디어에서 썸네일을 먼저 조회하고 고른 사진만 영상용 크기로 가져옵니다.
 const arWebPhotoCache = new Map();
 const arCommonsBase = 'https://commons.wikimedia.org/w/api.php';
+// 일반 구입 비교용 세단 세대. 검색 결과에 표시할 때는 파일명에서 세대 코드를 다시 확인합니다.
+const arBmwSedans = {3:['G50','G20'], 5:['G60']};
+
+function arWebSeries(text) {
+  const expanded=text.replace(/([1-8])\s*[·/ㆍ]\s*([1-8])\s*(?:시리즈|series)/gi,'$1시리즈 $2시리즈');
+  return [...new Set(Array.from(expanded.matchAll(/(?<!\d)([1-8])\s*[- ]?\s*(?:시리즈|series)/gi),m=>m[1]))];
+}
+
+function arWebBmwRequests(term) {
+  const parts=term.split(/\s+vs\.?\s+/i);
+  if (parts.every(p=>/^BMW [35] Series$/i.test(p))) {
+    return parts.flatMap(p=>arBmwSedans[p.match(/[35]/)[0]].map(code=>({text:'BMW '+code,code})));
+  }
+  const code=/\bBMW\b/i.test(term) && term.match(/\b([EFG]\d{2})\b/i)?.[1].toUpperCase();
+  return [{text:term,code}];
+}
+
+function arGroupWebPhotos(groups) {
+  const unique=new Map();
+  const max=Math.max(0,...groups.map(group=>group.length));
+  for(let i=0;i<max;i++) for(const group of groups) {
+    if(group[i] && !unique.has(group[i].id)) unique.set(group[i].id,group[i]);
+  }
+  return [...unique.values()];
+}
 
 function arWebPhotoQuery(text) {
   const names = {비엠더블유:'BMW',벤츠:'Mercedes-Benz',아우디:'Audi',테슬라:'Tesla',현대:'Hyundai',기아:'Kia',제네시스:'Genesis',쏘나타:'Sonata',그랜저:'Grandeur',아반떼:'Elantra',쏘렌토:'Sorento',카니발:'Carnival',아이오닉:'Ioniq',투싼:'Tucson',스포티지:'Sportage',싼타페:'Santa Fe',실내:'interior',전면:'front',후면:'rear'};
@@ -49,10 +74,23 @@ function arOpenWebPhotoSearch(initialCut) {
   results.replaceChildren(); suggestions.replaceChildren(); status.textContent=message;
   const topic=document.getElementById('aiPromptInput')?.value || window.arTodayTopic?.title || '';
   const product=arHasEnteredVehicle() ? campaign.vehicle : '';
-  const models=/BMW|비엠더블유/i.test(topic+' '+product) ? [...new Set(Array.from((topic+' '+product).matchAll(/([1-8])\s*(?:시리즈|series)/gi),m=>'BMW '+m[1]+' Series'))] : [];
-  query.value=(product || (models.length>1 ? models[0] : topic)).slice(0,120);
-  for (const name of models) {
-    const button=document.createElement('button');button.type='button';button.className='btn-secondary';button.textContent=name;
+  const captionAt=()=>campaign.cutCaptions?.[Number(cut.value)] || '';
+  const sourceText=[topic, product].filter(Boolean).join(' ');
+  const series=/BMW|비엠더블유/i.test(sourceText+' '+captionAt()) ? arWebSeries(sourceText+' '+captionAt()) : [];
+  const models=series.map(n=>'BMW '+n+' Series');
+  const comparison=models.join(' vs ');
+  // 연식·트림·구세대를 명시한 요청을 일반 구입 비교로 바꾸지 않습니다.
+  const specific=text=>/\b(?:[EFGI]\d{2}|[123]\d{3}|[1-8]\d{2}[ide]|[mM][1-8]\d{0,2}i?)\b|(?:19|20)\d{2}년|클래식|구형|빈티지|투어링|실내|인테리어|전면|후면|xDrive|interior|touring|wagon|LCI|[Mm]\s*스포츠/i.test(text);
+  function cutQuery() {
+    const caption=captionAt();
+    if(models.length && specific(caption)) return (/BMW|비엠더블유/i.test(caption)?caption:'BMW '+caption).slice(0,120);
+    if(models.length && specific(sourceText)) return (topic && specific(topic)?topic:product || topic).slice(0,120);
+    const matching=arWebSeries(caption).filter(n=>series.includes(n));
+    return (matching.length ? matching.map(n=>'BMW '+n+' Series').join(' vs ') : comparison || product || topic).slice(0,120);
+  }
+  query.value=cutQuery();
+  for (const name of models.length>1 ? [comparison,...models] : models) {
+    const button=document.createElement('button');button.type='button';button.className='btn-secondary';button.textContent=name===comparison && models.length>1?'두 차종 함께':name;
     button.onclick=()=>{query.value=name;search();};suggestions.append(button);
   }
   function show(photos) {
@@ -61,7 +99,12 @@ function arOpenWebPhotoSearch(initialCut) {
       const choose=document.createElement('button');choose.type='button';choose.title='선택한 컷에 적용';choose.setAttribute('aria-label',photo.title+' · 선택한 컷에 적용');
       const thumb=new Image();thumb.loading='lazy';thumb.alt='';thumb.src=photo.src;
       const title=document.createElement('span');title.textContent=photo.title;
-      choose.append(thumb,title);choose.onclick=()=>apply(photo);
+      choose.append(thumb);
+      if(photo.series) {
+        const model=document.createElement('strong');model.textContent=photo.series+'시리즈 · '+photo.generation;
+        choose.append(model);
+      }
+      choose.append(title);choose.onclick=()=>apply(photo);
       const link=document.createElement('a');link.textContent='원본 · CC0 ↗';link.href=photo.original;link.target='_blank';link.rel='noopener noreferrer';
       card.append(choose,link);results.append(card);
     }
@@ -75,7 +118,17 @@ function arOpenWebPhotoSearch(initialCut) {
     try {
       let photos=arWebPhotoCache.get(term);
       if (!photos) {
-        photos=await arCommonsPhotos({generator:'search',gsrnamespace:'6',gsrlimit:'12',gsrsearch:term+' filetype:bitmap haswbstatement:P275=Q6938433'},320,AbortSignal.any([controller.signal,AbortSignal.timeout(12000)]));
+        const signal=AbortSignal.any([controller.signal,AbortSignal.timeout(12000)]);
+        const groups=await Promise.all(arWebBmwRequests(term).map(async ({text,code})=>{
+          const matches=await arCommonsPhotos({generator:'search',gsrnamespace:'6',gsrlimit:code?'30':'12',gsrsearch:text+' filetype:bitmap haswbstatement:P275=Q6938433'},320,signal);
+          if(!code) return matches;
+          const generation=new RegExp('\\b'+code+'\\b','i');
+          const series=Object.keys(arBmwSedans).find(n=>arBmwSedans[n].includes(code));
+          return matches.filter(photo=>generation.test(photo.title) && /\bBMW\b/i.test(photo.title))
+            .sort((a,b)=>Number(/\bi5\b/i.test(a.title))-Number(/\bi5\b/i.test(b.title))).slice(0,12)
+            .map(photo=>({...photo,generation:code,series}));
+        }));
+        photos=arGroupWebPhotos(groups);
         if(controller.signal.aborted) return;
         if(photos.length) {
           if(arWebPhotoCache.size>=24) arWebPhotoCache.delete(arWebPhotoCache.keys().next().value);
@@ -83,7 +136,8 @@ function arOpenWebPhotoSearch(initialCut) {
         }
       }
       show(photos);
-      status.textContent=photos.length?'사진을 누르면 선택한 컷에 적용합니다.':'맞는 CC0 사진을 찾지 못했어요. 영문 차명이나 세대 코드로 다시 찾아보세요.';
+      const codes=[...new Set(photos.map(photo=>photo.generation).filter(Boolean))];
+      status.textContent=photos.length ? (codes.length?'세대 확인 · '+codes.join(' / ')+' · ':'')+'사진을 누르면 선택한 컷에 적용합니다.' : '조건에 맞는 CC0 사진을 찾지 못했어요. 차명이나 세대 코드를 확인해 주세요.';
     } catch(error) {if(!controller.signal.aborted)status.textContent=error.name==='TimeoutError'?'검색이 지연되고 있어요. 다시 시도하세요.':error.message;}
   }
   async function apply(photo) {
@@ -104,7 +158,11 @@ function arOpenWebPhotoSearch(initialCut) {
       else if(current())status.textContent='사진을 적용하지 못했어요. 다른 사진을 선택해 주세요.';
     } catch(error) {if(current()) status.textContent=error.name==='TimeoutError'?'사진 다운로드가 지연되고 있어요. 다시 시도하세요.':error.message;}
   }
-  cut.onchange=()=>{nextRequest();status.textContent=results.childElementCount?'선택한 컷에 적용할 사진을 누르세요.':message;};
+  cut.onchange=()=>{
+    const next=cutQuery();
+    if(models.length && next!==query.value) {query.value=next;search();return;}
+    nextRequest();status.textContent=results.childElementCount?'선택한 컷에 적용할 사진을 누르세요.':message;
+  };
   document.getElementById('webPhotoForm').onsubmit=e=>{e.preventDefault();search();};
   document.getElementById('webPhotoClose').onclick=()=>dialog.close();
   dialog.onclose=()=>{request?.abort();results.replaceChildren();};
