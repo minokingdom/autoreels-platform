@@ -5,12 +5,11 @@ function storySupported() {
 function storyDraft() { return storySupported() ? campaign.scriptReview : null; }
 function storyState() { return window.__arStoryState ||= {}; }
 function storyById(id) { return document.getElementById(id); }
-function storyRecommendation(seconds) { return Math.min(10, Math.max(1, Math.round(seconds / 3.5))); }
 function storyBegin() {
   if (!storySupported()) return;
   storyStop();
   const lines = (campaign.ttsLines || []).filter(Boolean);
-  campaign.scriptReview = {text:lines.join('\n'), writtenFor:BASE_DURATION, count:storyRecommendation(BASE_DURATION)};
+  campaign.scriptReview = {text:lines.join('\n'), writtenFor:BASE_DURATION, count:Math.min(10, lines.length)};
   campaign.cutCountOverride = Math.min(10, Math.max(1, lines.length));
   storyState().message = ''; storyState().reviewed = '';
   storyRender();
@@ -26,12 +25,17 @@ function storyStop() {
     state.player = null;
   }
 }
-function storyLines(text) {
+function storySentences(text) {
   const clean = AudioEngine.cleanNarration(text);
   if (!clean) return [];
-  const sentences = typeof Intl.Segmenter === 'function'
-    ? Array.from(new Intl.Segmenter('ko', {granularity:'sentence'}).segment(clean), x => x.segment.trim())
-    : clean.split(/(?<=[.!?。])\s+/);
+  const parts = typeof Intl.Segmenter === 'function'
+    ? Array.from(new Intl.Segmenter('ko', {granularity:'sentence'}).segment(clean), item => item.segment)
+    : clean.split(/(?<=[.!?。！？]["'”’」』]?)\s+/u);
+  // 생성 대본에는 물음표와 마침표가 생략되기도 한다. 분명한 종결 어미만 경계로 인정한다.
+  const ending = /(?<=(?:습니다|습니까|입니다|겁니다|합니다|됩니다|네요|군요|까요|인가요|신가요|했나요|잖아요|거예요|이에요|예요|세요|해요|어요|아요|죠))\s+/u;
+  return parts.flatMap(part => part.trim().split(ending)).filter(Boolean);
+}
+function storyLines(sentences) {
   const lines = [];
   for (const sentence of sentences) {
     let line = '';
@@ -52,9 +56,30 @@ function storyLines(text) {
   }
   return lines;
 }
+// 사진을 줄이면 가장 짧은 이웃 문장을 합친다. 사진 전환 후보는 문장 끝뿐이다.
+function storySceneGroups(sentences, count) {
+  const groups = [...sentences];
+  while (groups.length > count) {
+    let best = 0;
+    for (let i = 1; i < groups.length - 1; i++) {
+      if (groups[i].length + groups[i+1].length < groups[best].length + groups[best+1].length) best = i;
+    }
+    groups.splice(best, 2, groups[best] + ' ' + groups[best+1]);
+  }
+  return groups;
+}
+function storyRecordedLines(draft, outro) {
+  const approved = draft.approved;
+  const prefix = AudioEngine.scriptKeyFor([]);
+  if (!approved || !approved.canonical.startsWith(prefix) || approved.closing !== outro) return null;
+  const lines = approved.canonical.slice(prefix.length).split('\n');
+  if (outro) lines.pop();
+  return lines.join(' ') === AudioEngine.cleanNarration(draft.text) ? lines : null;
+}
 function storyBuild(draft) {
-  const lines = draft.voiceLines || storyLines(draft.text);
+  const sentences = storySentences(draft.text);
   const outro = AudioEngine.getCutNarration(getTargetCutCount());
+  const lines = storyRecordedLines(draft, outro) || draft.voiceLines || storyLines(sentences);
   const spoken = outro ? [...lines, outro] : lines;
   const key = AudioEngine.scriptKeyFor(spoken);
   const master = AudioEngine.scriptMasters.get(key);
@@ -73,28 +98,33 @@ function storyBuild(draft) {
   const words = [];
   for (const phrase of phrases.slice(0,lines.length)) {
     let t = phrase.start;
-    for (const [i,text] of phrase.text.split(/\s+/).entries()) {
-      words.push({text,start:t, sentenceStart:i===0});
+    for (const text of phrase.text.split(/\s+/)) {
+      words.push({text,start:t});
       t += (phrase.end-phrase.start) * weight(text) / weight(phrase.text);
     }
   }
-  const count = Math.min(Math.max(1, draft.count), words.length);
   const end = phrases[lines.length-1]?.end || 0;
-  const starts = [0];
-  for (let i=1; i<count; i++) {
-    const low=starts[i-1]+1, high=words.length-count+i, target=end*i/count;
-    let best=low, bestScore=Infinity;
-    for (let j=low; j<=high; j++) {
-      const score=Math.abs(words[j].start-target) + (words[j].sentenceStart ? 0 : Math.min(.8,end/count*.22));
-      if (score<bestScore) { best=j; bestScore=score; }
+  const suggested = Math.min(10, sentences.length);
+  const requested = draft.manualCount || draft.approved ? Number(draft.count) : suggested;
+  const count = Math.max(1, Math.min(suggested, Math.round(requested) || 1));
+  const groups = storySceneGroups(sentences, count);
+  // 음성 요청은 긴 문장을 나누거나 짧은 문장을 묶을 수 있다. 녹음 구간과
+  // 대본을 같은 글자 위치로 연결해 전송 단위가 사진 경계가 되지 않게 한다.
+  let phraseIndex = 0, phraseOffset = 0, offset = 0, start = 0;
+  const scenes = groups.map((text, i) => {
+    offset += weight(text);
+    while (phraseIndex < lines.length-1 && offset > phraseOffset + weight(lines[phraseIndex])) {
+      phraseOffset += weight(lines[phraseIndex++]);
     }
-    starts.push(best);
-  }
-  const scenes = words.length ? starts.map((a,i) => ({
-    text:words.slice(a,starts[i+1] ?? words.length).map(w=>w.text).join(' '),
-    start:words[a].start, end:words[starts[i+1]]?.start ?? end
-  })) : [];
-  return {key,master,spoken,phrases,scenes,end,total,outro,words:words.length,wordTimes:words.map((w,i)=>({...w,end:words[i+1]?.start ?? end}))};
+    const phrase = phrases[phraseIndex];
+    const size = weight(phrase.text);
+    const finish = i === groups.length-1 ? end : offset === phraseOffset + size ? phrase.end :
+      phrase.start + (phrase.end-phrase.start) * (offset-phraseOffset) / size;
+    const scene = {text, start, end:finish};
+    start = finish;
+    return scene;
+  });
+  return {key,master,spoken,phrases,scenes,suggested,end,total,outro,wordTimes:words.map((w,i)=>({...w,end:words[i+1]?.start ?? end}))};
 }
 function storyValidApproval() {
   const d=storyDraft(), a=d?.approved;
@@ -120,7 +150,7 @@ function storyTargetChanged() {
     campaign.scriptReview=structuredClone(saved.draft); campaign.cutCaptions=[...saved.captions];
     campaign.ttsLines=[...saved.narration]; campaign.scenePlan=structuredClone(saved.scenes);
     campaign.cutCountOverride=saved.cuts; applyVideoDurations();
-  } else if(!d.manualCount && !d.approved) d.count=storyRecommendation(BASE_DURATION);
+  }
   state.message='';
   storyRender();
   saveAiScriptPrefs();
@@ -135,13 +165,14 @@ function storyRender() {
   if (!d || loading) return;
   const p=storyBuild(d), field=storyById('storyText');
   if (field.value!==d.text) field.value=d.text;
-  const suggested=storyRecommendation(BASE_DURATION);
+  const suggested=p.suggested;
   storyById('storyTarget').textContent=(p.master || d.approved?.canonical===p.key ? '녹음 ' : '예상 ')+Number(p.total.toFixed(1))+'초';
   storyById('storyDuration').value=BASE_DURATION;
-  storyById('storyRecommend').textContent='권장 '+suggested+'장 · 최대 10장';
-  storyById('storyPhotoCount').value=d.count;
-  storyById('storyLess').disabled=d.count<=1;
-  storyById('storyMore').disabled=d.count>=10;
+  storyById('storyRecommend').textContent=suggested ? '문장 기준 '+suggested+'장' : '대본을 입력해 주세요';
+  storyById('storyPhotoCount').value=p.scenes.length;
+  storyById('storyPhotoCount').max=Math.max(1,suggested);
+  storyById('storyLess').disabled=p.scenes.length<=1;
+  storyById('storyMore').disabled=p.scenes.length>=suggested;
   const bar=storyById('scriptDurRewriteBar');
   bar.classList.toggle('hidden',d.writtenFor===BASE_DURATION);
   if (d.writtenFor!==BASE_DURATION) {
@@ -185,8 +216,7 @@ function storyRender() {
   storyById('storyListen').disabled=state.busy || !p.scenes.length;
   storyById('storyListen').textContent=state.busy?'음성 준비 중…':state.player?'듣기 멈추기':p.master?'다시 듣기':'음성 만들고 듣기';
   const hints=[];
-  if(p.words && p.words<d.count) hints.push('대본이 짧아 '+p.scenes.length+'장으로 배치해요');
-  if(p.scenes.some(s=>s.end-s.start>7)) hints.push('오래 보이는 사진이 있어요. 사진 수를 늘릴 수 있어요');
+  if(d.approved && p.scenes.map(s=>s.text).join('\n')!==d.approved.transcript) hints.push('음성을 듣고 사진 배치를 확인하면 새 문장 구간을 적용해요.');
   storyById('storyStatus').textContent=[state.message,...hints].filter(Boolean).join(' · ');
 }
 async function storyListen() {
@@ -229,6 +259,7 @@ function storyPlace(d,p) {
   campaign.ttsLines=lines; campaign.cutCaptions=[...lines]; campaign.cutLenScale=[];
   campaign.scenePlan=(campaign.scenePlan||[]).slice(0,scenes.length);
   const photos=campaign.uploadedPhotos||[];
+  d.count=scenes.length;
   d.approved={key, canonical:p.key, voice:AudioEngine.ttsVoice,speed:AudioEngine.ttsSpeed,closing:p.outro,transcript:lines.join('\n'),
     bounds, sourceBounds:[...p.master.bounds], recordingId:crypto.getRandomValues(new Uint32Array(4)).join('-'), total:p.total,outro:p.total-p.end,lengths:scenes.map(s=>s.end-s.start)};
   storySaveAudio(d,p.master);
@@ -261,7 +292,7 @@ function storyMovePhoto(from,to) {
 }
 async function storyCount(value) {
   const d=storyDraft(); if (!d || !Number.isFinite(value))return;
-  const next=Math.max(1,Math.min(10,Math.round(value)));
+  const next=Math.max(1,Math.min(storyBuild(d).suggested,Math.round(value)));
   if(d.approved && !AudioEngine.scriptMasters.has(d.approved.canonical)) {
     await storyRestoreAudio(d); if (storyDraft()!==d)return;
   }
@@ -276,8 +307,8 @@ async function storyCount(value) {
   field.addEventListener('input',()=>{const d=storyDraft(); if(!d)return; storyStop(); storyState().reviewed=''; storyState().message=''; const invalidate=!!d.approved || !!AudioEngine.masterBuffer; d.text=field.value; delete d.approved; delete d.voiceLines; if(invalidate) arResetAndRebuildNarration(); storyRender(); saveAiScriptPrefs();});
   storyById('storyPhotoCount').addEventListener('change',e=>storyCount(Number(e.target.value)));
   storyById('storyDuration').addEventListener('change', e=>setVideoTotalDuration(Math.round(Number(e.target.value))));
-  storyById('storyLess').addEventListener('click',()=>storyCount(storyDraft().count-1));
-  storyById('storyMore').addEventListener('click',()=>storyCount(storyDraft().count+1));
+  storyById('storyLess').addEventListener('click',()=>storyCount(Number(storyById('storyPhotoCount').value)-1));
+  storyById('storyMore').addEventListener('click',()=>storyCount(Number(storyById('storyPhotoCount').value)+1));
   storyById('storyListen').addEventListener('click',storyListen);
   storyById('storyConfirm').addEventListener('click',storyConfirm);
 })();

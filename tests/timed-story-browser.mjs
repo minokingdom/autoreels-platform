@@ -69,6 +69,7 @@ try {
   await page.evaluate(()=>switchStudioTab('script')); await page.locator('#storyMore').click();
   const second=await verify(); assert.equal(second.count,5);assert.equal(second.duration,first.duration);
   assert.equal(second.text,first.text);assert.equal(voiceCalls,1);
+  assert.deepEqual(second.lengths,[1.5,2,2,2,3]);
   await page.locator('#storyLess').click(); assert.equal((await verify()).count,4);
   await page.evaluate(()=>{storyMovePhoto(3,1); arMoveCutTo(3,1,false);});
   assert.equal((await verify()).duration,10.5); assert.equal(voiceCalls,1);
@@ -77,6 +78,28 @@ try {
   await page.evaluate(()=>switchStudioTab('script'));
   await input.fill('새로운 대본을 직접 적었어요.');
   assert(await page.locator('#storyConfirm').isDisabled()); assert.equal(voiceCalls,1);
+  const example=[
+    '어릴 적 그려왔던 멋진 어른의 모습으로 살아가고 계신가요',
+    '매일 반복되는 야근과 피로 때문에 몸부터 무거워지셨을 겁니다',
+    '바쁘다는 이유로 미뤄 둔 산책을 오늘 시작해 보세요.'
+  ];
+  await input.fill(example.join(' '));
+  const scenes=page.locator('#storyIntervals > li > p');
+  assert.deepEqual(await scenes.allTextContents(),example);
+  assert(await page.locator('#storyMore').isDisabled());
+  await page.locator('#storyLess').click();
+  const grouped=await scenes.allTextContents();
+  assert.equal(grouped.length,2);
+  assert.equal(grouped.join(' '),example.join(' '));
+  assert(example.some(sentence=>grouped[0].endsWith(sentence)));
+  const single='매일 반복되는 일상에서 '+('바쁜 하루에도 잠깐 시간을 내서 ').repeat(12)+'동네 한 바퀴를 걸었습니다.';
+  await input.fill(single);
+  assert.deepEqual(await scenes.allTextContents(),[single]);
+  assert(await page.locator('#storyMore').isDisabled());
+  const price='첫 주문은 3.5% 할인입니다. 두 번째 주문은 정상 가격입니다.';
+  await input.fill(price);
+  assert.deepEqual(await scenes.allTextContents(),price.split(/(?<=입니다\.) /));
+  assert.equal(voiceCalls,1);
   assert.deepEqual(errors,[]);
   console.log('PASS duration rewrite, 1-second script, reviewed audio timing, photo count changes, scene reorder and saved audio');
 } finally {await browser.close();}
