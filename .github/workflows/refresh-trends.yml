@@ -12,6 +12,18 @@ concurrency:
   group: refresh-trends
   cancel-in-progress: false
 jobs:
+  creator-reels:
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: 국내 창작자 릴스 수집
+        run: |
+          result=$(curl --fail --silent --show-error --max-time 50 'https://autoreelsmaker.kr/api/trends?collection=creator-reels')
+          echo "$result" | jq '{status, updatedAt, count:(.items|length)}'
+          if ! echo "$result" | jq -e '.status == "ready" or .status == "partial"' >/dev/null; then
+            echo "::error::릴스 수집 연결을 확인하세요."
+            exit 1
+          fi
   refresh:
     runs-on: ubuntu-latest
     timeout-minutes: 35

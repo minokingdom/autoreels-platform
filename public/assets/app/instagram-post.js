@@ -350,7 +350,7 @@ period.addEventListener('change',()=>{
   if(sourceDescription) renderPosts();
 });
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && !byId('browse').hidden && !previewDialog.open && !byId('query').value.trim() &&
+  if (!document.hidden && !byId('photoCollection').hidden && !byId('browse').hidden && !previewDialog.open && !byId('query').value.trim() &&
       Date.now() - lastFeedRequest >= 3600000) searchPosts();
 });
 byId('scope').addEventListener('change',()=>{
@@ -365,4 +365,4 @@ byId('copy').addEventListener('click',async () => {
   try { await navigator.clipboard.writeText(byId('caption').value); byId('progress').textContent = '게시글을 복사했어요.'; }
   catch { byId('caption').focus(); byId('caption').select(); byId('progress').textContent = '선택된 게시글을 복사해 주세요.'; }
 });
-searchPosts();
+if (new URLSearchParams(location.search).get('media')!=='reels') searchPosts();
