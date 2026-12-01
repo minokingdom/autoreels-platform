@@ -1092,6 +1092,7 @@
     const AR_QB_ICONS = {
       color: '<path d="M12 3C7 3 3 6.8 3 12a9 9 0 0 0 9 9h1a2 2 0 0 0 1.4-3.4 1.5 1.5 0 0 1 1.1-2.6H17a4 4 0 0 0 4-4c0-4.6-4.1-8-9-8Z"/><circle cx="7.5" cy="11" r=".8"/><circle cx="11" cy="7.5" r=".8"/><circle cx="16" cy="8.5" r=".8"/>',
       fx: '<path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z"/>',
+      bgm: '<path d="M9 18V5l12-2v13M9 9l12-2"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="18" cy="16" rx="3" ry="2.5"/>',
       sound: '<path d="M11 5L6 9H3v6h3l5 4z"/><path d="M16 9a4 4 0 0 1 0 6"/><path d="M19 6a8 8 0 0 1 0 12"/>',
       mute: '<path d="M11 5L6 9H3v6h3l5 4z"/><path d="M22 9l-6 6"/><path d="M16 9l6 6"/>',
       shuffle: '<path d="m18 14 4 4-4 4"/><path d="m18 2 4 4-4 4"/><path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22"/><path d="M2 6h1.9c1.5 0 2.9.9 3.6 2.2"/><path d="M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8"/>',
@@ -1111,7 +1112,7 @@
       qb.id = 'arQuickBar';
       qb.setAttribute('role', 'group');
       qb.setAttribute('aria-label', '미리보기 바로 조작');
-      qb.innerHTML = ['sound', 'voice', 'shuffle', 'design', 'restart', 'settings'].map((k) => `<button type="button" class="aq-btn" data-qb="${k}"><span class="aq-dot">${arQbSvg(k === 'sound' ? 'mute' : k)}</span><span class="aq-label"></span></button>`).join('');
+      qb.innerHTML = ['bgm', 'voice', 'shuffle', 'design', 'restart', 'settings'].map((k) => `<button type="button" class="aq-btn" data-qb="${k}"><span class="aq-dot">${arQbSvg(k)}</span><span class="aq-label"></span></button>`).join('');
       const colors = document.createElement('details');
       colors.id = 'arQuickColors';
       colors.innerHTML = `<summary class="aq-btn" aria-controls="previewColorShelf"><span class="aq-dot">${arQbSvg('color')}</span><span class="aq-label">색상</span></summary>`;
@@ -1255,7 +1256,16 @@
       if (typeof AudioEngine !== 'undefined' && AudioEngine.enabled && AudioEngine.masterBuffer) AudioEngine.playMasterAt(0);
     }
     function arQuickAction(k) {
-      if (k === 'sound') toggleAudioMaster();
+      if (k === 'bgm') {
+        const sel = document.getElementById('bgmStyleSelect');
+        const current = arBgmPackId(sel.value);
+        const tracks = arBgmOptions().filter(track => AR_LIBRARY_MUSIC.has(track.id) && track.id !== current);
+        if (!tracks.length) return;
+        const track = tracks[Math.floor(Math.random() * tracks.length)];
+        sel.value = track.id;
+        onAudioConfigChange({ autoPlay: AudioEngine.enabled && isPlaying });
+        arToast('배경음악 · ' + track.name, true);
+      }
       else if (k === 'design' && typeof openPresetDrawer === 'function') openPresetDrawer('right');
       else if (k === 'shuffle') randomizePreviewDesignOnly();
       else if (k === 'restart') arQuickRestart();
@@ -1269,7 +1279,6 @@
     function arSyncQuickBar() {
       const qb = document.getElementById('arQuickBar');
       if (!qb || typeof AudioEngine === 'undefined') return;
-      const on = !!AudioEngine.enabled;
       const voiceOn = AudioEngine.ttsVoice !== 'off';
       const set = (k, label, icon, off) => {
         const b = qb.querySelector(`[data-qb="${k}"]`);
@@ -1280,7 +1289,7 @@
         b.classList.toggle('is-off', !!off);
         b.setAttribute('aria-label', label);
       };
-      set('sound', on ? '전체 소리 켬' : '전체 소리 끔', on ? 'sound' : 'mute', !on);
+      set('bgm', '랜덤 BGM', 'bgm', false);
       set('voice', '성우 선택', 'voice', !voiceOn);
       set('shuffle', '랜덤섞기', 'shuffle', false);
       set('design', '디자인', 'design', false);

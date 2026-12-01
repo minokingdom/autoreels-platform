@@ -334,7 +334,19 @@
       const tight = (w) => /^(?:이|그|저|한|두|세|네|몇|새|첫|온|각|여러|모든|어떤|무슨|다른|같은)$/.test(bare(w))
         || /^\d[\d,.]*(?:%|대|잔|개|명|번|원|만|천|억|분|시간|년|월|일)?$/.test(bare(w))
         || (short(w) <= 4 && /(?:은|운|한|런|던|로운)$/.test(bare(w)));
-      const breaks = words.map((w) => short(w) === 1 || tight(w) ? 1 : 0);
+      // 줄 끝에서 부사와 서술어, 관형어와 의존 명사, 본용언과 보조 용언이 떨어지지 않게 한다.
+      const breaks = words.map((word, i) => {
+        const left = bare(word), right = bare(words[i + 1] || '');
+        if (!right || /[,.!?，。！？…]["'”’)]*$/.test(word)) return 0;
+        const adverb = /^(?:직접|함께|다시|미리|차근차근|천천히|빠르게|자세히|꼼꼼히|꾸준히|가장|더욱)$/.test(left);
+        const dependent = /^(?:수|줄|것|때|듯|만큼|때문)(?:이|가|을|를|에|도|은|는|만)?$/.test(right);
+        const auxiliary = /(?:해|어|아|여|춰|워|려|겨|켜|봐|줘|지)$/.test(left)
+          && /^(?:드리|드립|드려|드릴|드렸|드린|주세|주셨|줍니|줘요|보세|봅니|않)/.test(right);
+        return short(word) === 1 || tight(word) || adverb || dependent || auxiliary ? 1 : 0;
+      });
+      // 같은 줄 수와 글자 크기라면 너비가 조금 달라도 의미 단위가 끝난 곳을 우선한다.
+      const phraseEnds = words.map(word => /[,.!?，。！？…]["'”’)]*$/.test(word)
+        || /(?:맞춰|따라|통해|위해|지만|면서|니까|하면|[을를])$/.test(word));
       const better = (a, b) => !b || a.bad < b.bad || (a.bad === b.bad && a.cost < b.cost);
       if (!words.length) { c.font = gFont(weight, size, family); return { lines: [], size }; }
       c.font = gFont(weight, smallest, family);
@@ -383,7 +395,7 @@
                 const orphan = count > 1 && end === n && end - start === 1 && short(tokens[start]) <= 3;
                 const candidate = {
                   bad: prev.bad + (end < n ? breaks[end - 1] : 0) + (orphan ? 1 : 0),
-                  cost: prev.cost + Math.pow((w - target) / Math.max(1, maxW), 2),
+                  cost: prev.cost + Math.pow((w - target) / Math.max(1, maxW), 2) - (end < n && phraseEnds[end - 1] ? 0.16 : 0),
                   lines: prev.lines.concat(tokens.slice(start, end).join(' '))
                 };
                 if (better(candidate, dp[row][end])) dp[row][end] = candidate;

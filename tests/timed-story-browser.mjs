@@ -168,11 +168,30 @@ try {
   assert(preview.frames[0].text.includes('개개인의'));
   assert(preview.actual[0].endsWith('맞춰'));
   assert(preview.actual[1].startsWith('운동 강도'));
-  assert(plain(preview.frames[1].text).includes('조절해드립니다'));
+  assert(preview.frames[0].text.includes('체력 수준에 맞춰'), preview.frames[0].text);
+  assert(preview.frames[1].text.includes('운동 강도를 / 직접 조절해 드립니다.'), preview.frames[1].text);
   assert(!preview.frames[1].text.includes('개개인의'));
   assert.equal(plain(preview.actual.join(' ')),plain('개개인의 체형과 체력 수준에 맞춰 운동 강도를 직접 조절해 드립니다.'));
   assert.equal(preview.custom,'직접 고친 자막');
   // 실제 성우 선택 시트에서 선택한 뒤, 사운드 화면을 떠나지 않고 전체 대본을 적용한다.
+  const bgmButton = page.getByRole('button', {name:'랜덤 BGM', exact:true});
+  const musicState = () => page.evaluate(() => ({
+    id: document.querySelector('#bgmStyleSelect').value,
+    saved: localStorage.getItem('autoreels_bgm_style'),
+    url: AudioEngine.customBgmAudioEl?.src,
+    voice: AudioEngine.ttsVoice, enabled: AudioEngine.enabled
+  }));
+  let priorMusic = await musicState();
+  for (let i = 0; i < 3; i++) {
+    await bgmButton.click();
+    const next = await musicState();
+    assert.notEqual(next.id, priorMusic.id);
+    assert.equal(next.saved, next.id);
+    assert(next.url.endsWith('/' + next.id + '.mp3'));
+    assert.equal(next.voice, priorMusic.voice);
+    assert.equal(next.enabled, priorMusic.enabled);
+    priorMusic = next;
+  }
   const voices=['ko-KR-Chirp3-HD-Kore','ko-KR-Chirp3-HD-Charon'];
   const before=await page.evaluate(voices=>{
     closeCutEditor(); switchStudioTab('sound');
