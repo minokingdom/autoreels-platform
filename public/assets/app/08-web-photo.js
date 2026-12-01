@@ -33,10 +33,31 @@ function arWebPhotoQuery(text) {
     .replace(/(\d)\s*시리즈/g,'$1 Series').replace(/(\d{4})년형?/g,'$1').replace(/\s+/g,' ').trim();
 }
 
+function arDomesticPhotoLicense(page, metadata) {
+  const categories=(metadata.Categories?.value || '').split('|');
+  const points=page.coordinates || [];
+  // 국내 분류와 실제 촬영 좌표가 충돌하는 경우(예: 파리에 있는 서울역 기념판)는 제외합니다.
+  if (points.some(({lat,lon})=>!(lat>=32.8 && lat<=38.7 && lon>=124.5 && lon<=132))) return '';
+  const countries=[metadata.CountryCode?.value, metadata.Country?.value,
+    ...points.map(point=>point.country)].filter(Boolean);
+  const isKorea=value=>/^(KR|KOR|Republic of Korea|Korea, Republic of|South Korea|대한민국)$/i.test(value.trim());
+  if (countries.some(value=>!isKorea(value))) return '';
+  const localCategory=categories.some(name=>/^South Korea photographs taken on \d{4}-\d{2}-\d{2}$/i.test(name)
+    || (/ in South Korea$/i.test(name) && !/^\d|relations|diaspora|imports|events|history|associated|depicting/i.test(name)));
+  if (!countries.length && !localCategory) return '';
+  const license=metadata.LicenseShortName?.value;
+  if (license==='CC0') return license;
+  return license==='Public domain' && categories.includes('PD-self') ? '퍼블릭 도메인' : '';
+}
+
+function arGymSearch(term) {
+  return /^(?:(?:실내|야외|interior)\s*)?(?:헬스장|헬스클럽|피트니스\s*센터|체력단련실|gym)$/i.test(term);
+}
+
 async function arCommonsPhotos(params, width, signal) {
   const url = new URL(arCommonsBase);
   url.search = new URLSearchParams({...params,action:'query',format:'json',formatversion:'2',origin:'*',
-    prop:'imageinfo',iiprop:'url|mime|extmetadata',iiextmetadatafilter:'LicenseShortName',iiurlwidth:String(width)});
+    prop:'imageinfo|coordinates',coprop:'country',iiprop:'url|mime|extmetadata',iiextmetadatafilter:'LicenseShortName|Categories|CountryCode|Country',iiurlwidth:String(width)});
   const response = await fetch(url,{signal,credentials:'omit'});
   if (!response.ok) throw Error('사진 검색이 지연되고 있어요. 잠시 후 다시 시도하세요.');
   const data = await response.json();
@@ -44,10 +65,12 @@ async function arCommonsPhotos(params, width, signal) {
   const photos = [];
   for (const page of (data.query?.pages || []).sort((a,b)=>a.index-b.index)) {
     const info = page.imageinfo?.[0];
-    if (info?.extmetadata?.LicenseShortName?.value !== 'CC0' || !['image/jpeg','image/png','image/webp'].includes(info.mime)) continue;
+    if (!info || !['image/jpeg','image/png','image/webp'].includes(info.mime)) continue;
+    const license=arDomesticPhotoLicense(page,info.extmetadata || {});
+    if (!license) continue;
     const src = info.thumburl || info.url;
     if (!/^https:\/\/(?:upload|thumb)\.wikimedia\.org\//.test(src) || !/^https:\/\/commons\.wikimedia\.org\/wiki\//.test(info.descriptionurl)) continue;
-    photos.push({id:page.pageid,title:page.title.replace(/^File:/,'').replace(/\.(?:jpe?g|png|webp)$/i,''),src,original:info.descriptionurl});
+    photos.push({id:page.pageid,title:page.title.replace(/^File:/,'').replace(/\.(?:jpe?g|png|webp)$/i,''),src,original:info.descriptionurl,license,categories:info.extmetadata.Categories?.value || ''});
   }
   return photos;
 }
@@ -58,7 +81,7 @@ function arOpenWebPhotoSearch(initialCut) {
   const cut=document.getElementById('webPhotoCut'), query=document.getElementById('webPhotoQuery');
   const results=document.getElementById('webPhotoResults'), status=document.getElementById('webPhotoStatus');
   const suggestions=document.getElementById('webPhotoSuggestions');
-  const message='위키미디어 공용의 CC0 사진을 찾습니다. 제목과 원본에서 모델·연식을 확인하세요.';
+  const message='위키미디어에서 국내 촬영지와 이용 조건을 확인할 수 있는 사진을 찾습니다.';
   let request;
   function nextRequest() {
     request?.abort();
@@ -105,7 +128,7 @@ function arOpenWebPhotoSearch(initialCut) {
         choose.append(model);
       }
       choose.append(title);choose.onclick=()=>apply(photo);
-      const link=document.createElement('a');link.textContent='원본 · CC0 ↗';link.href=photo.original;link.target='_blank';link.rel='noopener noreferrer';
+      const link=document.createElement('a');link.textContent='원본 · '+photo.license+' ↗';link.href=photo.original;link.target='_blank';link.rel='noopener noreferrer';
       card.append(choose,link);results.append(card);
     }
   }
@@ -113,14 +136,24 @@ function arOpenWebPhotoSearch(initialCut) {
     const controller=nextRequest();
     const term=arWebPhotoQuery(query.value);
     results.replaceChildren();
+    suggestions.querySelector('[data-outdoor-gym]')?.remove();
     if (!term) {status.textContent='차종이나 찾을 사진의 검색어를 입력하세요.';return;}
     status.textContent='사진을 찾고 있어요…';
     try {
       let photos=arWebPhotoCache.get(term);
       if (!photos) {
         const signal=AbortSignal.any([controller.signal,AbortSignal.timeout(12000)]);
-        const groups=await Promise.all(arWebBmwRequests(term).map(async ({text,code})=>{
-          const matches=await arCommonsPhotos({generator:'search',gsrnamespace:'6',gsrlimit:code?'30':'12',gsrsearch:text+' filetype:bitmap haswbstatement:P275=Q6938433'},320,signal);
+        const gym=arGymSearch(term);
+        const requests=gym ? [{text:'gym',rights:'incategory:PD-self'},{text:'"fitness center"'},{text:'gym'}] : arWebBmwRequests(term);
+        const groups=await Promise.all(requests.map(async ({text,code,rights})=>{
+          const matches=await arCommonsPhotos({generator:'search',gsrnamespace:'6',gsrlimit:'40',gsrsearch:text+' "South Korea" filetype:bitmap '+(rights || 'haswbstatement:P275=Q6938433')},320,signal);
+          if(gym) return matches.filter(photo=>{
+            const label=photo.title+'|'+photo.categories;
+            const outdoor=/outdoor|야외/i.test(label);
+            return /\bgym\b|\bgyms\b|fitness cent(?:er|re)|weight room|헬스장|체력단련/i.test(label)
+              && !/satellite|panoram(?:a|ic) from space|gymnasium|경기장/i.test(label)
+              && (/^야외/.test(term) ? outdoor : !outdoor);
+          });
           if(!code) return matches;
           const generation=new RegExp('\\b'+code+'\\b','i');
           const series=Object.keys(arBmwSedans).find(n=>arBmwSedans[n].includes(code));
@@ -137,7 +170,15 @@ function arOpenWebPhotoSearch(initialCut) {
       }
       show(photos);
       const codes=[...new Set(photos.map(photo=>photo.generation).filter(Boolean))];
-      status.textContent=photos.length ? (codes.length?'세대 확인 · '+codes.join(' / ')+' · ':'')+'사진을 누르면 선택한 컷에 적용합니다.' : '조건에 맞는 CC0 사진을 찾지 못했어요. 차명이나 세대 코드를 확인해 주세요.';
+      status.textContent=photos.length ? (codes.length?'세대 확인 · '+codes.join(' / ')+' · ':'')+'국내 사진 '+photos.length+'장 · 사진을 누르면 선택한 컷에 적용합니다.' : '국내 촬영지와 이용 조건을 확인한 사진이 없어요. 지역이나 시설명을 함께 입력해 보세요.';
+      if(!photos.length && arGymSearch(term) && !/^야외/.test(term)) {
+        status.textContent='국내 실내 헬스장으로 확인된 사용 가능 사진이 없어요.';
+        const outdoor=document.createElement('button');
+        outdoor.type='button';outdoor.className='btn-secondary';outdoor.dataset.outdoorGym='';
+        outdoor.textContent='야외 운동시설 찾기';
+        outdoor.onclick=()=>{query.value='야외 헬스장';search();};
+        suggestions.append(outdoor);
+      }
     } catch(error) {if(!controller.signal.aborted)status.textContent=error.name==='TimeoutError'?'검색이 지연되고 있어요. 다시 시도하세요.':error.message;}
   }
   async function apply(photo) {
@@ -167,6 +208,7 @@ function arOpenWebPhotoSearch(initialCut) {
   document.getElementById('webPhotoClose').onclick=()=>dialog.close();
   dialog.onclose=()=>{request?.abort();results.replaceChildren();};
   dialog.showModal();
+  dialog.querySelector('.web-photo-body').scrollTop=0;
   if(query.value.trim()) search();
 }
 document.getElementById('openWebPhotoSearch')?.addEventListener('click',()=>arOpenWebPhotoSearch(window.__arPinnedCut));
