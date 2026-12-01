@@ -276,7 +276,7 @@ function instagramIndustry(industry,postsOnly) {
     loadInstagramIndustry(industry,postsOnly,key).finally(()=>instagramLoads.delete(key)));
   return instagramLoads.get(key);
 }
-const {reviewed:cardNewsReferences,eligible:eligibleCard,discoverSeries}=require('../lib/instagram-cardnews.cjs');
+const {reviewed:cardNewsReferences,eligible:eligibleCard,discoverSeries,visualStudies}=require('../lib/instagram-cardnews.cjs');
 
 let cardNewsSnapshot, cardNewsLoad;
 async function loadCardNews() {
@@ -323,12 +323,24 @@ async function instagramRanking(scope, keyword = '', popularity = false, postsOn
     items.push(...group.items);
     if (group.updatedAt && (!checkedAt || Date.parse(group.updatedAt)>Date.parse(checkedAt))) checkedAt=group.updatedAt;
   }
-  const unique=[...new Map(items.map(p=>[p.videoId,p])).values()];
+  const byId = new Map();
+  for (const post of items) {
+    const prior = byId.get(post.videoId);
+    // 카드 상세에는 게시일이 빠질 수 있어 동일 게시물의 공개 프로필에서 확인한 날짜를 보존합니다.
+    byId.set(post.videoId, prior
+      ? {...prior, ...post, postedAt:post.postedAt || prior.postedAt}
+      : post);
+  }
+  const unique=[...byId.values()];
   const candidates=unique.filter(post=>!isPromotional(post) && !isEntertainmentPost(post) && (!postsOnly || isPersonalFeedPost(post)));
   const domestic=(post,industry)=>domesticPost({...post,author:post.author || post.account},industry,keyword);
   const scoped=scope==='all' ? candidates : candidates.filter(post=>domestic(post,scope));
   const eligible=popularity ? scoped : findPosts(scoped.filter(post=>domestic(post,'all')),keyword,postsOnly?'all':scope);
-  return { items:eligible, total:scoped.length, accounts:new Set((postsOnly || scope!=='all'?scoped:items).map(p=>p.account || p.author)).size,
+  const ranked = popularity && postsOnly ? eligible.map(post => {
+    const study = visualStudies.get(post.videoId);
+    return study && study.author === post.author && post.mediaKind === 'carousel' ? {...post, study} : post;
+  }) : eligible;
+  return { items:ranked, total:scoped.length, accounts:new Set((postsOnly || scope!=='all'?scoped:items).map(p=>p.account || p.author)).size,
     updatedAt:checkedAt, source:popularity?'instagram_popularity':'instagram_profiles' };
 }
 
@@ -519,13 +531,26 @@ const { isSameSiteRequest, resolveSubject, trialFor, consume, refundUsage } = re
 const { timingSafeEqual } = require('node:crypto');
 const { runScheduledSpecialtyTrends } = require('../lib/server/specialty-trends');
 
-async function sendInstagramCover(code, res) {
+async function sendInstagramCover(code, res, slide) {
   if (typeof code !== 'string' || !/^[A-Za-z0-9_-]{5,20}$/.test(code)) return res.status(400).end();
+  const study = visualStudies.get(code);
+  if (slide !== undefined && (!study || String(study.slide) !== slide)) return res.status(404).end();
   try {
     const signal = AbortSignal.timeout(7000);
-    const original = await fetch('https://www.instagram.com/p/' + code + '/media/?size=m', { redirect:'manual', signal });
-    const target = new URL(original.headers.get('location') || '', original.url);
-    if (original.status < 300 || original.status > 399 || target.protocol !== 'https:' || target.port || target.username || target.password ||
+    let target;
+    if (study) {
+      const {readEmbed} = require('../lib/instagram-popular.cjs');
+      const post = (await readEmbed('p/'+code+'/embed/captioned/')).gql_data?.shortcode_media;
+      if (post?.shortcode !== code || post.owner?.username !== study.author) throw Error('cover_unavailable');
+      const node = post.edge_sidecar_to_children?.edges?.[(slide ? study.slide : 1)-1]?.node;
+      const resource = node?.display_resources?.find(item=>item.config_width >= 320);
+      target = new URL(resource?.src || node?.display_url);
+    } else {
+      const original = await fetch('https://www.instagram.com/p/' + code + '/media/?size=m', { redirect:'manual', signal });
+      if (original.status < 300 || original.status > 399) throw Error('cover_unavailable');
+      target = new URL(original.headers.get('location') || '', original.url);
+    }
+    if (target.protocol !== 'https:' || target.port || target.username || target.password ||
         !['.cdninstagram.com','.fbcdn.net'].some(domain => target.hostname.endsWith(domain))) throw Error('cover_unavailable');
     const image = await fetch(target, { redirect:'error', signal });
     const type = (image.headers.get('content-type') || '').split(';')[0];
@@ -575,7 +600,7 @@ async function handler(req, res) {
   if (req.query?.collection==='brand-references' || req.query?.collection==='brand-worker') {
     return require('../lib/brand-references.cjs').handle(req,res,{getPool:getTrendPool,resolveSubject,consume});
   }
-  if (req.method === 'GET' && req.query?.igCover !== undefined) return sendInstagramCover(req.query.igCover,res);
+  if (req.method === 'GET' && req.query?.igCover !== undefined) return sendInstagramCover(req.query.igCover,res,req.query.slide);
   const postsOnly = req.query?.media==='posts';
   if (req.method === 'GET' && req.query?.collection === 'instagram') {
     const scope=String(req.query.industry || 'all');

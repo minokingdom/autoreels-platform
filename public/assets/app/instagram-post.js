@@ -60,7 +60,29 @@ const previewObserver = new IntersectionObserver(entries => {
   }
 }, { root:track, rootMargin:'0px 40% 0px 40%' });
 
+function studyPreview(post) {
+  const pair = el('div','','study-pair');
+  for (const [number,label] of [[1,'표지'],[post.study.slide,post.study.slide+'장']]) {
+    const url='/api/trends?igCover='+encodeURIComponent(post.videoId)+(number===1?'':'&slide='+number);
+    const button=el('button'); button.type='button';
+    button.setAttribute('aria-label',post.study.title+' · '+label+' 확대');
+    const image=el('img'); image.alt=''; image.loading='lazy'; image.src=url;
+    image.onerror=()=>{image.hidden=true; button.lastElementChild.textContent=label+' · 원본 보기';};
+    button.append(image,el('span',label));
+    button.onclick=()=>{
+      if (image.hidden) previewDialog.append(makeFrame(post.url+'embed/',post.title));
+      else {
+        const large=el('img'); large.src=url; large.alt=post.study.title+' · '+label;
+        previewDialog.append(large);
+      }
+      previewDialog.showModal();
+    };
+    pair.append(button);
+  }
+  return pair;
+}
 function postPreview(post) {
+  if(post.study) return studyPreview(post);
   const preview = el('div','','post-preview cover-loading');
   const code = new URL(post.url).pathname.split('/')[2];
   preview.dataset.cover = '/api/trends?igCover=' + encodeURIComponent(code);
@@ -77,7 +99,7 @@ function postPreview(post) {
   previewObserver.observe(preview);
   return preview;
 }
-previewDialog.addEventListener('close',()=>previewDialog.querySelector('iframe')?.remove());
+previewDialog.addEventListener('close',()=>previewDialog.querySelector('iframe, img')?.remove());
 
 function currentSlide() {
   const first = track.children[0], second = track.children[1];
@@ -121,7 +143,9 @@ function renderPosts() {
   }
   const order = rankMetric();
   const minima = [...document.querySelectorAll('[data-min]')];
-  const matching = posts.filter(p => (directLink || metric(p,order) !== null) && minima.every(input => {
+  const studyOnly = !byId('studyFilter').hidden && byId('studyOnly').checked;
+  if (!byId('studyFilter').hidden) byId('listTitle').textContent = studyOnly ? '시각 디자인 레퍼런스' : '국내 인기 게시글';
+  const matching = posts.filter(p => (!studyOnly || p.study) && (directLink || metric(p,order) !== null) && minima.every(input => {
     if (!input.value) return true;
     const count = metric(p, input.dataset.min);
     return count != null && count >= Number(input.value);
@@ -132,6 +156,7 @@ function renderPosts() {
   const visible = matching.filter(p=>within(p,days));
   if (order) visible.sort((a,b) => (metric(b,order) ?? -1) - (metric(a,order) ?? -1) || (Date.parse(b.postedAt) || 0) - (Date.parse(a.postedAt) || 0));
   byId('message').textContent = sourceDescription + (visible.length ? ' · '+visible.length+'개 표시' : days && !posts.some(p=>within(p,days)) ? ' · 이 기간에 올라온 게시물이 없어요.' : posts.length ? ' · 선택한 반응 수 조건에 맞는 게시물이 없어요.' : directLink ? ' · 표시할 수 있는 국내 공개 게시물이 없어요.' : ' · 일치하는 게시물이 없어요.');
+  if (studyOnly) byId('message').textContent = visible.length ? sourceDescription+' · 디자인 선별 '+visible.length+'개 표시' : '이 조건에 맞는 디자인 레퍼런스가 없습니다. 기간이나 최소 반응 수를 바꿔 보세요.';
   for (const [index,post] of visible.entries()) {
     const box = el('article', '', 'card studio-card');
     box.setAttribute('aria-roledescription','슬라이드');
@@ -146,7 +171,9 @@ function renderPosts() {
     const actions = el('div','','actions'); actions.append(original,use);
     const published = Date.parse(post.postedAt);
     if (Number.isFinite(published)) stats.unshift(new Date(published).toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul',year:'numeric',month:'numeric',day:'numeric'})+' 게시');
-    box.append(el('p', (directLink ? '' : '결과 '+(index+1)+'위 · ') + (post.author || 'Instagram') + (post.cardSlides ? ' · '+post.cardSlides+'장' : '')),postPreview(post),el('h3',post.matchExcerpt || post.title),el('p',stats.join(' · ') || '공개 지표 미제공'),actions);
+    box.append(el('p', (directLink ? '' : '결과 '+(index+1)+'위 · ') + (post.author || 'Instagram') + (post.cardSlides ? ' · '+post.cardSlides+'장' : '')),postPreview(post),el('h3',post.study?.title || post.matchExcerpt || post.title));
+    if(post.study) box.append(el('p',post.study.note,'study-note'));
+    box.append(el('p',stats.join(' · ') || '공개 지표 미제공'),actions);
     list.append(box);
   }
   list.scrollLeft = 0;
@@ -162,6 +189,7 @@ async function searchPosts() {
   const scope = byId('scope').value;
   const originalUrl=instagramUrl(query);
   byId('postPeriod').hidden = Boolean(query);
+  byId('studyFilter').hidden = Boolean(query);
   byId('listTitle').textContent = originalUrl ? '직접 입력한 게시물' : query ? '게시글 검색 결과' : scope==='all' ? '국내 인기 게시글' : byId('scope').selectedOptions[0].text+' 인기 게시글';
   previewObserver.disconnect();
   track.replaceChildren(); posts = [];
@@ -316,6 +344,7 @@ byId('postLookup').addEventListener('toggle',()=>{
 });
 byId('search').addEventListener('submit', e => {e.preventDefault(); searchPosts();});
 byId('metrics').addEventListener('change',()=>{if(sourceDescription) renderPosts();});
+byId('studyOnly').addEventListener('change',()=>{if(sourceDescription) renderPosts();});
 period.addEventListener('change',()=>{
   try { localStorage.setItem('autoreels_post_period',period.value); } catch {}
   if(sourceDescription) renderPosts();
