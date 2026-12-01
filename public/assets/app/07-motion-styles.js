@@ -652,6 +652,7 @@
     }
     // ---------- 인스타 감성 도우미 ----------
     let arGrainTile = null;
+    const arGrainPatterns = new WeakMap();
     function inGrain(c, W, H, t, alpha) {
       if (!arGrainTile) {
         arGrainTile = document.createElement('canvas');
@@ -668,8 +669,13 @@
       c.save();
       c.globalAlpha = alpha;
       c.globalCompositeOperation = 'overlay';
-      const ox = Math.floor((Math.sin(t * 37.1) * 0.5 + 0.5) * 160), oy = Math.floor((Math.cos(t * 23.7) * 0.5 + 0.5) * 160);
-      for (let y = -oy; y < H; y += 160) for (let x = -ox; x < W; x += 160) c.drawImage(arGrainTile, x, y);
+      // 사진 위 필름 질감은 화면에 고정해 연속 프레임 사이의 반짝임을 없앤다.
+      let pattern = arGrainPatterns.get(c);
+      if (!pattern) {
+        pattern = c.createPattern(arGrainTile, 'repeat');
+        if (pattern) arGrainPatterns.set(c, pattern);
+      }
+      if (pattern) { c.fillStyle = pattern; c.fillRect(0, 0, W, H); }
       c.restore();
     }
     // 따뜻한 필름 색감: 노란빛을 살짝 얹고 검은색을 들어 올림

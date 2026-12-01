@@ -3577,7 +3577,7 @@
       if (isPlaying) {
         const tl = window.__timelines['main'];
         let nextT = (window.__exportingVideo && window.__exportStartedAt)
-          ? Math.max(0, (now - window.__exportStartedAt) / 1000)
+          ? window.__arExportElapsed()
           : (tl.currentTime + dt);
         if (nextT >= tl.duration) {
           // 녹화 중에는 마지막 화면에서 멈춰, 첫 컷 음성이 영상 끝에 섞여 들어가지 않게 함

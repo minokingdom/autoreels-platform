@@ -821,7 +821,8 @@
           const isMobileExport = (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(max-width: 768px)').matches) || (typeof navigator !== 'undefined' && (navigator.maxTouchPoints || 0) > 0);
           recorder = new MediaRecorder(new MediaStream(tracks), { mimeType, videoBitsPerSecond: isMobileExport ? 8000000 : 12000000 }); // 60프레임에 맞춰 비트레이트도 올림
           const cleanMime = recorder.mimeType.includes('mp4') ? 'video/mp4' : 'video/webm';
-          const seconds = Math.max(arActiveMemeDialogue() ? 0.1 : 4, Number(TOTAL_DURATION) || 12), chunks = [];
+          const fullVoice = AudioEngine.ttsVoice !== 'off' && !AudioEngine.shouldUseCutSyncedPlayback() ? AudioEngine.masterBuffer : null;
+          const seconds = Math.max(arActiveMemeDialogue() ? 0.1 : 4, Number(TOTAL_DURATION) || 12, fullVoice?.duration || 0), chunks = [];
           const blob = await new Promise((resolve, reject) => {
             let stopped = false;
             const fail = message => {
@@ -836,6 +837,8 @@
             recorder.onstop = () => { if (!stopped) { stopped = true; resolve(new Blob(chunks, { type: cleanMime })); } };
             const started = performance.now();
             window.__exportStartedAt = started;
+            const audioStart = audioContext.currentTime;
+            window.__arExportElapsed = () => Math.max(0, audioContext.currentTime - audioStart);
             // timeslice(200) 없이 단일 컨테이너로 녹화해야 인스타 스토리·갤러리에서 2~3초로 잘려 인식되는 프래그먼트 MP4 문제를 방지함
             recorder.start();
             AudioEngine.lastSfxSlot = -2;
@@ -843,13 +846,30 @@
             isPlaying = true;
             if (firstClip?._isVideo) syncCutVideos(0, 0);
             AudioEngine.handleSceneSfx(0);
+            AudioEngine.lastTimelineT = 0;
             if (AudioEngine.ttsVoice !== 'off') AudioEngine.playMasterAt(0);
+            const voiceSource = fullVoice ? AudioEngine.masterSource : null;
+            if (fullVoice && !voiceSource) { fail('나레이션을 시작하지 못했습니다. 다시 저장해 주세요.'); return; }
+            let voiceEnd = null;
+            voiceSource?.addEventListener('ended', () => { voiceEnd = audioContext.currentTime; }, {once:true});
             AudioEngine.startBgmLoop();
             if (AudioEngine.bgmStyle === 'custom_mp3' && AudioEngine.customBgmAudioEl) {
               AudioEngine.customBgmAudioEl.currentTime = 0; AudioEngine.customBgmAudioEl.play().catch(() => {});
             }
             progressTimer = setInterval(() => { if (text) text.textContent = `영상 만드는 중 ${Math.min(99, Math.round((performance.now() - started) / (seconds * 10)))}%`; }, 200);
-            stopTimer = setTimeout(() => { if (recorder.state === 'recording') recorder.stop(); }, seconds * 1000);
+            // 화면과 음성을 같은 오디오 시계로 재고, 마지막 샘플이 인코더로 전달될 때까지 기다린다.
+            const finish = () => {
+              if (stopped || recorder.state !== 'recording') return;
+              const remaining = seconds - window.__arExportElapsed();
+              const tailReady = !voiceSource || (voiceEnd !== null && audioContext.currentTime >= voiceEnd + .08);
+              if (remaining <= 0 && tailReady) { recorder.stop(); return; }
+              if (performance.now() - started > (seconds + 10) * 1000) {
+                fail('녹화 중 오디오가 멈췄습니다. 다시 저장해 주세요.');
+                return;
+              }
+              stopTimer = setTimeout(finish, Math.max(40, Math.min(250, remaining * 1000)));
+            };
+            stopTimer = setTimeout(finish, seconds * 1000);
           });
           isPlaying = false; AudioEngine.onPlayStateChange(false);
           clearInterval(progressTimer);
@@ -881,7 +901,7 @@
         if (onVisibility) document.removeEventListener('visibilitychange', onVisibility);
         if (recorder && recorder.state !== 'inactive') recorder.stop();
         if (canvasStream) canvasStream.getTracks().forEach(track => track.stop());
-        window.__exportingVideo = false; window.__exportStartedAt = 0; isPlaying = false;
+        window.__exportingVideo = false; window.__exportStartedAt = 0; window.__arExportElapsed = null; isPlaying = false;
         pauseAllCutVideos(); AudioEngine.onPlayStateChange(false);
         canvas.width = width; canvas.height = height;
         window.__timelines.main.seek(0);

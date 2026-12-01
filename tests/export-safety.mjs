@@ -87,6 +87,34 @@ try {
     fs.writeFileSync(path.join(process.env.EXPORT_PROBE_DIR,result.filename),Buffer.from(bytes));
   }
   await prepare();
+  // 녹화 도중 오디오 시계가 늦어져도 마지막 유성 구간이 실제 MP4에 남아야 한다.
+  const tailSeconds=await page.evaluate(async()=>{
+    const ae=AudioEngine, ac=ae.ensureContext(), rate=ac.sampleRate;
+    const input=ac.createBuffer(1,Math.round(rate*5.4),rate);
+    const samples=input.getChannelData(0);
+    for(let i=Math.floor(rate*4.1);i<samples.length;i++)samples[i]=.35*Math.sin(2*Math.PI*1100*i/rate);
+    ae.masterBuffer=input; ae.masterDuration=input.duration; ae.masterCutBounds=[0,1,2,3,input.duration];
+    refitDurationToNarration();
+    const play=ae.playMasterAt;
+    ae.playMasterAt=function(time){
+      play.call(this,time);
+      if(this.masterSource) ac.suspend().then(()=>setTimeout(()=>ac.resume(),780));
+    };
+    try{
+      await exportSynthesizedVideo();
+      const decoded=await ac.decodeAudioData(await window.lastRecordedVideoBlob.arrayBuffer());
+      const audio=decoded.getChannelData(0), block=Math.round(decoded.sampleRate*.02);
+      let voiced=0;
+      for(let i=0;i+block<=audio.length;i+=block){
+        let power=0;
+        for(let j=0;j<block;j++)power+=audio[i+j]**2;
+        if(power/block>.001)voiced+=.02;
+      }
+      return voiced;
+    } finally {ae.playMasterAt=play;}
+  });
+  assert.ok(tailSeconds>1.22,'마지막 1.3초 재생 길이 '+tailSeconds);
+  await prepare();
   // 저장 확인 응답이 유실되어도 같은 생성물은 같은 요청 ID로 재시도합니다.
   await page.evaluate(()=>{const originalSupport=MediaRecorder.isTypeSupported.bind(MediaRecorder);MediaRecorder.isTypeSupported=type=>type.startsWith('video/webm') && originalSupport(type);window.__retryKeys=[];arApi=async(a,b)=>{window.__retryKeys.push(b.requestId);return window.__retryKeys.length===1?{ok:false,body:{message:'retry'}}:{ok:true,body:{used:2,cap:20}};};});
   await page.evaluate(()=>exportSynthesizedVideo());assert.equal(await page.evaluate(()=>!!arPendingExport),true);
