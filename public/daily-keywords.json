@@ -1,103 +1,103 @@
 {
   "source": "https://trends.google.com/trending/rss?geo=KR",
-  "collectedAt": "2026-12-01T14:44:10.834380+09:00",
+  "collectedAt": "2026-12-01T17:57:04.403210+09:00",
   "items": [
     {
-      "term": "박동원",
-      "startedAt": "2026-11-30T20:30:00-08:00",
-      "traffic": "5000+"
+      "term": "성과급",
+      "startedAt": "2026-11-30T23:40:00-08:00",
+      "traffic": "2000+"
     },
     {
-      "term": "유해란",
-      "startedAt": "2026-11-30T20:20:00-08:00",
-      "traffic": "1000+"
+      "term": "박보경",
+      "startedAt": "2026-11-30T23:40:00-08:00",
+      "traffic": "2000+"
     },
     {
-      "term": "박해민",
-      "startedAt": "2026-11-30T20:20:00-08:00",
-      "traffic": "200+"
-    },
-    {
-      "term": "강유정",
-      "startedAt": "2026-11-30T19:50:00-08:00",
-      "traffic": "1000+"
-    },
-    {
-      "term": "삼성전자",
-      "startedAt": "2026-11-30T19:50:00-08:00",
-      "traffic": "10000+"
-    },
-    {
-      "term": "sk텔레콤",
-      "startedAt": "2026-11-30T19:50:00-08:00",
+      "term": "네이버페이",
+      "startedAt": "2026-11-30T23:30:00-08:00",
       "traffic": "500+"
     },
     {
-      "term": "빌보드",
-      "startedAt": "2026-11-30T19:50:00-08:00",
-      "traffic": "500+"
-    },
-    {
-      "term": "인플레이션",
-      "startedAt": "2026-11-30T19:50:00-08:00",
+      "term": "모두의 카드",
+      "startedAt": "2026-11-30T23:20:00-08:00",
       "traffic": "200+"
     },
     {
-      "term": "아시아나",
-      "startedAt": "2026-11-30T19:50:00-08:00",
+      "term": "박현주",
+      "startedAt": "2026-11-30T23:10:00-08:00",
+      "traffic": "100+"
+    },
+    {
+      "term": "헬로 키티 리 유저 블컵",
+      "startedAt": "2026-11-30T23:00:00-08:00",
+      "traffic": "2000+"
+    },
+    {
+      "term": "렉스턴 phev",
+      "startedAt": "2026-11-30T23:00:00-08:00",
       "traffic": "200+"
     },
     {
-      "term": "법학적성시험",
-      "startedAt": "2026-11-30T19:50:00-08:00",
+      "term": "한화시스템",
+      "startedAt": "2026-11-30T23:00:00-08:00",
+      "traffic": "200+"
+    },
+    {
+      "term": "적금",
+      "startedAt": "2026-11-30T22:50:00-08:00",
       "traffic": "1000+"
+    },
+    {
+      "term": "식중독",
+      "startedAt": "2026-11-30T22:40:00-08:00",
+      "traffic": "2000+"
     }
   ],
   "issues": [
     {
-      "term": "AI 부정행위 논란",
+      "term": "수능",
       "day": "2026-12-01",
       "kind": "보도",
       "publisher": "SBS",
-      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008872059",
-      "publishedAt": "2026-12-01T14:24:00+09:00",
-      "headline": "'세무사 시험 AI 부정행위' 한 모 씨 영장심사 받는다…목요일 구속기로"
+      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008872578",
+      "publishedAt": "2026-12-01T17:13:00+09:00",
+      "headline": "수능 이의신청 문항 76개…평가원 \"모두 이상 없음\""
     },
     {
-      "term": "주불 진화",
+      "term": "경주 산불 4시간",
       "day": "2026-12-01",
       "kind": "보도",
       "publisher": "SBS",
-      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008871813",
-      "publishedAt": "2026-12-01T14:25:00+09:00",
-      "headline": "'강릉 산불' 주불 진화…7시간 만에 잡혔다"
+      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008872610",
+      "publishedAt": "2026-12-01T17:45:00+09:00",
+      "headline": "경주 산불 4시간 만에 주불 진화…당국, 야간 잔불 정리"
     },
     {
-      "term": "경찰",
+      "term": "김기현 2심",
       "day": "2026-12-01",
       "kind": "보도",
       "publisher": "SBS",
-      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008872079",
-      "publishedAt": "2026-12-01T14:20:00+09:00",
-      "headline": "경찰, '김병기 공천헌금 탄원 묵인 의혹' 김현지·정청래 불송치"
+      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008872615",
+      "publishedAt": "2026-12-01T17:23:00+09:00",
+      "headline": "'김건희 명품백' 김기현 2심…특검 \"남편 모르게 전달 불가능\" 주장"
     },
     {
-      "term": "서울 도봉구",
+      "term": "경주 산불 진화율",
       "day": "2026-12-01",
       "kind": "보도",
       "publisher": "SBS",
-      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008871996",
-      "publishedAt": "2026-12-01T13:54:00+09:00",
-      "headline": "서울 도봉구, 서울아레나 개관 앞두고 '공유 숙박 활성화' 착수"
+      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008872594",
+      "publishedAt": "2026-12-01T17:15:00+09:00",
+      "headline": "경주 산불 진화율 90%…산림 당국 야간 진화체제 전환"
     },
     {
-      "term": "오세훈",
+      "term": "신종마약 항공 특송으로",
       "day": "2026-12-01",
       "kind": "보도",
       "publisher": "SBS",
-      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008871948",
-      "publishedAt": "2026-12-01T13:28:00+09:00",
-      "headline": "오세훈 \"이재명, 부동산 위기 초래해놓고 '적반하장'\""
+      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008872524",
+      "publishedAt": "2026-12-01T16:45:00+09:00",
+      "headline": "신종마약 항공 특송으로 국내 반입 20대 베트남인 징역 5년"
     }
   ],
   "previousIssues": [
