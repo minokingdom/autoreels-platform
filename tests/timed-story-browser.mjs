@@ -185,6 +185,34 @@ try {
   assert.equal(plain(preview.actual.join(' ')),plain('개개인의 체형과 체력 수준에 맞춰 운동 강도를 직접 조절해 드립니다.'));
   assert.equal(preview.custom,'직접 고친 자막');
   // 실제 성우 선택 시트에서 선택한 뒤, 사운드 화면을 떠나지 않고 전체 대본을 적용한다.
+  const fxPanel=page.locator('#previewFxShelf');
+  const fxToggle=page.locator('#arQuickFx summary');
+  await fxToggle.click();
+  await fxPanel.waitFor({state:'visible'});
+  await fxPanel.locator('[data-fx-reset]').click();
+  const sampleFrame=()=>page.evaluate(()=>{
+    window.__timelines.main.seek(1.37);
+    const w=canvas.width,h=canvas.height;
+    const pixels=ctx.getImageData(0,0,w,h).data;
+    let color=0,top=0;
+    for(let y=0;y<h;y+=12)for(let x=0;x<w;x+=12){
+      const i=(y*w+x)*4;
+      color+=Math.max(pixels[i],pixels[i+1],pixels[i+2])-Math.min(pixels[i],pixels[i+1],pixels[i+2]);
+      if(y<h*.08)top+=pixels[i]+pixels[i+1]+pixels[i+2];
+    }
+    return {color,top};
+  });
+  const original=await sampleFrame();
+  await fxPanel.getByRole('button',{name:'모노크롬'}).click();
+  const mono=await sampleFrame();
+  assert(mono.color<original.color,JSON.stringify({original,mono}));
+  await fxPanel.getByRole('button',{name:'레터박스'}).click();
+  const boxed=await sampleFrame();
+  assert(boxed.top<mono.top,JSON.stringify({mono,boxed}));
+  await fxPanel.getByRole('button',{name:'초기화'}).click();
+  assert.equal(await fxPanel.getByRole('button',{name:'원본',exact:true}).getAttribute('aria-pressed'),'true');
+  await fxPanel.getByRole('button',{name:'필터·효과 닫기'}).click();
+  await fxPanel.waitFor({state:'hidden'});
   const bgmButton = page.getByRole('button', {name:'랜덤 BGM', exact:true});
   const musicState = () => page.evaluate(() => ({
     id: document.querySelector('#bgmStyleSelect').value,

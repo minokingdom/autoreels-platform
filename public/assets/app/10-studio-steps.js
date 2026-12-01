@@ -1127,14 +1127,25 @@
       // ★ 1탭 색감 필터 · 비주얼 효과 바 (VLLO · InShot 스타일 · 전 컷 실시간 적용)
       const fxDetails = document.createElement('details');
       fxDetails.id = 'arQuickFx';
-      fxDetails.innerHTML = `<summary class="aq-btn" aria-controls="previewFxShelf"><span class="aq-dot">${arQbSvg('fx')}</span><span class="aq-label">필터·효과</span></summary>`;
+      fxDetails.innerHTML = `<summary class="aq-btn" aria-controls="previewFxShelf" aria-expanded="false"><span class="aq-dot">${arQbSvg('fx')}</span><span class="aq-label">필터·효과</span></summary>`;
       colors.after(fxDetails);
       const fxToggle = fxDetails.querySelector('summary');
       const fxShelf = document.createElement('div');
       fxShelf.id = 'previewFxShelf';
       fxShelf.hidden = true;
-      fxShelf.style.cssText = 'width:100%;max-width:440px;margin:8px auto 0;padding:10px 12px;border-radius:14px;background:rgba(18,18,22,0.96);border:1px solid rgba(255,255,255,0.12);box-shadow:0 12px 32px rgba(0,0,0,0.45);display:flex;flex-direction:column;gap:8px;z-index:25';
-      shelf.after(fxShelf);
+      fxShelf.setAttribute('role', 'region');
+      fxShelf.setAttribute('aria-label', '필터·효과');
+      document.body.appendChild(fxShelf);
+      const viewport = document.getElementById('previewViewport');
+      const placeFxShelf = () => {
+        if (fxShelf.hidden) return;
+        const frame = viewport.getBoundingClientRect();
+        if (!frame.width || !frame.height) { fxDetails.open = false; return; }
+        const width = fxShelf.offsetWidth, height = fxShelf.offsetHeight;
+        const left = frame.left + (frame.width - width) / 2;
+        fxShelf.style.left = Math.max(8, Math.min(left, document.documentElement.clientWidth - width - 8)) + 'px';
+        fxShelf.style.top = Math.max(8, Math.min(frame.bottom + 6, window.innerHeight - height - 8)) + 'px';
+      };
 
       const AR_FX_DECO_LIST = [
         { id: 'none', label: '없음' },
@@ -1150,27 +1161,32 @@
       ];
       const renderFxShelf = () => {
         const filters = (typeof CUT_FILTER_OPTIONS !== 'undefined' && Array.isArray(CUT_FILTER_OPTIONS)) ? CUT_FILTER_OPTIONS : [{ id: 'none', label: '원본', swatch: '#52525b' }];
-        const curFilter = (campaign && Array.isArray(campaign.cutFilters) && campaign.cutFilters[0]) || 'none';
-        const curDeco = (campaign && Array.isArray(campaign.cutDecos) && campaign.cutDecos[0]) || 'none';
         fxShelf.innerHTML =
-          `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px">` +
-            `<span style="font-size:11.5px;font-weight:600;color:#ededed">색감 필터 · 비주얼 효과 (전체 적용)</span>` +
-            `<button type="button" data-fx-reset style="font-size:11px;color:#9898a6;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:999px;padding:2px 9px;cursor:pointer">초기화</button>` +
-          `</div>` +
-          `<div style="display:flex;align-items:center;gap:6px;overflow-x:auto;padding-bottom:2px" class="no-scrollbar">` +
-            filters.map((f) => {
-              const on = curFilter === f.id;
-              return `<button type="button" data-fx-filter="${f.id}" style="flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;font-size:11.5px;cursor:pointer;border:1px solid ${on ? '#60a5fa' : 'rgba(255,255,255,0.12)'};background:${on ? 'rgba(59,130,246,0.22)' : 'rgba(255,255,255,0.05)'};color:${on ? '#fff' : '#d4d4dc'}"><span style="width:9px;height:9px;border-radius:50%;background:${f.swatch || '#71717a'};border:1px solid rgba(255,255,255,0.3)"></span>${f.label}</button>`;
-            }).join('') +
-          `</div>` +
-          `<div style="display:flex;align-items:center;gap:6px;overflow-x:auto;padding-bottom:2px" class="no-scrollbar">` +
-            AR_FX_DECO_LIST.map((d) => {
-              const on = curDeco === d.id;
-              return `<button type="button" data-fx-deco="${d.id}" style="flex:0 0 auto;padding:5px 10px;border-radius:999px;font-size:11.5px;cursor:pointer;border:1px solid ${on ? '#facc15' : 'rgba(255,255,255,0.12)'};background:${on ? 'rgba(250,204,21,0.18)' : 'rgba(255,255,255,0.05)'};color:${on ? '#fef08a' : '#d4d4dc'}">${d.label}</button>`;
-            }).join('') +
-          `</div>`;
+          '<div class="fx-heading"><strong>필터·효과</strong><button type="button" data-fx-reset>초기화</button><button type="button" data-fx-close aria-label="필터·효과 닫기">닫기</button></div>' +
+          '<div class="fx-options" role="group" aria-label="색감 필터">' +
+          filters.map(f => `<button type="button" data-fx-filter="${f.id}">${f.label}</button>`).join('') + '</div>' +
+          '<div class="fx-options" role="group" aria-label="비주얼 효과">' +
+          AR_FX_DECO_LIST.map(d => `<button type="button" data-fx-deco="${d.id}">${d.label}</button>`).join('') + '</div>';
+        fxShelf.querySelectorAll('[data-fx-filter]').forEach((button,i) => {
+          button.style.setProperty('--fx-swatch', filters[i].swatch || '#71717a');
+        });
+        syncFxSelection();
+      };
+      const syncFxSelection = () => {
+        for (const [selector, key, values] of [
+          ['[data-fx-filter]', 'fxFilter', campaign.cutFilters],
+          ['[data-fx-deco]', 'fxDeco', campaign.cutDecos]
+        ]) {
+          const total = getTargetCutCount();
+          const selected = values?.[0] || 'none';
+          const uniform = Array.from({length: total}, (_, i) => values?.[i] || 'none').every(v => v === selected);
+          fxShelf.querySelectorAll(selector).forEach(button => {
+            button.setAttribute('aria-pressed', String(uniform && button.dataset[key] === selected));
+          });
+        }
       };
       fxShelf.addEventListener('click', (ev) => {
+        if (ev.target.closest('[data-fx-close]')) { fxDetails.open = false; fxToggle.focus({preventScroll: true}); return; }
         const resetBtn = ev.target.closest('[data-fx-reset]');
         const fltBtn = ev.target.closest('[data-fx-filter]');
         const decoBtn = ev.target.closest('[data-fx-deco]');
@@ -1185,7 +1201,7 @@
           const did = decoBtn.getAttribute('data-fx-deco');
           campaign.cutDecos = Array.from({ length: total }, () => did);
         } else return;
-        renderFxShelf();
+        syncFxSelection();
         if (window.__timelines && window.__timelines.main) {
           window.__timelines.main.seek(window.__timelines.main.currentTime || 0);
         }
@@ -1210,11 +1226,21 @@
         if (active) strip.scrollLeft = active.offsetLeft - (strip.clientWidth - active.offsetWidth) / 2;
         syncPages();
       });
+      const fxResize = new ResizeObserver(placeFxShelf);
       fxDetails.addEventListener('toggle', () => {
         fxShelf.hidden = !fxDetails.open;
+        fxToggle.setAttribute('aria-expanded', String(fxDetails.open));
         if (fxDetails.open) {
           colors.open = false;
           renderFxShelf();
+          placeFxShelf();
+          window.addEventListener('resize', placeFxShelf);
+          window.addEventListener('scroll', placeFxShelf, true);
+          fxResize.observe(viewport);
+        } else {
+          fxResize.disconnect();
+          window.removeEventListener('resize', placeFxShelf);
+          window.removeEventListener('scroll', placeFxShelf, true);
         }
       });
       document.addEventListener('pointerdown', (event) => {
