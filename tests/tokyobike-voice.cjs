@@ -12,9 +12,12 @@ const response = () => ({
   send(body) { this.body = body; return this; }, end() { return this; },
 });
 
-test('고정 안내와 제한된 합계만 음성으로 보냅니다', () => {
-  assert.equal(speechText({ prompt: 'technician', confirmed: true }), '반영했어요. 담당자는요?');
-  assert.match(speechText({ prompt: 'preview', total: 75000 }), /75,000원/);
+test('부가 안내나 문서 금액을 빼고 짧은 질문만 음성으로 보냅니다', () => {
+  assert.equal(speechText({ prompt: 'plateNumber', confirmed: true }), '번호판을 말씀하세요.');
+  assert.equal(speechText({ prompt: 'technician', confirmed: true }), '담당자는요?');
+  assert.equal(speechText({ prompt: 'preview' }), '명세서 미리보기를 열었어요.');
+  assert.equal(speechText({ prompt: 'preview', total: 75000 }), '명세서 미리보기를 열었어요.');
+  assert.equal(speechText({ prompt: 'items' }), '정비 내용과 가격을 말씀해주세요.');
   assert.equal(speechText({ prompt: 'technician', text: '임의 입력' }), undefined);
   assert.equal(speechText({ prompt: 'technician', voice: 'not-allowed' }), undefined);
   assert.equal(speechText({ prompt: '__proto__' }), undefined);
@@ -23,7 +26,7 @@ test('고정 안내와 제한된 합계만 음성으로 보냅니다', () => {
 
 test('전화번호를 짧게 묻고 결제와 수정 안내도 같은 음성 경로를 사용합니다', () => {
   assert.equal(speechText({ prompt: 'phoneNumber' }), '전화번호를 말씀해주세요.');
-  assert.match(speechText({ prompt: 'paymentMethod', confirmed: true }), /카드, 이체, 현금/);
+  assert.equal(speechText({ prompt: 'paymentMethod', confirmed: true }), '결제수단을 말씀해주세요.');
   assert.match(speechText({ prompt: 'editDescription' }), /정비 내용을 다시/);
   assert.match(speechText({ prompt: 'editPrice' }), /정비 가격을 다시/);
   assert.equal(speechText({ prompt: 'editCancelled' }), '수정을 취소했어요.');
