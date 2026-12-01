@@ -899,13 +899,15 @@
       if (key !== 'topic') arShowStudioServices(false);
       if (key !== 'sound' && document.querySelector('#arOptionSheet[data-source-select="ttsVoiceSelect"]:not(.hidden)')) arCloseOptionSheet();
       if (!STUDIO_TABS.includes(key)) return;
-      if (storyDraft() && ['photo','publish'].includes(key) && !storyValidApproval()) {
+      const silentReview=AudioEngine.ttsVoice==='off' && storyDraft()?.approved && storyState().voiceSelection?.voice==='off';
+      if (storyDraft() && ['photo','publish'].includes(key) && !silentReview && !storyValidApproval()) {
+        if(storyState().voiceSelection?.pending) { arToast('성우 음성을 준비하고 있어요.'); return; }
         key = 'script';
         if (typeof arToast === 'function') arToast('대본에서 음성을 듣고 사진 배치를 확인해 주세요.');
       }
       if (key === 'script' && document.body.classList.contains('ar-cut-editing')) closeCutEditor();
       if (key === 'script' && !storyDraft() && storySupported() && !window.__arScriptGenerating && campaign.ttsLines?.some(Boolean)) storyBegin();
-      if (key !== 'script') storyStop();
+      if (key !== 'script' && !storyState().voiceSelection?.pending) storyStop();
       storyRender();
       // 발행 단계는 명함까지 순서대로 마쳐야 열림
       if (key === 'publish' && !arFinalAudioUnlocked) {
@@ -1384,6 +1386,7 @@
       return sel.getAttribute('title') || '선택';
     }
     function arShowVoiceChoices(el, sel) {
+      const immediate=storySupported() && (Boolean(storyDraft()?.text.trim()) || (arHasGenerationAccount() && campaign.ttsLines?.some(line=>line?.trim())));
       el.innerHTML = `<div class="bgm-sheet" role="dialog" aria-modal="true" aria-label="성우 목소리">
         <div class="bgm-head"><strong>성우 목소리</strong>
           <div class="voice-head-actions">
@@ -1392,7 +1395,7 @@
               <input type="checkbox" role="switch" aria-controls="arProVoiceList" checked />
               <i aria-hidden="true"></i>
             </label>
-            <button type="button" class="bgm-done">적용</button>
+            <button type="button" class="bgm-done">${immediate ? '닫기' : '적용'}</button>
           </div>
         </div>
         <fieldset class="voice-speed-setting"><legend>말하는 속도</legend><div class="voice-speed-options"></div></fieldset>
@@ -1490,6 +1493,13 @@
         stopSample();
         const voice = row.dataset.v;
         if (row.dataset.previewOnly !== '1') {
+          if(immediate){
+            speed.value=draftSpeed;
+            sel.value=voice;
+            arCloseOptionSheet();
+            sel.dispatchEvent(new Event('change',{bubbles:true}));
+            return;
+          }
           choice = voice;
           hasChosen = true;
           for (const item of list.querySelectorAll('[aria-pressed]')) {
@@ -1510,7 +1520,7 @@
       };
       el.querySelector('.bgm-done').onclick = () => {
         arCloseOptionSheet();
-        if (choice === sel.value && Number(draftSpeed) === AudioEngine.ttsSpeed) return;
+        if (immediate || (choice === sel.value && Number(draftSpeed) === AudioEngine.ttsSpeed)) return;
         speed.value = draftSpeed;
         sel.value = choice;
         sel.dispatchEvent(new Event('change', { bubbles: true }));

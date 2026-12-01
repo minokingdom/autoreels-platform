@@ -20,6 +20,7 @@ function storyStop() {
   const state = storyState();
   state.request = (state.request || 0) + 1;
   state.busy = false;
+  if(state.voiceSelection?.pending) state.voiceSelection=null;
   if (state.player) {
     state.player.onended = null;
     try { state.player.stop(); } catch (_) {}
@@ -72,7 +73,7 @@ function storySceneGroups(sentences, count) {
 }
 function storyRecordedLines(draft, outro) {
   const approved = draft.approved;
-  const prefix = AudioEngine.scriptKeyFor([]);
+  const prefix = approved && (approved.voice+'@'+approved.speed+'|');
   if (!approved || !approved.canonical.startsWith(prefix) || approved.closing !== outro) return null;
   const lines = approved.canonical.slice(prefix.length).split('\n');
   if (outro) lines.pop();
@@ -157,7 +158,7 @@ function storyBuild(draft) {
     start = finish;
     return scene;
   });
-  const slots=storyPhotoSlots(scenes,count,words,saved?.photosPerScene);
+  const slots=storyPhotoSlots(scenes,count,words,draft.approved?.photosPerScene);
   return {key,master,spoken,phrases,scenes,slots,suggested,end,total,outro,wordTimes:words.map((w,i)=>({...w,end:words[i+1]?.start ?? end}))};
 }
 function storyValidApproval() {
@@ -190,6 +191,7 @@ function storyTargetChanged() {
   saveAiScriptPrefs();
 }
 function storyRender() {
+  storyShowVoiceResult();
   const panel=storyById('storyReview');
   if (!panel) return;
   const d=storyDraft(), state=storyState(), loading=!!window.__arScriptGenerating;
@@ -259,14 +261,46 @@ function storyRender() {
   if(d.approved && p.scenes.map(s=>s.text).join('\n')!==d.approved.transcript.split('\n').filter(Boolean).join('\n')) hints.push('음성을 듣고 사진 배치를 확인하면 새 문장 구간을 적용해요.');
   storyById('storyStatus').textContent=[state.message,...hints].filter(Boolean).join(' · ');
 }
-async function storyListen() {
+// 성우 목록의 '적용'은 예문 미리듣기와 별개로 현재 대본 전체를 녹음한다.
+function storyShowVoiceResult() {
+  const box=storyById('storyVoiceResult');
+  if (!box) return;
+  const state=storyState(), job=state.voiceSelection;
+  const visible=job && job.draft===storyDraft() && job.text===job.draft.text &&
+    job.voice===AudioEngine.ttsVoice && job.speed===AudioEngine.ttsSpeed;
+  box.hidden=!visible;
+  if (!visible) return;
+  storyById('storyVoiceMessage').textContent=job.message;
+  const action=storyById('storyVoiceAction');
+  action.hidden=job.pending || job.voice==='off';
+  action.textContent=job.failed?'다시 만들기':state.player?'듣기 멈추기':'다시 듣기';
+}
+function storyApplySelectedVoice() {
+  if(!storyDraft() && storySupported() && !window.__arScriptGenerating && campaign.ttsLines?.some(line=>line?.trim())) storyBegin();
+  const d=storyDraft(), state=storyState();
+  if(!d?.text.trim()) return false;
+  storyStop();
+  arResetAndRebuildNarration();
+  if(!storyValidApproval()) {arPendingExport=null; window.lastRecordedVideoBlob=null;}
+  const job={draft:d,text:d.text,voice:AudioEngine.ttsVoice,speed:AudioEngine.ttsSpeed,pending:false,failed:false};
+  state.voiceSelection=job;
+  if(job.voice==='off'){
+    job.message='나레이션을 껐어요.'; storyRender(); return true;
+  }
+  job.pending=true;
+  job.message='선택한 성우로 대본 전체를 녹음하고 있어요…';
+  storyListen({voiceJob:job});
+  return true;
+}
+async function storyListen({voiceJob=null}={}) {
   const d=storyDraft(), state=storyState();
   if (!d || state.busy) return;
   if (state.player) {storyStop(); storyRender(); return;}
-  storyStop(); arPauseForStudioEdit();
+  if(!voiceJob) storyStop();
+  arPauseForStudioEdit();
   const token=state.request, original=d.text;
   state.busy=true; state.message=''; storyRender();
-  const current=()=>token===state.request && storyDraft()===d && d.text===original;
+  const current=()=>token===state.request && storyDraft()===d && d.text===original && (!voiceJob || state.voiceSelection===voiceJob);
   try {
     const ctx=AudioEngine.ensureContext(); if (!ctx) throw Error('음성 재생을 지원하는 브라우저에서 열어 주세요.');
     await ctx.resume();
@@ -278,17 +312,23 @@ async function storyListen() {
     const p=storyBuild(d);
     if(!p.scenes.length || p.spoken.length>12 || (!p.master && p.spoken.some(s=>s.length>200))) throw Error('긴 문장에 마침표나 띄어쓰기를 넣어 주세요.');
     if(!p.master) {
-      if (!arRequireAiAccess()) return;
+      if (!arRequireAiAccess()) throw Error(arAiAccessNotice());
       await AudioEngine.fetchScriptNarration(p.spoken);
     }
     if (!current() || storyBuild(d).key!==p.key) return;
     const master=AudioEngine.scriptMasters.get(p.key);
     if(!master || !master.full.duration || master.bounds.length!==p.spoken.length+1) throw Error('음성 시간을 확인할 수 없어요. 다시 들어 주세요.');
+    if(voiceJob){
+      if(!storyValidApproval()) storyPlace(d,storyBuild(d),{retime:true});
+      else { AudioEngine.masterWantKey=d.approved.key; AudioEngine.useScriptMaster(d.approved.key); }
+      state.reviewed=p.key;
+      voiceJob.message='선택한 성우의 음성을 적용했어요 · '+Number(master.full.duration.toFixed(1))+'초';
+    }
     const player=ctx.createBufferSource(); player.buffer=master.full; player.connect(ctx.destination);
     player.onended=()=>{if(state.player===player){player.disconnect(); state.player=null; storyRender();}};
     player.start(); state.player=player; state.reviewed=p.key;
   } catch (e) { if(current()) state.message=/[가-힣]/.test(e.message)?e.message:'음성을 준비하지 못했어요. 다시 시도해 주세요.'; }
-  finally { if(current()){state.busy=false; storyRender();} }
+  finally { if(current()){state.busy=false; if(voiceJob){voiceJob.pending=false; if(state.message){voiceJob.failed=true; voiceJob.message=state.message;}} storyRender();} }
 }
 function storyPlaybackKey(lines,outro) {
   return AudioEngine.scriptKeyFor(outro?[...lines,outro]:lines);
@@ -385,7 +425,12 @@ function storyFrameCaption(index,time) {
   for (let i=slot.cues.length-1;i>0;i--) if(slot.cues[i].start<=time) return slot.cues[i].text;
   return slot.cues[0].text;
 }
-function storyPlace(d,p) {
+function storyPlace(d,p,{retime=false}={}) {
+  const prior=d.approved;
+  const keepLayout=retime && prior && prior.transcript===campaign.ttsLines.slice(0,getTargetCutCount()).join('\n') &&
+    prior.lengths.length===p.slots.length;
+  const oldTrack=keepLayout ? storyCaptionTrack() : null;
+  const editedCaptions=oldTrack?.map((slot,i)=>campaign.cutCaptions[i]!==slot.caption ? campaign.cutCaptions[i] : null);
   const scenes=p.scenes, slots=p.slots;
   const captions=slots.map(slot=>scenes[slot.scene].text);
   const lines=slots.map((slot,i)=>slot.scene===slots[i-1]?.scene ? '' : captions[i]);
@@ -402,8 +447,9 @@ function storyPlace(d,p) {
     photosPerScene, bounds, sourceBounds:[...p.master.bounds], recordingId:crypto.getRandomValues(new Uint32Array(4)).join('-'), total:p.total,outro:p.total-p.end,lengths:slots.map(s=>s.end-s.start)};
   storySyncPhotoCaptions();
   storySaveAudio(d,p.master);
-  arMatchPhotosToCaptions();
-  for(let i=0;i<slots.length;i++) {
+  if(editedCaptions) editedCaptions.forEach((caption,i)=>{if(caption!=null)campaign.cutCaptions[i]=caption;});
+  if(!keepLayout) arMatchPhotosToCaptions();
+  for(let i=0;!keepLayout && i<slots.length;i++) {
     const plan=campaign.scenePlan[i]||={cut:i+1};
     if(photos.length && (!plan.photoManual || !photos[plan.photoIdx])) plan.photoIdx=arDefaultCutPhotoIndex(i,photos.length,slots.length);
   }
@@ -417,7 +463,10 @@ function storyConfirm() {
   const d=storyDraft(); if(!d)return;
   const p=storyBuild(d);
   if (!p.master || storyState().reviewed!==p.key || !p.scenes.length) return;
-  storyStop(); storyPlace(d,p); storyRender(); switchStudioTab('photo');
+  const alreadyApplied=storyState().voiceSelection?.draft===d && storyValidApproval() && d.approved.canonical===p.key;
+  storyStop();
+  if(!alreadyApplied) storyPlace(d,p);
+  storyRender(); switchStudioTab('photo');
 }
 function storyMovePhoto(from,to) {
   const photos=campaign.uploadedPhotos||[], n=getTargetCutCount();
@@ -452,6 +501,9 @@ async function storyCount(value) {
   storyById('storyMore').addEventListener('click',()=>storyCount(Number(storyById('storyPhotoCount').value)+1));
   storyById('storyListen').addEventListener('click',storyListen);
   storyById('storyConfirm').addEventListener('click',storyConfirm);
+  storyById('storyVoiceAction').addEventListener('click',()=>{
+    if(storyState().player){storyStop();storyRender();} else storyApplySelectedVoice();
+  });
 })();
 
 function storyAudioStore(action,value) {

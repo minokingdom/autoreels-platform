@@ -1831,11 +1831,12 @@
       }
     }
 
-    function onAudioConfigChange({ autoPlay = true } = {}) {
+    function onAudioConfigChange({ autoPlay = true, voiceSelection = false } = {}) {
       const prevVoice = AudioEngine.ttsVoice;
       const prevSpeed = AudioEngine.ttsSpeed;
       const bgmEl = document.getElementById('bgmStyleSelect');
       const ttsEl = document.getElementById('ttsVoiceSelect');
+      if(voiceSelection) AudioEngine.defaultVoicePending=false;
       const pickedBgm = bgmEl ? bgmEl.value : AudioEngine.bgmStyle;
       if (ttsEl && ttsEl.value !== prevVoice) {
         AudioEngine.defaultVoicePending = false;
@@ -1848,6 +1849,7 @@
       } catch (e) {}
 
       const voiceChanged = (AudioEngine.ttsVoice !== prevVoice) || (AudioEngine.ttsSpeed !== prevSpeed);
+      if (voiceSelection && storyApplySelectedVoice()) return;
       if (pickedBgm) {
         AudioEngine.userPickedBgm = true;
         try { localStorage.setItem('autoreels_bgm_style', pickedBgm); } catch (e) {}

@@ -172,6 +172,41 @@ try {
   assert(!preview.frames[1].text.includes('개개인의'));
   assert.equal(plain(preview.actual.join(' ')),plain('개개인의 체형과 체력 수준에 맞춰 운동 강도를 직접 조절해 드립니다.'));
   assert.equal(preview.custom,'직접 고친 자막');
+  // 실제 성우 선택 시트에서 선택한 뒤, 사운드 화면을 떠나지 않고 전체 대본을 적용한다.
+  const voices=['ko-KR-Chirp3-HD-Kore','ko-KR-Chirp3-HD-Charon'];
+  const before=await page.evaluate(voices=>{
+    closeCutEditor(); switchStudioTab('sound');
+    AudioEngine.voiceListLoaded=true; AudioEngine.defaultVoicePending=false;
+    for (const voice of voices) document.querySelector('#ttsVoiceSelect').add(new Option(voice,voice));
+    campaign.cutCaptions[0]='직접 다듬은 첫 자막';
+    return {photos:campaign.scenePlan.map(p=>p.photoIdx),text:storyDraft().text};
+  },voices);
+  const choose=async voice=>{
+    await page.evaluate(()=>arQuickAction('voice'));
+    await page.locator('#arOptionSheet button[data-v="'+voice+'"]').click();
+    assert(await page.locator('#arOptionSheet').isHidden(),'성우를 한 번 누르면 바로 선택된다');
+  };
+  await choose(voices[0]);
+  await page.waitForFunction(voice=>storyDraft()?.approved?.voice===voice,voices[0]);
+  assert.equal(await page.locator('#studioTabBtn_sound').getAttribute('aria-selected'),'true');
+  assert.match(await page.locator('#storyVoiceMessage').textContent(),/적용했어요/);
+  assert.equal(voiceCalls,3);
+  await page.locator('#storyVoiceAction').click();
+  const saved=await page.evaluate(()=>({photos:campaign.scenePlan.map(p=>p.photoIdx),text:storyDraft().text,caption:campaign.cutCaptions[0],active:AudioEngine.masterKey===storyDraft().approved.key}));
+  assert.deepEqual(saved.photos,before.photos);assert.equal(saved.text,before.text);assert.equal(saved.caption,'직접 다듬은 첫 자막');assert(saved.active);
+  let release;
+  const barrier=new Promise(resolve=>{release=resolve;});
+  const slow=async route=>{await barrier;await route.fallback();};
+  await page.route('**/api/tts-script**',slow);
+  const waiting=page.waitForRequest(r=>r.url().includes('/api/tts-script'));
+  await choose(voices[1]); await waiting;
+  await choose(voices[0]);
+  await page.waitForFunction(()=>!storyState().busy);
+  release(); await page.waitForFunction(()=>AudioEngine.scriptMasters.size>0);
+  await page.unroute('**/api/tts-script**',slow);
+  await page.waitForFunction(voice=>[...AudioEngine.scriptMasters.keys()].some(k=>k.startsWith(voice+'@')),voices[1]);
+  assert.equal(await page.evaluate(()=>storyDraft().approved.voice),voices[0]);
+  assert.equal(await page.evaluate(()=>AudioEngine.masterKey),await page.evaluate(()=>storyDraft().approved.key));
   assert.deepEqual(errors,[]);
   console.log('PASS duration rewrite, 1-second script, reviewed audio timing, photo count changes, scene reorder and saved audio');
 } finally {await browser.close();}

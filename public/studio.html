@@ -822,6 +822,10 @@
               </button>
             </div>
           </div>
+          <div id="storyVoiceResult" hidden>
+            <span id="storyVoiceMessage" role="status" class="text-sm"></span>
+            <button type="button" id="storyVoiceAction" class="btn-secondary" hidden>다시 듣기</button>
+          </div>
           <div id="photoStepTools" hidden>
             <p id="photoSlotSummary" class="studio-step-text"></p>
             <div class="photo-step-actions" role="group" aria-label="전체 컷 사진과 구도">
@@ -1458,7 +1462,7 @@
                     미리 듣기
                   </button>
                 </div>
-                <select id="ttsVoiceSelect" onchange="onAudioConfigChange()" class="studio-input w-full h-9 px-2.5 text-[12px] cursor-pointer">
+                <select id="ttsVoiceSelect" onchange="onAudioConfigChange({voiceSelection:true})" class="studio-input w-full h-9 px-2.5 text-[12px] cursor-pointer">
                   <option value="ko-KR-Chirp3-HD-Puck" selected hidden>성우 불러오는 중</option>
                   <option value="4e118bfbb83e401c84699c09b5f08257" hidden>저장된 성우</option>
                   <option value="8cf5ee4cb0224c109852a206f185a05f" hidden>저장된 성우</option>
@@ -3204,7 +3208,7 @@
       document.body.className = '';
       document.body.innerHTML = '<div class="bar"><span>모바일 화면 (390×844)</span><a href="/studio">PC 버전으로</a></div><div class="frame"><iframe src="/studio?v=20261120b" title="오토릴스메이커 모바일 스튜디오"></iframe></div>';
     } else {
-      document.write('<script src="/assets/shorts/sns-transport.js"><\/script><script src="/assets/app/app.js?v=spoken-photo-captions-2"><\/script>');
+      document.write('<script src="/assets/shorts/sns-transport.js"><\/script><script src="/assets/app/app.js?v=voice-one-tap-1"><\/script>');
     }
   </script>
   <!--
