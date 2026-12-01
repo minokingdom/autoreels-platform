@@ -2051,8 +2051,8 @@ body:not(.ar-cn-mode):has(#viewPreview.ar-service-home:not(.hidden)) #mobileLive
   #arPhotoCollageModal .ar-cl-stage,#arPhotoCollageModal .ar-cl-sheet{grid-column:auto}
   #arPhotoCollageModal .ar-cl-grip{display:none}
 }
-#arCnSheetHandle,.ar-fixed-grip{pointer-events:none}
-body.ar-sheet.ar-work-docked,body.ar-cn-mode{--ar-sheet:calc(50dvh - var(--ar-msb))}
+#arCnSheetHandle{pointer-events:none}
+body.ar-sheet:where(.ar-work-docked),body.ar-cn-mode{--ar-sheet:calc(50dvh - var(--ar-msb))}
 #studioWorkPreview,#arCnWorkPreview{white-space:nowrap}
 @media(max-width:1023px){
   body.ar-sheet.ar-work-docked.ar-cut-editing #mainMonitorColumn{position:fixed;inset:0 0 auto;height:50dvh;padding:4px 48px 4px 8px;background:var(--bg-deep);box-sizing:border-box}

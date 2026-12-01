@@ -20,6 +20,7 @@ button, summary { cursor: pointer; }
 .select-row select { display: block; margin-top: 4px; }
 #metrics { display: inline-flex; gap: 2px; margin: 12px 0 2px; padding: 3px; border: 1px solid var(--border); border-radius: var(--studio-control); background: var(--bg-deep); }
 #metrics label { margin: 0; position: relative; cursor: pointer; }
+#postPeriod { width: auto; margin-left: 4px; font-size: 12px; }
 #metrics input, .sr-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 #metrics span { display: block; padding: 5px 11px; border-radius: var(--studio-control); color: var(--secondary-foreground); }
 #metrics input:checked + span { color: var(--foreground); background: var(--raised); }

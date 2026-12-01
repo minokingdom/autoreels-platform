@@ -996,7 +996,7 @@
     // ==========================================================================
     function arToggleSheet(force) {
       const classes = document.body.classList;
-      if(!arUsesWorkflowSheet() || classes.contains('ar-work-docked') || classes.contains('ar-cn-mode')) {
+      if(!arUsesWorkflowSheet() || classes.contains('ar-cn-mode')) {
         classes.remove('ar-sheet-min','ar-sheet-full');
         return;
       }
@@ -1051,18 +1051,15 @@
         const h = document.createElement('button');
         h.type = 'button';
         h.id = 'arSheetHandle';
-        h.disabled=document.body.classList.contains('ar-work-docked');
-        if(h.disabled)h.tabIndex=-1;
+        h.setAttribute('aria-controls', 'studioWorkflowColumn');
         h.setAttribute('aria-label', '편집 시트 전체화면으로 보기');
         h.setAttribute('aria-expanded', 'true');
         h.innerHTML = '<span></span>';
         // 탭은 세 높이를 순환하고, 드래그는 움직인 방향으로 한 단계 이동합니다.
         let y0 = null;
-        let dragged = false;
         h.addEventListener('pointerdown', (e) => {
           if (!e.isPrimary || e.button !== 0) return;
           y0 = e.clientY;
-          dragged = false;
           h.setPointerCapture(e.pointerId);
         });
         h.addEventListener('pointercancel', () => { y0 = null; });
@@ -1070,12 +1067,12 @@
           if (!e.isPrimary || y0 == null) return;
           const dy = e.clientY - y0;
           y0 = null;
-          dragged = Math.abs(dy) > 8;
-          if (!dragged) return;
-          if (dy > 0) arToggleSheet(!document.body.classList.contains('ar-sheet-full'));
+          if (Math.abs(dy) <= 8) arToggleSheet();
+          else if (dy > 0) arToggleSheet(!document.body.classList.contains('ar-sheet-full'));
           else arToggleSheet(document.body.classList.contains('ar-sheet-min') ? false : 'full');
         });
-        h.addEventListener('click', (e) => { if (!dragged || e.detail === 0) arToggleSheet(); });
+        // 터치는 pointerup에서 처리하고 키보드·보조기기의 클릭도 지원합니다.
+        h.addEventListener('click', (e) => { if (e.detail === 0) arToggleSheet(); });
         wf.insertBefore(h, wf.firstChild);
       }
     }
@@ -3036,8 +3033,6 @@
       const view = document.getElementById('viewPreview');
       view.classList.toggle('ar-service-home',show);
       document.body.classList.toggle('ar-work-docked', !show && arUsesWorkflowSheet());
-      const handle=document.getElementById('arSheetHandle');
-      if(handle){handle.disabled=!show;handle.tabIndex=show?0:-1;handle.classList.toggle('ar-fixed-grip',!show);}
       if (show) view.querySelector('#startAutoReels')?.focus({preventScroll:true});
     }
     (function initServiceMenu() {

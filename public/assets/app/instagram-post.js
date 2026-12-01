@@ -108,14 +108,20 @@ function renderPosts() {
   const list = byId('cards');
   previewObserver.disconnect();
   list.replaceChildren();
-  const visible = posts.filter(p => (directLink || metric(p,rankMetric()) !== null) && [...document.querySelectorAll('[data-min]')].every(input => {
+  const days = byId('postPeriod').hidden ? 0 : Number(byId('postPeriod').value);
+  const now = Date.now();
+  const inPeriod = days ? posts.filter(p => {
+    const published = Date.parse(p.postedAt);
+    return published <= now && published >= now - days * 86400000;
+  }) : posts;
+  const visible = inPeriod.filter(p => (directLink || metric(p,rankMetric()) !== null) && [...document.querySelectorAll('[data-min]')].every(input => {
     if (!input.value) return true;
     const count = metric(p, input.dataset.min);
     return count != null && count >= Number(input.value);
   }));
   const order = rankMetric();
-  if (order) visible.sort((a,b) => (metric(b,order) ?? -1) - (metric(a,order) ?? -1));
-  byId('message').textContent = sourceDescription + (visible.length ? ' · '+visible.length+'개 표시' : posts.length ? ' · 선택한 반응 수 조건에 맞는 게시물이 없어요.' : directLink ? ' · 표시할 수 있는 국내 공개 게시물이 없어요.' : ' · 일치하는 게시물이 없어요.');
+  if (order) visible.sort((a,b) => (metric(b,order) ?? -1) - (metric(a,order) ?? -1) || (Date.parse(b.postedAt) || 0) - (Date.parse(a.postedAt) || 0));
+  byId('message').textContent = sourceDescription + (visible.length ? ' · '+visible.length+'개 표시' : days && !inPeriod.length ? ' · 이 기간에 올라온 게시물이 없어요.' : posts.length ? ' · 선택한 반응 수 조건에 맞는 게시물이 없어요.' : directLink ? ' · 표시할 수 있는 국내 공개 게시물이 없어요.' : ' · 일치하는 게시물이 없어요.');
   for (const [index,post] of visible.entries()) {
     const box = el('article', '', 'card studio-card');
     box.setAttribute('aria-roledescription','슬라이드');
@@ -128,6 +134,8 @@ function renderPosts() {
     const use = el('button','이 게시물로 릴스 만들기','btn-primary'); use.type = 'button';
     use.addEventListener('click', () => startPost(post));
     const actions = el('div','','actions'); actions.append(original,use);
+    const published = Date.parse(post.postedAt);
+    if (Number.isFinite(published)) stats.unshift(new Date(published).toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul',year:'numeric',month:'numeric',day:'numeric'})+' 게시');
     box.append(el('p', (directLink ? '' : '결과 '+(index+1)+'위 · ') + (post.author || 'Instagram') + (post.cardSlides ? ' · '+post.cardSlides+'장' : '')),postPreview(post),el('h3',post.matchExcerpt || post.title),el('p',stats.join(' · ') || '공개 지표 미제공'),actions);
     list.append(box);
   }
@@ -135,6 +143,7 @@ function renderPosts() {
   updateNavigation();
 }
 let sourceDescription = '', directLink = false;
+let lastFeedRequest = 0;
 for (const option of industry.options) byId('scope').add(option.cloneNode(true));
 function rankMetric() { return document.querySelector('[name="metric"]:checked').value; }
 
@@ -142,6 +151,7 @@ async function searchPosts() {
   const id = ++searchId, query = byId('query').value.trim();
   const scope = byId('scope').value;
   const originalUrl=instagramUrl(query);
+  byId('postPeriod').hidden = Boolean(query);
   byId('listTitle').textContent = originalUrl ? '직접 입력한 게시물' : query ? '게시글 검색 결과' : scope==='all' ? '국내 인기 게시글' : byId('scope').selectedOptions[0].text+' 인기 게시글';
   previewObserver.disconnect();
   track.replaceChildren(); posts = [];
@@ -162,6 +172,7 @@ async function searchPosts() {
     }
     let data, publicSearchUnavailable=false;
     if (!query) {
+      lastFeedRequest = Date.now();
       data = await request({collection:'instagram',feed:'popularity',industry:scope});
     } else {
       try {
@@ -182,7 +193,7 @@ async function searchPosts() {
       data.source === 'instagram_profiles' ? (query && publicSearchUnavailable ? '공개 검색 연결 실패 · ' : '')+'등록 계정 '+data.accounts+'곳에서 '+(query?'본문 검색':'수집') :
       data.source==='instagram_public_search' ? '네이버에서 찾고 인스타 원본 확인' :
       link ? '국내 인스타 원본' : '국내 인스타 검색 '+(data.query || query)+' · 후보 '+(data.items?.length || 0)+'개';
-    if (data.updatedAt) sourceDescription += ' · ' + new Date(data.updatedAt).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}) + ' 확인';
+    if (data.updatedAt) sourceDescription += ' · 마지막 수집 ' + new Date(data.updatedAt).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
     posts = (data.items || []).filter(p => p.platform === 'instagram' && ['photo','carousel'].includes(p.mediaKind) && instagramUrl(p.url)).map(p => ({...p,url:instagramUrl(p.url)}));
     renderPosts();
   } catch (error) { if (id === searchId) byId('message').textContent = error.message; }
@@ -295,6 +306,11 @@ byId('postLookup').addEventListener('toggle',()=>{
 });
 byId('search').addEventListener('submit', e => {e.preventDefault(); searchPosts();});
 byId('metrics').addEventListener('change',()=>{if(sourceDescription) renderPosts();});
+byId('postPeriod').addEventListener('change',()=>{if(sourceDescription) renderPosts();});
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && !byId('browse').hidden && !previewDialog.open && !byId('query').value.trim() &&
+      Date.now() - lastFeedRequest >= 3600000) searchPosts();
+});
 byId('scope').addEventListener('change',()=>{
   const scope = byId('scope').value;
   if (scope !== 'all') industry.value = scope;
