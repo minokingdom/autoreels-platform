@@ -21,6 +21,15 @@ test('고정 안내와 제한된 합계만 음성으로 보냅니다', () => {
   assert.equal(speechText({ prompt: 'preview', total: '75000' }), undefined);
 });
 
+test('전화번호를 짧게 묻고 결제와 수정 안내도 같은 음성 경로를 사용합니다', () => {
+  assert.equal(speechText({ prompt: 'phoneNumber' }), '전화번호를 말씀해주세요.');
+  assert.match(speechText({ prompt: 'paymentMethod', confirmed: true }), /카드, 이체, 현금/);
+  assert.match(speechText({ prompt: 'editDescription' }), /정비 내용을 다시/);
+  assert.match(speechText({ prompt: 'editPrice' }), /정비 가격을 다시/);
+  assert.equal(speechText({ prompt: 'editCancelled' }), '수정을 취소했어요.');
+  assert.equal(speechText({ prompt: 'paymentMethod', text: '개인정보' }), undefined);
+});
+
 test('도쿄바이크 출처와 승인 계정을 모두 요구합니다', async () => {
   const reject = async () => { throw new Error('한도 예약·합성을 호출하면 안 됩니다'); };
   const handler = createTokyoBikeVoice({ verify: async () => false, reserve: reject, synthesize: reject });
