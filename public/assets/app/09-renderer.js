@@ -3570,6 +3570,7 @@
     }
 
     // 애니메이션 루프 (재생 중일 때만 window.__timelines.main.seek 호출)
+    const arExportFps = 30;
     function tick(now) {
       const dt = (now - lastWallTime) / 1000;
       lastWallTime = now;
@@ -3583,7 +3584,15 @@
           // 녹화 중에는 마지막 화면에서 멈춰, 첫 컷 음성이 영상 끝에 섞여 들어가지 않게 함
           nextT = window.__exportingVideo ? Math.max(0, tl.duration - 0.001) : 0;
         }
-        tl.seek(nextT);
+        if (window.__exportingVideo) {
+          // 같은 프레임을 여러 번 그리지 않고 음성 시계에 맞춰 다음 프레임을 그린다.
+          const frame = Math.floor(nextT * arExportFps);
+          if (frame !== Math.floor(tl.currentTime * arExportFps) || tl.currentTime === 0) {
+            tl.seek(frame / arExportFps);
+          }
+        } else {
+          tl.seek(nextT);
+        }
       }
       requestAnimationFrame(tick);
     }

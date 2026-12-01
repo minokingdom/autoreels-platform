@@ -7,7 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = process.env.SMOKE_ROOT || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'public');
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.png': 'image/png', '.wasm': 'application/wasm' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.png': 'image/png', '.wasm': 'application/wasm' };
 
 async function serve() {
   const srv = http.createServer((req, res) => {
@@ -82,6 +82,22 @@ try {
   });
   assert.equal(result.width,1080);assert.equal(result.height,1920);assert.equal(result.charges,1);assert.match(result.key,/^[a-zA-Z0-9_-]{16,100}$/);assert.equal(result.busy,false);assert.deepEqual(result.restored,[540,960]);
   assert.ok(result.filename.endsWith(result.type.includes('mp4')?'.mp4':'.webm'));
+  // 지원 브라우저에서 저장된 MP4 자체의 프레임 사이 간격을 검사한다.
+  if (result.type.includes('mp4') && await page.evaluate(async () => typeof VideoEncoder !== 'undefined' &&
+    (await VideoEncoder.isConfigSupported({codec:'avc1.420028',width:1080,height:1920,bitrate:8000000,framerate:30})).supported)) {
+    const error = await page.evaluate(async () => {
+      const { Input, ALL_FORMATS, BlobSource, EncodedPacketSink } = await import('/assets/vendor/mediabunny-1.66.2/mediabunny.min.mjs');
+      const input = new Input({ formats: ALL_FORMATS, source: new BlobSource(window.lastRecordedVideoBlob) });
+      try {
+        const sink = new EncodedPacketSink(await input.getPrimaryVideoTrack());
+        const timestamps = [];
+        for await (const packet of sink.packets()) timestamps.push(packet.timestamp);
+        timestamps.sort((a,b) => a-b);
+        return timestamps.length > 1 ? Math.max(...timestamps.slice(1).map((t,i) => Math.abs(t-timestamps[i]-1/30))) : 1;
+      } finally { input.dispose(); }
+    });
+    assert.ok(error < .0001, 'MP4 프레임 간격 오차 ' + error);
+  }
   if(process.env.EXPORT_PROBE_DIR){
     const bytes=await page.evaluate(async()=>Array.from(new Uint8Array(await window.lastRecordedVideoBlob.arrayBuffer())));
     fs.writeFileSync(path.join(process.env.EXPORT_PROBE_DIR,result.filename),Buffer.from(bytes));

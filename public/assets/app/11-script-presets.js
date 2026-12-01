@@ -736,6 +736,30 @@
         if (video.videoWidth !== 1080 || video.videoHeight !== 1920) throw new Error('영상 해상도를 확인하지 못했습니다. 다시 만들어 주세요.');
       } finally { video.removeAttribute('src'); video.load(); URL.revokeObjectURL(url); }
     }
+    // 실시간 녹화의 불규칙한 타임스탬프를 저장 전에 일정한 프레임 간격으로 맞춘다.
+    async function arFinalizeExportFrames(recorded, bitrate, text) {
+      if (typeof VideoEncoder === 'undefined' || typeof VideoDecoder === 'undefined') return recorded;
+      const isMp4 = recorded.type.includes('mp4');
+      const { Input, BlobSource, ALL_FORMATS, Output, BufferTarget, Mp4OutputFormat, WebMOutputFormat, Conversion } =
+        await import('/assets/vendor/mediabunny-1.66.2/mediabunny.min.mjs');
+      const input = new Input({ formats: ALL_FORMATS, source: new BlobSource(recorded) });
+      try {
+        const video = await input.getPrimaryVideoTrack();
+        if (!video) return recorded;
+        const target = new BufferTarget();
+        const output = new Output({ format: isMp4 ? new Mp4OutputFormat() : new WebMOutputFormat(), target });
+        const conversion = await Conversion.init({
+          input, output, video: { codec: video.codec, frameRate: arExportFps, bitrate, forceTranscode: true }
+        });
+        if (!conversion.isValid || conversion.discardedTracks.length) return recorded;
+        conversion.onProgress = progress => {
+          if (text) text.textContent = '영상 움직임 정리 중 ' + Math.round(progress * 100) + '%';
+        };
+        await conversion.execute();
+        return new Blob([target.buffer], { type: recorded.type });
+      } finally { input.dispose(); }
+    }
+
     async function exportSynthesizedVideo() {
       if (arExportBusy) return;
       if (!arFinalAudioUnlocked) {
@@ -816,14 +840,15 @@
             firstClip._memeFrameStamp = null;
             window.__timelines.main.seek(0);
           }
-          canvasStream = canvas.captureStream(60); // 60프레임으로 녹화 (2026-11-21 사장님 요청: 부드럽게)
+          canvasStream = canvas.captureStream(arExportFps);
           const tracks = [...canvasStream.getVideoTracks(), ...(AudioEngine.streamDest ? AudioEngine.streamDest.stream.getAudioTracks() : [])];
           const isMobileExport = (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(max-width: 768px)').matches) || (typeof navigator !== 'undefined' && (navigator.maxTouchPoints || 0) > 0);
-          recorder = new MediaRecorder(new MediaStream(tracks), { mimeType, videoBitsPerSecond: isMobileExport ? 8000000 : 12000000 }); // 60프레임에 맞춰 비트레이트도 올림
+          const bitrate = isMobileExport ? 8000000 : 12000000;
+          recorder = new MediaRecorder(new MediaStream(tracks), { mimeType, videoBitsPerSecond: bitrate });
           const cleanMime = recorder.mimeType.includes('mp4') ? 'video/mp4' : 'video/webm';
           const fullVoice = AudioEngine.ttsVoice !== 'off' && !AudioEngine.shouldUseCutSyncedPlayback() ? AudioEngine.masterBuffer : null;
           const seconds = Math.max(arActiveMemeDialogue() ? 0.1 : 4, Number(TOTAL_DURATION) || 12, fullVoice?.duration || 0), chunks = [];
-          const blob = await new Promise((resolve, reject) => {
+          const recorded = await new Promise((resolve, reject) => {
             let stopped = false;
             const fail = message => {
               if (stopped) return; stopped = true;
@@ -873,8 +898,15 @@
           });
           isPlaying = false; AudioEngine.onPlayStateChange(false);
           clearInterval(progressTimer);
+          let blob;
+          try {
+            blob = await arFinalizeExportFrames(recorded, bitrate, text);
+          } catch {
+            // 프레임 변환을 지원하지 않는 기기는 원래 브라우저 녹화 파일로 저장한다.
+            blob = recorded;
+          }
           await arValidateRecordedVideo(blob);
-          pending = { blob, seconds, fingerprint, requestId: crypto.randomUUID() };
+          pending = { blob, seconds, fixedFrameRate: blob !== recorded, fingerprint, requestId: crypto.randomUUID() };
           arPendingExport = pending;
         }
         if (window.AR_SERVER && AR_SERVER.mode) {
@@ -892,7 +924,7 @@
         const player = document.getElementById('exportedVideoPlayer');
         if (player) { player.src = window.lastRecordedVideoUrl; player.play().catch(() => {}); }
         const meta = document.getElementById('exportedVideoMeta');
-        if (meta) meta.textContent = `${Math.round(pending.seconds)}초 · 1080×1920 · ${pending.blob.type.includes('mp4') ? 'MP4' : 'WebM (이 브라우저는 MP4 저장 미지원)'} · ${(pending.blob.size / 1048576).toFixed(1)}MB`;
+        if (meta) meta.textContent = `${Math.round(pending.seconds)}초 · 1080×1920 · ${pending.fixedFrameRate ? arExportFps + 'fps · ' : ''}${pending.blob.type.includes('mp4') ? 'MP4' : 'WebM (이 브라우저는 MP4 저장 미지원)'} · ${(pending.blob.size / 1048576).toFixed(1)}MB`;
         document.getElementById('exportedVideoModal')?.classList.remove('hidden');
       } catch (e) {
         arToast(e.message || '영상 만들기에 실패했습니다. 잠시 후 다시 시도해 주세요.');
