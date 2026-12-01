@@ -16,6 +16,7 @@ test('고정 안내와 제한된 합계만 음성으로 보냅니다', () => {
   assert.equal(speechText({ prompt: 'technician', confirmed: true }), '반영했어요. 담당자는요?');
   assert.match(speechText({ prompt: 'preview', total: 75000 }), /75,000원/);
   assert.equal(speechText({ prompt: 'technician', text: '임의 입력' }), undefined);
+  assert.equal(speechText({ prompt: 'technician', voice: 'not-allowed' }), undefined);
   assert.equal(speechText({ prompt: '__proto__' }), undefined);
   assert.equal(speechText({ prompt: 'preview', total: '75000' }), undefined);
 });
@@ -27,6 +28,7 @@ test('도쿄바이크 출처와 승인 계정을 모두 요구합니다', async 
     [{ ...request, headers: { ...request.headers, origin: 'https://example.com' } }, 403],
     [{ ...request, headers: { origin } }, 401],
     [{ ...request, body: { prompt: 'price', text: '전화번호' } }, 400],
+    [{ ...request, body: { prompt: 'price', voice: 'Fenrir' } }, 400],
     [request, 403],
     [{ ...request, method: 'OPTIONS' }, 204],
   ];
@@ -56,4 +58,15 @@ test('예약 성공 시에만 지정 한국어 Chirp 음성을 반환합니다',
   const res = response(); await handler(request, res);
   assert.deepEqual(calls, ['verify', 'reserve', 'speak']);
   assert.equal(res.code, 200); assert.equal(res.headers['Content-Type'], 'audio/mpeg'); assert.equal(res.body, audio);
+});
+
+test('한국어 샘플에서 선택한 성우를 사용합니다', async () => {
+  const handler = createTokyoBikeVoice({
+    verify: async () => true,
+    reserve: async () => ({ ok: true }),
+    synthesize: async (_text, voice) => { assert.equal(voice, 'ko-KR-Chirp3-HD-Charon'); return Buffer.from([0xff, 0xfb]); },
+  });
+  const res = response();
+  await handler({ ...request, body: { prompt: 'technician', voice: 'Charon' } }, res);
+  assert.equal(res.code, 200);
 });
