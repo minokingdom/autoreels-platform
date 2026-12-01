@@ -199,7 +199,7 @@ async function loadDashboard(reloadCollections = false) {
   const result = await request('admin-specialties', undefined, {industry:filter.value, page});
   if (result.status === 401) {
     showLogin();
-    message('관리자 키로 로그인해 주세요.');
+    message('');
     return;
   }
   if (!result.body.ok) throw new Error(result.body.message || '운영 현황을 불러오지 못했습니다.');

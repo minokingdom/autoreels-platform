@@ -50,3 +50,48 @@ td[data-result="started"] { color: var(--semantic-warning); }
 .monitor-list dd { font-size: 14px; font-weight: 400; }
 .muted { color: var(--secondary-foreground); }
 @media (max-width: 480px) { .summary dt { min-height: 2lh; } }
+
+.login-brand, .login-intro, .studio-arrow { display: none; }
+body:has(#adminDashboard[hidden]) {
+  background: #100f0e;
+  background-image: linear-gradient(90deg, rgb(13 13 13 / 97%) 5%, rgb(15 14 13 / 86%) 32%, rgb(15 14 13 / 18%) 66%), url('/assets/landing/hero-cinema-kv.jpg');
+  background-size: cover;
+  background-position: center;
+}
+main:has(#adminDashboard[hidden]) {
+  max-width: 1520px; min-height: 100vh; min-height: 100svh;
+  padding: clamp(18px, 4vh, 40px) clamp(22px, 7vw, 112px);
+  display: grid; grid-template-rows: auto 1fr;
+}
+main:has(#adminDashboard[hidden]) .page-head {
+  padding-bottom: 18px; border-bottom: 1px solid rgb(255 255 255 / 15%); margin: 0;
+}
+main:has(#adminDashboard[hidden]) .page-head h1 { display: none; }
+main:has(#adminDashboard[hidden]) .login-brand {
+  display: flex; align-items: center; gap: 8px;
+  color: #fff8ee; font: 700 clamp(17px, 2vw, 22px)/1 var(--brand-font); letter-spacing: -.045em;
+}
+main:has(#adminDashboard[hidden]) .page-head a { background: transparent; border-color: transparent; font-size: 14px; gap: 6px; }
+main:has(#adminDashboard[hidden]) .page-head a:hover { color: #ffd576; }
+main:has(#adminDashboard[hidden]) .studio-arrow { display: inline; }
+main:has(#adminDashboard[hidden]) .admin-access { align-self: center; width: min(100%, 380px); padding-block: clamp(30px, 8vh, 90px); }
+main:has(#adminDashboard[hidden]) .login-intro { display: block; margin-bottom: 32px; }
+.login-intro h1 { font-size: clamp(34px, 4.2vw, 62px); line-height: 1.12; letter-spacing: -.065em; color: #faf6ee; }
+.login-intro p { margin-top: 12px; font-size: 15px; color: #c8c4bd; }
+#adminLogin { gap: 8px; }
+#adminLogin label { font-size: 13px; font-weight: 650; color: #e8e3da; }
+#adminLogin input { width: 100%; height: 48px; background: #1c1d20; border: 1px solid #505053; border-radius: 9px; padding: 0 14px; font-size: 16px; }
+#adminLogin input::placeholder { color: #a7a7a7; }
+#adminLogin button { margin-top: 8px; min-height: 48px; padding-inline: 16px; display: flex; align-items: center; justify-content: space-between; background: #f6cb68; color: #211b10; border-radius: 9px; }
+#adminLogin button:hover:not(:disabled) { background: #ffdb88; }
+#adminLogin button span { font-size: 20px; }
+main:has(#adminDashboard[hidden]) #adminMessage { font-size: 14px; min-height: 1.5em; }
+@media (max-width: 640px) {
+  body:has(#adminDashboard[hidden]) {
+    background-image: linear-gradient(180deg, rgb(12 12 12 / 55%), transparent 23%, #100f0e 48%), url('/assets/landing/hero-cinema-kv.jpg');
+    background-size: 100% 100%, auto clamp(230px, 49svh, 420px);
+    background-position: center, 85% top; background-repeat: no-repeat;
+  }
+  main:has(#adminDashboard[hidden]) .admin-access { width: min(100%, 410px); justify-self: center; align-self: start; margin-top: clamp(90px, 29svh, 260px); padding-block: 14px 24px; }
+  main:has(#adminDashboard[hidden]) .login-intro { margin-bottom: 24px; }
+}

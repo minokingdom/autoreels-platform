@@ -7,24 +7,32 @@
   <title>오토릴스메이커 운영 관리</title>
   <link rel="stylesheet" href="/assets/app/astryx-tokens.css?v=0.7.16">
   <link rel="stylesheet" href="/assets/design-system.css?v=1">
-  <link rel="stylesheet" href="/assets/admin.css?v=3">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/admin.css?v=4">
 </head>
 <body>
   <main>
     <header class="page-head">
+      <div class="login-brand"><img src="/favicon.svg" alt="" width="34" height="34"><strong>AutoReelsMaker</strong></div>
       <h1>오토릴스메이커 운영 관리</h1>
       <div class="actions">
-        <a href="/studio">스튜디오</a>
+        <a href="/studio">스튜디오 <span class="studio-arrow" aria-hidden="true">↗</span></a>
         <button type="button" id="refreshAdmin" hidden>다시 불러오기</button>
         <button type="button" id="adminLogout" hidden>로그아웃</button>
       </div>
     </header>
-    <form id="adminLogin" class="panel" hidden>
-      <label for="adminKey">관리자 키</label>
-      <input id="adminKey" type="password" maxlength="512" autocomplete="current-password" required>
-      <button type="submit" class="primary">로그인</button>
-    </form>
-    <p id="adminMessage" role="status">관리자 인증을 확인하고 있습니다.</p>
+    <div class="admin-access">
+      <div class="login-intro">
+        <h1>관리자 로그인</h1>
+        <p>회원 현황과 콘텐츠 수집을 관리하세요.</p>
+      </div>
+      <form id="adminLogin" hidden>
+        <label for="adminKey">관리자 키</label>
+        <input id="adminKey" type="password" placeholder="관리자 키 입력" maxlength="512" autocomplete="current-password" aria-describedby="adminMessage" required>
+        <button type="submit" class="primary">로그인 <span aria-hidden="true">→</span></button>
+      </form>
+      <p id="adminMessage" role="status">관리자 인증을 확인하고 있습니다.</p>
+    </div>
     <section id="adminDashboard" aria-labelledby="specialtiesHeading" hidden>
       <dl class="summary">
         <div class="panel"><dt>전체 회원</dt><dd id="accountsCount">–</dd></div>
@@ -82,6 +90,6 @@
     </section>
   </main>
   <script defer src="/assets/landing/industries.js"></script>
-  <script defer src="/assets/admin.js?v=2"></script>
+  <script defer src="/assets/admin.js?v=3"></script>
 </body>
 </html>
