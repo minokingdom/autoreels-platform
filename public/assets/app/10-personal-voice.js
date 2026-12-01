@@ -35,6 +35,7 @@ function arPersonalVoiceControls(details,player,changed) {
     <div class="personal-voice-body">
       <p class="pv-prompt"></p>
       <div class="pv-actions">
+        <span class="pv-live" hidden><span class="pv-dot" aria-hidden="true"></span>녹음 중 <span class="pv-time" role="timer" aria-label="녹음 시간">00:00</span></span>
         <button type="button" class="btn-secondary pv-record" hidden>녹음 시작</button>
         <button type="button" class="btn-secondary pv-listen" hidden>녹음 듣기</button>
         <button type="button" class="btn-primary pv-save" hidden>등록하고 사용</button>
@@ -45,12 +46,26 @@ function arPersonalVoiceControls(details,player,changed) {
     </div>`);
   const get = name => details.querySelector('.pv-'+name);
   const record=get('record'), listen=get('listen'), save=get('save'), preview=get('preview'), remove=get('delete');
-  const status = get('status');
+  const status = get('status'), live = get('live'), elapsed = get('time');
+  const limitSeconds = 25;
+  let clock = 0, permissionRequest = 0;
   const url = '/api/tts-voices?action=personal-voice';
   let id=null, accountId=null, recorder=null, stream=null, timer=0, sample=null, sampleUrl='', disposed=false, busy=false, loaded=false;
   const account = typeof AR_SERVER !== 'undefined' ? AR_SERVER.me?.user?.id : null;
   const active = () => !disposed && details.isConnected && account === (typeof AR_SERVER !== 'undefined' ? AR_SERVER.me?.user?.id : null);
+  function hideRecording() {
+    clearInterval(clock);
+    live.hidden = true;
+    record.classList.remove('is-recording');
+  }
+  function stopRecording() {
+    if (recorder?.state !== 'recording') return;
+    recorder.stop();
+    record.disabled = true;
+    hideRecording();
+  }
   function stopTracks() {
+    hideRecording();
     stream?.getTracks().forEach(track=>track.stop());
     stream=null;
     clearTimeout(timer);
@@ -71,7 +86,8 @@ function arPersonalVoiceControls(details,player,changed) {
   }
   details.addEventListener('toggle',async()=>{
     if (!details.open) {
-      if (recorder?.state === 'recording') recorder.stop();
+      permissionRequest++;
+      stopRecording();
       return;
     }
     if (loaded || busy || !active()) return;
@@ -87,32 +103,53 @@ function arPersonalVoiceControls(details,player,changed) {
     finally { lock(false); }
   });
   record.onclick=async()=>{
-    if (recorder?.state === 'recording') {recorder.stop();return;}
+    if (recorder?.state === 'recording') {stopRecording();return;}
     if (!active() || busy) return;
     lock(true);
+    const attempt = ++permissionRequest;
+    status.textContent='마이크 권한을 확인하고 있어요.';
     try {
       if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) throw Error('마이크 녹음을 지원하는 브라우저에서 열어 주세요.');
       player.pause();
       stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1},video:false});
-      if (!active() || !details.open) {stopTracks();lock(false);return;}
+      if (!active() || !details.open || attempt !== permissionRequest) {
+        stopTracks(); lock(false);
+        if (active()) status.textContent='녹음하려면 시작 버튼을 눌러 주세요.';
+        return;
+      }
       recorder=new MediaRecorder(stream);
       const chunks=[];
       recorder.ondataavailable=e=>{if(e.data.size) chunks.push(e.data);};
+      let failed = false;
+      recorder.onerror=()=>{
+        failed = true;
+        stopTracks();
+        if (active()) status.textContent='녹음이 중단됐어요. 마이크를 확인하고 다시 녹음해 주세요.';
+      };
       recorder.onstop=()=>{
         stopTracks();
         if (!active()) return;
         const clip=new Blob(chunks,{type:recorder.mimeType});
         recorder=null; record.textContent='다시 녹음'; lock(false);
         clearSample();
+        if (failed) return;
         if (!clip.size) {status.textContent='녹음이 비어 있습니다. 다시 녹음해 주세요.';return;}
         sample=clip; sampleUrl=URL.createObjectURL(clip);
         listen.hidden=save.hidden=false;
         status.textContent='녹음을 들어 보고 등록하세요. 기존 녹음이 있으면 교체됩니다.';
       };
       recorder.start();
+      const started = performance.now();
+      elapsed.textContent = '00:00';
+      live.hidden = false;
+      record.classList.add('is-recording');
       clearSample(); record.disabled=false; record.textContent='녹음 종료';
-      status.textContent='녹음 중입니다. 문장을 다 읽으면 종료해 주세요.';
-      timer=setTimeout(()=>{if(recorder?.state==='recording') recorder.stop();},25000);
+      status.textContent='녹음 중입니다. 문장을 다 읽으면 종료해 주세요. 25초 후 자동으로 멈춥니다.';
+      clock=setInterval(()=>{
+        const seconds=Math.min(limitSeconds,Math.floor((performance.now()-started)/1000));
+        elapsed.textContent='00:'+String(seconds).padStart(2,'0');
+      },1000);
+      timer=setTimeout(stopRecording,limitSeconds*1000);
     } catch(error) {
       stopTracks(); lock(false);
       status.textContent=error.name==='NotAllowedError'?'마이크 권한을 허용한 뒤 다시 눌러 주세요.':error.message;
@@ -150,7 +187,7 @@ function arPersonalVoiceControls(details,player,changed) {
   remove.onclick=()=>update(true);
   return ()=>{
     disposed=true;
-    if (recorder?.state==='recording') recorder.stop();
+    stopRecording();
     stopTracks(); clearSample();
   };
 }

@@ -185,6 +185,11 @@ try {
   assert.equal(plain(preview.actual.join(' ')),plain('개개인의 체형과 체력 수준에 맞춰 운동 강도를 직접 조절해 드립니다.'));
   assert.equal(preview.custom,'직접 고친 자막');
   // 실제 성우 선택 시트에서 선택한 뒤, 사운드 화면을 떠나지 않고 전체 대본을 적용한다.
+  // 모바일에서는 보이는 버튼으로도 길게 누를 때와 같은 컷 편집 시트를 연다.
+  const editEntry=page.getByRole('button',{name:'현재 컷 편집'});
+  await editEntry.click();
+  await page.getByRole('button',{name:'편집창 닫기'}).click();
+  await editEntry.waitFor();
   const fxPanel=page.locator('#previewFxShelf');
   const fxToggle=page.locator('#arQuickFx summary');
   await fxToggle.click();

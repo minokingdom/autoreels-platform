@@ -13,6 +13,12 @@
       --studio-hover: var(--astryx-color-overlay-hover);
       --studio-selected: color-mix(in srgb, var(--astryx-color-info-muted), var(--bg-deep) 25%);
       --studio-focus: var(--focus-ring);
+      --studio-action-fill: #92cfff;
+      --studio-action-ink: #09243a;
+      --studio-image-chip: #b4f1d6;
+      --studio-image-ink: #133e32;
+      --studio-voice-chip: #e0cdff;
+      --studio-voice-ink: #392357;
       --studio-control: var(--astryx-radius-element);
       --studio-panel: var(--astryx-radius-container);
       --studio-sheet: calc(var(--studio-panel) + var(--astryx-spacing-2));
@@ -122,9 +128,9 @@
     .studio-tablist .studio-tab[aria-selected="false"] { color: var(--secondary-foreground); }
     .studio-tablist .studio-tab[aria-selected="false"]:hover { background: var(--studio-hover); color: var(--foreground); }
     .studio-tablist .studio-tab[aria-selected="true"] {
-      border-color: color-mix(in srgb, var(--studio-focus), transparent 65%);
-      background: var(--studio-selected);
-      color: var(--primary);
+      border-color: var(--studio-action-fill);
+      background: var(--studio-action-fill);
+      color: var(--studio-action-ink);
       font-weight: var(--astryx-font-weight-semibold);
     }
     .studio-tab > span { color: inherit; font-size: var(--astryx-font-size-sm); }
@@ -2121,4 +2127,18 @@ body.ar-meme-mode #arMemeShortsBox{display:block!important}
 .personal-voice-body p { margin: .35rem 0; font-size: .82rem; line-height: 1.55; word-break: keep-all; }
 .pv-actions { display: flex; flex-wrap: wrap; gap: .35rem; }
 .pv-actions button { width: auto; min-height: 36px; padding: .3rem .65rem; }
-.pv-actions button[hidden] { display: none; }
+#previewEditEntry { position: absolute; z-index: 9; left: 50%; bottom: 8px; transform: translateX(-50%); display: flex; align-items: center; justify-content: center; gap: 5px; width: max-content; max-width: calc(100% - 8px); min-height: 34px; padding: 4px 9px; border-radius: 999px; background: var(--studio-action-fill); color: var(--studio-action-ink); box-shadow: 0 2px 8px #0006; font: inherit; font-size: 12px; font-weight: 750; line-height: 1.2; cursor: pointer; }
+#previewEditEntry small { font-size: 10px; font-weight: 550; }
+#previewEditEntry:focus-visible { outline: 2px solid white; outline-offset: 2px; }
+body.ar-cut-editing #previewEditEntry, #previewViewport:has([data-generation-status]:not([hidden])) #previewEditEntry { display: none; }
+#arQuickBar [data-qb="voice"] .aq-dot, #arQuickBar [data-qb="bgm"] .aq-dot { background: var(--studio-voice-ink); color: var(--studio-voice-chip); }
+#arQuickBar [data-qb="design"] .aq-dot, #arQuickBar #arQuickFx .aq-dot, #arQuickBar #arQuickColors .aq-dot { background: var(--studio-image-ink); color: var(--studio-image-chip); }
+.pv-actions button[hidden], .pv-live[hidden] { display: none; }
+.pv-live { display: inline-flex; align-items: center; gap: .45rem; min-height: 36px; padding: 0 .65rem; border-radius: 8px; background: #3e2026; color: #ffe2e5; font-size: .85rem; font-weight: 650; }
+.pv-time { font-variant-numeric: tabular-nums; }
+.pv-dot { width: .58rem; height: .58rem; border-radius: 50%; background: #ff616d; }
+.pv-record.is-recording::before { content: ''; display: inline-block; width: .6rem; height: .6rem; margin-right: .4rem; border-radius: 2px; background: currentColor; }
+@keyframes pv-record-pulse { 50% { opacity: .4; } }
+@media (prefers-reduced-motion: no-preference) {
+  .pv-live:not([hidden]) .pv-dot { animation: pv-record-pulse 1.4s ease-in-out infinite; }
+}

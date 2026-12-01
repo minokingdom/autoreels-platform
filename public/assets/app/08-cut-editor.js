@@ -3886,6 +3886,35 @@ function arBindMotionPanel(host,index,item) {
         ringEl = null;
       };
 
+      const enterCutEdit = () => {
+        const timeline = window.__timelines.main;
+        const now = timeline.currentTime;
+        const target = window.__arPinnedCut >= 0 ? window.__arPinnedCut : now < getMainDuration() ? getCutIndexAt(now) : 0;
+        const time = now < getMainDuration() && getCutIndexAt(now) === target ? now : getCutStart(target);
+        window.__arPinnedCut = target;
+        window.__arDirectCanvasMode = true;
+        isPlaying = false;
+        timeline.seek(time);
+        if (document.body.classList.contains('ar-work-docked')) {
+          openCutEditor(target, 'caption');
+          return;
+        }
+        if (typeof closePresetDrawer === 'function') closePresetDrawer();
+        window.__arInlineEditActive = false;
+        window.__arCutEditorOpen = false;
+        window.__arSelectedOverlayIdx = -1;
+        window.__arActiveCutElKey = '';
+        const ppBtn = document.getElementById('playPauseBtn');
+        if (ppBtn) ppBtn.textContent = '▶️ 재생';
+        if (typeof updatePlayPauseUI === 'function') updatePlayPauseUI();
+        renderPreviewCutPinBar();
+        if (typeof arToast === 'function') arToast(`${target + 1}컷 편집 모드 · 요소를 클릭해 수정하거나 상단에서 추가하세요`, true);
+      };
+      document.getElementById('previewEditEntry').addEventListener('click', event => {
+        event.stopPropagation();
+        enterCutEdit();
+      });
+
       const onPointerDown = (ev) => {
         if (ev.button && ev.button !== 0) return;
         const vp = document.getElementById('previewViewport');
@@ -3918,35 +3947,7 @@ function arBindMotionPanel(host,index,item) {
           if (ringEl && ringEl.parentNode) ringEl.parentNode.removeChild(ringEl);
           ringEl = null;
 
-          const nx = Math.max(0, Math.min(1, relX / rect.width));
-          const ny = Math.max(0, Math.min(1, relY / rect.height));
-          const n = typeof getTargetCutCount === 'function' ? getTargetCutCount() : 4;
-          const mainDur = getMainDuration();
-          const curT = (window.__timelines && window.__timelines.main) ? window.__timelines.main.currentTime : 0;
-          const cutDur = mainDur / n;
-          const targetIdx = window.__arPinnedCut >= 0
-            ? window.__arPinnedCut
-            : (curT < mainDur ? Math.min(n - 1, Math.max(0, Math.floor(curT / cutDur))) : 0);
-          // 롱프레스 시 어떤 요소에도 강제 포커싱 없이 깔끔한 컷 편집 모드로만 진입 (이후 사용자가 원하는 요소를 직접 클릭해 수정·추가)
-          if (typeof closePresetDrawer === 'function') closePresetDrawer();
-          window.__arPinnedCut = targetIdx;
-          window.__arDirectCanvasMode = true;
-          window.__arInlineEditActive = false;
-          window.__arCutEditorOpen = false;
-          window.__arSelectedOverlayIdx = -1;
-          window.__arActiveCutElKey = '';
-          isPlaying = false;
-          const ppBtn = document.getElementById('playPauseBtn');
-          if (ppBtn) ppBtn.textContent = '▶️ 재생';
-          if (typeof updatePlayPauseUI === 'function') updatePlayPauseUI();
-          if (curT < targetIdx * cutDur || curT >= (targetIdx + 1) * cutDur) {
-            const seekT = targetIdx * cutDur + Math.min(0.55, cutDur * 0.35);
-            if (window.__timelines && window.__timelines.main) window.__timelines.main.seek(seekT);
-          } else if (window.__timelines && window.__timelines.main) {
-            window.__timelines.main.seek(curT);
-          }
-          renderPreviewCutPinBar();
-          if (typeof arToast === 'function') arToast(`${targetIdx + 1}컷 편집 모드 · 요소를 클릭해 수정하거나 상단에서 추가하세요`, true);
+          enterCutEdit();
         }, 380);
       };
 

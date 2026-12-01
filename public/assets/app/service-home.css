@@ -66,6 +66,10 @@ body:has(#viewPreview.ar-service-home:not(.hidden)) .service-settings-icon { dis
   border: solid #a9b7c8; border-width: 1px 1px 0 0; transform: rotate(45deg);
 }
 #studioServices .service-tool:hover { border-color: #526782; }
+#studioServices .service-tool :is(.service-icon,.quote-menu-icon) { box-sizing: border-box; width: 34px; height: 34px; padding: 6px; border-radius: 9px; background: var(--studio-action-ink); color: var(--studio-action-fill); }
+#studioServices :is(#openPhotoCollageBtn,#openCardNewsBtn,[href*="instagram-post"]) :is(.service-icon,.quote-menu-icon) { background: var(--studio-image-ink); color: var(--studio-image-chip); }
+#studioServices .service-group :is(.service-icon,.quote-menu-icon) { background: var(--studio-voice-ink); color: var(--studio-voice-chip); }
+#studioServices .service-tool .quote-menu-icon { display: grid; place-items: center; font-size: 23px; line-height: 1; }
 #studioServices .service-icon { width: 23px; height: 23px; color: #89cefc; fill: none; stroke: currentColor; stroke-width: 1.55; stroke-linejoin: round; stroke-linecap: round; }
 #studioServices .service-tool strong { color: #f2f4f7; font-size: clamp(14px, 3.7vw, 17px); line-height: 1.4; letter-spacing: -.04em; font-weight: 700; }
 #studioServices .service-tool small { margin-top: 2px; color: #b9c3d0; font-size: 12px; line-height: 1.4; word-break: keep-all; }
