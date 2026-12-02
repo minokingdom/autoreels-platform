@@ -1,59 +1,133 @@
 {
   "source": "https://trends.google.com/trending/rss?geo=KR",
-  "collectedAt": "2026-12-01T17:57:04.403210+09:00",
+  "collectedAt": "2026-12-02T15:50:43.650838+09:00",
   "items": [
     {
-      "term": "성과급",
-      "startedAt": "2026-11-30T23:40:00-08:00",
-      "traffic": "2000+"
-    },
-    {
-      "term": "박보경",
-      "startedAt": "2026-11-30T23:40:00-08:00",
-      "traffic": "2000+"
-    },
-    {
-      "term": "네이버페이",
-      "startedAt": "2026-11-30T23:30:00-08:00",
-      "traffic": "500+"
-    },
-    {
-      "term": "모두의 카드",
-      "startedAt": "2026-11-30T23:20:00-08:00",
+      "term": "신세계백화점",
+      "startedAt": "2026-12-01T21:40:00-08:00",
       "traffic": "200+"
     },
     {
-      "term": "박현주",
-      "startedAt": "2026-11-30T23:10:00-08:00",
-      "traffic": "100+"
-    },
-    {
-      "term": "헬로 키티 리 유저 블컵",
-      "startedAt": "2026-11-30T23:00:00-08:00",
-      "traffic": "2000+"
-    },
-    {
-      "term": "렉스턴 phev",
-      "startedAt": "2026-11-30T23:00:00-08:00",
-      "traffic": "200+"
-    },
-    {
-      "term": "한화시스템",
-      "startedAt": "2026-11-30T23:00:00-08:00",
-      "traffic": "200+"
-    },
-    {
-      "term": "적금",
-      "startedAt": "2026-11-30T22:50:00-08:00",
+      "term": "로스 앤젤레스 fc",
+      "startedAt": "2026-12-01T21:20:00-08:00",
       "traffic": "1000+"
     },
     {
-      "term": "식중독",
-      "startedAt": "2026-11-30T22:40:00-08:00",
-      "traffic": "2000+"
+      "term": "빈곤",
+      "startedAt": "2026-12-01T21:10:00-08:00",
+      "traffic": "200+"
+    },
+    {
+      "term": "미래에셋",
+      "startedAt": "2026-12-01T21:10:00-08:00",
+      "traffic": "100+"
+    },
+    {
+      "term": "오마이뉴스",
+      "startedAt": "2026-12-01T20:40:00-08:00",
+      "traffic": "200+"
+    },
+    {
+      "term": "텔레비전",
+      "startedAt": "2026-12-01T20:40:00-08:00",
+      "traffic": "200+"
+    },
+    {
+      "term": "국채",
+      "startedAt": "2026-12-01T20:40:00-08:00",
+      "traffic": "200+"
+    },
+    {
+      "term": "경기남부광역철도",
+      "startedAt": "2026-12-01T20:30:00-08:00",
+      "traffic": "500+"
+    },
+    {
+      "term": "이상화",
+      "startedAt": "2026-12-01T20:20:00-08:00",
+      "traffic": "10000+"
+    },
+    {
+      "term": "영동 고속도로",
+      "startedAt": "2026-12-01T20:20:00-08:00",
+      "traffic": "10000+"
     }
   ],
   "issues": [
+    {
+      "term": "래퍼 양홍원",
+      "day": "2026-12-02",
+      "kind": "보도",
+      "publisher": "SBS",
+      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008874295",
+      "publishedAt": "2026-12-02T15:40:00+09:00",
+      "headline": "래퍼 양홍원, 마포 대로변서 웃통 벗고 '퍽퍽'…경찰 출동"
+    },
+    {
+      "term": "AI 챗봇에 화나",
+      "day": "2026-12-02",
+      "kind": "보도",
+      "publisher": "SBS",
+      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008874339",
+      "publishedAt": "2026-12-02T15:39:00+09:00",
+      "headline": "AI 챗봇에 화나 \"폭파하겠다\" 메시지…특공대 출동 소동"
+    },
+    {
+      "term": "김건희",
+      "day": "2026-12-02",
+      "kind": "보도",
+      "publisher": "SBS",
+      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008874330",
+      "publishedAt": "2026-12-02T15:39:00+09:00",
+      "headline": "[속보] 김건희 '매관매직' 대법 선고 내일 생중계…2심 징역 5년"
+    },
+    {
+      "term": "중학교 침입 흉기",
+      "day": "2026-12-02",
+      "kind": "보도",
+      "publisher": "SBS",
+      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008874313",
+      "publishedAt": "2026-12-02T15:39:00+09:00",
+      "headline": "[속보] 중학교 침입 흉기 난동 '2명 사상', 전 세종교육청 직원 구속"
+    },
+    {
+      "term": "유정복 전 시장",
+      "day": "2026-12-02",
+      "kind": "보도",
+      "publisher": "SBS",
+      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008874396",
+      "publishedAt": "2026-12-02T15:37:00+09:00",
+      "headline": "'선거법 위반 혐의' 유정복 전 시장 등 인천 전·현직 지자체장 줄기소"
+    },
+    {
+      "term": "서울중앙지법",
+      "day": "2026-12-02",
+      "kind": "보도",
+      "publisher": "SBS",
+      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008874374",
+      "publishedAt": "2026-12-02T15:33:00+09:00",
+      "headline": "[속보] 서울중앙지법, 단독판사회의도 소집…'대법원장 탄핵' 논의"
+    },
+    {
+      "term": "강백신 검사",
+      "day": "2026-12-02",
+      "kind": "보도",
+      "publisher": "SBS",
+      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008874359",
+      "publishedAt": "2026-12-02T15:25:00+09:00",
+      "headline": "강백신 검사 \"대장동 사건이 조작기소면 국정농단도 위법·조작\""
+    },
+    {
+      "term": "경찰",
+      "day": "2026-12-02",
+      "kind": "보도",
+      "publisher": "SBS",
+      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008874290",
+      "publishedAt": "2026-12-02T15:07:00+09:00",
+      "headline": "경찰, '이중투표 유도' 박운기 서울 서대문구청장 선거법 위반 혐의 송치"
+    }
+  ],
+  "previousIssues": [
     {
       "term": "수능",
       "day": "2026-12-01",
@@ -98,62 +172,6 @@
       "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008872524",
       "publishedAt": "2026-12-01T16:45:00+09:00",
       "headline": "신종마약 항공 특송으로 국내 반입 20대 베트남인 징역 5년"
-    }
-  ],
-  "previousIssues": [
-    {
-      "term": "AI 부정행위 논란",
-      "day": "2026-11-30",
-      "kind": "보도",
-      "publisher": "SBS",
-      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008870720",
-      "publishedAt": "2026-11-30T19:43:00+09:00",
-      "headline": "중등교원 임용시험서 부정행위 13건…\"AI 활용 적발 안돼\""
-    },
-    {
-      "term": "법관회의",
-      "day": "2026-11-30",
-      "kind": "보도",
-      "publisher": "SBS",
-      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008870757",
-      "publishedAt": "2026-11-30T21:40:00+09:00",
-      "headline": "법관회의 \"부당한 탄핵 등 정치적 시도 반대\""
-    },
-    {
-      "term": "전 연인 스토킹",
-      "day": "2026-11-30",
-      "kind": "보도",
-      "publisher": "SBS",
-      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008870782",
-      "publishedAt": "2026-11-30T21:18:00+09:00",
-      "headline": "전 연인 스토킹 후 살해한 60대, \"우발적\" 주장에도 '보복살인' 혐의 구속기소"
-    },
-    {
-      "term": "남경주에 징역 5년 구형",
-      "day": "2026-11-30",
-      "kind": "보도",
-      "publisher": "SBS",
-      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008870773",
-      "publishedAt": "2026-11-30T20:59:00+09:00",
-      "headline": "'제자 성폭행 혐의' 남경주에 징역 5년 구형…\"죄질 불량\""
-    },
-    {
-      "term": "법관 대표들",
-      "day": "2026-11-30",
-      "kind": "보도",
-      "publisher": "SBS",
-      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008870772",
-      "publishedAt": "2026-11-30T20:57:00+09:00",
-      "headline": "법관 대표들, 조희대 탄핵 공동 입장 발표…\"재판 독립 뿌리째 흔들어\""
-    },
-    {
-      "term": "교원단체",
-      "day": "2026-11-30",
-      "kind": "보도",
-      "publisher": "SBS",
-      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008870723",
-      "publishedAt": "2026-11-30T19:45:00+09:00",
-      "headline": "교원단체, 학교 흉기 피습에 \"충격과 비통…외부인 출입제한해야\""
     }
   ]
 }

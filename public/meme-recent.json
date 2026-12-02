@@ -1,6 +1,145 @@
 {
   "quotes": [
     {
+      "id": "7tnKfqwNlf0",
+      "work": "엄마가 미쳤어요",
+      "quote": "원장님하고 바람이 났다고?",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-12-01T13:20:47+00:00",
+      "context": "가족들 몰래 항암 치료를 시작한 김희정",
+      "scenePlayerId": "82A0EB843C2196E51654C6C8BCBD22996D1D"
+    },
+    {
+      "id": "THfqMXUFvTg",
+      "work": "엄마가 미쳤어요",
+      "quote": "혼자 삼키지 말고 다 얘기해 줘",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-12-01T13:17:56+00:00",
+      "context": "초성만 저장된 번호로 걸려온 전화?"
+    },
+    {
+      "id": "CcTIPVlrNgs",
+      "work": "엄마가 미쳤어요",
+      "quote": "직접 만든 옷 선물할게",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-12-01T13:11:31+00:00",
+      "context": "김희정에게 옷을 선물한 정민아의 약속",
+      "scenePlayerId": "0488CC1DAF8548CD9859AC5E673128FF000C"
+    },
+    {
+      "id": "TbiDR2C3YDA",
+      "work": "엄마가 미쳤어요",
+      "quote": "이대로 주긴 아쉬운데...",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-12-01T13:00:09+00:00",
+      "context": "정민아가 관심 가진 원피스를 구매한 배지완",
+      "scenePlayerId": "0362B73DE540BE86A1470D34F50A46D6D52C"
+    },
+    {
+      "id": "QpiB2T3JlFE",
+      "work": "엄마가 미쳤어요",
+      "quote": "나 창업주 손녀예요",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-12-01T12:50:32+00:00",
+      "context": "자신의 정체를 밝힌 최유빈을 믿지 않는 김종훈"
+    },
+    {
+      "id": "5tcFbsNnfZs",
+      "work": "엄마가 미쳤어요",
+      "quote": "안 좋은 기억이 있다면 잊어줘요",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-12-01T12:47:10+00:00",
+      "context": "강경헌이 정민아를 부른 진짜 이유는?"
+    },
+    {
+      "id": "bR2PvNHEoZA",
+      "work": "욕망의 덫",
+      "quote": "내 딸을 바꿔치기해?",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-12-01T12:06:31+00:00",
+      "context": "윤해영"
+    },
+    {
+      "id": "azQWX3mkdp0",
+      "work": "욕망의 덫",
+      "quote": "그 아이가 주 이사!?",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-12-01T12:00:21+00:00",
+      "context": "장서희 정체를 알아챈 윤해영",
+      "scenePlayerId": "8E3D0770372D04F1FC20BB16F34AC9175D92"
+    },
+    {
+      "id": "SnrU6mRW3gg",
+      "work": "욕망의 덫",
+      "quote": "내 자식이면 데려와야지",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-12-01T11:50:46+00:00",
+      "context": "유태웅에게 질문하는 윤해영"
+    },
+    {
+      "id": "ic3o8wvupHQ",
+      "work": "가족관계증명서",
+      "quote": "내가 인연 끊자고 했지",
+      "genre": "드라마",
+      "publisher": "MBCdrama",
+      "publishedAt": "2026-12-01T11:24:25+00:00",
+      "context": ""
+    },
+    {
+      "id": "JY_Fy9LPz70",
+      "work": "가족관계증명서",
+      "quote": "지니 자유롭게 해주려고",
+      "genre": "드라마",
+      "publisher": "MBCdrama",
+      "publishedAt": "2026-12-01T11:10:21+00:00",
+      "context": "윤지원 차에 태워서 과속하는 한고은"
+    },
+    {
+      "id": "PwAxFyfcYMc",
+      "work": "가족관계증명서",
+      "quote": "사람을 이렇게 짓밟아도 돼?",
+      "genre": "드라마",
+      "publisher": "MBCdrama",
+      "publishedAt": "2026-12-01T10:53:38+00:00",
+      "context": "최수린 머리채 잡는 한고은"
+    },
+    {
+      "id": "TJWf1yqS6Ng",
+      "work": "가족관계증명서",
+      "quote": "임지후!",
+      "genre": "드라마",
+      "publisher": "MBCdrama",
+      "publishedAt": "2026-12-01T10:43:03+00:00",
+      "context": "성이언의 얼굴을 친 엄효섭"
+    },
+    {
+      "id": "wTY9HACsGvU",
+      "work": "가족관계증명서",
+      "quote": "수면제를 탄 거예요!",
+      "genre": "드라마",
+      "publisher": "MBCdrama",
+      "publishedAt": "2026-12-01T10:33:02+00:00",
+      "context": "최수린을 배신한 윤지원"
+    },
+    {
+      "id": "im83rIyYNHc",
+      "work": "가족관계증명서",
+      "quote": "도희보다 더 나빠",
+      "genre": "드라마",
+      "publisher": "MBCdrama",
+      "publishedAt": "2026-12-01T10:22:55+00:00",
+      "context": "윤지원에게 일침을 가하는 임지은"
+    },
+    {
       "id": "wVo6yT7nH20",
       "work": "엄마가 미쳤어요",
       "quote": "한강이라고요..?",
@@ -325,147 +464,17 @@
       "publisher": "MBCdrama",
       "publishedAt": "2026-11-28T14:21:42+00:00",
       "context": ""
-    },
-    {
-      "id": "Vk-Nd37GxWw",
-      "work": "라이어",
-      "quote": "저는 있었어요",
-      "genre": "드라마",
-      "publisher": "MBCdrama",
-      "publishedAt": "2026-11-28T14:11:38+00:00",
-      "context": "유연석을 향한 서현진의 솔직한 고백"
-    },
-    {
-      "id": "cIe-tujZypc",
-      "work": "라이어",
-      "quote": "주범은 바로 강지선, 당신!",
-      "genre": "드라마",
-      "publisher": "MBCdrama",
-      "publishedAt": "2026-11-28T14:03:14+00:00",
-      "context": "최대훈이 추리한 유연석 사망 사건의 전말"
-    },
-    {
-      "id": "2Qzzf06_Qns",
-      "work": "라이어",
-      "quote": "박석구 씨 본인",
-      "genre": "드라마",
-      "publisher": "MBCdrama",
-      "publishedAt": "2026-11-28T13:52:02+00:00",
-      "context": "임성재에게 던지는 최대훈의 질문"
-    },
-    {
-      "id": "49fV-V_VzFo",
-      "work": "문무",
-      "quote": "고구려를 짓밟아라!",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-11-28T13:41:46+00:00",
-      "context": "장혁 잡으러 온 양현민"
-    },
-    {
-      "id": "Ospzdu2ehAw",
-      "work": "문무",
-      "quote": "죽을 거면 함께 죽어야지",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-11-28T13:38:46+00:00",
-      "context": "백제군 막는 김도현을 돕는 이현욱"
-    },
-    {
-      "id": "Ibv-9nm2S2A",
-      "work": "문무",
-      "quote": "명이 긴 놈이구나",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-11-28T13:29:27+00:00",
-      "context": "당나라 사신에게 활을 겨누는 장혁"
-    },
-    {
-      "id": "W7LdNBCghg4",
-      "work": "문무",
-      "quote": "능력을 보여주시지요",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-11-28T13:11:18+00:00",
-      "context": "고영빈의 군사 요구에 맞선 김병기"
-    },
-    {
-      "id": "JAdCbfP_Pko",
-      "work": "문무",
-      "quote": "김춘추를 참수하십시오",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-11-28T13:02:23+00:00",
-      "context": "동맹 결렬로 위기에 몰린 김강우"
-    },
-    {
-      "id": "zNV-70BBv3Y",
-      "work": "사랑이 온다",
-      "quote": "결이가 고맙대",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-11-28T12:52:15+00:00",
-      "context": "윤하빈의 전화에 감동한 안희연",
-      "scenePlayerId": "BD351E92B3E69AD0469E2110A47682ED43D4"
-    },
-    {
-      "id": "RZRebkvYCa4",
-      "work": "사랑이 온다",
-      "quote": "할아버지 말이 맞는 것 같아요",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-11-28T12:48:53+00:00",
-      "context": "진경의 전화를 듣고 자신을 혹이라 생각하는 윤하빈",
-      "scenePlayerId": "14429A47D8EF38C4C9BA8FFE2278EBF0FEB3"
-    },
-    {
-      "id": "VKta2W2n5Hs",
-      "work": "사랑이 온다",
-      "quote": "정현이니?",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-11-28T12:35:38+00:00",
-      "context": "윤하빈에게 직접 전화를 건 최우정"
-    },
-    {
-      "id": "ExTnr0BTmVU",
-      "work": "사랑이 온다",
-      "quote": "우리 아빠야",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-11-28T12:29:39+00:00",
-      "context": "하석진을 아빠라 소개하는 윤하빈",
-      "scenePlayerId": "630BE78623DB259335BFF6CFF91B91F7AAEC"
-    },
-    {
-      "id": "Dwbt2gQDneo",
-      "work": "사랑이 온다",
-      "quote": "키우는 건 아무나 못 해",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-11-28T12:11:20+00:00",
-      "context": "윤하빈에게 해답을 준 박수오"
-    },
-    {
-      "id": "fm0mkgDHIKM",
-      "work": "사랑이 온다",
-      "quote": "엄마 한규오 만나고 왔다",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-11-28T12:08:25+00:00",
-      "context": "배윤규를 사위 삼고 싶다는 정보민의 엄마"
-    },
-    {
-      "id": "d1ZXMqErDAQ",
-      "work": "사랑이 온다",
-      "quote": "내 좀 도와주소",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-11-28T12:02:18+00:00",
-      "context": "배윤규를 만나러 온 정보민의 엄마"
     }
   ],
   "clips": [
+    {
+      "id": "lCWrapb1NB7HV66LHw",
+      "title": "Staring Locked In GIF by NHL",
+      "publisher": "NHL",
+      "publishedAt": "2026-11-30T22:07:13Z",
+      "url": "https://media.giphy.com/media/lCWrapb1NB7HV66LHw/giphy.mp4",
+      "hasOriginalAudio": false
+    },
     {
       "id": "MqqoMTODoVvASykn9M",
       "title": "GIF by Utah Jazz",
@@ -504,30 +513,6 @@
       "publisher": "stinkyzaba",
       "publishedAt": "2026-11-25T18:03:31Z",
       "url": "https://media.giphy.com/media/ChldVnHnlD1sjCLl1N/giphy.mp4",
-      "hasOriginalAudio": false
-    },
-    {
-      "id": "n6R7bbE1ac583EWf7w",
-      "title": "Shocked Kris GIF by LA Clippers",
-      "publisher": "LA Clippers",
-      "publishedAt": "2026-11-24T19:27:05Z",
-      "url": "https://media.giphy.com/media/n6R7bbE1ac583EWf7w/giphy.mp4",
-      "hasOriginalAudio": false
-    },
-    {
-      "id": "LsNCL2F7a6pi5tQlnW",
-      "title": "GIF by GIPHY Studios",
-      "publisher": "GIPHY Studios",
-      "publishedAt": "2026-11-24T19:23:14Z",
-      "url": "https://media.giphy.com/media/LsNCL2F7a6pi5tQlnW/giphy.mp4",
-      "hasOriginalAudio": false
-    },
-    {
-      "id": "zhes4i5rlDizAQXdAy",
-      "title": "GIF by GIPHY Studios",
-      "publisher": "GIPHY Studios",
-      "publishedAt": "2026-11-24T19:06:46Z",
-      "url": "https://media.giphy.com/media/zhes4i5rlDizAQXdAy/giphy.mp4",
       "hasOriginalAudio": false
     }
   ]
