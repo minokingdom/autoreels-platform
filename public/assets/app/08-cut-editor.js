@@ -6289,11 +6289,27 @@ function arBindMotionPanel(host,index,item) {
     }
 
     // ==========================================================================
+    const arOneTakeMorphs = ['morphIris', 'morphRibbon', 'morphLiquid', 'morphDoor', 'morphOrbit'];
+
+    function arHasOneTakeMorphPack() {
+      const transitions = campaign.cutTransitions;
+      return Array.isArray(transitions) && transitions.length >= 10 &&
+        transitions.every((transition, i) => transition === arOneTakeMorphs[i % arOneTakeMorphs.length]);
+    }
+
+    function arClearOneTakeMorphPack() {
+      if (!arHasOneTakeMorphPack()) return;
+      campaign.cutTransitions = [];
+      try { localStorage.removeItem('autoreels_cut_transitions'); } catch (_) {}
+      window.__timelines?.main?.seek(window.__timelines.main.currentTime);
+      arRunReelsCritic();
+      arToast('모핑 전환을 해제했습니다.', true);
+    }
+
     function arApplyOneTakeMorphPack() {
       if (typeof campaign === 'undefined' || !campaign) return;
       const cuts = Math.max(4, typeof getTargetCutCount === 'function' ? getTargetCutCount() : 4);
-      const seq = ['morphIris', 'morphRibbon', 'morphLiquid', 'morphDoor', 'morphOrbit'];
-      campaign.cutTransitions = Array.from({ length: Math.max(10, cuts) }, (_, i) => i === 0 ? 'morphIris' : seq[i % seq.length]);
+      campaign.cutTransitions = Array.from({ length: Math.max(10, cuts) }, (_, i) => arOneTakeMorphs[i % arOneTakeMorphs.length]);
       try { localStorage.setItem('autoreels_cut_transitions', JSON.stringify(campaign.cutTransitions)); } catch (_) {}
       if (typeof arRunReelsCritic === 'function') arRunReelsCritic();
       if (window.__timelines && window.__timelines.main) {

@@ -9285,18 +9285,6 @@
         issues.push({ ok: true, msg: '사운드 구성 양호' });
       }
 
-      // 3) 컷 전환 연속성 체크 (원테이크 모핑 추천)
-      if (cuts >= 2 && !campaign.isPhotoCollageMode) {
-        const trs = Array.isArray(campaign.cutTransitions) ? campaign.cutTransitions.slice(0, cuts) : [];
-        const hasMorphOrTrans = trs.some((x) => x && x !== 'default' && x !== 'none');
-        if (!hasMorphOrTrans) {
-          score -= 7;
-          issues.push({ ok: false, fixable: true, key: 'morph', msg: '컷 전환이 기본 상태예요. 원테이크 모핑 전환을 입히면 훨씬 부드러워져요.' });
-        } else {
-          issues.push({ ok: true, msg: '컷 전환 모션이 자연스럽게 설정됨' });
-        }
-      }
-
       // 4) 텍스트 오버레이 크기·가독성 체크
       const ovs = Array.isArray(campaign.cutOverlays) ? campaign.cutOverlays : [];
       let tinyOverlay = false;
@@ -9321,6 +9309,8 @@
       }
 
       score = Math.max(45, Math.min(100, score));
+      const resetMorph = document.getElementById('arClearPublishMorph');
+      if (resetMorph) resetMorph.hidden = !arHasOneTakeMorphPack();
       arRenderCriticBox('arReelsCriticCard', score, issues, 'arAutoFixReelsCritic');
       return { score, issues };
     }
@@ -9350,15 +9340,6 @@
         else AudioEngine.bgmStyle = 'showroom';
         fixed++;
       }
-      // 3) 원테이크 모핑 전환 적용
-      if (cuts >= 2 && !campaign.isPhotoCollageMode) {
-        const trs = Array.isArray(campaign.cutTransitions) ? campaign.cutTransitions.slice(0, cuts) : [];
-        if (!trs.some((x) => x && x !== 'default' && x !== 'none') && typeof arApplyOneTakeMorphPack === 'function') {
-          const seq = ['morphIris', 'morphRibbon', 'morphLiquid', 'morphDoor', 'morphOrbit'];
-          campaign.cutTransitions = Array.from({ length: Math.max(10, cuts) }, (_, i) => i === 0 ? 'morphIris' : seq[i % seq.length]);
-          fixed++;
-        }
-      }
       // 4) 작은 텍스트 오버레이 보정
       if (Array.isArray(campaign.cutOverlays)) {
         campaign.cutOverlays.forEach((arr) => {
@@ -9376,7 +9357,7 @@
         window.__timelines.main.seek(window.__timelines.main.currentTime || 0);
       }
       arRunReelsCritic();
-      if (typeof arToast === 'function') arToast(`✨ 릴스 자동 디자인 보정 ${fixed || 1}건을 완료했어요!`, true);
+      if (typeof arToast === 'function') arToast(`✨ 릴스 자동 디자인 보정 ${fixed}건을 완료했어요!`, true);
     }
 
     // 쇼츠 화면에서 연 편집기가 맡겨 둔 영상을 받아 테마 입히기 (/studio?applyTheme=1)

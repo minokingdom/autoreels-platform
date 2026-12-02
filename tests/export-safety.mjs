@@ -52,6 +52,30 @@ try {
     AudioEngine.prefetchTtsBuffers=()=>Promise.resolve([]);AudioEngine.schedulePrefetch=()=>{};
     window.__originalRecorder=MediaRecorder;
   });
+  // 발행 화면의 보정은 기본·없음·사용자 선택 전환을 바꾸지 않는다.
+  const correction = await page.evaluate(() => {
+    const saved = [campaign.cutCaptions, campaign.cutTransitions];
+    const caption = '오늘은 매장에 새로 들어온 봄 메뉴를 편안하게 소개합니다.';
+    try {
+      document.getElementById('studioTabBtn_publish').click();
+      const transitions = [[], ['none', 'default'], ['morphRibbon', 'none']];
+      for (const selected of transitions) {
+        campaign.cutTransitions = selected.slice();
+        campaign.cutCaptions = [caption];
+        arRunReelsCritic();
+        document.querySelector('#arReelsCriticCard button[onclick="arAutoFixReelsCritic()"]').click();
+        if (!campaign.cutCaptions[0].includes('\n') || JSON.stringify(campaign.cutTransitions) !== JSON.stringify(selected)) return false;
+      }
+      arApplyOneTakeMorphPack();
+      const reset = document.getElementById('arClearPublishMorph');
+      if (reset.hidden) return false;
+      reset.click();
+      return reset.hidden && campaign.cutTransitions.length === 0;
+    } finally {
+      [campaign.cutCaptions, campaign.cutTransitions] = saved;
+    }
+  });
+  assert.ok(correction, '보정 이후 컷 전환이 달라졌습니다.');
   await page.evaluate(async()=>{window.MediaRecorder=undefined;await exportSynthesizedVideo();window.MediaRecorder=window.__originalRecorder});
   assert.equal(await page.evaluate(()=>window.__charges.length),0);
   await page.evaluate(async()=>{AudioEngine.ttsVoice='audit';AudioEngine.masterBuffer=null;await exportSynthesizedVideo()});
