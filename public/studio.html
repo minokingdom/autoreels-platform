@@ -1977,7 +1977,7 @@
                 </div>
               </div>
               <div class="pt-2 border-t border-[var(--border)] space-y-2">
-                <button type="button" onclick="document.getElementById('arCnAdvancedBox').classList.toggle('hidden')" class="text-[12px] font-semibold text-[#93c5fd] hover:underline cursor-pointer">📄 미리 써둔 원고 · 브랜드 디자인 MD 가이드 첨부 (선택) ▾</button>
+                <button type="button" onclick="document.getElementById('arCnAdvancedBox').classList.toggle('hidden')" class="text-[12px] font-semibold text-[#93c5fd] hover:underline cursor-pointer">📄 미리 써둔 원고 · 브랜드 스타일 가이드 첨부 (선택) ▾</button>
                 <div id="arCnAdvancedBox" class="hidden space-y-2.5 pt-1">
                   <div>
                     <label class="block text-[11.5px] text-[#a1a1a6] mb-1">미리 써둔 블로그 글·기획안 원고</label>
@@ -1985,7 +1985,7 @@
                   </div>
                   <div class="space-y-1">
                     <div class="flex items-center justify-between gap-2 flex-wrap">
-                      <label class="text-[11.5px] text-[#a1a1a6]">브랜드 디자인 MD 가이드 (컬러·말투 규칙)</label>
+                      <label class="text-[11.5px] text-[#a1a1a6]">브랜드 스타일 가이드 (컬러·말투 규칙)</label>
                       <div class="flex items-center gap-1.5">
                         <label class="btn-secondary h-7 px-2.5 text-[11px] inline-flex items-center cursor-pointer">
                           📂 .md 불러오기
@@ -2333,16 +2333,9 @@
       </div>
     </section>
 
-    <!-- 하단 푸터 -->
-    <footer class="mt-12 pt-6 border-t border-[var(--border)] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#6e6e73]">
-      <div>
-        © 2026 오토릴스메이커 Studio
-      </div>
-    </footer>
-
   </div>
 
-  <!-- 신규 카마스터 추가 모달 -->
+  <!-- 신규 회원 추가 모달 -->
   <div id="newDealerModal" class="hidden fixed inset-0 z-50 flex ar-modal">
     <div class="studio-card w-full space-y-4 ar-modal-card" style="--mw:480px">
       <div class="ar-modal-head">
@@ -2375,7 +2368,7 @@
           </div>
           <div>
             <label class="block text-[12px] text-[#a1a1a6] mb-1">연동 메모</label>
-            <input id="modalIgPw" type="password" placeholder="••••••••" class="studio-input w-full h-9 px-3 text-[13px]" />
+            <input id="modalIgPw" type="text" placeholder="예: 운영 메모 (선택)" class="studio-input w-full h-9 px-3 text-[13px]" />
           </div>
         </div>
         <div>
@@ -2711,34 +2704,31 @@
       </div>
 
       <button type="button" id="executePayBtn" onclick="executeSubscriptionPayment()" class="btn-primary w-full h-11 text-[14px] cursor-pointer">
-        150,000원 결제하고 워터마크 즉시 해제하기
+        월 29,900원으로 시작하기 (워터마크 즉시 해제)
       </button>
     </div>
   </div>
 
   <!-- ========================================================================= -->
-  <!-- 모달 C: 본사 대표님 관리자 콘솔 전용 비밀번호 인증 모달 -->
+  <!-- 모달 C: 관리자 콘솔 인증 모달 -->
   <!-- ========================================================================= -->
   <div id="adminAuthModal" class="hidden fixed inset-0 z-50 flex ar-modal">
     <div class="studio-card w-full space-y-4 ar-modal-card" style="--mw:400px">
       <div class="ar-modal-head">
         <div class="flex items-center gap-2 text-[#ededed]">
           <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-          <h3 class="font-medium text-[15px] text-[#ededed]">본사 관리자 콘솔 인증</h3>
+          <h3 class="font-medium text-[15px] text-[#ededed]">관리자 인증</h3>
         </div>
         <button type="button" onclick="closeAdminAuthModal()" class="ar-modal-x" aria-label="닫기">×</button>
       </div>
       <p class="text-[12px] text-[#85858b] leading-relaxed">
-        전체 카마스터 계정 관리, DRM 라이선스 차단 시뮬레이션 및 매출 본부 콘솔에 접속하려면 관리자 암호를 입력해주세요.
+        운영 관리 콘솔에 접속하려면 관리자 암호를 입력해 주세요.
       </p>
       <form onsubmit="submitAdminAuth(event)" class="space-y-3">
         <div>
           <label class="block text-[11px] font-mono text-[#a1a1a6] mb-1">관리자 암호</label>
-          <input id="adminAuthPasswordInput" type="password" placeholder="관리자 토큰 입력" class="studio-input w-full h-9 px-3 font-mono text-[13px] focus:border-[#d97706]" autocomplete="current-password" />
+          <input id="adminAuthPasswordInput" type="password" placeholder="관리자 암호 입력" class="studio-input w-full h-9 px-3 font-mono text-[13px] focus:border-[#d97706]" autocomplete="current-password" />
           <p id="adminAuthError" class="hidden text-[12px] text-[#ef4444] mt-1.5"></p>
-        </div>
-        <div class="p-2.5 rounded-[8px] bg-[#141415] border border-[var(--border)] text-[11px] text-[#71717a] font-mono">
-          Vercel 환경변수 ADMIN_TOKEN으로 서버 검증 후 입장합니다.
         </div>
         <div class="flex items-center justify-end gap-2 pt-2">
           <button type="button" onclick="closeAdminAuthModal()" class="btn-secondary h-8 px-3 text-[12px] cursor-pointer">취소</button>
@@ -2919,11 +2909,11 @@
         <div id="settingsEndingFormHome"></div>
       </section>
 
-      <details class="studio-sub fold">
+      <details id="settingsAdminDetails" class="hidden studio-sub fold">
         <summary class="p-4 text-[13px] font-medium text-[#a1a1a6] cursor-pointer">운영 관리</summary>
         <div class="px-4 pb-4 space-y-3">
           <a href="/admin" class="btn-secondary min-h-10 px-3 text-[12px] inline-flex items-center">운영 관리 페이지</a>
-          <button type="button" onclick="closeStudioSettingsModal(); toggleRoleViewMode();" class="btn-secondary min-h-10 px-3 text-[12px] cursor-pointer">본사 관리자 콘솔</button>
+          <button type="button" onclick="closeStudioSettingsModal(); toggleRoleViewMode();" class="btn-secondary min-h-10 px-3 text-[12px] cursor-pointer">관리자 콘솔</button>
         <details id="settingsLegacyLicense" class="hidden studio-sub fold">
           <summary class="p-3 flex flex-wrap items-center justify-between gap-2 text-[12px] text-[#a1a1a6] cursor-pointer">
             <span>라이선스 진단</span>
@@ -3202,7 +3192,7 @@
       document.body.className = '';
       document.body.innerHTML = '<div class="bar"><span>모바일 화면 (390×844)</span><a href="/studio">PC 버전으로</a></div><div class="frame"><iframe src="/studio?v=20261120b" title="오토릴스메이커 모바일 스튜디오"></iframe></div>';
     } else {
-      document.write('<script src="/assets/shorts/sns-transport.js"><\/script><script src="/assets/app/app.js?v=publish-correction-1"><\/script>');
+      document.write('<script src="/assets/shorts/sns-transport.js"><\/script><script src="/assets/app/app.js?v=20261203-stage1-trust"><\/script>');
     }
   </script>
   <!--

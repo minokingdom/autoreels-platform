@@ -49,6 +49,12 @@
   ],
   "headers": [
     {
+      "source": "/assets/(.*\\.mjs)",
+      "headers": [
+        { "key": "Content-Type", "value": "application/javascript; charset=utf-8" }
+      ]
+    },
+    {
       "source": "/assets/shorts/(.*)",
       "headers": [
         { "key": "Cross-Origin-Opener-Policy", "value": "same-origin" },

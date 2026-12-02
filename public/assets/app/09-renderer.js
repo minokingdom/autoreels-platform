@@ -3533,7 +3533,7 @@
         ctx.fillStyle = '#ffffff';
         ctx.font = '900 26px "Pretendard Variable", sans-serif';
         ctx.fillText(
-          isTamper ? '🚨 전화번호 무단 변경 · 계정 공유 차단됨' : '🔒 AUTOREELSMAKER 미구독 · 만료 제한 모드',
+          isTamper ? '계정 연락처 확인이 필요합니다' : '체험판 미리보기 모드',
           0,
           -22
         );
@@ -3541,8 +3541,8 @@
         ctx.fillStyle = '#fef08a';
         ctx.fillText(
           isTamper
-            ? `정품 바인딩 번호(${d.licensedPhone})와 일치하지 않습니다`
-            : '정품 구독 라이선스 인증 후 워터마크가 제거됩니다',
+            ? '등록된 계정 연락처와 일치하지 않습니다'
+            : '구독 시작 후 워터마크 없이 저장할 수 있습니다',
           0,
           16
         );

@@ -9,6 +9,7 @@ const mixButton=(name,action,cls)=>{
 const mixGlyphs={
   video:'M3 5h18v14H3z M7 5v14 M17 5v14 M3 10h4 M3 14h4 M17 10h4 M17 14h4',
   effect:'M12 2c1 6 4 9 10 10-6 1-9 4-10 10C11 16 8 13 2 12c6-1 9-4 10-10z',
+  sticker:'M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21 7 14.2 2 9.3l6.9-1z',
   sfx:'M3 10v4 M7 6v12 M12 3v18 M17 7v10 M21 10v4',
   source:'M9 6a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0z M5 11v1a7 7 0 0 0 14 0v-1 M12 19v3 M8 22h8',
   music:'M9 17V6l12-3v12 M9 9l12-3 M9 17c0 4-7 5-7 2 0-3 5-4 7-2z M21 15c0 4-7 5-7 2 0-3 5-4 7-2z',
@@ -25,7 +26,7 @@ function mixIcon(key){
   const ns='http://www.w3.org/2000/svg';
   const svg=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path');
   svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('class','mix-icon');svg.setAttribute('aria-hidden','true');
-  path.setAttribute('d',mixGlyphs[key]);svg.append(path);return svg;
+  path.setAttribute('d',mixGlyphs[key]||mixGlyphs.video);svg.append(path);return svg;
 }
 function mixTotal(s){return sequenceDuration(sequenceTakes(s));}
 function activeCue(s,time){return s?.captions?.findLast(c=>c.start<=time && time<c.start+c.duration);}

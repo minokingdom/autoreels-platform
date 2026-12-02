@@ -607,7 +607,8 @@
       AR_SERVER.cfg = cfg;
       arSyncAuthMethods();
       arAuthVerificationUI();
-      const schedule=document.getElementById('snsScheduleEnabled');if(schedule){schedule.disabled=!cfg.snsScheduling;document.getElementById('arScheduleLabel').textContent=cfg.snsScheduling?'예약 발행 · 지정 시각부터 순서대로 게시':'예약 실행 서비스 연결 준비 중';}
+      const schedule=document.getElementById('snsScheduleEnabled');if(schedule){schedule.disabled=!cfg.snsScheduling;document.getElementById('arScheduleLabel').textContent=cfg.snsScheduling?'예약 발행 · 지정 시각부터 순서대로 게시':'예약 발행 기능 준비 중';}
+      const adminFold=document.getElementById('settingsAdminDetails');if(adminFold){const showAdmin=Boolean((typeof isAdminMode!=='undefined'&&isAdminMode)||new URLSearchParams(location.search).get('admin')==='1');adminFold.classList.toggle('hidden',!showAdmin);}
       if (!cfg || !cfg.serverMode) return; // 시연 모드 유지
       AR_SERVER.mode = true;
       const demo = document.getElementById('authDemoSection');
@@ -887,7 +888,7 @@
           btn.textContent = '로그인';
           btn.disabled = false;
         } else if (!info || !info.ready) {
-          handle.textContent = '준비 중 (운영자 설정 필요)';
+          handle.textContent = '연동 준비 중 (곧 지원 예정)';
           btn.textContent = '준비 중';
           btn.disabled = true;
         } else if (info.connected) {
