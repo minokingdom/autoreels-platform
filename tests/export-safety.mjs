@@ -74,7 +74,7 @@ try {
   assert.equal(await page.evaluate(()=>window.__charges.length),0);
   assert.equal(await page.evaluate(()=>arExportBusy),false);
   await prepare();
-  // 박자 컷 싱크만 켜고 발행해도 화면 테두리와 자막의 확대율은 일정해야 한다.
+  // 예전 작업의 박자 설정이 남아 있어도 컷 길이와 화면 확대율이 달라지지 않아야 한다.
   const scales = await page.evaluate(async () => {
     const originalStyle = campaign.designStyle;
     const originalSync = campaign.beatSyncMode;
@@ -83,8 +83,16 @@ try {
     const result = [];
     try {
       campaign.designStyle = 's100_fd_wine';
-      campaign.beatSyncMode = true;
-      delete campaign.beatPunchLevel;
+      const voice = AudioEngine.ttsVoice;
+      try {
+        AudioEngine.ttsVoice = 'off';
+        campaign.beatSyncMode = false;
+        const timing = JSON.stringify(computeFittedDurations());
+        campaign.beatSyncMode = true;
+        campaign.beatPunchLevel = 'strong';
+        if (JSON.stringify(computeFittedDurations()) !== timing) throw Error('예전 박자 설정이 컷 길이를 변경했습니다.');
+      } finally { AudioEngine.ttsVoice = voice; }
+
       ctx.fillText = function (text, ...rest) {
         if (window.__exportingVideo && String(text).includes('GRAND RESERVE')) result.push(this.getTransform().a);
         return originalFill.call(this, text, ...rest);

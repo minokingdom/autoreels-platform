@@ -783,7 +783,7 @@
       if (!mimeType) { arToast('이 브라우저에서 지원하는 영상 저장 형식이 없습니다.'); return; }
       const btn = document.getElementById('exportVideoBtn'), text = document.getElementById('exportBtnText');
       const width = canvas.width, height = canvas.height;
-      const fingerprint = JSON.stringify([campaign.vehicle, campaign.cutCaptions, campaign.ttsLines, campaign.designStyle, campaign.scenePlan, campaign.beatSyncMode, campaign.beatPunchLevel, (campaign.uploadedPhotos || []).map(p => p && p.src), AudioEngine.ttsVoice, AudioEngine.bgmStyle, AudioEngine.bgmStyle === "custom_mp3" ? AudioEngine.customBgmAudioEl?.src : "", AudioEngine.sfxMode, arCardEmpty(), d.name, d.phone, d.branch]);
+      const fingerprint = JSON.stringify([campaign.vehicle, campaign.cutCaptions, campaign.ttsLines, campaign.designStyle, campaign.scenePlan, (campaign.uploadedPhotos || []).map(p => p && p.src), AudioEngine.ttsVoice, AudioEngine.bgmStyle, AudioEngine.bgmStyle === "custom_mp3" ? AudioEngine.customBgmAudioEl?.src : "", AudioEngine.sfxMode, arCardEmpty(), d.name, d.phone, d.branch]);
       let canvasStream, recorder, progressTimer, stopTimer, onVisibility;
       arExportBusy = true;
       if (btn) btn.disabled = true;

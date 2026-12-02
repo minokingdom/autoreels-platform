@@ -9281,11 +9281,8 @@
       if (bgmStyle === 'off' && ttsVoice === 'off') {
         score -= 15;
         issues.push({ ok: false, fixable: true, key: 'audio', msg: '배경음악과 성우가 모두 꺼져 있어 무음 영상이 됩니다.' });
-      } else if (bgmStyle !== 'off' && !campaign.beatSyncMode && !campaign.isPhotoCollageMode) {
-        score -= 8;
-        issues.push({ ok: false, fixable: true, key: 'beat', msg: 'BGM 박자(BPM) 컷 싱크를 켜면 리듬감이 확 살아나요.' });
       } else {
-        issues.push({ ok: true, msg: campaign.beatSyncMode ? `🎵 ${arGetActiveBgmBpm()} BPM 박자 컷 싱크 적용됨` : '사운드 구성 양호' });
+        issues.push({ ok: true, msg: '사운드 구성 양호' });
       }
 
       // 3) 컷 전환 연속성 체크 (원테이크 모핑 추천)
@@ -9346,17 +9343,11 @@
           }
         }
       }
-      // 2) 무음 방지 + BPM 박자 싱크 켜기
+      // 2) 무음 방지
       if (typeof AudioEngine !== 'undefined' && AudioEngine && AudioEngine.bgmStyle === 'off' && AudioEngine.ttsVoice === 'off') {
         const sel = document.getElementById('bgmStyleSelect');
         if (sel) { sel.value = 'showroom'; if (typeof onAudioConfigChange === 'function') onAudioConfigChange(); }
         else AudioEngine.bgmStyle = 'showroom';
-        fixed++;
-      }
-      if (!campaign.isPhotoCollageMode && !campaign.beatSyncMode && typeof arToggleBeatSync === 'function') {
-        campaign.beatSyncMode = true;
-        if (typeof syncDurationAndTimeline === 'function') syncDurationAndTimeline();
-        if (typeof arSyncBeatSyncUI === 'function') arSyncBeatSyncUI();
         fixed++;
       }
       // 3) 원테이크 모핑 전환 적용

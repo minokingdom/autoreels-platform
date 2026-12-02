@@ -961,7 +961,6 @@
       arUpdateMobileStepBar(key);
       arSetupSheetMode();
       if (changed && arUsesWorkflowSheet() && wfCol) wfCol.scrollTop = 0;
-      if (key === 'sound' && typeof arSyncBeatSyncUI === 'function') arSyncBeatSyncUI();
       if (key === 'publish') {
         if (typeof arRunReelsCritic === 'function') arRunReelsCritic();
         if (!arFinalAudioUnlocked) {

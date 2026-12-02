@@ -6088,21 +6088,6 @@ function arBindMotionPanel(host,index,item) {
       c.globalAlpha = 1;
       c.setLineDash([]);
       c.shadowBlur = 0;
-      // 컷 타이밍 자동 보정과 화면 줌은 별개다. 줌 강도를 직접 선택한 경우에만 적용한다.
-      const zoomAmplitude = { soft: 0.015, medium: 0.026, strong: 0.042 }[campaign.beatPunchLevel] || 0;
-      if (zoomAmplitude && t < mainDuration && campaign.beatSyncMode && !campaign.isPhotoCollageMode) {
-        const bpm = (typeof arGetActiveBgmBpm === 'function') ? arGetActiveBgmBpm() : 118;
-        const beatSec = 60 / Math.max(60, Math.min(180, bpm));
-        const realT = (window.__timelines && window.__timelines.main && typeof window.__timelines.main.currentTime === 'number')
-          ? window.__timelines.main.currentTime : t;
-        const beatPos = ((realT % beatSec) + beatSec) % beatSec / beatSec;
-        const punch = 1 + zoomAmplitude * Math.exp(-beatPos * 14);
-        if (punch > 1.001) {
-          c.translate(W / 2, H / 2);
-          c.scale(punch, punch);
-          c.translate(-W / 2, -H / 2);
-        }
-      }
       let hadTransPre = false;
       try {
         if (t < mainDuration) {
@@ -6304,36 +6289,6 @@ function arBindMotionPanel(host,index,item) {
     }
 
     // ==========================================================================
-    // ★ 음악 박자(BPM) 자동 컷 싱크 & 원테이크 모핑 팩 원클릭 컨트롤 (2026-11)
-    // ==========================================================================
-    function arToggleBeatSync(enabled) {
-      if (typeof campaign === 'undefined' || !campaign) return;
-      campaign.beatSyncMode = Boolean(enabled);
-      if (typeof syncDurationAndTimeline === 'function') syncDurationAndTimeline();
-      else if (typeof setVideoTotalDuration === 'function') setVideoTotalDuration(BASE_DURATION);
-      if (typeof arSyncBeatSyncUI === 'function') arSyncBeatSyncUI();
-      if (typeof arRunReelsCritic === 'function') arRunReelsCritic();
-      const bpm = (typeof arGetActiveBgmBpm === 'function') ? arGetActiveBgmBpm() : 118;
-      if (typeof arToast === 'function') {
-        arToast(campaign.beatSyncMode
-          ? `🎵 ${bpm} BPM에 맞춰 컷을 전환합니다.`
-          : '음악 박자 싱크를 껐습니다.', true);
-      }
-    }
-    function arSetBeatPunchLevel(lvl) {
-      if (typeof campaign === 'undefined' || !campaign) return;
-      campaign.beatPunchLevel = ['soft', 'medium', 'strong'].includes(lvl) ? lvl : 'off';
-      if (!campaign.beatSyncMode && campaign.beatPunchLevel !== 'off') {
-        arToggleBeatSync(true);
-        return;
-      }
-      if (typeof arSyncBeatSyncUI === 'function') arSyncBeatSyncUI();
-      if (window.__timelines?.main && !arExportBusy) window.__timelines.main.seek(window.__timelines.main.currentTime);
-      if (typeof arToast === 'function') {
-        const names = { off: '없음', soft: '부드럽게', medium: '선명하게', strong: '강하게' };
-        arToast(`🎵 비트 펀치 강도: ${names[campaign.beatPunchLevel] || '선명하게'}`, true);
-      }
-    }
     function arApplyOneTakeMorphPack() {
       if (typeof campaign === 'undefined' || !campaign) return;
       const cuts = Math.max(4, typeof getTargetCutCount === 'function' ? getTargetCutCount() : 4);
@@ -6347,8 +6302,6 @@ function arBindMotionPanel(host,index,item) {
       if (typeof arToast === 'function') arToast('✨ 원테이크 모핑 전환 팩(원형·리본·물결·슬릿·궤도)을 모든 컷에 적용했어요!', true);
     }
     if (typeof window !== 'undefined') {
-      window.arToggleBeatSync = arToggleBeatSync;
-      window.arSetBeatPunchLevel = arSetBeatPunchLevel;
       window.arApplyOneTakeMorphPack = arApplyOneTakeMorphPack;
     }
 
