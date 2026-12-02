@@ -90,3 +90,17 @@ main:has(#adminDashboard[hidden]) #adminMessage { font-size: 14px; min-height: 1
   main:has(#adminDashboard[hidden]) .admin-access { width: min(100%, 410px); justify-self: center; align-self: start; margin-top: clamp(90px, 29svh, 260px); padding-block: 14px 24px; }
   main:has(#adminDashboard[hidden]) .login-intro { margin-bottom: 24px; }
 }
+
+#memberRows details { margin: 0; border-bottom: 1px solid var(--border); }
+#memberRows summary { display: flex; width: 100%; min-height: 48px; align-items: center; gap: 8px; padding: 8px 4px; }
+#memberRows summary::-webkit-details-marker { display: none; }
+#memberRows summary strong { min-width: 0; overflow-wrap: anywhere; }
+#memberRows summary small { color: var(--secondary-foreground); }
+#memberRows summary::after { content: ''; width: 7px; height: 7px; margin: 0 5px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+#memberRows details[open] summary::after { transform: rotate(225deg); }
+.member-grade { margin-left: auto; padding: 2px 9px; border-radius: 1rem; background: var(--raised); font-size: 12px; white-space: nowrap; }
+.member-grade[data-tier="pro"] { background: #382b4c; color: #ead9ff; }
+.member-grade[data-tier="standard"] { background: #20394a; color: #c6e7ff; }
+.member-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 12px; padding: 12px; background: var(--raised); }
+.member-fields dd { font-size: 14px; overflow-wrap: anywhere; }
+#memberSearch { min-width: 0; width: min(210px, 100%); }

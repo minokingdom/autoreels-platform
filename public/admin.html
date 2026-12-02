@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="/assets/app/astryx-tokens.css?v=0.7.16">
   <link rel="stylesheet" href="/assets/design-system.css?v=1">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/assets/admin.css?v=5">
+  <link rel="stylesheet" href="/assets/admin.css?v=members-1">
 </head>
 <body>
   <main>
@@ -38,10 +38,24 @@
         <div class="panel"><dt>등록된 세부 업종 유형</dt><dd id="specialtiesCount">–</dd></div>
       </dl>
       <nav class="actions section-navigation" aria-label="운영 현황 바로가기">
+        <a href="#members">회원 관리</a>
         <a href="#nightlyKeywords">새벽 키워드</a>
         <a href="#styleCollection">스타일 수집</a>
         <a href="#specialtyMembers">세부 업종</a>
       </nav>
+      <section id="members" class="panel monitor-panel" aria-labelledby="membersHeading">
+        <div class="section-head"><div><h2 id="membersHeading">회원 관리</h2>
+          <p>회원을 선택하면 가입 정보와 구독 내역을 볼 수 있습니다.</p></div>
+          <form id="memberSearchForm" class="actions" role="search" aria-label="회원 검색">
+            <input id="memberSearch" type="search" maxlength="80" aria-label="이름, 매장명 또는 회원번호" placeholder="이름, 매장명 또는 회원번호">
+            <button type="submit">검색</button>
+          </form>
+        </div>
+        <div id="memberRows"></div>
+        <p id="memberStatus" class="muted" role="status"></p>
+        <div class="actions pagination"><button type="button" id="prevMembers" disabled>이전</button>
+          <span id="memberPage">1페이지</span><button type="button" id="nextMembers" disabled>다음</button></div>
+      </section>
       <section id="nightlyKeywords" class="panel monitor-panel" aria-labelledby="nightlyHeading">
         <h2 id="nightlyHeading">새벽 키워드</h2>
         <dl class="monitor-list">
@@ -88,6 +102,6 @@
     </section>
   </main>
   <script defer src="/assets/landing/industries.js"></script>
-  <script defer src="/assets/admin.js?v=4"></script>
+  <script defer src="/assets/admin.js?v=members-1"></script>
 </body>
 </html>

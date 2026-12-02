@@ -201,6 +201,10 @@ try{
    return route.fulfill({json:{ok:true}});
   }
   if (!adminAuthenticated) return route.fulfill({status:401,json:{ok:false}});
+  if (action === 'admin-members') {
+   const member = {id:'12',name:'테스트 회원',branch:'테스트 매장',industry:'clinic',grade:'무상 PRO',tier:'pro',subscription:{plan:'무상 PRO',status:'active',active:true,complimentary:true}};
+   return route.fulfill({json:{ok:true,members:params.get('search')==='없음'?[]:[member],hasNext:false}});
+  }
   const rows = [{industry:'clinic',specialty:'치과',accounts:2,attempted_day:'2026-11-18',last_result:'collected',keywords:['치과 검진 안내'],fresh:true}];
   return route.fulfill({json:{ok:true,rows:params.get('industry')==='restaurant'?[]:rows,summary:{accounts:3,configured:2,specialties:1},hasNext:false,
    lastRun:{status:'complete',finished_at:'2026-11-18T19:04:00.000Z',attempted:3,collected:1,failed:1}}});
@@ -220,6 +224,11 @@ try{
  await page.getByText('참조 스타일 1개 등록 · 신규 1개',{exact:false}).waitFor();
  assert.match(await page.locator('#specialtyRunStatus').textContent(),/3개 시도, 1개 수집, 1개 결과 없음, 1개 실패/);
  assert.match(await page.locator('#sharedTrendStatus').textContent(),/1\/10개 업종 갱신/);
+ await page.locator('#memberRows summary').click();
+ assert.equal(await page.getByText('무상 이용 중',{exact:true}).isVisible(),true);
+ await page.locator('#memberSearch').fill('없음');
+ await page.getByRole('button',{name:'검색',exact:true}).click();
+ await page.getByText('검색 결과가 없습니다.').waitFor();
  await page.getByText('공통 업종 키워드 보기',{exact:true}).click();
  assert.equal(await page.getByText('태국식 메뉴 추천',{exact:true}).isVisible(),true);
  await page.getByText('등록된 스타일 보기',{exact:true}).click();

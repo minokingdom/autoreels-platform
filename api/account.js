@@ -132,12 +132,16 @@ module.exports = async function handler(req, res) {
       adminSession.closeSession(req, res);
       return send(res, 200, { ok: true });
     }
-    if (action === 'admin-specialties' && req.method === 'GET') {
+    if (['admin-specialties', 'admin-members'].includes(action) && req.method === 'GET') {
       const session = adminSession.readAdmin(req);
       const allowed = session && adminSession.allowed(session.id) && (await db.query("SELECT 1 FROM ar_users u JOIN ar_login_identities i ON i.user_id=u.id WHERE u.id=$1 AND u.session_version=$2 AND i.provider='kakao' AND i.connected", [session.id,session.version])).rows.length;
       if (!allowed) return send(res, 401, { ok: false, error: 'admin_session_required' });
       const industry = INDUSTRY_KEYS.includes(req.query?.industry) ? req.query.industry : '';
       const page = Math.min(10000, Math.max(1, Number.parseInt(req.query?.page, 10) || 1));
+      if (action === 'admin-members') {
+        const members = require('../lib/server/admin-members');
+        return send(res, 200, { ok: true, ...await members.readMembers(cut(req.query?.search, 80), page) });
+      }
       return send(res, 200, { ok: true, ...await readAdminSpecialties(industry, (page - 1) * 30) });
     }
     if (action === 'kakao-unlink' && req.method === 'POST') {

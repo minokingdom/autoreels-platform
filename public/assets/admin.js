@@ -25,6 +25,11 @@ const kstDateTime = new Intl.DateTimeFormat('ko-KR', {
 });
 const kstDate = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' });
 let loadedCollections = false;
+let membersPage = 1;
+let membersQuery = '';
+let membersNext = false;
+let membersLoaded = false;
+
 
 function dateTime(value) {
   const timestamp = Date.parse(value || '');
@@ -131,6 +136,12 @@ function showLogin() {
   refresh.hidden = true;
   loadedCollections = false;
   output.replaceChildren();
+  byId('memberRows').replaceChildren();
+  byId('memberSearch').value = '';
+  byId('memberStatus').textContent = '';
+  membersPage = 1;
+  membersQuery = '';
+  membersNext = membersLoaded = false;
   for (const id of ['accountsCount', 'configuredCount', 'specialtiesCount']) byId(id).textContent = '–';
   hasNext = false;
 }
@@ -141,6 +152,10 @@ function setPending(value) {
   for (const control of controls) control.disabled = value;
   previous.disabled = value || page <= 1;
   next.disabled = value || !hasNext;
+  byId('prevMembers').disabled = value || membersPage <= 1;
+  byId('nextMembers').disabled = value || !membersNext;
+  byId('memberSearchForm').querySelector('button').disabled = value;
+
 }
 
 function updateUrl() {
@@ -194,6 +209,72 @@ function renderRows(data) {
   renderSpecialtyRun(data.lastRun);
 }
 
+function memberField(list, label, value) {
+  const group = document.createElement('div');
+  const dt = document.createElement('dt');
+  const dd = document.createElement('dd');
+  dt.textContent = label;
+  dd.textContent = value || '미등록';
+  group.append(dt, dd);
+  list.append(group);
+}
+
+function memberRow(member) {
+  const row = document.createElement('details');
+  const head = document.createElement('summary');
+  const name = document.createElement('strong');
+  const id = document.createElement('small');
+  const grade = document.createElement('span');
+  name.textContent = member.name || '이름 미등록';
+  id.textContent = '#' + member.id;
+  grade.className = 'member-grade';
+  grade.dataset.tier = member.tier;
+  grade.textContent = member.grade;
+  head.append(name, id, grade);
+  const fields = document.createElement('dl');
+  fields.className = 'member-fields';
+  memberField(fields, '가입일', dateTime(member.joinedAt));
+  memberField(fields, '매장·지점', member.branch);
+  memberField(fields, '직함', member.title);
+  memberField(fields, '업종', [member.industry === 'personal' ? '개인' : industries[member.industry]?.name || member.industry, member.specialty].filter(Boolean).join(' · '));
+  const sub = member.subscription;
+  const states = { active: '이용 중', past_due: '결제 연체', canceling: '해지 예정', canceled: '해지됨', expired: '만료', incomplete: '등록 미완료' };
+  if (sub) {
+    memberField(fields, '구독 상품', sub.plan);
+    const state = sub.status === 'active' && !sub.active ? '기간 만료' : states[sub.status] || sub.status;
+    memberField(fields, '구독 상태', sub.complimentary ? '무상 이용 중' : sub.cancelAtEnd && sub.active && state !== '해지 예정' ? state + ' · 해지 예정' : state);
+    memberField(fields, '구독 기간 종료', sub.endsAt ? dateTime(sub.endsAt) : sub.complimentary ? '기한 없음' : '미정');
+  } else {
+    memberField(fields, '구독 상태', '가입한 구독 없음');
+  }
+  if (member.trial?.endsAt) memberField(fields, '무료 AI 체험', (member.trial.active ? '이용 중 · ' : '종료 · ') + dateTime(member.trial.endsAt));
+  row.append(head, fields);
+  return row;
+}
+
+async function loadMembers(targetPage = membersPage, search = membersQuery) {
+  const status = byId('memberStatus');
+  try {
+    const response = await request('admin-members', undefined, { page: targetPage, search });
+    if (response.status === 401 || response.status === 403) {
+      showLogin();
+      message('관리자 계정으로 다시 로그인해 주세요.', true);
+      return;
+    }
+    if (!response.body.ok || !Array.isArray(response.body.members)) throw new Error();
+    membersPage = targetPage;
+    membersQuery = search;
+    membersNext = response.body.hasNext;
+    byId('memberRows').replaceChildren(...response.body.members.map(memberRow));
+    byId('memberPage').textContent = membersPage + '페이지';
+    status.textContent = response.body.members.length ? '' : search ? '검색 결과가 없습니다.' : '표시할 회원이 없습니다.';
+    membersLoaded = true;
+  } catch {
+    status.textContent = '회원 목록을 불러오지 못했습니다. 다시 불러오기를 눌러 주세요.';
+    membersLoaded = false;
+  }
+}
+
 async function loadDashboard(reloadCollections = false) {
   const result = await request('admin-specialties', undefined, {industry:filter.value, page});
   if (result.status === 401) {
@@ -212,7 +293,8 @@ async function loadDashboard(reloadCollections = false) {
   renderRows(result.body);
   updateUrl();
   message('');
-  if (!loadedCollections || reloadCollections) await loadCollections();
+  if (!membersLoaded || reloadCollections) await loadMembers();
+  if (!dashboard.hidden && (!loadedCollections || reloadCollections)) await loadCollections();
 }
 
 async function run(task) {
@@ -248,4 +330,10 @@ next.addEventListener('click', () => void run(async () => {
   page++;
   await loadDashboard();
 }));
+byId('memberSearchForm').addEventListener('submit', event => {
+  event.preventDefault();
+  void run(() => loadMembers(1, byId('memberSearch').value.trim()));
+});
+byId('prevMembers').addEventListener('click', () => void run(() => loadMembers(membersPage - 1)));
+byId('nextMembers').addEventListener('click', () => void run(() => loadMembers(membersPage + 1)));
 void run(loadDashboard);

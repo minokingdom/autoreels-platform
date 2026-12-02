@@ -150,7 +150,9 @@ function load(file,deps={},env={},extra={}){const module={exports:{}};vm.runInNe
  const specialtyRules=require('../lib/business-specialty.cjs');
  const specialtyTrends=load('lib/server/specialty-trends.js',{'./db':db,'../business-specialty.cjs':specialtyRules,'../topic-references.cjs':require('../lib/topic-references.cjs')});
  const adminSession=load('lib/server/admin-session.js',{'./session':session},env);
- const account=load('api/account.js',{'../lib/server/db':db,'../lib/server/config':{readiness:()=>({serverMode:true})},'../lib/server/security':security,'../lib/server/projects':projects,'../lib/server/scheduler':{available:async()=>false},'../lib/server/session':session,'../lib/server/billing':{getSubscription:async()=>null,publicSubscription:()=>null},'../lib/server/plans':planRules,'../lib/server/usage':{usageFor:async()=>({}),isActive:()=>false},'../lib/business-specialty.cjs':specialtyRules,'../lib/server/specialty-trends':specialtyTrends,'../lib/server/admin-session':adminSession},env);
+ const adminMembers=load('lib/server/admin-members.js',{'./db':db,'./usage':usage,
+   './comp-pro':load('lib/server/comp-pro.js',{'./config':{readiness:()=>({serverMode:true})}},{COMP_PRO_USER_IDS:'902'})});
+ const account=load('api/account.js',{'../lib/server/db':db,'../lib/server/config':{readiness:()=>({serverMode:true})},'../lib/server/security':security,'../lib/server/projects':projects,'../lib/server/scheduler':{available:async()=>false},'../lib/server/session':session,'../lib/server/billing':{getSubscription:async()=>null,publicSubscription:()=>null},'../lib/server/plans':planRules,'../lib/server/usage':{usageFor:async()=>({}),isActive:()=>false},'../lib/business-specialty.cjs':specialtyRules,'../lib/server/specialty-trends':specialtyTrends,'../lib/server/admin-session':adminSession,'../lib/server/admin-members':adminMembers},env);
  const response=()=>({statusCode:200,headers:{},setHeader(k,v){this.headers[k]=v},status(s){this.statusCode=s;return this},json(b){this.body=b}});
  let reply=response();await account({headers:req.headers,query:{action:'signup'},method:'POST',body:{phone:'010-0000-0003',password:'strong-test-password',industry:'clinic',specialty:'  치과  ',challengeId:proof3.challengeId,code:sentCode}},reply);
  assert.equal(reply.statusCode,200);assert.ok(reply.headers['Set-Cookie']);
@@ -192,6 +194,19 @@ function load(file,deps={},env={},extra={}){const module={exports:{}};vm.runInNe
  adminSession.openSession({headers:{'x-forwarded-proto':'https'}},loggedAdmin,row);
  assert.match(loggedAdmin.headers['Set-Cookie'],/HttpOnly; SameSite=Strict; Max-Age=3600; Secure/);
  const adminCookie = loggedAdmin.headers['Set-Cookie'].split(';')[0];
+ assert.equal((await adminCall('admin-members',{headers:{cookie}})).statusCode,401);
+ const memberSearch = async search => (await adminCall('admin-members',{headers:{cookie:adminCookie},query:{search}})).body.members;
+ assert.equal((await memberSearch('902'))[0].grade,'무상 PRO');
+ const expired = (await memberSearch('903'))[0];
+ assert.equal(expired.grade,'무료');
+ assert.equal(expired.subscription.plan,'스탠다드');
+ assert.equal(expired.subscription.active,false);
+ assert.equal(expired.phone,undefined);
+ await pg.query("UPDATE ar_subscriptions SET current_period_end='2099-01-01',cancel_at_period_end=true WHERE user_id=903");
+ const paidMember = (await memberSearch('903'))[0];
+ assert.equal(paidMember.grade,'스탠다드');
+ assert.equal(paidMember.subscription.cancelAtEnd,true);
+ assert.equal((await memberSearch('일치하지 않는 매장')).length,0);
  const overview = await adminCall('admin-specialties',{headers:{cookie:adminCookie},query:{industry:'clinic'}});
  assert.equal(overview.statusCode,200);
  assert.equal(overview.body.summary.configured,3);
