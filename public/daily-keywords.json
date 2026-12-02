@@ -1,130 +1,112 @@
 {
   "source": "https://trends.google.com/trending/rss?geo=KR",
-  "collectedAt": "2026-12-02T15:50:43.650838+09:00",
+  "collectedAt": "2026-12-02T22:04:27.972787+09:00",
   "items": [
     {
-      "term": "신세계백화점",
-      "startedAt": "2026-12-01T21:40:00-08:00",
+      "term": "안젤리나 졸리",
+      "startedAt": "2026-12-02T03:30:00-08:00",
       "traffic": "200+"
     },
     {
-      "term": "로스 앤젤레스 fc",
-      "startedAt": "2026-12-01T21:20:00-08:00",
+      "term": "acl two",
+      "startedAt": "2026-12-02T03:00:00-08:00",
+      "traffic": "200+"
+    },
+    {
+      "term": "티켓링크",
+      "startedAt": "2026-12-02T02:40:00-08:00",
       "traffic": "1000+"
     },
     {
-      "term": "빈곤",
-      "startedAt": "2026-12-01T21:10:00-08:00",
-      "traffic": "200+"
+      "term": "정을영",
+      "startedAt": "2026-12-02T02:30:00-08:00",
+      "traffic": "5000+"
     },
     {
-      "term": "미래에셋",
-      "startedAt": "2026-12-01T21:10:00-08:00",
-      "traffic": "100+"
-    },
-    {
-      "term": "오마이뉴스",
-      "startedAt": "2026-12-01T20:40:00-08:00",
-      "traffic": "200+"
-    },
-    {
-      "term": "텔레비전",
-      "startedAt": "2026-12-01T20:40:00-08:00",
-      "traffic": "200+"
-    },
-    {
-      "term": "국채",
-      "startedAt": "2026-12-01T20:40:00-08:00",
-      "traffic": "200+"
-    },
-    {
-      "term": "경기남부광역철도",
-      "startedAt": "2026-12-01T20:30:00-08:00",
+      "term": "배그",
+      "startedAt": "2026-12-02T02:10:00-08:00",
       "traffic": "500+"
     },
     {
-      "term": "이상화",
-      "startedAt": "2026-12-01T20:20:00-08:00",
-      "traffic": "10000+"
+      "term": "구속영장",
+      "startedAt": "2026-12-02T01:50:00-08:00",
+      "traffic": "500+"
     },
     {
-      "term": "영동 고속도로",
-      "startedAt": "2026-12-01T20:20:00-08:00",
+      "term": "viettel fc vs persib bandung",
+      "startedAt": "2026-12-02T01:40:00-08:00",
+      "traffic": "500+"
+    },
+    {
+      "term": "대구 대 화성",
+      "startedAt": "2026-12-02T01:30:00-08:00",
+      "traffic": "5000+"
+    },
+    {
+      "term": "티오더",
+      "startedAt": "2026-12-02T01:30:00-08:00",
+      "traffic": "200+"
+    },
+    {
+      "term": "전북 대 감바 오사카",
+      "startedAt": "2026-12-02T01:20:00-08:00",
       "traffic": "10000+"
     }
   ],
   "issues": [
     {
-      "term": "래퍼 양홍원",
+      "term": "AI 부정행위 논란",
       "day": "2026-12-02",
       "kind": "보도",
-      "publisher": "SBS",
-      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008874295",
-      "publishedAt": "2026-12-02T15:40:00+09:00",
-      "headline": "래퍼 양홍원, 마포 대로변서 웃통 벗고 '퍽퍽'…경찰 출동"
-    },
-    {
-      "term": "AI 챗봇에 화나",
-      "day": "2026-12-02",
-      "kind": "보도",
-      "publisher": "SBS",
-      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008874339",
-      "publishedAt": "2026-12-02T15:39:00+09:00",
-      "headline": "AI 챗봇에 화나 \"폭파하겠다\" 메시지…특공대 출동 소동"
-    },
-    {
-      "term": "김건희",
-      "day": "2026-12-02",
-      "kind": "보도",
-      "publisher": "SBS",
-      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008874330",
-      "publishedAt": "2026-12-02T15:39:00+09:00",
-      "headline": "[속보] 김건희 '매관매직' 대법 선고 내일 생중계…2심 징역 5년"
-    },
-    {
-      "term": "중학교 침입 흉기",
-      "day": "2026-12-02",
-      "kind": "보도",
-      "publisher": "SBS",
-      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008874313",
-      "publishedAt": "2026-12-02T15:39:00+09:00",
-      "headline": "[속보] 중학교 침입 흉기 난동 '2명 사상', 전 세종교육청 직원 구속"
-    },
-    {
-      "term": "유정복 전 시장",
-      "day": "2026-12-02",
-      "kind": "보도",
-      "publisher": "SBS",
-      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008874396",
-      "publishedAt": "2026-12-02T15:37:00+09:00",
-      "headline": "'선거법 위반 혐의' 유정복 전 시장 등 인천 전·현직 지자체장 줄기소"
-    },
-    {
-      "term": "서울중앙지법",
-      "day": "2026-12-02",
-      "kind": "보도",
-      "publisher": "SBS",
-      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008874374",
-      "publishedAt": "2026-12-02T15:33:00+09:00",
-      "headline": "[속보] 서울중앙지법, 단독판사회의도 소집…'대법원장 탄핵' 논의"
-    },
-    {
-      "term": "강백신 검사",
-      "day": "2026-12-02",
-      "kind": "보도",
-      "publisher": "SBS",
-      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008874359",
-      "publishedAt": "2026-12-02T15:25:00+09:00",
-      "headline": "강백신 검사 \"대장동 사건이 조작기소면 국정농단도 위법·조작\""
+      "publisher": "연합뉴스",
+      "url": "https://www.yna.co.kr/view/AKR20261202152000004",
+      "publishedAt": "2026-12-02T16:38:54+09:00",
+      "headline": "AI부정행위 막으려면…\"처벌 강화, 모든 시험 응시 제재 연계\""
     },
     {
       "term": "경찰",
       "day": "2026-12-02",
       "kind": "보도",
       "publisher": "SBS",
-      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008874290",
-      "publishedAt": "2026-12-02T15:07:00+09:00",
-      "headline": "경찰, '이중투표 유도' 박운기 서울 서대문구청장 선거법 위반 혐의 송치"
+      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008874785",
+      "publishedAt": "2026-12-02T19:38:00+09:00",
+      "headline": "경찰, '심야 소집 갑질' DL그룹 회장 수사…강서경찰서 배당"
+    },
+    {
+      "term": "여수산단 공장서 석탄",
+      "day": "2026-12-02",
+      "kind": "보도",
+      "publisher": "SBS",
+      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008874855",
+      "publishedAt": "2026-12-02T19:27:00+09:00",
+      "headline": "여수산단 공장서 석탄 더미 무너져 1명 사망·1명 중상"
+    },
+    {
+      "term": "선관위 특검",
+      "day": "2026-12-02",
+      "kind": "보도",
+      "publisher": "SBS",
+      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008874752",
+      "publishedAt": "2026-12-02T17:59:00+09:00",
+      "headline": "선관위 특검, 선거물품 업체 대표 3명 구속영장 청구"
+    },
+    {
+      "term": "20대 구속",
+      "day": "2026-12-02",
+      "kind": "보도",
+      "publisher": "SBS",
+      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008874652",
+      "publishedAt": "2026-12-02T17:38:00+09:00",
+      "headline": "'한양대 등 수시 논술 부정행위' 20대 구속…\"범죄 중대성 인정\""
+    },
+    {
+      "term": "현직 검사",
+      "day": "2026-12-02",
+      "kind": "보도",
+      "publisher": "SBS",
+      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008874661",
+      "publishedAt": "2026-12-02T17:16:00+09:00",
+      "headline": "현직 검사 \"개정 형소법, 영장신청권 침해\" 권한쟁의심판 청구"
     }
   ],
   "previousIssues": [
