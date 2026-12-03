@@ -379,6 +379,9 @@ async function storyListen({voiceJob=null}={}) {
     if (!current() || storyBuild(d).key!==p.key) return;
     const master=AudioEngine.scriptMasters.get(p.key);
     if(!master || !master.full.duration || master.bounds.length!==p.spoken.length+1) throw Error('음성 시간을 확인할 수 없어요. 다시 들어 주세요.');
+    // 미리보기 재생과 동일한 캐시 버퍼를 공유해 중복 생성 없이 바로 재생되게 연결
+    AudioEngine.masterWantKey = p.key;
+    AudioEngine.useScriptMaster(p.key);
     if(voiceJob){
       if(d.approved && !storyValidApproval()) storyPlace(d,storyBuild(d),{retime:true});
       else if(storyValidApproval()) { AudioEngine.masterWantKey=d.approved.key; AudioEngine.useScriptMaster(d.approved.key); }

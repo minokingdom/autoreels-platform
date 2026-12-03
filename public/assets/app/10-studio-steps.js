@@ -842,9 +842,9 @@
       arEditSheetObserver.observe(sheet, { attributes: true, attributeFilter: ['class'] });
       queueMicrotask(arSyncEditSheetPlayback);
     }
-    // ★ 2026-11-17 사장님 요청: 성우 목소리를 첫 화면부터 바로 들려줌 (발행 단계까지 기다리지 않음)
+    // ★ 2026-11-17 사장님 요청: 성우 목소리를 첫 화면부터 바로 들려줌 (대본을 고른 직후에도 미리보기 재생 시 즉시 발화)
     //   크레딧 절약은 '소리를 켰을 때만 녹음'(prefetchTtsBuffers)으로, 이전 대본 목소리 섞임은 대본별 녹음(masterWantKey)으로 막음
-    function arVoiceAllowed() { return (!storyDraft() || storyValidApproval()) && !window.__arScriptGenerating && !(document.body.classList.contains('ar-meme-mode') && window.__arKeepMemeOrigAudio); }
+    function arVoiceAllowed() { return !window.__arScriptGenerating && !(document.body.classList.contains('ar-meme-mode') && window.__arKeepMemeOrigAudio); }
     function arHasGenerationAccount() { return Boolean(window.AR_SERVER?.me?.user); }
     function arTrialIsActive(trial) {
       return trial.active && Date.parse(trial.endsAt) > Date.now();
@@ -919,7 +919,7 @@
           }
         } catch (_) {}
       }
-      if (storyDraft() && key === 'publish' && !silentReview && !storyValidApproval()) {
+      if (storyDraft() && key === 'publish' && !silentReview && !storyValidApproval() && !AudioEngine.masterBuffer) {
         if(storyState().voiceSelection?.pending) { arToast('성우 음성을 준비하고 있어요.'); return; }
         key = 'script';
         if (typeof arToast === 'function') arToast('발행 전에 [2 대본]에서 음성을 먼저 확인해 주세요.');
