@@ -8,13 +8,13 @@
   <link rel="stylesheet" href="/assets/app/astryx-tokens.css?v=0.7.16">
   <link rel="stylesheet" href="/assets/design-system.css?v=1">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/assets/admin.css?v=members-2">
+  <link rel="stylesheet" href="/assets/admin.css?v=admin-design-1">
 </head>
 <body>
   <main>
     <header class="page-head">
       <a href="/studio" class="login-brand" aria-label="스튜디오로 이동"><img src="/favicon.svg" alt="" width="30" height="30"><strong>AutoReelsMaker</strong></a>
-      <h1>오토릴스메이커 운영 관리</h1>
+      <h1>운영 관리</h1>
       <div class="actions">
         <a href="/studio">스튜디오 <span class="studio-arrow" aria-hidden="true">↗</span></a>
         <button type="button" id="refreshAdmin" hidden>새로고침</button>
@@ -35,9 +35,9 @@
     <section id="adminDashboard" aria-labelledby="membersHeading" hidden>
       <dl class="summary summary-4">
         <div class="panel"><dt>전체 회원</dt><dd id="accountsCount">–</dd></div>
-        <div class="panel"><dt>프로 (무상 포함)</dt><dd id="proCount" class="tone-pro">–</dd></div>
-        <div class="panel"><dt>베이직</dt><dd id="standardCount" class="tone-basic">–</dd></div>
-        <div class="panel"><dt>무료 체험 중</dt><dd id="trialCount" class="tone-trial">–</dd></div>
+        <div class="panel" data-tier="pro"><dt>프로 (무상 포함)</dt><dd id="proCount">–</dd></div>
+        <div class="panel" data-tier="standard"><dt>베이직</dt><dd id="standardCount">–</dd></div>
+        <div class="panel" data-tier="trial"><dt>무료 체험 중</dt><dd id="trialCount">–</dd></div>
       </dl>
       <nav class="actions section-navigation" aria-label="운영 현황 바로가기">
         <a href="#members">회원 관리</a>
@@ -123,6 +123,6 @@
   </main>
   <div id="adminToast" class="admin-toast" role="status" aria-live="polite" hidden></div>
   <script defer src="/assets/landing/industries.js"></script>
-  <script defer src="/assets/admin.js?v=members-2"></script>
+  <script defer src="/assets/admin.js?v=admin-design-1"></script>
 </body>
 </html>

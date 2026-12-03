@@ -283,9 +283,11 @@ function memberRow(member, openByDefault = false) {
   lineTop.className = 'member-line-top';
   const nameEl = document.createElement('strong');
   nameEl.textContent = member.name || '이름 미입력';
+  if (!member.name) nameEl.className = 'is-empty';
   const idTag = document.createElement('span');
   idTag.className = 'member-id-tag';
-  idTag.textContent = `#${member.id} · ${member.loginId}`;
+  // 휴대폰 로그인 회원은 아이디가 핸드폰번호와 같아 아래 줄과 겹치므로 번호만 표시
+  idTag.textContent = member.loginId && member.loginId !== member.phone ? `#${member.id} · ${member.loginId}` : `#${member.id}`;
   lineTop.append(nameEl, idTag);
 
   const lineSub = document.createElement('div');
@@ -316,10 +318,15 @@ function memberRow(member, openByDefault = false) {
   const body = document.createElement('div');
   body.className = 'member-body';
 
-  // 1) 상세 정보 요약
+  // 1) 상세 정보 요약 (이름은 카드 제목과 수정 폼에 있으므로 생략)
+  const blockTitle = text => {
+    const title = document.createElement('div');
+    title.className = 'member-ops-title';
+    title.textContent = text;
+    return title;
+  };
   const fields = document.createElement('dl');
   fields.className = 'member-fields';
-  memberField(fields, '이름', member.name || '미입력');
   memberField(fields, '아이디 (로그인)', `#${member.id} · ${member.email || (member.hasKakao ? '카카오 로그인' : '휴대폰 로그인')}`);
 
   if (member.phone) {
@@ -330,7 +337,7 @@ function memberRow(member, openByDefault = false) {
     const telLink = document.createElement('a');
     telLink.className = 'mini-btn';
     telLink.href = 'tel:' + member.phoneDigits;
-    telLink.textContent = '📞 전화';
+    telLink.textContent = '전화';
     const copyBtn = document.createElement('button');
     copyBtn.type = 'button';
     copyBtn.className = 'mini-btn';
@@ -363,7 +370,7 @@ function memberRow(member, openByDefault = false) {
 
   // 2) 빠른 등급 · 이용권 조치 (모바일 엄지 터치 최적화)
   const ops = document.createElement('div');
-  ops.className = 'member-ops';
+  ops.className = 'member-ops member-block';
   const opsTitle = document.createElement('div');
   opsTitle.className = 'member-ops-title';
   opsTitle.textContent = '등급 · 이용권 즉시 변경';
@@ -428,13 +435,14 @@ function memberRow(member, openByDefault = false) {
 
   // 3) 회원 정보 · 메모 수정 폼
   const editForm = document.createElement('form');
-  editForm.className = 'member-edit-form';
+  editForm.className = 'member-edit-form member-block';
   const editGrid = document.createElement('div');
   editGrid.className = 'member-edit-grid';
 
-  const makeInput = (idSuffix, label, value, attrs = {}, full = false) => {
+  // extra: 'is-wide'(휴대폰에서 한 줄 전체) 또는 'is-full'(메모 칸)
+  const makeInput = (idSuffix, label, value, attrs = {}, extra = '') => {
     const wrap = document.createElement('div');
-    wrap.className = 'member-edit-field' + (full ? ' is-full' : '');
+    wrap.className = 'member-edit-field' + (extra ? ' ' + extra : '');
     const lbl = document.createElement('label');
     const fid = `m_${member.id}_${idSuffix}`;
     lbl.htmlFor = fid;
@@ -450,7 +458,7 @@ function memberRow(member, openByDefault = false) {
 
   const inName = makeInput('name', '이름', member.name, { maxlength: '40', placeholder: '회원 이름' });
   const inPhone = makeInput('phone', '핸드폰번호', member.phone, { type: 'tel', maxlength: '20', placeholder: '010-0000-0000' });
-  const inEmail = makeInput('email', '아이디 / 이메일', member.email, { type: 'text', maxlength: '120', placeholder: '이메일 또는 아이디' });
+  const inEmail = makeInput('email', '아이디 / 이메일', member.email, { type: 'text', maxlength: '120', placeholder: '이메일 또는 아이디' }, 'is-wide');
   const inBranch = makeInput('branch', '매장·지점명', member.branch, { maxlength: '80', placeholder: '매장 또는 지점명' });
   const inTitle = makeInput('title', '직함', member.title, { maxlength: '40', placeholder: '대표 / 원장 / 실장' });
 
@@ -470,7 +478,7 @@ function memberRow(member, openByDefault = false) {
   editGrid.append(indWrap);
 
   const inSpec = makeInput('spec', '세부 업종', member.specialty, { maxlength: '36', placeholder: '예: 네일샵, 필라테스, 중고차' });
-  const inNote = makeInput('note', '관리자 메모 (운영자만 보임)', member.adminNote, { maxlength: '240', placeholder: '예: 지인 추천, 전화 상담 완료, 무상 지원 사유 등' }, true);
+  const inNote = makeInput('note', '관리자 메모 (운영자만 보임)', member.adminNote, { maxlength: '240', placeholder: '예: 지인 추천, 전화 상담 완료, 무상 지원 사유 등' }, 'is-full');
 
   const editFooter = document.createElement('div');
   editFooter.className = 'member-edit-footer';
@@ -480,7 +488,7 @@ function memberRow(member, openByDefault = false) {
   saveBtn.textContent = '회원 정보 · 메모 저장';
   editFooter.append(cardMsg, saveBtn);
 
-  editForm.append(editGrid, editFooter);
+  editForm.append(blockTitle('회원 정보 · 메모 수정'), editGrid, editFooter);
   editForm.addEventListener('submit', event => {
     event.preventDefault();
     void runMemberOp({
@@ -496,7 +504,10 @@ function memberRow(member, openByDefault = false) {
     });
   });
 
-  body.append(fields, ops, editForm);
+  const info = document.createElement('div');
+  info.className = 'member-block';
+  info.append(blockTitle('이용 정보'), fields);
+  body.append(info, ops, editForm);
   row.append(head, body);
   return row;
 }
