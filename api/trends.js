@@ -616,7 +616,8 @@ async function handler(req, res) {
     const { searchWebPhotos } = require('../lib/server/web-photo-search');
     const out = await searchWebPhotos({
       query: req.query.q || '',
-      sort: req.query.sort === 'sim' ? 'sim' : 'date'
+      sort: req.query.sort === 'date' ? 'date' : 'sim',
+      industry: String(req.query.industry || '').trim()
     });
     res.setHeader('Cache-Control', 'public, max-age=180, s-maxage=300');
     return res.status(200).json(out);

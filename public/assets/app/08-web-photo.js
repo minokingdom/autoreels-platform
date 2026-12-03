@@ -142,20 +142,20 @@ function arOpenWebPhotoSearch(initialCut) {
   async function search() {
     const controller = nextRequest();
     const term = String(query.value || '').replace(/\s+/g, ' ').trim();
-    const sort = sortEl?.value === 'sim' ? 'sim' : 'date';
+    const sort = sortEl?.value === 'date' ? 'date' : 'sim';
     results.replaceChildren();
     if (!term) {
       status.textContent = '찾을 사진의 검색어를 입력해 주세요. (예: GV90, 성수 카페, 필라테스)';
       return;
     }
-    status.textContent = `${sort === 'date' ? '최신' : '관련'} 실사진을 찾는 중…`;
+    status.textContent = `${sort === 'date' ? '최신' : '정확한'} 실사진을 찾는 중…`;
 
-    const cacheKey = `${sort}::${term.toLowerCase()}`;
+    const cacheKey = `${indKey}::${sort}::${term.toLowerCase()}`;
     try {
       let data = arWebPhotoCache.get(cacheKey);
       if (!data) {
         const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(14000)]);
-        const url = `/api/trends?webPhoto=1&q=${encodeURIComponent(term)}&sort=${encodeURIComponent(sort)}`;
+        const url = `/api/trends?webPhoto=1&q=${encodeURIComponent(term)}&sort=${encodeURIComponent(sort)}&industry=${encodeURIComponent(indKey)}`;
         const resp = await fetch(url, { signal, cache: 'no-store' });
         if (!resp.ok) throw new Error('사진 검색 요청이 지연되고 있어요. 잠시 후 다시 시도해 주세요.');
         data = await resp.json();
