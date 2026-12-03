@@ -1,6 +1,104 @@
 {
   "quotes": [
     {
+      "id": "WHA6cBzwRzM",
+      "work": "사운드:트랙",
+      "quote": "마지막까지 완벽히 모셔야죠",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-12-03T15:26:41+00:00",
+      "context": "정재성 앞에서 포크 든 임수향",
+      "scenePlayerId": "EC09F00D0BE74CB88BD541D17488A218435D"
+    },
+    {
+      "id": "p4elNPuV300",
+      "work": "사운드:트랙",
+      "quote": "운이 좀 나빴어요",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-12-03T15:20:16+00:00",
+      "context": "죄책감 없는 김서하에 분노하는 임수향",
+      "scenePlayerId": "163FDD9300177889A18BBE72CFAAFF89D0C4"
+    },
+    {
+      "id": "ny4_9F3RfKs",
+      "work": "사운드:트랙",
+      "quote": "그만 썰고 드세요",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-12-03T14:56:38+00:00",
+      "context": "폭주하는 임수향의 칼질 말리는 김시은",
+      "scenePlayerId": "C3B8A191C658D2F9132AD3B32D2F617EC61B"
+    },
+    {
+      "id": "n-g_ObK_C3k",
+      "work": "사운드:트랙",
+      "quote": "속마음 얘기하셔도 돼요",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-12-03T14:24:55+00:00",
+      "context": "예민한 정재성 조련하는 임수향",
+      "scenePlayerId": "CAC19A5C6CAA89219CE13E18CECAAE499F65"
+    },
+    {
+      "id": "e-_-dUhAWSE",
+      "work": "사운드:트랙",
+      "quote": "의사가 바뀐 거라고요?",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-12-03T13:42:13+00:00",
+      "context": "동생 죽음의 진실 알게 된 임수향",
+      "scenePlayerId": "7396BEDF26872B6593F166FB526A2C868B1E"
+    },
+    {
+      "id": "QQYcnGupop8",
+      "work": "욕망의 덫",
+      "quote": "엄마, 결혼해?",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-12-03T12:19:46+00:00",
+      "context": "손성윤·박성규 결혼에 충격받은(?) 박지오"
+    },
+    {
+      "id": "ybAzCy6ynT4",
+      "work": "욕망의 덫",
+      "quote": "여기도 내가 차지하겠지",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-12-03T12:08:29+00:00",
+      "context": "김칫국 시원하게 마시는 김광영",
+      "scenePlayerId": "71620BF38D688BDECB144001D7414E6D83C0"
+    },
+    {
+      "id": "XvimiaC9Yu8",
+      "work": "욕망의 덫",
+      "quote": "두 분 닮은 거 같아요",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-12-03T12:02:53+00:00",
+      "context": "전혜원에게 말하는 송예빈·박주연",
+      "scenePlayerId": "3CD5609163B86398B4DF42166689B8191BD8"
+    },
+    {
+      "id": "4jDx3--USAs",
+      "work": "욕망의 덫",
+      "quote": "내가 널 그렇게 키웠니?",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-12-03T11:52:20+00:00",
+      "context": "윤해영한테 혼나는 주새벽",
+      "scenePlayerId": "2F32BCDB82ED6B9F24643560535D9BF054DB"
+    },
+    {
+      "id": "jQafLaD4G3k",
+      "work": "욕망의 덫",
+      "quote": "네, 후회 안 합니다",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-12-03T11:31:26+00:00",
+      "context": "유진석에게 경고하는 전혜원"
+    },
+    {
       "id": "W6BZtWuKo6g",
       "work": "욕망의 덫",
       "quote": "사실은 나도...",
@@ -151,7 +249,8 @@
       "genre": "드라마",
       "publisher": "KBS Drama",
       "publishedAt": "2026-12-02T11:41:56+00:00",
-      "context": "전혜원과 만나고 싶은 박현정"
+      "context": "전혜원과 만나고 싶은 박현정",
+      "scenePlayerId": "49A5F7F7E2E58E7A0124FA2B5052E29612D7"
     },
     {
       "id": "X_HyZPWrhLc",
@@ -372,102 +471,6 @@
       "publisher": "MBCdrama",
       "publishedAt": "2026-12-01T10:22:55+00:00",
       "context": "윤지원에게 일침을 가하는 임지은"
-    },
-    {
-      "id": "wVo6yT7nH20",
-      "work": "엄마가 미쳤어요",
-      "quote": "한강이라고요..?",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-11-30T12:29:29+00:00",
-      "context": "정민아가 입양된 장소를 듣고 놀란 강경헌!",
-      "scenePlayerId": "589EE54F74F61956039FD5004A055283CCCD"
-    },
-    {
-      "id": "1s8B_sTpTO8",
-      "work": "엄마가 미쳤어요",
-      "quote": "강다미 씨가 너한테 여자니?",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-11-30T12:24:45+00:00",
-      "context": "배지완에게 정민아를 향한 마음을 접으라고 하는 강경헌"
-    },
-    {
-      "id": "zfIC6-YOYdQ",
-      "work": "엄마가 미쳤어요",
-      "quote": "다시는 찾아오지 마라",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-11-30T12:24:13+00:00",
-      "context": "이한위를 찾아간 양희경",
-      "scenePlayerId": "288F8143F9AB3FB47082D2A0111826C28D30"
-    },
-    {
-      "id": "WY_BTQaTsVk",
-      "work": "엄마가 미쳤어요",
-      "quote": "수석님 진짜 이상해요",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-11-30T12:17:13+00:00",
-      "context": "동하의 앞담화를 하는 정민아"
-    },
-    {
-      "id": "_K-Tbd3yQmI",
-      "work": "엄마가 미쳤어요",
-      "quote": "내 말을 계속 안 듣겠다 이거니?",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-11-30T12:14:34+00:00",
-      "context": "정민아의 짐을 대신 들어주는 배지완을 탐탁지 않게 보는 강경헌!"
-    },
-    {
-      "id": "pAUILSYrePU",
-      "work": "엄마가 미쳤어요",
-      "quote": "사람 하나 알아봐요",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-11-30T12:11:11+00:00",
-      "context": "정민아의 뒷조사를 지시하는 강경헌"
-    },
-    {
-      "id": "--ZloSHNuLQ",
-      "work": "엄마가 미쳤어요",
-      "quote": "기어이 네가 병이...",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-11-30T12:08:43+00:00",
-      "context": "몸 상태가 좋지 않은 김희정을 걱정하는 양희경",
-      "scenePlayerId": "3108FD4FE0C95C2E764B928155487839090E"
-    },
-    {
-      "id": "-ttwf-2TVOM",
-      "work": "엄마가 미쳤어요",
-      "quote": "치매환자가 돼서 버텨온 시간",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-11-30T12:08:32+00:00",
-      "context": "김영옥이 치매 행세를 시작한 이유!",
-      "scenePlayerId": "0533CE66AB5EE77938C00C6D1B1808F8CCED"
-    },
-    {
-      "id": "s9mZQQ_u8vM",
-      "work": "욕망의 덫",
-      "quote": "그날 저희 아버지께서...",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-11-30T11:47:34+00:00",
-      "context": "아버지 사건을 조사하는 설정환",
-      "scenePlayerId": "CA3F970BC511589288034DF1BD16951C7DDF"
-    },
-    {
-      "id": "tlTyHQILQU4",
-      "work": "욕망의 덫",
-      "quote": "무서운 일이 있었거든요",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-11-30T11:42:16+00:00",
-      "context": "서로 깊은 대화를 하는 서권순&박현정",
-      "scenePlayerId": "67C6404FF7F57DF907C5443A4E063DF6D9D5"
     }
   ],
   "clips": [

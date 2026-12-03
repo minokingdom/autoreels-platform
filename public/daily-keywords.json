@@ -1,59 +1,9 @@
 {
   "source": "https://trends.google.com/trending/rss?geo=KR",
-  "collectedAt": "2026-12-03T20:26:38.817898+09:00",
-  "items": [
-    {
-      "term": "고양 소노 대 서울 sk",
-      "startedAt": "2026-12-03T02:00:00-08:00",
-      "traffic": "500+"
-    },
-    {
-      "term": "창원 lg 대 안양 정관장",
-      "startedAt": "2026-12-03T02:00:00-08:00",
-      "traffic": "500+"
-    },
-    {
-      "term": "agf",
-      "startedAt": "2026-12-03T02:00:00-08:00",
-      "traffic": "500+"
-    },
-    {
-      "term": "비트코인",
-      "startedAt": "2026-12-03T01:50:00-08:00",
-      "traffic": "2000+"
-    },
-    {
-      "term": "서인영",
-      "startedAt": "2026-12-03T01:50:00-08:00",
-      "traffic": "200+"
-    },
-    {
-      "term": "빗썸",
-      "startedAt": "2026-12-03T01:50:00-08:00",
-      "traffic": "100+"
-    },
-    {
-      "term": "황정민",
-      "startedAt": "2026-12-03T01:40:00-08:00",
-      "traffic": "500+"
-    },
-    {
-      "term": "코인판",
-      "startedAt": "2026-12-03T01:40:00-08:00",
-      "traffic": "200+"
-    },
-    {
-      "term": "업비트",
-      "startedAt": "2026-12-03T01:30:00-08:00",
-      "traffic": "500+"
-    },
-    {
-      "term": "코인니스",
-      "startedAt": "2026-12-03T01:30:00-08:00",
-      "traffic": "500+"
-    }
-  ],
-  "issues": [
+  "collectedAt": "2026-12-04T02:13:24.977160+09:00",
+  "items": [],
+  "issues": [],
+  "previousIssues": [
     {
       "term": "AI 부정행위 논란",
       "day": "2026-12-03",
@@ -107,62 +57,6 @@
       "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008876506",
       "publishedAt": "2026-12-03T16:19:00+09:00",
       "headline": "내년 노인 일자리 '역대 최대' 130만 개…예산 4천여억 원↑"
-    }
-  ],
-  "previousIssues": [
-    {
-      "term": "AI 부정행위 논란",
-      "day": "2026-12-02",
-      "kind": "보도",
-      "publisher": "연합뉴스",
-      "url": "https://www.yna.co.kr/view/AKR20261202152000004",
-      "publishedAt": "2026-12-02T16:38:54+09:00",
-      "headline": "AI부정행위 막으려면…\"처벌 강화, 모든 시험 응시 제재 연계\""
-    },
-    {
-      "term": "경찰",
-      "day": "2026-12-02",
-      "kind": "보도",
-      "publisher": "SBS",
-      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008874785",
-      "publishedAt": "2026-12-02T19:38:00+09:00",
-      "headline": "경찰, '심야 소집 갑질' DL그룹 회장 수사…강서경찰서 배당"
-    },
-    {
-      "term": "여수산단 공장서 석탄",
-      "day": "2026-12-02",
-      "kind": "보도",
-      "publisher": "SBS",
-      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008874855",
-      "publishedAt": "2026-12-02T19:27:00+09:00",
-      "headline": "여수산단 공장서 석탄 더미 무너져 1명 사망·1명 중상"
-    },
-    {
-      "term": "선관위 특검",
-      "day": "2026-12-02",
-      "kind": "보도",
-      "publisher": "SBS",
-      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008874752",
-      "publishedAt": "2026-12-02T17:59:00+09:00",
-      "headline": "선관위 특검, 선거물품 업체 대표 3명 구속영장 청구"
-    },
-    {
-      "term": "20대 구속",
-      "day": "2026-12-02",
-      "kind": "보도",
-      "publisher": "SBS",
-      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008874652",
-      "publishedAt": "2026-12-02T17:38:00+09:00",
-      "headline": "'한양대 등 수시 논술 부정행위' 20대 구속…\"범죄 중대성 인정\""
-    },
-    {
-      "term": "현직 검사",
-      "day": "2026-12-02",
-      "kind": "보도",
-      "publisher": "SBS",
-      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008874661",
-      "publishedAt": "2026-12-02T17:16:00+09:00",
-      "headline": "현직 검사 \"개정 형소법, 영장신청권 침해\" 권한쟁의심판 청구"
     }
   ]
 }
