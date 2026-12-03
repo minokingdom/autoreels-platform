@@ -1148,13 +1148,21 @@
     });
     topDurationInput?.addEventListener('change', () => setVideoTotalDuration(topDurationInput.value));
 
+    function arSyncAllDurationControls(sec) {
+      const rounded = Math.max(6, Math.min(90, Math.round(Number(sec) || 30)));
+      const storyDurEl = document.getElementById('storyDuration');
+      if (storyDurEl && Number(storyDurEl.value) !== rounded) storyDurEl.value = rounded;
+      const topicDurEl = document.getElementById('topicDurationInput');
+      if (topicDurEl && Number(topicDurEl.value) !== rounded) topicDurEl.value = rounded;
+      document.querySelectorAll('#arTopicDurationBar [data-dur-sec]').forEach((btn) => {
+        btn.classList.toggle('is-active', Number(btn.getAttribute('data-dur-sec')) === rounded);
+      });
+    }
+
     function setVideoTotalDuration(sec) {
       const prevCuts = getTargetCutCount();
       BASE_DURATION = Math.max(6, Math.min(90, Number(sec) || 12));
-      const storyDurEl = document.getElementById('storyDuration');
-      if (storyDurEl && Number(storyDurEl.value) !== Math.round(BASE_DURATION)) {
-        storyDurEl.value = Math.round(BASE_DURATION);
-      }
+      arSyncAllDurationControls(BASE_DURATION);
       if (typeof campaign !== 'undefined') {
         if (!storyDraft() && (!document.body.classList.contains('ar-meme-mode') || !window.__arCurrentMemeItem)) delete campaign.cutCountOverride;
         campaign.cutLenScale = [];

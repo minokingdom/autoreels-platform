@@ -860,6 +860,7 @@ async function handleShoppingShorts(body, res) {
   const highlights = clip(body.highlights, 220);
   const ctaType = body.ctaType === 'comment' ? 'comment' : 'tag';
   const lang = ['en', 'ja'].includes(body.lang) ? body.lang : 'ko';
+  const targetDuration = Math.max(6, Math.min(90, Math.round(Number(body.targetDuration) || 30)));
   const cutCount = Math.max(4, Math.min(8, Math.floor(Number(body.cutCount) || 6)));
 
   const ctaGuide = {
@@ -909,7 +910,7 @@ ${langRule}
     `상품명: ${product}`,
     `카테고리: ${category}`,
     highlights ? `핵심 특징/가격대: ${highlights}` : '',
-    `컷 수: ${cutCount}컷`
+    `목표 영상 길이: 약 ${targetDuration}초 (${cutCount}컷 — 전체 성우 낭독 시간이 약 ${targetDuration}초에 딱 맞게 대사 분량을 조절하세요)`
   ].filter(Boolean).join('\n');
 
   const fallbackCuts = lang === 'en'

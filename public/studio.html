@@ -39,7 +39,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preload" as="script" href="/assets/shorts/sns-transport.js" />
-  <link rel="preload" as="script" href="/assets/app/app.js?v=20261204-kie-default" />
+  <link rel="preload" as="script" href="/assets/app/app.js?v=20261204-topic-dur" />
   <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <!-- 장식·캔버스 전용 폰트(34종)는 첫 화면 렌더링을 막지 않도록 비동기 로드 -->
   <link rel="stylesheet" href="https://hangeul.pstatic.net/hangeul_static/css/maru-buri.css" media="print" onload="this.media='all'" />
@@ -859,6 +859,21 @@
         <!-- ★ 1단계 · 오늘의 주제: 요일·계절·다가오는 날·인기 키워드로 오늘 올릴 주제 후보를 보여 주고, 고르면 AI 대본을 바로 만듦 -->
         <div id="studioPanel_topic" role="tabpanel" aria-labelledby="studioTabBtn_topic" class="studio-panel p-5 sm:p-6 space-y-4">
 
+          <!-- ⏱️ 공통 목표 영상 길이 (오토릴스 · 쇼핑 쇼츠 · 애니메이션 쇼츠 · 2 대본 모두 100% 동기화) -->
+          <div id="arTopicDurationBar" data-noind class="studio-sub ar-topic-dur-bar">
+            <div class="ar-topic-dur-head">
+              <span class="ar-topic-dur-title">⏱️ 목표 영상 길이</span>
+              <label class="story-duration" title="목표 영상 길이(초)">목표 <input id="topicDurationInput" aria-label="목표 영상 길이" type="number" min="6" max="90" step="1" inputmode="numeric" value="30" onchange="if (typeof arApplyTopicDuration === 'function') arApplyTopicDuration(this.value)">초</label>
+            </div>
+            <div class="ar-topic-dur-presets" role="group" aria-label="영상 길이 빠른 선택">
+              <button type="button" data-dur-sec="15" onclick="if (typeof arApplyTopicDuration === 'function') arApplyTopicDuration(15)">15초</button>
+              <button type="button" data-dur-sec="20" onclick="if (typeof arApplyTopicDuration === 'function') arApplyTopicDuration(20)">20초</button>
+              <button type="button" data-dur-sec="30" onclick="if (typeof arApplyTopicDuration === 'function') arApplyTopicDuration(30)" class="is-active">30초</button>
+              <button type="button" data-dur-sec="45" onclick="if (typeof arApplyTopicDuration === 'function') arApplyTopicDuration(45)">45초</button>
+              <button type="button" data-dur-sec="60" onclick="if (typeof arApplyTopicDuration === 'function') arApplyTopicDuration(60)">60초</button>
+            </div>
+          </div>
+
           <!-- 🛒 유튜브 쇼핑 · 쿠팡 파트너스 제휴 쇼츠 전용 패널 -->
           <section id="arShoppingShortsBox" data-noind class="hidden rounded-[14px] bg-[#121622] border border-[#38bdf8]/40 p-4 space-y-3.5">
             <div class="flex items-center justify-between gap-2">
@@ -967,23 +982,13 @@
                   onkeydown="if(event.key==='Enter'){event.preventDefault();if(typeof arGenerateAnimeShorts==='function')arGenerateAnimeShorts();}"
                   class="studio-input w-full h-10 px-3 text-[13.5px]" />
               </div>
-              <div class="grid grid-cols-2 gap-2">
-                <div>
-                  <label for="arAnimeCutCount" class="block text-[11.5px] text-[#cbd5e1] mb-1">장면 수 (길이 자동 맞춤)</label>
-                  <select id="arAnimeCutCount" class="studio-input w-full h-9 px-2 text-[12.5px]">
-                    <option value="4">4컷 (20초)</option>
-                    <option value="6" selected>6컷 (30초 · 추천)</option>
-                    <option value="8">8컷 (40초)</option>
-                  </select>
-                </div>
-                <div>
-                  <label for="arAnimeLangSelect" class="block text-[11.5px] text-[#cbd5e1] mb-1">기본 언어</label>
-                  <select id="arAnimeLangSelect" class="studio-input w-full h-9 px-2 text-[12.5px]">
-                    <option value="ko">한국어</option>
-                    <option value="en">English (글로벌)</option>
-                    <option value="ja">日本語 (일본)</option>
-                  </select>
-                </div>
+              <div>
+                <label for="arAnimeLangSelect" class="block text-[11.5px] text-[#cbd5e1] mb-1">기본 언어</label>
+                <select id="arAnimeLangSelect" class="studio-input w-full h-9 px-2 text-[12.5px]">
+                  <option value="ko">한국어</option>
+                  <option value="en">English (글로벌)</option>
+                  <option value="ja">日本語 (일본)</option>
+                </select>
               </div>
               <button type="button" id="arAnimeScriptBtn" onclick="if (typeof arGenerateAnimeShorts === 'function') arGenerateAnimeShorts()" class="btn-primary w-full h-10 text-[13px] font-bold cursor-pointer">
                 ✨ 대본 만들고 2 대본으로 이동 →
@@ -3549,7 +3554,7 @@
       document.body.className = '';
       document.body.innerHTML = '<div class="bar"><span>모바일 화면 (390×844)</span><a href="/studio">PC 버전으로</a></div><div class="frame"><iframe src="/studio?v=' + Date.now() + '" title="오토릴스메이커 모바일 스튜디오"></iframe></div>';
     } else {
-      document.write('<script src="/assets/shorts/sns-transport.js"><\/script><script src="/assets/app/app.js?v=20261204-kie-default"><\/script>');
+      document.write('<script src="/assets/shorts/sns-transport.js"><\/script><script src="/assets/app/app.js?v=20261204-topic-dur"><\/script>');
     }
   </script>
   <!--
@@ -3559,7 +3564,7 @@
     - 원래 클래스는 그대로 두었으니, 이 블록만 지우면 이전 모양으로 돌아갑니다.
   -->
   <link rel="stylesheet" href="/assets/app/readability.css" id="ar-readability" />
-  <link rel="stylesheet" href="/assets/app/studio-polish.css?v=20261204-anime-v3" />
+  <link rel="stylesheet" href="/assets/app/studio-polish.css?v=20261204-topic-dur" />
   <link rel="stylesheet" href="/assets/shorts/launch.css">
   <script src="/assets/shorts/launch.js?v=cuts2"></script>
 <script defer src="/assets/shorts/lottie-canvas.js"></script><script defer src="/assets/shorts/motion-library.js"></script>

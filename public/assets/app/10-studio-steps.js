@@ -683,8 +683,29 @@
       generateStoryboardFromPrompt({ useCurrentProduct: true });
     });
 
+    window.arApplyTopicDuration = function arApplyTopicDuration(sec) {
+      const val = Math.max(6, Math.min(90, Math.round(Number(sec) || 30)));
+      if (typeof setVideoTotalDuration === 'function') setVideoTotalDuration(val);
+      else if (typeof arSyncAllDurationControls === 'function') arSyncAllDurationControls(val);
+    };
+    function arReadTopicDurationSec() {
+      const inp = document.getElementById('topicDurationInput');
+      const typed = Math.round(Number(inp?.value));
+      if (Number.isFinite(typed) && typed >= 6 && typed <= 90) {
+        if (typeof setVideoTotalDuration === 'function' && typed !== Math.round(BASE_DURATION)) {
+          setVideoTotalDuration(typed);
+        }
+        return typed;
+      }
+      return Math.round(BASE_DURATION || 30);
+    }
+    function arCutsForDuration(sec) {
+      return sec >= 42 ? 8 : sec >= 24 ? 6 : sec >= 18 ? 5 : 4;
+    }
+
     function arPickTopic(topic) {
       if (!topic || !topic.prompt || window.__arScriptGenerating) return;
+      arReadTopicDurationSec();
       const promptEl = document.getElementById('aiPromptInput');
       if (promptEl) promptEl.value = topic.prompt;
       if (!arRequireAiAccess()) return;
@@ -3329,8 +3350,10 @@
         }
         if (typeof arRequireAiAccess === 'function' && !arRequireAiAccess()) return;
         const catObj = SHOP_CATALOG.find((c) => c.key === activeCat) || SHOP_CATALOG[0];
-        if (btn) { btn.disabled = true; btn.textContent = '쇼핑 쇼츠 대본 · 고정 댓글 만드는 중…'; }
-        if (statusEl) statusEl.textContent = `[${product}] 구매 전환용 6컷 대본과 업로드 문구를 만들고 있어요…`;
+        const targetDuration = arReadTopicDurationSec();
+        const cutCount = arCutsForDuration(targetDuration);
+        if (btn) { btn.disabled = true; btn.textContent = `${targetDuration}초 쇼핑 쇼츠 대본 만드는 중…`; }
+        if (statusEl) statusEl.textContent = `[${product}] ${targetDuration}초(${cutCount}컷) 대본과 업로드 문구를 만들고 있어요…`;
 
         try {
           const resp = await fetch('/api/generate-script', {
@@ -3343,7 +3366,8 @@
               highlights: String(hiEl?.value || '').trim(),
               ctaType: ctaEl?.value === 'comment' ? 'comment' : 'tag',
               lang: langEl?.value || 'ko',
-              cutCount: 6
+              targetDuration,
+              cutCount
             })
           });
           const json = await resp.json().catch(() => null);
@@ -3594,7 +3618,6 @@
 
       window.arGenerateAnimeShorts = async function arGenerateAnimeShorts() {
         const topicEl = document.getElementById('arAnimeTopicInput');
-        const cutEl = document.getElementById('arAnimeCutCount');
         const langEl = document.getElementById('arAnimeLangSelect');
         const styleVal = document.getElementById('arPhotoAnimeStyle')?.value || 'cartoon_mascot';
         const charVal = String(document.getElementById('arPhotoAnimeChar')?.value || '').trim();
@@ -3607,9 +3630,10 @@
           return;
         }
         if (!arRequireProForAnime(st)) return;
-        const requestedCuts = Math.max(4, Math.min(8, Number(cutEl?.value) || 6));
-        if (btn) { btn.disabled = true; btn.textContent = `${requestedCuts}컷 애니메이션 대본 만드는 중…`; }
-        if (st) st.textContent = `[${topic}] ${requestedCuts}컷 대본을 만들고 있어요…`;
+        const targetDuration = arReadTopicDurationSec();
+        const requestedCuts = arCutsForDuration(targetDuration);
+        if (btn) { btn.disabled = true; btn.textContent = `${targetDuration}초(${requestedCuts}컷) 대본 만드는 중…`; }
+        if (st) st.textContent = `[${topic}] ${targetDuration}초(${requestedCuts}컷) 대본을 만들고 있어요…`;
         try {
           const resp = await fetch('/api/generate-script', {
             method: 'POST',
@@ -3620,6 +3644,7 @@
               style: styleVal,
               character: charVal,
               lang: langEl?.value || 'ko',
+              targetDuration,
               cutCount: requestedCuts
             })
           });
@@ -3628,10 +3653,10 @@
             throw new Error(json?.message || '애니메이션 쇼츠 대본 생성에 실패했어요.');
           }
           const d = json.data;
-          // 6컷이 3장으로 축약되지 않도록 영상 길이와 사진 수를 컷 수에 정확히 동기화
+          // 선택한 목표 초와 컷 수를 정확히 유지해 6컷이 3장으로 축약되지 않게 동기화
           const exactCuts = d.cutCaptions.length;
           if (typeof setVideoTotalDuration === 'function') {
-            setVideoTotalDuration(Math.max(18, Math.min(60, exactCuts * 5)));
+            setVideoTotalDuration(targetDuration);
           }
           d._promptKey = JSON.stringify([d.cutCaptions, d.style || styleVal, charVal]);
           window.__arAnimeState = { data: d, generated: {}, refThumb: '', lastEngine: '', aborted: false };

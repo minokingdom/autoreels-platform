@@ -610,6 +610,7 @@ async function storyCount(value) {
     durEl.value=Math.round(BASE_DURATION);
     durEl.addEventListener('change', e=>setVideoTotalDuration(Math.round(Number(e.target.value))));
   }
+  if (typeof arSyncAllDurationControls === 'function') arSyncAllDurationControls(BASE_DURATION);
   storyById('storyLess').addEventListener('click',()=>storyCount(Number(storyById('storyPhotoCount').value)-1));
   storyById('storyMore').addEventListener('click',()=>storyCount(Number(storyById('storyPhotoCount').value)+1));
   storyById('storyListen').addEventListener('click',storyListen);

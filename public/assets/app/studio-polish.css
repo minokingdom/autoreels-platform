@@ -238,11 +238,53 @@
 .ar-anime-cut-thumb img {
   width: 100%; height: 100%; object-fit: cover; display: block;
 }
-/* 애니메이션/쇼핑 전용 모드 진입 시 1 주제 하단의 일반 매장 주제와 겹치지 않게 깔끔하게 분리 */
-body.ar-anime-mode #studioPanel_topic > :not(#arAnimeShortsBox) {
+/* 1 주제 상단 공통 목표 영상 길이 선택 바 */
+#arTopicDurationBar.ar-topic-dur-bar {
+  padding: 10px 12px;
+  display: flex; flex-direction: column; gap: 8px;
+}
+#arTopicDurationBar .ar-topic-dur-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+#arTopicDurationBar .ar-topic-dur-title {
+  font-size: 12.5px; font-weight: 700; color: #ededed;
+}
+#arTopicDurationBar .story-duration {
+  display: inline-flex; flex: none; align-items: center; gap: 2px;
+  height: 30px; padding: 0 9px;
+  background: #21252c; border: 1px solid #343943; border-radius: 8px;
+  font-size: 12px; font-weight: 500; color: #a7afbd;
+  font-variant-numeric: tabular-nums;
+}
+#arTopicDurationBar .story-duration input[type=number] {
+  width: 2.8ch; min-width: 0; height: 26px; min-height: 0; padding: 0; margin: 0;
+  border: 0; border-radius: 4px; text-align: center; background: transparent;
+  color: #f4f5f7; font-family: inherit; font-size: 14px; font-weight: 700;
+  appearance: textfield; -moz-appearance: textfield; box-shadow: none;
+}
+#arTopicDurationBar .story-duration input::-webkit-inner-spin-button,
+#arTopicDurationBar .story-duration input::-webkit-outer-spin-button { appearance: none; margin: 0; }
+#arTopicDurationBar .ar-topic-dur-presets {
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px;
+}
+#arTopicDurationBar .ar-topic-dur-presets button {
+  height: 30px !important; min-height: 30px !important; padding: 0 !important;
+  border-radius: 7px; border: 1px solid #30353e;
+  background: #181b22; color: #cbd5e1;
+  font-size: 12px; font-weight: 600; cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+#arTopicDurationBar .ar-topic-dur-presets button:hover {
+  background: #222733; color: #ffffff;
+}
+#arTopicDurationBar .ar-topic-dur-presets button.is-active {
+  background: #ededed; color: #141415; border-color: #ededed; font-weight: 700;
+}
+/* 애니메이션/쇼핑 전용 모드 진입 시 1 주제 상단 목표 길이 바는 유지하고 하단 일반 매장 주제만 숨김 */
+body.ar-anime-mode #studioPanel_topic > :not(#arAnimeShortsBox):not(#arTopicDurationBar) {
   display: none !important;
 }
-body.ar-shopping-mode #studioPanel_topic > :not(#arShoppingShortsBox) {
+body.ar-shopping-mode #studioPanel_topic > :not(#arShoppingShortsBox):not(#arTopicDurationBar) {
   display: none !important;
 }
 #storyReview input[type=number] {
