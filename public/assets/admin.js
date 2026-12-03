@@ -532,6 +532,17 @@ function memberRow(member, openByDefault = false) {
   grade.className = 'member-grade';
   grade.dataset.tier = tierBadgeKey(member);
   grade.textContent = member.grade;
+  // 목록의 등급 뱃지를 누르면 펼치고 등급 선택 상자를 바로 엶
+  grade.classList.add('is-clickable');
+  grade.title = '눌러서 등급 변경';
+  grade.addEventListener('click', event => {
+    event.preventDefault();
+    event.stopPropagation();
+    row.open = true;
+    planSelect.focus({ preventScroll: true });
+    planSelect.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    try { planSelect.showPicker?.(); } catch { /* 지원하지 않는 브라우저는 포커스만 */ }
+  });
 
   // 이용 기한: '날짜까지'와 'D-n'을 각각 한 덩어리로 (D-와 숫자가 갈라지지 않게)
   const plan = member.subscription;
@@ -609,6 +620,41 @@ function memberRow(member, openByDefault = false) {
     memberField(fields, '핸드폰번호', '미등록');
   }
 
+  // 현재 등급 선택: 무료 / 베이직 / 프로 (바꾸면 확인 후 즉시 반영, 베이직·프로는 오늘부터 30일)
+  const currentTier = member.subscription?.active
+    ? (member.subscription.complimentary || member.tier === 'pro' ? 'pro' : 'standard')
+    : 'free';
+  const planSelect = document.createElement('select');
+  planSelect.id = `m_${member.id}_plan`;
+  planSelect.className = 'plan-select';
+  planSelect.setAttribute('aria-label', '구독 등급 변경');
+  const tierNames = { free: '무료', standard: '베이직', pro: '프로' };
+  planSelect.add(new Option(member.trial?.active && currentTier === 'free' ? '무료 (체험 중)' : '무료', 'free'));
+  planSelect.add(new Option('베이직', 'standard'));
+  planSelect.add(new Option(member.subscription?.complimentary ? '프로 (무상)' : '프로', 'pro'));
+  planSelect.value = currentTier;
+  planSelect.addEventListener('change', () => {
+    const next = planSelect.value;
+    planSelect.value = currentTier; // 확인 전에는 원래 값 유지, 반영되면 목록을 다시 그림
+    if (next === currentTier) return;
+    const who = `${member.name || '회원'}님`;
+    if (next === 'free') {
+      void runMemberOp({ op: 'cancel_plan' }, `${who}을 무료로 바꿀까요?\n이용권을 해지하고 무상 PRO도 해제합니다.`);
+    } else {
+      void runMemberOp({ op: 'grant_plan', plan: next, days: 30, fresh: true }, `${who}을 ${tierNames[next]}로 바꿀까요?\n오늘부터 30일 ${tierNames[next]} 이용권을 부여합니다.`);
+    }
+  });
+  const planPicker = statusText => {
+    const box = document.createElement('span');
+    box.className = 'plan-picker';
+    const wrap = document.createElement('span');
+    wrap.className = 'plan-select-wrap';
+    wrap.dataset.tier = tierBadgeKey(member);
+    wrap.append(planSelect);
+    box.append(wrap, el('span', 'plan-status muted', statusText));
+    return box;
+  };
+
   const sub = member.subscription;
   const states = { active: '이용 중', past_due: '결제 연체', canceling: '해지 예정', canceled: '해지됨', expired: '만료', incomplete: '등록 미완료' };
   if (sub) {
@@ -616,10 +662,10 @@ function memberRow(member, openByDefault = false) {
     const statusLabel = sub.complimentary
       ? (member.compProByEnv ? '무상 PRO (서버 고정)' : '무상 PRO')
       : (sub.cancelAtEnd && sub.active && state !== '해지 예정' ? `${sub.plan} · ${state}(해지 예정)` : `${sub.plan} · ${state}`);
-    memberField(fields, '현재 등급 · 상태', statusLabel);
+    memberField(fields, '현재 등급 · 상태', planPicker(statusLabel));
     memberField(fields, '이용 만료일', sub.endsAt ? dateTime(sub.endsAt) : sub.complimentary ? '기한 없음' : '미정');
   } else {
-    memberField(fields, '현재 등급 · 상태', member.trial?.active ? '무료 체험 중' : '무료');
+    memberField(fields, '현재 등급 · 상태', planPicker(member.trial?.active ? '무료 체험 중' : '무료'));
   }
   if (member.trial?.endsAt) {
     memberField(fields, '무료 AI 체험', (member.trial.active ? '이용 중 · ~ ' : '종료 · ') + dateTime(member.trial.endsAt));

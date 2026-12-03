@@ -332,6 +332,21 @@ main:has(#adminDashboard[hidden]) #adminMessage { font-size: 14px; min-height: 1
   border: 1px solid var(--border); background: rgb(255 255 255 / 4%); color: var(--foreground); font-size: 12px; font-weight: 600;
 }
 .member-grade::before { content: ''; flex: 0 0 auto; width: 7px; height: 7px; border-radius: 50%; background: var(--tone); }
+.member-grade.is-clickable { cursor: pointer; }
+.member-grade.is-clickable:hover { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 10%, transparent); }
+
+/* 현재 등급 선택 상자 (무료 / 베이직 / 프로) */
+.plan-picker { display: grid; gap: 4px; justify-items: start; }
+.plan-select-wrap { position: relative; display: inline-flex; align-items: center; }
+.plan-select-wrap::before {
+  content: ''; position: absolute; left: 12px; width: 8px; height: 8px; border-radius: 50%; background: var(--tone); pointer-events: none;
+}
+.plan-select {
+  min-height: 36px; padding: 4px 10px 4px 28px; border-radius: 999px; border-color: var(--border-strong);
+  background: var(--raised); color: var(--foreground); font-size: 13.5px; font-weight: 600; cursor: pointer;
+}
+.plan-select:hover { border-color: var(--primary); }
+.plan-status { font-size: 12px; font-weight: 400; }
 
 .member-body { border-top: 1px solid var(--border); padding: 16px 14px; display: grid; gap: 18px; background: rgb(0 0 0 / 10%); }
 .member-block { display: grid; gap: 10px; }
