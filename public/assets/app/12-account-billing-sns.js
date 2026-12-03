@@ -585,6 +585,7 @@
         AudioEngine.loadVoiceList();
       }
       if (window.__timelines && window.__timelines.main) window.__timelines.main.seek(window.__timelines.main.currentTime);
+      if (typeof arMaybePromptKakaoProfile === 'function') setTimeout(() => arMaybePromptKakaoProfile(u), 600);
     }
 
     // 로그인 안 한 방문자: 시연용 카마스터들도 모두 체험판(워터마크)으로
@@ -2722,4 +2723,95 @@ async function arRestoreLastProject(){
   } else {
     renderBeginnerHints();
   }
+})();
+
+// ===== 카카오 가입 등 이름·핸드폰번호 미등록 회원 1회성 10초 프로필 완성 =====
+(function initKakaoProfileCompletion() {
+  let bound = false;
+  function skipModal() {
+    try { sessionStorage.setItem('ar_profile_prompt_skip', '1'); } catch (_) {}
+    document.getElementById('arKakaoProfileModal')?.classList.add('hidden');
+  }
+
+  window.arMaybePromptKakaoProfile = function arMaybePromptKakaoProfile(u) {
+    if (!u || !u.id) return;
+    try { if (sessionStorage.getItem('ar_profile_prompt_skip') === '1') return; } catch (_) {}
+    const needsName = !String(u.name || '').trim() || String(u.name).trim() === '사용자';
+    const needsPhone = !String(u.phone || '').replace(/\D/g, '');
+    if (!needsName && !needsPhone) return;
+
+    const modal = document.getElementById('arKakaoProfileModal');
+    const form = document.getElementById('arKakaoProfileForm');
+    const nameEl = document.getElementById('arKpName');
+    const phoneWrap = document.getElementById('arKpPhoneWrap');
+    const phoneEl = document.getElementById('arKpPhone');
+    const indEl = document.getElementById('arKpIndustry');
+    const branchEl = document.getElementById('arKpBranch');
+    const noticeEl = document.getElementById('arKpNotice');
+    const saveBtn = document.getElementById('arKpSaveBtn');
+    if (!modal || !form || !nameEl || !phoneEl || !indEl) return;
+
+    if (!indEl.options.length && typeof AR_INDUSTRIES === 'object') {
+      Object.values(AR_INDUSTRIES).forEach((ind) => {
+        if (!ind?.key) return;
+        const opt = document.createElement('option');
+        opt.value = ind.key;
+        opt.textContent = ind.name || ind.key;
+        indEl.appendChild(opt);
+      });
+    }
+    nameEl.value = needsName ? '' : String(u.name || '');
+    if (phoneWrap) phoneWrap.classList.toggle('hidden', !needsPhone);
+    phoneEl.required = needsPhone;
+    phoneEl.value = needsPhone ? '' : String(u.phone || '');
+    if (u.industry && [...indEl.options].some((o) => o.value === u.industry)) indEl.value = u.industry;
+    if (branchEl) branchEl.value = String(u.branch || '');
+    if (noticeEl) { noticeEl.textContent = ''; noticeEl.classList.add('hidden'); }
+
+    if (!bound) {
+      bound = true;
+      document.getElementById('arKpSkipBtn')?.addEventListener('click', skipModal);
+      document.getElementById('arKakaoProfileSkipX')?.addEventListener('click', skipModal);
+      form.addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        const nameVal = String(nameEl.value || '').trim();
+        const phoneDigits = String(phoneEl.value || '').replace(/\D/g, '');
+        if (!nameVal || nameVal === '사용자') {
+          if (noticeEl) { noticeEl.textContent = '실제 이름이나 닉네임을 입력해 주세요.'; noticeEl.classList.remove('hidden'); }
+          nameEl.focus();
+          return;
+        }
+        if (phoneEl.required && !/^01[016789]\d{7,8}$/.test(phoneDigits)) {
+          if (noticeEl) { noticeEl.textContent = '휴대폰 번호를 010-0000-0000 형식으로 입력해 주세요.'; noticeEl.classList.remove('hidden'); }
+          phoneEl.focus();
+          return;
+        }
+        if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = '저장 중…'; }
+        if (noticeEl) noticeEl.classList.add('hidden');
+        try {
+          const payload = {
+            name: nameVal,
+            industry: indEl.value || undefined,
+            branch: String(branchEl?.value || '').trim()
+          };
+          if (phoneEl.required) payload.phone = phoneDigits;
+          const r = await arApi('profile', payload);
+          if (!r.ok || !r.body?.ok) {
+            if (noticeEl) { noticeEl.textContent = r.body?.message || '저장에 실패했습니다. 다시 시도해 주세요.'; noticeEl.classList.remove('hidden'); }
+            return;
+          }
+          try { sessionStorage.setItem('ar_profile_prompt_skip', '1'); } catch (_) {}
+          modal.classList.add('hidden');
+          if (typeof arApplyMe === 'function' && r.body.user) arApplyMe(r.body);
+          if (typeof arToast === 'function') arToast(`${nameVal}님, 기본 정보가 저장되었습니다!`, true);
+        } catch (_) {
+          if (noticeEl) { noticeEl.textContent = '네트워크 오류가 발생했습니다.'; noticeEl.classList.remove('hidden'); }
+        } finally {
+          if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = '저장하고 시작하기'; }
+        }
+      });
+    }
+
+    modal.classList.remove('hidden');
+  };
 })();

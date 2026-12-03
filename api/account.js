@@ -269,12 +269,23 @@ module.exports = async function handler(req, res) {
       const industry = INDUSTRY_KEYS.includes(b.industry) ? b.industry : user.industry;
       const currentSpecialty = industry === user.industry ? user.specialty || '' : '';
       const specialty = profileSpecialty(b.specialty, currentSpecialty);
-      const r = await db.query(
-        `UPDATE ar_users SET name = $2, title = $3, branch = $4, email = $5, industry = $6, promo = $7, specialty = $8, updated_at = now()
-          WHERE id = $1 RETURNING *`,
-        [user.id, cut(b.name, 40) || user.name, cut(b.title ?? user.title, 40), cut(b.branch ?? user.branch, 80), cut(b.email ?? user.email, 120), industry, cut(b.promo ?? user.promo, 120), specialty]
-      );
-      return send(res, 200, await mePayload(r.rows[0]));
+      let nextPhone = user.phone;
+      if (!user.phone && b.phone !== undefined && String(b.phone).trim() !== '') {
+        const parsedPhone = normPhone(b.phone);
+        if (!parsedPhone) return send(res, 400, { ok: false, error: 'invalid_phone', message: '휴대폰 번호를 정확히 입력해 주세요.' });
+        nextPhone = parsedPhone;
+      }
+      try {
+        const r = await db.query(
+          `UPDATE ar_users SET name = $2, phone = $3, title = $4, branch = $5, email = $6, industry = $7, promo = $8, specialty = $9, updated_at = now()
+            WHERE id = $1 RETURNING *`,
+          [user.id, cut(b.name, 40) || user.name, nextPhone, cut(b.title ?? user.title, 40), cut(b.branch ?? user.branch, 80), cut(b.email ?? user.email, 120), industry, cut(b.promo ?? user.promo, 120), specialty]
+        );
+        return send(res, 200, await mePayload(r.rows[0]));
+      } catch (e) {
+        if (e && e.code === '23505') return send(res, 409, { ok: false, error: 'phone_taken', message: '이미 다른 계정에 등록된 휴대폰 번호입니다.' });
+        throw e;
+      }
     }
 
     if (action === 'password' && req.method === 'POST') {
