@@ -3709,6 +3709,127 @@
     }
 
     window.__liveTrendItems = [];
+    window.__arIgDirectItems = [];
+    const AR_IG_URL_RE = /^https:\/\/(?:www\.|m\.)?instagram\.com\/(?:[\w.]+\/)?(?:reels?|p|tv)\/[\w-]+\/?(?:[?#].*)?$/i;
+
+    function arIgSourceLabel(source) {
+      if (source === 'instagram_graph') return '인스타 공식 API';
+      if (source === 'instagram_apify') return '인스타 실시간';
+      if (source === 'instagram_link') return '인스타 링크 분석';
+      if (source === 'instagram_public_search') return '인스타 공개 검색';
+      return '인스타그램';
+    }
+
+    function arOpenInstagramAppSearch(fromElId) {
+      const inputEl = fromElId ? document.getElementById(fromElId) : null;
+      const fallbackEl = document.getElementById('topicCustomInput');
+      let raw = String(inputEl?.value || fallbackEl?.value || '').trim();
+      if (/^https?:\/\//i.test(raw)) {
+        window.open(raw, '_blank', 'noopener');
+        return;
+      }
+      const tag = raw.replace(/^#/, '').replace(/\s+/g, '').replace(/[^\p{L}\p{N}_]/gu, '');
+      const url = tag
+        ? `https://www.instagram.com/explore/tags/${encodeURIComponent(tag)}/`
+        : 'https://www.instagram.com/explore/';
+      window.open(url, '_blank', 'noopener');
+    }
+
+    async function arPasteAndSearchInstagramDirect() {
+      const inputEl = document.getElementById('arIgDirectInput');
+      if (!inputEl) return;
+      try {
+        const clip = await navigator.clipboard.readText();
+        if (clip && clip.trim()) {
+          inputEl.value = clip.trim();
+          arSearchInstagramDirect();
+          return;
+        }
+      } catch (_) {}
+      inputEl.focus();
+      if (typeof showToast === 'function') showToast('인스타 링크를 입력 칸에 길게 눌러 붙여넣어 주세요.');
+    }
+
+    function arWriteScriptFromIgItem(idx, listKey) {
+      const list = listKey === 'direct' ? (window.__arIgDirectItems || []) : (window.__liveTrendItems || []);
+      const it = list[idx];
+      if (!it) return;
+      const cap = String(it.fullCaption || it.title || '').replace(/\s+/g, ' ').trim().slice(0, 320);
+      const hook = it.theme?.label ? `훅 스타일: ${it.theme.label}` : '';
+      const prompt = [
+        `[참고 인스타 릴스 분석] ${it.title || ''}`,
+        hook,
+        cap ? `원본 핵심 흐름: ${cap}` : '',
+        '위 인스타 릴스의 초반 훅과 리듬·전개 구조를 벤치마킹해 내 업종·내 상품에 맞는 자연스러운 한국어 숏폼 대본으로 작성해 주세요.'
+      ].filter(Boolean).join('\n');
+      const aiPrompt = document.getElementById('aiPromptInput');
+      if (aiPrompt) aiPrompt.value = prompt;
+      if (typeof switchStudioTab === 'function') switchStudioTab('script');
+      if (typeof generateStoryboardFromPrompt === 'function') generateStoryboardFromPrompt();
+    }
+
+    function arRenderIgTrendCards(items, data, listKey, closeTargetId) {
+      const srcLabel = arIgSourceLabel(data.source);
+      const cacheTag = data.cached ? ' · 캐시' : '';
+      const applyCall = (idx) => listKey === 'direct'
+        ? `applyLiveTrendItem(${idx}, 'direct')`
+        : `applyLiveTrendItem(${idx})`;
+      return `
+        <div class="flex items-center justify-between text-[10px] text-[#7dd3fc]">
+          <span>${srcLabel} (${items.length}건 · ${escapeHtmlInd(data.query || '')}${cacheTag})</span>
+          <button type="button" onclick="document.getElementById('${closeTargetId}').classList.add('hidden')" class="text-[#85858b] hover:text-white cursor-pointer">닫기</button>
+        </div>
+        ${items.map((it, idx) => `
+          <div class="flex items-center justify-between gap-2 rounded-[6px] bg-[#111827]/80 px-2 py-1.5 border border-white/5">
+            <div class="min-w-0 flex-1">
+              <div class="text-[11px] text-[#ededed] truncate">${(it.title || '').replace(/</g, '&lt;')}</div>
+              <div class="text-[10px] text-[#9ca3af] truncate">${escapeHtmlInd(it.views || '인스타 게시물')} · 훅: <span class="text-[#fde047]">${(it.theme?.label || '릴스').replace(/</g, '&lt;')}</span> · <a href="${escapeHtmlInd(it.url)}" target="_blank" rel="noopener" class="underline text-[#38bdf8]">원본 ↗</a></div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" onclick="arWriteScriptFromIgItem(${idx}, '${listKey}')" class="px-2 py-1 rounded-[5px] bg-[#ededed] hover:bg-white text-[#141415] text-[10px] font-bold cursor-pointer">대본 쓰기</button>
+              <button type="button" onclick="${applyCall(idx)}" class="px-2 py-1 rounded-[5px] bg-[#0ea5e9] hover:bg-[#38bdf8] text-white text-[10px] font-semibold cursor-pointer">스타일</button>
+            </div>
+          </div>
+        `).join('')}`;
+    }
+
+    async function arSearchInstagramDirect() {
+      const btn = document.getElementById('arIgDirectSearchBtn');
+      const box = document.getElementById('arIgDirectResults');
+      const qEl = document.getElementById('arIgDirectInput');
+      const q = String(qEl?.value || '').trim();
+      const indKey = typeof IND !== 'undefined' ? IND.key : 'auto';
+      if (!q) {
+        if (qEl) qEl.focus();
+        return;
+      }
+      if (btn) { btn.disabled = true; btn.textContent = '조회 중…'; }
+      if (box) {
+        box.classList.remove('hidden');
+        box.innerHTML = '<div class="text-[11px] text-[#93c5fd]">인스타그램에서 찾고 분석하고 있습니다…</div>';
+      }
+      try {
+        const res = await fetch(`/api/trends?industry=${encodeURIComponent(indKey)}&platform=instagram&q=${encodeURIComponent(q)}`);
+        const data = await res.json();
+        const items = Array.isArray(data.items) ? data.items.filter(it => it.platform === 'instagram' && AR_IG_URL_RE.test(it.url)) : [];
+        window.__arIgDirectItems = items;
+        if (!items.length) {
+          const msg = !res.ok || !data.ok
+            ? (data.message || '조회에 실패했습니다. 로그인 상태를 확인해 주세요.')
+            : /^https?:/i.test(q)
+              ? '이 링크의 공개 정보를 읽지 못했어요. 비공개 계정이거나 일시 제한된 게시물일 수 있습니다.'
+              : '바로 조회된 게시물이 없어요. 위 ‘인스타 앱에서 검색 ↗’으로 릴스를 찾은 뒤 링크를 붙여넣어 보세요.';
+          if (box) box.innerHTML = `<div class="text-[11px] text-[#a1a1a6] leading-relaxed">${escapeHtmlInd(msg)}</div>`;
+        } else if (box) {
+          box.innerHTML = arRenderIgTrendCards(items, data, 'direct', 'arIgDirectResults');
+        }
+      } catch (e) {
+        if (box) box.innerHTML = '<div class="text-[11px] text-[#fca5a5]">인스타 조회 중 오류가 발생했습니다.</div>';
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = '조회·분석'; }
+      }
+    }
+
     async function fetchLiveReelsTrends() {
       const btn = document.getElementById('liveTrendsBtn');
       const box = document.getElementById('liveTrendResults');
@@ -3723,27 +3844,12 @@
       try {
         const res = await fetch(`/api/trends?industry=${encodeURIComponent(indKey)}&platform=instagram&q=${encodeURIComponent(q)}`);
         const data = await res.json();
-        const items = Array.isArray(data.items) ? data.items.filter(it => it.platform === 'instagram' && /^https:\/\/(?:www\.)?instagram\.com\/(?:reels?|p|tv)\/[\w-]+\/?(?:[?#].*)?$/i.test(it.url)) : [];
+        const items = Array.isArray(data.items) ? data.items.filter(it => it.platform === 'instagram' && AR_IG_URL_RE.test(it.url)) : [];
         window.__liveTrendItems = items;
         if (!items.length) {
-          if (box) box.textContent = !res.ok || !data.ok ? (data.message || '조회에 실패했습니다. 로그인 및 이용 한도를 확인해 주세요.') : data.reason === 'search_unavailable' ? '현재 계정에서 인스타 키워드 검색을 이용할 수 없습니다. 공개 게시물 링크를 입력해 주세요.' : /^https?:/i.test(q) ? '이 링크의 공개 게시물 정보를 확인할 수 없습니다.' : '이 키워드로 확인된 인스타 게시물이 없습니다.';
+          if (box) box.textContent = !res.ok || !data.ok ? (data.message || '조회에 실패했습니다. 로그인 및 이용 한도를 확인해 주세요.') : data.reason === 'search_unavailable' ? '현재 계정에서 키워드 검색이 제한되어 있어요. 위 ‘인스타 앱 ↗’에서 찾은 공개 게시물 링크를 붙여넣어 주세요.' : /^https?:/i.test(q) ? '이 링크의 공개 게시물 정보를 확인할 수 없습니다.' : '이 키워드로 확인된 인스타 게시물이 없습니다.';
         } else if (box) {
-          const srcLabel = '인스타그램';
-          const cacheTag = data.cached ? ' · 서버 캐시' : '';
-          box.innerHTML = `
-            <div class="flex items-center justify-between text-[10px] text-[#7dd3fc]">
-              <span>${srcLabel} (${items.length}건 · ${escapeHtmlInd(data.query || '')}${cacheTag})</span>
-              <button type="button" onclick="document.getElementById('liveTrendResults').classList.add('hidden')" class="text-[#85858b] hover:text-white cursor-pointer">닫기</button>
-            </div>
-            ${items.map((it, idx) => `
-              <div class="flex items-center justify-between gap-2 rounded-[6px] bg-[#111827]/80 px-2 py-1.5 border border-white/5">
-                <div class="min-w-0 flex-1">
-                  <div class="text-[11px] text-[#ededed] truncate">${(it.title || '').replace(/</g, '&lt;')}</div>
-                  <div class="text-[10px] text-[#9ca3af] truncate">${escapeHtmlInd(it.views || '조회수 미제공')} · 훅: <span class="text-[#fde047]">${(it.theme?.label || '').replace(/</g, '&lt;')}</span> · <a href="${escapeHtmlInd(it.url)}" target="_blank" rel="noopener" class="underline text-[#38bdf8]">인스타 원본</a></div>
-                </div>
-                <button type="button" onclick="applyLiveTrendItem(${idx})" class="shrink-0 px-2 py-1 rounded-[5px] bg-[#0ea5e9] hover:bg-[#38bdf8] text-white text-[10px] font-semibold cursor-pointer">스타일 적용</button>
-              </div>
-            `).join('')}`;
+          box.innerHTML = arRenderIgTrendCards(items, data, 'live', 'liveTrendResults');
         }
       } catch (e) {
         if (box) box.innerHTML = '<div class="text-[11px] text-[#fca5a5]">실시간 조회 중 오류가 발생했습니다.</div>';
@@ -3752,8 +3858,9 @@
       }
     }
 
-    function applyLiveTrendItem(idx) {
-      const it = (window.__liveTrendItems || [])[idx];
+    function applyLiveTrendItem(idx, listKey) {
+      const list = listKey === 'direct' ? (window.__arIgDirectItems || []) : (window.__liveTrendItems || []);
+      const it = list[idx];
       if (!it || !it.theme) return;
       const t = it.theme;
       const indKey = typeof IND !== 'undefined' ? IND.key : 'auto';

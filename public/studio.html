@@ -39,7 +39,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preload" as="script" href="/assets/shorts/sns-transport.js" />
-  <link rel="preload" as="script" href="/assets/app/app.js?v=20261203-script-dur" />
+  <link rel="preload" as="script" href="/assets/app/app.js?v=20261203-ig-3layers" />
   <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <!-- 장식·캔버스 전용 폰트(34종)는 첫 화면 렌더링을 막지 않도록 비동기 로드 -->
   <link rel="stylesheet" href="https://hangeul.pstatic.net/hangeul_static/css/maru-buri.css" media="print" onload="this.media='all'" />
@@ -1130,6 +1130,26 @@
             <input id="topicCustomInput" type="text" placeholder="오늘 올릴 내용 적기 (예: 신메뉴 출시, 오늘만 할인)" onkeydown="if(event.key==='Enter'){event.preventDefault();arPickCustomTopic();}" class="studio-input" />
             <button type="button" onclick="arPickCustomTopic()" class="ig-search-go">만들기</button>
           </div>
+          <details id="arIgDirectBox" class="studio-sub rounded-[12px] border border-[var(--border)] px-3 py-2.5">
+            <summary class="flex items-center justify-between gap-2 cursor-pointer list-none select-none">
+              <span class="text-[12.5px] font-semibold text-[#ededed]">📸 인스타에서 직접 찾기 · 릴스 링크 분석</span>
+              <span class="text-[11px] text-[#85858b]">열기 ▾</span>
+            </summary>
+            <div class="pt-2.5 space-y-2">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <p class="text-[11px] text-[#85858b] m-0">인스타 앱에서 인기 릴스를 찾아 링크를 붙여넣거나 키워드로 바로 조회하세요.</p>
+                <button type="button" onclick="arOpenInstagramAppSearch('arIgDirectInput')" class="h-7 px-2.5 rounded-[7px] bg-[#21252c] hover:bg-[#2c313a] border border-[#343943] text-[#ededed] text-[11px] font-semibold shrink-0 cursor-pointer">인스타 앱에서 검색 ↗</button>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <input id="arIgDirectInput" type="text" placeholder="키워드 또는 인스타 릴스·게시물 링크"
+                  onkeydown="if(event.key==='Enter'){event.preventDefault();arSearchInstagramDirect();}"
+                  class="flex-1 min-w-0 h-8 px-2.5 rounded-[8px] bg-[#0f0f11] border border-[var(--border)] text-[12px] text-[#ededed] placeholder-[#6e6e73] focus:outline-none focus:border-[#60a5fa]" />
+                <button type="button" onclick="arPasteAndSearchInstagramDirect()" class="h-8 px-2.5 rounded-[8px] bg-[#21252c] hover:bg-[#2c313a] border border-[#343943] text-[#d4d4d8] text-[11px] font-semibold shrink-0 cursor-pointer" title="복사한 인스타 링크 바로 붙여넣기">붙여넣기</button>
+                <button id="arIgDirectSearchBtn" type="button" onclick="arSearchInstagramDirect()" class="btn-primary h-8 px-3 rounded-[8px] text-[12px] font-semibold shrink-0 cursor-pointer">조회·분석</button>
+              </div>
+              <div id="arIgDirectResults" class="hidden space-y-1.5 rounded-[8px] border border-[#30353e] bg-[#12151c] p-2"></div>
+            </div>
+          </details>
           <div class="flex items-center justify-between gap-2">
             <span id="storeTopicHeading" class="text-[13px] font-semibold text-[#ededed]">우리 가게 추천 주제</span>
             <button type="button" onclick="arLoadTopics(true)" class="ig-text-btn">↻ 다른 주제</button>
@@ -1544,6 +1564,7 @@
               <div class="flex items-center justify-between gap-2">
                 <span class="text-[11px] text-[#fb923c] font-medium">이 업종 인기 템플릿 <span class="text-[#85858b] font-normal">(클릭 한 번으로 바로 적용)</span></span>
                 <div class="flex items-center gap-1.5 flex-wrap justify-end">
+                  <button type="button" onclick="arOpenInstagramAppSearch('trendThemeQuery')" class="px-2 py-0.5 rounded-[5px] bg-[#21252c] hover:bg-[#2c313a] text-[#e4e4e7] border border-[#343943] text-[10px] font-semibold cursor-pointer transition">인스타 앱 ↗</button>
                   <button id="liveTrendsBtn" type="button" onclick="fetchLiveReelsTrends()" class="px-2 py-0.5 rounded-[5px] bg-[#0ea5e9]/15 hover:bg-[#0ea5e9] text-[#38bdf8] hover:text-white border border-[#0ea5e9]/40 text-[10px] font-semibold cursor-pointer transition">인스타 조회</button>
                   <button type="button" onclick="importAllPopularTrends()" class="px-2 py-0.5 rounded-[5px] bg-[#ea580c]/20 hover:bg-[#ea580c] text-[#fb923c] hover:text-white border border-[#ea580c]/40 text-[10px] font-semibold cursor-pointer transition">인기 5종 한 번에 가져오기</button>
                   <button id="trendSwapResetBtn" type="button" onclick="resetTrendSwaps()" class="hidden text-[10px] text-[#a1a1a6] hover:text-white underline cursor-pointer">↺ 추가분 비우기</button>
@@ -3350,7 +3371,7 @@
       document.body.className = '';
       document.body.innerHTML = '<div class="bar"><span>모바일 화면 (390×844)</span><a href="/studio">PC 버전으로</a></div><div class="frame"><iframe src="/studio?v=20261120b" title="오토릴스메이커 모바일 스튜디오"></iframe></div>';
     } else {
-      document.write('<script src="/assets/shorts/sns-transport.js"><\/script><script src="/assets/app/app.js?v=20261203-script-dur"><\/script>');
+      document.write('<script src="/assets/shorts/sns-transport.js"><\/script><script src="/assets/app/app.js?v=20261203-ig-3layers"><\/script>');
     }
   </script>
   <!--

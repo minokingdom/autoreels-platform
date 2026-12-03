@@ -238,7 +238,7 @@ async function fetchInstagramApify(hashtag, diag, opts = {}) {
   });
 }
 
-const { accounts: instagramAccounts, personalSources, coauthorHandles, isEntertainmentPost, mediaKind, isPersonalFeedPost, popularitySources, publicInstagramPost, readAccount, findPosts, searchPublicInstagram, domesticPost, locationCountry, isPromotional } = require('../lib/instagram-popular.cjs');
+const { accounts: instagramAccounts, personalSources, coauthorHandles, isEntertainmentPost, mediaKind, isFeedPost, isPersonalFeedPost, popularitySources, publicInstagramPost, readAccount, findPosts, searchPublicInstagram, domesticPost, locationCountry, isPromotional } = require('../lib/instagram-popular.cjs');
 const instagramLoads = new Map();
 const instagramMemory = new Map();
 
@@ -344,36 +344,110 @@ async function instagramRanking(scope, keyword = '', popularity = false, postsOn
     updatedAt:checkedAt, source:popularity?'instagram_popularity':'instagram_profiles' };
 }
 
-async function fetchInstagramGraph(hashtag, limit = 6) {
-  const token = String(process.env.IG_ACCESS_TOKEN || '').trim();
-  const userId = String(process.env.IG_USER_ID || '').trim();
+async function fetchInstagramApifyUrl(postUrl, diag) {
+  const token = String(process.env.APIFY_TOKEN || '').trim();
+  if (!token || !/^https?:\/\/(?:www\.|m\.)?instagram\.com\//i.test(String(postUrl || ''))) return [];
+  const cleanUrl = String(postUrl).split('?')[0];
+  const url = `https://api.apify.com/v2/acts/apify~instagram-scraper/run-sync-get-dataset-items?token=${encodeURIComponent(token)}&timeout=24`;
+  const r = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ directUrls: [cleanUrl], resultsType: 'posts', resultsLimit: 1 }),
+    signal: AbortSignal.timeout(26000)
+  });
+  if (diag) diag.apifyUrlStatus = r.status;
+  if (!r.ok) return [];
+  const rows = await r.json().catch(() => []);
+  if (!Array.isArray(rows) || !rows.length) return [];
+  const p = rows[0];
+  if (!p) return [];
+  const play = Number(p.videoViewCount || p.videoPlayCount || 0);
+  const likes = Number(p.likesCount) > 0 ? Number(p.likesCount) : 0;
+  const kind = mediaKind(p.type, p.isVideo);
+  const caption = String(p.caption || '').trim();
+  const firstLine = caption.split('\n').map((s) => s.trim()).find((s) => s && s !== '-') || (p.ownerUsername ? `@${p.ownerUsername} 게시물` : '인스타 게시물');
+  const labels = [
+    play > 0 ? `조회 ${play.toLocaleString('ko-KR')}` : '',
+    likes > 0 ? `좋아요 ${likes.toLocaleString('ko-KR')}` : '',
+    Number(p.commentsCount) > 0 ? `댓글 ${Number(p.commentsCount).toLocaleString('ko-KR')}` : ''
+  ].filter(Boolean);
+  return [{
+    videoId: p.shortCode || p.id || '',
+    mediaKind: kind,
+    coauthors: coauthorHandles(p),
+    url: p.url || cleanUrl,
+    title: firstLine.slice(0, 90),
+    fullCaption: caption.slice(0, 2200),
+    views: labels.join(' · ') || '인스타 게시물',
+    countryCode: locationCountry(p.location) || p.locationCountryCode || '',
+    author: p.ownerUsername ? `@${p.ownerUsername}` : 'Instagram',
+    platform: 'instagram',
+    stats: { plays: p.videoViewCount ?? p.videoPlayCount ?? null, likes: p.likesCount ?? null, comments: p.commentsCount ?? null },
+    postedAt: p.timestamp || null,
+    durationSec: Number(p.videoDuration) > 0 ? Math.round(Number(p.videoDuration) * 10) / 10 : null
+  }];
+}
+
+async function fetchInstagramGraph(hashtag, limit = 12, creds = null, diag = null) {
+  const token = String(creds?.token || process.env.IG_ACCESS_TOKEN || '').trim();
+  const userId = String(creds?.userId || process.env.IG_USER_ID || '').trim();
+  const graphBase = String(creds?.graph || 'https://graph.facebook.com/v21.0').replace(/\/$/, '');
   if (!token || !userId) return [];
-  const tag = String(hashtag || '').replace(/^#/, '').replace(/\s+/g, '');
+  const tag = String(hashtag || '').replace(/^#/, '').replace(/\s+/g, '').replace(/[^\p{L}\p{N}_]/gu, '');
   if (!tag) return [];
-  const searchUrl = `https://graph.facebook.com/v21.0/ig_hashtag_search?user_id=${encodeURIComponent(userId)}&q=${encodeURIComponent(tag)}&access_token=${encodeURIComponent(token)}`;
-  const sr = await fetch(searchUrl, { signal: AbortSignal.timeout(5000) });
+
+  // Meta 공식 API는 7일당 해시태그 30개 제한이 있어 12시간 캐시로 쿼터를 보호합니다.
+  const graphCacheKey = `ig_graph:${tag.toLowerCase()}`;
+  const cachedGraph = await readTrendCache(graphCacheKey, 12).catch(() => null);
+  if (cachedGraph && Array.isArray(cachedGraph.items) && cachedGraph.items.length) {
+    if (diag) diag.graphCached = true;
+    return cachedGraph.items.slice(0, limit);
+  }
+
+  const searchUrl = `${graphBase}/ig_hashtag_search?user_id=${encodeURIComponent(userId)}&q=${encodeURIComponent(tag)}&access_token=${encodeURIComponent(token)}`;
+  const sr = await fetch(searchUrl, { signal: AbortSignal.timeout(6000) });
+  if (diag) diag.graphSearchStatus = sr.status;
   if (!sr.ok) return [];
-  const sj = await sr.json();
+  const sj = await sr.json().catch(() => null);
   const hid = sj?.data?.[0]?.id;
   if (!hid) return [];
-  const mediaUrl = `https://graph.facebook.com/v21.0/${encodeURIComponent(hid)}/top_media?limit=${limit}&user_id=${encodeURIComponent(userId)}&fields=id,caption,like_count,comments_count,permalink,media_type&access_token=${encodeURIComponent(token)}`;
-  const mr = await fetch(mediaUrl, { signal: AbortSignal.timeout(5000) });
-  if (!mr.ok) return [];
-  const mj = await mr.json();
-  const list = Array.isArray(mj?.data) ? mj.data : [];
-  return list.slice(0, limit).map((p) => {
-    const firstLine = String(p.caption || '').split('\n').map((s) => s.trim()).find(Boolean) || `#${tag} 인기 릴스`;
+
+  const fields = 'id,caption,like_count,comments_count,permalink,media_type,media_url,thumbnail_url,timestamp';
+  const fetchEdge = async (edge) => {
+    const mediaUrl = `${graphBase}/${encodeURIComponent(hid)}/${edge}?limit=${Math.min(50, Math.max(limit, 12))}&user_id=${encodeURIComponent(userId)}&fields=${fields}&access_token=${encodeURIComponent(token)}`;
+    const mr = await fetch(mediaUrl, { signal: AbortSignal.timeout(6500) });
+    if (!mr.ok) return [];
+    const mj = await mr.json().catch(() => null);
+    return Array.isArray(mj?.data) ? mj.data : [];
+  };
+  let list = await fetchEdge('top_media');
+  if (!list.length) list = await fetchEdge('recent_media');
+  const mapped = list.slice(0, limit).map((p) => {
+    const cap = String(p.caption || '').trim();
+    const firstLine = cap.split('\n').map((s) => s.trim()).find(Boolean) || `#${tag} 인기 게시물`;
+    const permalink = p.permalink || 'https://www.instagram.com/';
+    const scMatch = /\/(?:reels?|p|tv)\/([\w-]+)/i.exec(permalink);
+    const labels = [
+      Number(p.like_count) > 0 ? `좋아요 ${Number(p.like_count).toLocaleString('ko-KR')}` : '',
+      Number(p.comments_count) > 0 ? `댓글 ${Number(p.comments_count).toLocaleString('ko-KR')}` : ''
+    ].filter(Boolean);
     return {
-      videoId: p.id || '',
-      url: p.permalink || 'https://www.instagram.com/',
-      fullCaption: String(p.caption || '').slice(0, 600),
+      videoId: scMatch ? scMatch[1] : (p.id || ''),
+      mediaKind: mediaKind(p.media_type, p.media_type === 'VIDEO'),
+      url: permalink,
+      fullCaption: cap.slice(0, 1200),
       stats: { plays: null, likes: p.like_count ?? null, comments: p.comments_count ?? null },
-      title: firstLine.slice(0, 80),
-      views: p.like_count ? `인스타 좋아요 ${Number(p.like_count).toLocaleString()}` : '인스타 인기 게시물',
+      title: firstLine.slice(0, 90),
+      views: labels.join(' · ') || '인스타 공식 API 인기 게시물',
       author: 'Instagram',
+      postedAt: p.timestamp || null,
       platform: 'instagram'
     };
-  }).filter((x) => x.title);
+  }).filter((x) => x.title && x.url);
+  if (mapped.length) {
+    writeTrendCache(graphCacheKey, 'instagram_graph', `#${tag}`, mapped).catch(() => {});
+  }
+  return mapped;
 }
 
 function extractVideosFromYtHtml(html) {
@@ -434,52 +508,92 @@ function extractVideosFromYtHtml(html) {
   }
 }
 
-async function fetchTrendsForIndustry(indKey, customQ = '', { publicOnly = false, instagramOnly = false, postsOnly = false } = {}) {
+async function fetchTrendsForIndustry(indKey, customQ = '', { publicOnly = false, instagramOnly = false, postsOnly = false, igGraphCreds = null } = {}) {
   const conf = instagramOnly && indKey === 'all' ? { ig:'인기릴스', yt:'' } : INDUSTRY_QUERIES[indKey] || INDUSTRY_QUERIES.auto;
   // ig 는 해시태그 하나(문자열) 또는 여러 개(배열)
   const igTags = customQ ? [instagramOnly ? customQ : customQ.replace(/\s+/g, '')] : (Array.isArray(conf.ig) ? conf.ig : [conf.ig]);
   const igTag = igTags[0];
   const ytQuery = customQ || conf.yt;
+  const hasGraph = Boolean(igGraphCreds?.token && igGraphCreds?.userId) || Boolean(process.env.IG_ACCESS_TOKEN && process.env.IG_USER_ID);
+  const diag = {
+    hasApify: !publicOnly && Boolean(process.env.APIFY_TOKEN),
+    hasGraph: !publicOnly && hasGraph,
+    graphSource: igGraphCreds?.source || (process.env.IG_ACCESS_TOKEN ? 'env' : null),
+    hasKakaoWeb: Boolean(process.env.KAKAO_REST_API_KEY)
+  };
   if (instagramOnly && /^https?:\/\//i.test(customQ)) {
-    const items = await publicInstagramPost(customQ).catch(() => []);
-    return { source: 'instagram_link', query: customQ, items: items.filter(v=>domesticPost(v) && (!postsOnly || isPersonalFeedPost(v))).map((v, idx) => ({ ...v, theme: themeSpecFromTitle(v.title, indKey, idx, '📸', v.fullCaption) })) };
+    let items = await publicInstagramPost(customQ, { explicitUrl: true }).catch(() => []);
+    if (!items.length && diag.hasApify) {
+      items = await fetchInstagramApifyUrl(customQ, diag).catch(() => []);
+    }
+    const filtered = postsOnly ? items.filter(isPersonalFeedPost) : items;
+    return {
+      source: 'instagram_link',
+      query: customQ,
+      diag,
+      items: filtered.map((v, idx) => ({ ...v, theme: themeSpecFromTitle(v.title, indKey, idx, '📸', v.fullCaption || '') }))
+    };
   }
   const started=Date.now();
   const relevantDomestic = rows => {
     const local = rows.filter(p=>(!postsOnly || isPersonalFeedPost(p)) && domesticPost(p,indKey,customQ) && !isPromotional(p));
     return findPosts(local.map(p=>({...p,industry:indKey==='all'?undefined:indKey})),customQ,'all');
   };
-  const apifyOpts = instagramOnly ? { posts:true, keyword:Boolean(customQ && !customQ.startsWith('#')), limit:50 } : { motion: Boolean(conf.motion), limit: conf.limit || 6 };
+  const apifyOpts = instagramOnly ? { posts:postsOnly, keyword:Boolean(customQ && !customQ.startsWith('#')), limit:24 } : { motion: Boolean(conf.motion), limit: conf.limit || 6 };
 
   let source = 'empty';
   let rawVideos = [];
-  const diag = { hasApify: !publicOnly && Boolean(process.env.APIFY_TOKEN) };
 
-  // 1) 운영자 Apify 토큰이 있으면 인스타 릴스 우선 조회
-  if (diag.hasApify) {
-    rawVideos = await fetchInstagramApify(igTags, diag, apifyOpts).catch((e) => { diag.apifyEx = e?.message; return []; });
-    if (instagramOnly) rawVideos = relevantDomestic(rawVideos);
+  // 1) Meta 공식 Instagram Graph API (운영자 토큰 또는 현재 로그인 사용자의 연결된 인스타 비즈니스 계정)
+  if (!publicOnly && hasGraph) {
+    const graphItems = await fetchInstagramGraph(igTag, instagramOnly ? 24 : 6, igGraphCreds, diag).catch(() => []);
+    if (graphItems.length) {
+      if (instagramOnly) {
+        const details = await Promise.all(graphItems.slice(0, 6).map(post => publicInstagramPost(post.url).catch(() => [])));
+        const enriched = relevantDomestic(details.flat());
+        rawVideos = enriched.length ? enriched : (postsOnly ? graphItems.filter(isFeedPost) : graphItems);
+      } else {
+        rawVideos = graphItems;
+      }
+      if (rawVideos.length) source = 'instagram_graph';
+    }
+  }
+
+  // 2) Apify 인스타 전용 수집 API (해시태그 30개 제한 없이 릴스/게시물 직접 조회 + 3시간 캐시)
+  if (!rawVideos.length && diag.hasApify) {
+    const apifyCacheKey = customQ ? `ig_apify:${indKey}:${postsOnly ? 'p' : 'r'}:${igTag.toLowerCase().slice(0, 48)}` : '';
+    let apifyItems = apifyCacheKey ? (await readTrendCache(apifyCacheKey, 3).catch(() => null))?.items || [] : [];
+    if (!apifyItems.length) {
+      apifyItems = await fetchInstagramApify(igTags, diag, apifyOpts).catch((e) => { diag.apifyEx = e?.message; return []; });
+      if (apifyItems.length && apifyCacheKey) writeTrendCache(apifyCacheKey, 'instagram_apify', igTag, apifyItems).catch(() => {});
+    } else {
+      diag.apifyCached = true;
+    }
+    if (instagramOnly && apifyItems.length) {
+      const scoped = relevantDomestic(apifyItems);
+      rawVideos = scoped.length ? scoped : (customQ ? apifyItems.slice(0, 12) : []);
+    } else {
+      rawVideos = apifyItems;
+    }
     if (rawVideos.length) source = 'instagram_apify';
   }
 
-  // 2) 운영자 Meta Graph API 토큰이 있으면 공식 인스타 해시태그 조회 (첫 해시태그)
-  if (!publicOnly && !rawVideos.length && process.env.IG_ACCESS_TOKEN && process.env.IG_USER_ID) {
-    rawVideos = await fetchInstagramGraph(igTag, instagramOnly ? 50 : 6).catch(() => []);
-    if (instagramOnly) {
-      const details = await Promise.all(rawVideos.slice(0,8).map(post=>publicInstagramPost(post.url).catch(()=>[])));
-      rawVideos = relevantDomestic(details.flat());
-    }
-    if (rawVideos.length) source = 'instagram_graph';
-  }
-
+  // 3) 공개 인스타 검색 폴백 (카카오·다음 웹 검색 + 네이버 공개 검색)
   if (instagramOnly && !rawVideos.length && customQ && customQ.length<=120 && Date.now()-started<30000) {
     const items=await searchPublicInstagram(customQ,indKey,postsOnly).catch(()=>null);
     const eligible=postsOnly ? items?.filter(isPersonalFeedPost) : items;
-    if (eligible?.length) return {source:'instagram_public_search',query:customQ,items:eligible};
-    if (items) return {source:'instagram_public_search',query:customQ,items:[],reason:'no_results'};
+    if (eligible?.length) {
+      return {
+        source:'instagram_public_search',
+        query:customQ,
+        diag,
+        items: eligible.map((v, idx) => ({ ...v, theme: v.theme || themeSpecFromTitle(v.title, indKey, idx, '📸', v.fullCaption || '') }))
+      };
+    }
+    if (items) return {source:'instagram_public_search',query:customQ,diag,items:[],reason:'no_results'};
   }
   if (instagramOnly && !rawVideos.length) {
-    return { source: 'instagram', query: igTag, items: [], reason: publicOnly || (!diag.hasApify && !(process.env.IG_ACCESS_TOKEN && process.env.IG_USER_ID)) ? 'search_unavailable' : 'no_results' };
+    return { source: 'instagram', query: igTag, diag, items: [], reason: publicOnly || (!diag.hasApify && !diag.hasGraph) ? 'search_unavailable' : 'no_results' };
   }
 
   // 3) YouTube Data API (YOUTUBE_API_KEY) — 최근 30일 조회수순
@@ -683,10 +797,17 @@ async function handler(req, res) {
       return res.status(gate.status).json(gate.body);
     }
 
-    const hasProvider = Boolean(process.env.APIFY_TOKEN || process.env.IG_ACCESS_TOKEN || process.env.YOUTUBE_API_KEY);
+    const hasProvider = Boolean(process.env.APIFY_TOKEN || process.env.IG_ACCESS_TOKEN || process.env.YOUTUBE_API_KEY || instagramOnly);
     const subject = hasProvider ? await resolveSubject(req) : null;
     const publicOnly = Boolean(subject && (subject.kind !== 'user' || (subject.tier === 'free' && !trialFor(subject.createdAt, undefined, subject.trialUntil).active)));
-    const { source, query, items, diag, reason } = await fetchTrendsForIndustry(indKey, customQ, { publicOnly, instagramOnly, postsOnly });
+    let igGraphCreds = null;
+    if (instagramOnly && !publicOnly) {
+      try {
+        const { resolveInstagramGraphCreds } = require('../lib/server/sns');
+        igGraphCreds = await resolveInstagramGraphCreds(subject?.kind === 'user' ? subject.userId : null);
+      } catch {}
+    }
+    const { source, query, items, diag, reason } = await fetchTrendsForIndustry(indKey, customQ, { publicOnly, instagramOnly, postsOnly, igGraphCreds });
     if (!items.length) await refundUsage(req, 'trends', 1);
     if (!customQ && items.length && !publicOnly) {
       await writeTrendCache(cacheKey, source, query, items);
