@@ -553,6 +553,14 @@ main:has(#adminDashboard[hidden]) #adminMessage { font-size: 14px; min-height: 1
 .api-cost-card[data-status="critical"] .api-cost-balance { color: #f87171; }
 .api-cost-meta { font-size: 11.5px; color: var(--secondary-foreground); line-height: 1.45; }
 .api-cost-unit { font-size: 11px; color: #9ca3af; padding-top: 4px; border-top: 1px solid var(--border); }
+/* 메뉴별 단독 화면 전환 시 각 전용 패널 전체 폭 사용 */
+#nightlyKeywords,
+#styleCollection,
+#specialtyMembers,
+#members,
+#apiCosts {
+  grid-column: 1 / -1 !important;
+}
 @media (max-width: 780px) {
   .api-usage-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .api-costs-grid { grid-template-columns: minmax(0, 1fr); }

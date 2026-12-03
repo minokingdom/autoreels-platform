@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="/assets/app/astryx-tokens.css?v=0.7.16">
   <link rel="stylesheet" href="/assets/design-system.css?v=1">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/assets/admin.css?v=admin-dashboard-5">
+  <link rel="stylesheet" href="/assets/admin.css?v=admin-dashboard-6">
 </head>
 <body>
   <main>
@@ -47,14 +47,14 @@
         </div>
         <button type="button" id="refreshAdmin" hidden>새로고침</button>
       </div>
-      <dl class="summary summary-4">
+      <dl class="summary summary-4" data-view="overview">
         <div class="panel kpi"><dt>전체 회원</dt><dd id="accountsCount">–</dd><p id="accountsSub" class="kpi-sub"></p></div>
         <div class="panel kpi"><dt>유료 회원</dt><dd id="paidCount">–</dd><p id="paidSub" class="kpi-sub"></p></div>
         <div class="panel kpi"><dt>무료 체험 중</dt><dd id="trialCount">–</dd><p id="trialSub" class="kpi-sub"></p></div>
         <div class="panel kpi"><dt>오늘 가입</dt><dd id="todayCount">–</dd><p id="todaySub" class="kpi-sub"></p></div>
       </dl>
 
-      <section id="apiCosts" class="panel span-3 api-costs-panel" aria-labelledby="apiCostsHeading">
+      <section id="apiCosts" data-view="apiCosts" class="panel span-3 api-costs-panel" aria-labelledby="apiCostsHeading" hidden>
         <div class="section-head">
           <div>
             <h2 id="apiCostsHeading">API 잔액 · 예상 요금</h2>
@@ -75,7 +75,7 @@
         </div>
       </section>
 
-      <section class="panel chart-card span-2" aria-labelledby="signupHeading">
+      <section class="panel chart-card span-2" data-view="overview" aria-labelledby="signupHeading">
         <div class="card-head">
           <div><h3 id="signupHeading">가입 추이</h3><p class="muted">최근 30일 · 하루 가입 수</p></div>
           <p class="card-figure"><strong id="signupTotal">–</strong><span>명</span></p>
@@ -83,7 +83,7 @@
         <div id="signupChart" class="chart chart-bars"></div>
       </section>
 
-      <section class="panel chart-card" aria-labelledby="tierHeading">
+      <section class="panel chart-card" data-view="overview" aria-labelledby="tierHeading">
         <div class="card-head">
           <div><h3 id="tierHeading">등급 구성</h3><p class="muted">전체 회원 기준</p></div>
           <p class="card-figure"><span>유료</span><strong id="paidRate">–</strong><span>%</span></p>
@@ -92,7 +92,7 @@
         <ul id="tierLegend" class="legend"></ul>
       </section>
 
-      <section class="panel span-2" aria-labelledby="actionHeading">
+      <section class="panel span-2" data-view="overview" aria-labelledby="actionHeading">
         <div class="card-head"><div><h3 id="actionHeading">챙겨야 할 회원</h3><p class="muted">눌러서 회원 관리에서 바로 열기</p></div></div>
         <div class="action-cols">
           <div>
@@ -106,12 +106,12 @@
         </div>
       </section>
 
-      <section class="panel chart-card" aria-labelledby="industryHeading">
+      <section class="panel chart-card" data-view="overview" aria-labelledby="industryHeading">
         <div class="card-head"><div><h3 id="industryHeading">업종별 회원</h3><p class="muted">많은 순</p></div></div>
         <div id="industryChart" class="chart chart-hbars"></div>
       </section>
 
-      <section id="members" class="panel monitor-panel" aria-labelledby="membersHeading">
+      <section id="members" data-view="members" class="panel monitor-panel" aria-labelledby="membersHeading" hidden>
         <div class="section-head">
           <div>
             <h2 id="membersHeading">회원 관리</h2>
@@ -140,29 +140,29 @@
         </div>
       </section>
 
-      <section id="nightlyKeywords" class="panel monitor-panel" aria-labelledby="nightlyHeading">
+      <section id="nightlyKeywords" data-view="nightlyKeywords" class="panel monitor-panel" aria-labelledby="nightlyHeading" hidden>
         <h2 id="nightlyHeading">새벽 키워드</h2>
         <dl class="monitor-list">
           <div><dt>공통 업종 · 04:13 예정</dt><dd id="sharedTrendStatus">불러오는 중…</dd></div>
           <div><dt>세부 업종 · 04:00대 예정</dt><dd id="specialtyRunStatus">불러오는 중…</dd><div id="specialtyRunBar" class="run-bar"></div></div>
         </dl>
-        <details>
+        <details open>
           <summary>공통 업종 키워드 보기</summary>
           <dl id="sharedTrendRows" class="monitor-list"></dl>
         </details>
       </section>
 
-      <section id="styleCollection" class="panel monitor-panel" aria-labelledby="styleCollectionHeading">
+      <section id="styleCollection" data-view="styleCollection" class="panel monitor-panel" aria-labelledby="styleCollectionHeading" hidden>
         <h2 id="styleCollectionHeading">스타일 수집</h2>
         <p id="styleCollectionStatus" class="muted">불러오는 중…</p>
-        <p class="muted">수동 검토 또는 카카오 !분석으로 등록된 참조 스타일입니다. 등록 후 7일 동안 신규에 표시됩니다.</p>
-        <details>
-          <summary>등록된 스타일 보기</summary>
+        <p class="muted">기본 내장 165종+ 디자인 외에, 수동 검토 또는 카카오 !분석으로 추가 등록된 참조 스타일입니다. 등록 후 7일 동안 신규에 표시됩니다.</p>
+        <details open>
+          <summary>등록된 참조 스타일 목록</summary>
           <ul id="collectedStyleRows" class="monitor-list"></ul>
         </details>
       </section>
 
-      <section id="specialtyMembers" class="panel">
+      <section id="specialtyMembers" data-view="specialtyMembers" class="panel" hidden>
         <div class="section-head">
           <div>
             <h2 id="specialtiesHeading">세부 업종과 수집 현황</h2>
@@ -189,6 +189,6 @@
   </main>
   <div id="adminToast" class="admin-toast" role="status" aria-live="polite" hidden></div>
   <script defer src="/assets/landing/industries.js"></script>
-  <script defer src="/assets/admin.js?v=admin-dashboard-5"></script>
+  <script defer src="/assets/admin.js?v=admin-dashboard-6"></script>
 </body>
 </html>

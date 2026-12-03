@@ -323,7 +323,7 @@ function renderCollectedStyles(styles) {
   const sorted = styles.slice().sort((a, b) => dateRank(b) - dateRank(a));
   const now = Date.now();
   const newCount = sorted.filter(style => dateRank(style) <= now && now - dateRank(style) < 7 * 86400000).length;
-  byId('styleCollectionStatus').textContent = '참조 스타일 ' + sorted.length + '개 등록 · 신규 ' + newCount + '개'
+  byId('styleCollectionStatus').textContent = '기본 내장 165종+ · 참조 스타일 ' + sorted.length + '개 등록 · 신규 ' + newCount + '개'
     + (sorted.length && dateRank(sorted[0]) ? ' · 최근 등록 ' + dateTime(sorted[0].addedAt) : '');
   const list = byId('collectedStyleRows');
   list.replaceChildren();
@@ -983,37 +983,65 @@ document.querySelectorAll('#memberFilterTabs .filter-chip').forEach(btn => {
     void run(() => loadMembers(1, byId('memberSearch').value.trim(), nextFilter));
   });
 });
-// '챙겨야 할 회원'을 누르면 회원 관리에서 그 회원만 찾아 펼침
+// '챙겨야 할 회원'을 누르면 회원 관리 화면으로 전환해 그 회원만 찾아 펼침
 dashboard.addEventListener('click', event => {
   const target = event.target.closest('.action-item[data-member-id]');
   if (!target) return;
   const id = target.dataset.memberId;
   byId('memberSearch').value = '#' + id;
+  switchAdminView('members');
   void run(async () => {
     await loadMembers(1, '#' + id, 'all', id);
-    byId('members').scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
 });
 
-// 왼쪽 메뉴: 지금 보고 있는 구역 표시
-if ('IntersectionObserver' in window) {
-  const navLinks = [...document.querySelectorAll('.side-nav a[data-nav]')];
-  const markCurrent = id => navLinks.forEach(link => {
-    const on = link.dataset.nav === id;
+// 왼쪽(모바일 상단) 메뉴: 원페이지 스크롤 대신 메뉴별 화면 전환
+const ADMIN_VIEWS = {
+  overview: '대시보드',
+  apiCosts: 'API 요금',
+  members: '회원 관리',
+  nightlyKeywords: '새벽 키워드',
+  styleCollection: '스타일 수집',
+  specialtyMembers: '세부 업종'
+};
+let activeAdminView = 'overview';
+
+function switchAdminView(viewId, updateHash = true) {
+  const nextView = Object.hasOwn(ADMIN_VIEWS, viewId) ? viewId : 'overview';
+  activeAdminView = nextView;
+  const titleEl = byId('dashTitle');
+  if (titleEl) titleEl.textContent = ADMIN_VIEWS[nextView];
+  dashboard.querySelectorAll('[data-view]').forEach(node => {
+    node.hidden = node.dataset.view !== nextView;
+  });
+  document.querySelectorAll('.side-nav a[data-nav]').forEach(link => {
+    const on = link.dataset.nav === nextView;
     link.classList.toggle('is-current', on);
-    if (on) link.setAttribute('aria-current', 'true');
+    if (on) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   });
-  const watcher = new IntersectionObserver(entries => {
-    const visible = entries.filter(entry => entry.isIntersecting);
-    if (visible.length) markCurrent(visible[0].target.id);
-  }, { rootMargin: '-20% 0px -70% 0px' });
-  for (const link of navLinks) {
-    const section = byId(link.dataset.nav);
-    if (section) watcher.observe(section);
+  if (updateHash && location.hash !== '#' + nextView) {
+    history.replaceState(null, '', '#' + nextView);
   }
-  markCurrent('overview');
+  if (nextView === 'apiCosts' && !apiCostsLoaded && !dashboard.hidden) {
+    void loadApiCosts();
+  }
+  window.scrollTo({ top: 0, behavior: 'instant' });
 }
+
+document.querySelectorAll('.side-nav a[data-nav]').forEach(link => {
+  link.addEventListener('click', event => {
+    event.preventDefault();
+    switchAdminView(link.dataset.nav);
+  });
+});
+window.addEventListener('hashchange', () => {
+  const h = location.hash.replace(/^#/, '');
+  if (Object.hasOwn(ADMIN_VIEWS, h) && h !== activeAdminView) {
+    switchAdminView(h, false);
+  }
+});
+switchAdminView(location.hash.replace(/^#/, '') || 'overview', false);
 
 byId('prevMembers').addEventListener('click', () => void run(() => loadMembers(membersPage - 1, membersQuery, membersFilter)));
 byId('nextMembers').addEventListener('click', () => void run(() => loadMembers(membersPage + 1, membersQuery, membersFilter)));
