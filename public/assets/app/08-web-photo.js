@@ -47,13 +47,13 @@ function arPhotoProxyUrl(rawUrl) {
 function arResolveTargetPhotoCut(initialCut, totalCuts) {
   const valid = (n) => Number.isInteger(n) && n >= 0 && n < totalCuts;
   if (valid(initialCut)) return initialCut;
-  if (valid(window.__arPinnedCut)) return window.__arPinnedCut;
   const activeJump = document.querySelector('#cutMediaJumpBar .ar-cut-jump-btn.is-active');
   if (activeJump) {
     const jIdx = Number(activeJump.getAttribute('data-jump-cut'));
     if (valid(jIdx)) return jIdx;
   }
   if (valid(window.__arActiveMediaCut)) return window.__arActiveMediaCut;
+  if (valid(window.__arPinnedCut)) return window.__arPinnedCut;
   const curT = (window.__timelines && window.__timelines.main) ? (window.__timelines.main.currentTime || 0) : 0;
   if (typeof getCutIndexAt === 'function') {
     const tIdx = getCutIndexAt(curT);
@@ -65,6 +65,8 @@ function arResolveTargetPhotoCut(initialCut, totalCuts) {
 function arOpenWebPhotoSearch(initialCut) {
   const dialog = document.getElementById('webPhotoDialog');
   if (!dialog || dialog.open) return;
+  // 컷 편집 시트는 기존 제작 패널을 숨긴다. 검색창은 숨겨지는 패널 밖에서 연다.
+  if (dialog.parentElement !== document.body) document.body.append(dialog);
 
   const titleEl = document.getElementById('webPhotoTitle');
   const cut = document.getElementById('webPhotoCut');
@@ -74,8 +76,10 @@ function arOpenWebPhotoSearch(initialCut) {
   const status = document.getElementById('webPhotoStatus');
   const suggestions = document.getElementById('webPhotoSuggestions');
   let request;
+  let typingTimer;
 
   function nextRequest() {
+    clearTimeout(typingTimer);
     request?.abort();
     request = new AbortController();
     return request;
@@ -95,7 +99,10 @@ function arOpenWebPhotoSearch(initialCut) {
     if (titleEl) titleEl.textContent = `최신 실사진 검색 · ${idx + 1}컷`;
   };
   syncDialogTitle();
-  cut.onchange = syncDialogTitle;
+  cut.onchange = () => {
+    syncDialogTitle();
+    if (results.querySelector('[aria-busy="true"]')) search();
+  };
   results.replaceChildren();
   suggestions.replaceChildren();
 
@@ -137,7 +144,7 @@ function arOpenWebPhotoSearch(initialCut) {
           thumb.dataset.fb = '1';
           thumb.src = photo.needsProxy ? arPhotoProxyUrl(photo.fullUrl) : photo.fullUrl;
         } else {
-          card.remove();
+          thumb.hidden = true;
         }
       };
 
@@ -145,8 +152,11 @@ function arOpenWebPhotoSearch(initialCut) {
       title.className = 'wp-title';
       title.textContent = photo.title;
 
-      choose.append(thumb, title);
-      choose.onclick = () => apply(photo);
+      const action = document.createElement('span');
+      action.className = 'wp-apply';
+      action.textContent = '이 사진 적용';
+      choose.append(thumb, title, action);
+      choose.onclick = () => apply(photo, choose, action);
 
       const meta = document.createElement('div');
       meta.className = 'wp-meta';
@@ -182,11 +192,14 @@ function arOpenWebPhotoSearch(initialCut) {
     try {
       let data = arWebPhotoCache.get(cacheKey);
       if (!data) {
-        const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(14000)]);
         const url = `/api/trends?webPhoto=1&q=${encodeURIComponent(term)}&sort=${encodeURIComponent(sort)}&industry=${encodeURIComponent(indKey)}`;
-        const resp = await fetch(url, { signal, cache: 'no-store' });
-        if (!resp.ok) throw new Error('사진 검색 요청이 지연되고 있어요. 잠시 후 다시 시도해 주세요.');
-        data = await resp.json();
+        const timer = setTimeout(() => controller.abort('timeout'), 30000);
+        try {
+          const resp = await fetch(url, { signal:controller.signal, cache: 'no-store' });
+          if (!resp.ok) throw new Error('사진 검색 요청이 지연되고 있어요. 잠시 후 다시 시도해 주세요.');
+          data = await resp.json();
+        } finally { clearTimeout(timer); }
+        if (controller.signal.aborted) return;
         if (!data?.ok) throw new Error(data?.message || '사진 검색을 완료하지 못했어요.');
         if (Array.isArray(data.items) && data.items.length) {
           if (arWebPhotoCache.size >= 30) arWebPhotoCache.delete(arWebPhotoCache.keys().next().value);
@@ -205,56 +218,74 @@ function arOpenWebPhotoSearch(initialCut) {
         status.textContent = `"${term}" 검색 결과가 없어요. 다른 키워드나 정확도순으로 바꿔 보세요.`;
       }
     } catch (error) {
-      if (!controller.signal.aborted) {
-        status.textContent = error.name === 'TimeoutError'
+      if (request===controller && dialog.open && (!controller.signal.aborted || controller.signal.reason==='timeout')) {
+        status.textContent = controller.signal.aborted
           ? '검색이 지연되고 있어요. 잠시 후 다시 시도해 주세요.'
           : (error.message || '사진을 불러오지 못했어요.');
       }
     }
   }
 
-  async function apply(photo) {
+  async function apply(photo, choose, action) {
+    if (choose.getAttribute('aria-busy') === 'true') return;
     const controller = nextRequest();
     const index = Number(cut.value);
     const context = arSceneImageContextKey();
     const current = () => dialog.open && !controller.signal.aborted && Number(cut.value) === index && context === arSceneImageContextKey();
     status.textContent = `${index + 1}컷에 사진을 불러오는 중…`;
+    choose.setAttribute('aria-busy','true');
+    action.textContent = '적용 중…';
     try {
-      const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(20000)]);
-      const downloadUrl = photo.needsProxy ? arPhotoProxyUrl(photo.fullUrl) : photo.fullUrl;
-      let resp = await fetch(downloadUrl, { signal, credentials: photo.needsProxy ? 'same-origin' : 'omit' });
-      if (!resp.ok && photo.thumbUrl && photo.thumbUrl !== photo.fullUrl) {
-        const fallbackUrl = photo.needsProxy ? arPhotoProxyUrl(photo.thumbUrl) : photo.thumbUrl;
-        resp = await fetch(fallbackUrl, { signal, credentials: photo.needsProxy ? 'same-origin' : 'omit' });
+      for (const url of new Set([photo.fullUrl, photo.thumbUrl].filter(Boolean))) {
+        if (!current()) return;
+        const download = new AbortController();
+        const cancel = () => download.abort();
+        controller.signal.addEventListener('abort', cancel, {once:true});
+        const timer = setTimeout(cancel, 10000);
+        let blob;
+        try {
+          const resp = await fetch(photo.needsProxy ? arPhotoProxyUrl(url) : url, {
+            signal:download.signal, credentials:photo.needsProxy ? 'same-origin' : 'omit'
+          });
+          if (resp.ok) blob = await resp.blob();
+        } catch (_) {
+          // 원본 연결이 끊겨도 다음 후보인 검색 미리보기 이미지를 시도한다.
+        } finally {
+          clearTimeout(timer);
+          controller.signal.removeEventListener('abort', cancel);
+        }
+        if (!current()) return;
+        if (!blob?.size || !/^image\/(?:jpeg|jpg|png|webp|gif|avif)$/i.test(blob.type)) continue;
+        const file = new File([blob], 'web-photo.' + blob.type.slice(6), {type:blob.type});
+        if (await arReplaceCutMediaFile(index, file, null, {title:photo.title, current})) {
+          dialog.close();
+          const message = url === photo.fullUrl ? '실사진을 적용했어요.' : '미리보기 크기의 사진을 적용했어요.';
+          if (typeof arToast === 'function') arToast(`${index + 1}컷에 ${message}`, true);
+          return;
+        }
       }
-      if (!resp.ok) throw new Error('원본 서버에서 사진을 내려받지 못했어요. 다른 사진을 골라 주세요.');
-      const blob = await resp.blob();
-      const mime = String(blob.type || 'image/jpeg').toLowerCase();
-      if (!/^image\/(?:jpeg|jpg|png|webp|gif)$/.test(mime)) {
-        throw new Error('지원하는 사진 형식이 아닙니다. 다른 사진을 골라 주세요.');
-      }
-      if (!current()) return;
-      const ext = mime.includes('png') ? 'png' : mime.includes('webp') ? 'webp' : 'jpg';
-      const safeName = `${String(photo.title || 'web-photo').replace(/[^\w가-힣.-]+/g, '_').slice(0, 40)}.${ext}`;
-      const applied = await arReplaceCutMediaFile(index, new File([blob], safeName, { type: mime }), null, {
-        title: photo.title,
-        current
-      });
-      if (applied && dialog.open) {
-        dialog.close();
-        if (typeof arToast === 'function') arToast(`${index + 1}컷에 실사진을 적용했습니다.`, true);
-      } else if (current()) {
-        status.textContent = '사진을 적용하지 못했어요. 다른 사진을 선택해 주세요.';
-      }
+      if (current()) status.textContent = '이 사진을 불러오지 못했어요. 다른 사진을 골라 주세요.';
     } catch (error) {
       if (current()) {
         status.textContent = error.name === 'TimeoutError'
           ? '사진 다운로드가 지연되고 있어요. 다른 사진을 선택해 주세요.'
           : (error.message || '사진을 적용하지 못했어요.');
       }
+    } finally {
+      choose.removeAttribute('aria-busy');
+      action.textContent = '이 사진 적용';
     }
   }
 
+  function scheduleSearch(event) {
+    request?.abort();
+    clearTimeout(typingTimer);
+    results.replaceChildren();
+    status.textContent = '';
+    if (!event.isComposing) typingTimer = setTimeout(search, 450);
+  }
+  query.oninput = scheduleSearch;
+  query.oncompositionend = scheduleSearch;
   document.getElementById('webPhotoForm').onsubmit = (e) => {
     e.preventDefault();
     search();
@@ -262,6 +293,8 @@ function arOpenWebPhotoSearch(initialCut) {
   if (sortEl) sortEl.onchange = () => { if (query.value.trim()) search(); };
   document.getElementById('webPhotoClose').onclick = () => dialog.close();
   dialog.onclose = () => {
+    if (dialog.open) return;
+    clearTimeout(typingTimer);
     request?.abort();
     results.replaceChildren();
   };

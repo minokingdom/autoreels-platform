@@ -1620,6 +1620,8 @@ POST https://graph.facebook.com/v19.0/${d.igUsername.replace('@', '')}/media
         campaign.scenePlan[cutIdx].photoIdx = targetSlot;
         campaign.scenePlan[cutIdx].photoManual = true;
         window.__arActiveMediaCut = cutIdx;
+        arPendingExport = null;
+        window.lastRecordedVideoBlob = null;
         renderPhotoThumbnailsGrid();
         if (typeof window.arVaultSaveImages === 'function') window.arVaultSaveImages(campaign.uploadedPhotos, 'upload');
         if (typeof renderDynamicCutCardsUI === 'function') renderDynamicCutCardsUI();

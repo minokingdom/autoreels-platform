@@ -573,6 +573,13 @@ body.ar-cut-editing .ar-play-feedback { display: none !important; }
   font-size: 12px;
   line-height: 1.35;
 }
+#webPhotoResults .wp-apply {
+  margin-top: 4px;
+  color: var(--studio-action-fill, #8ab4ff);
+  font-size: 12px;
+  font-weight: 700;
+}
+#webPhotoResults img[hidden] { display: none; }
 
 /* 8단계 쇼핑·제휴 쇼츠 패널 스타일 */
 #arShoppingShortsBox .ar-shop-chip {
