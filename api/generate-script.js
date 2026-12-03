@@ -780,7 +780,9 @@ async function handleSceneImages(body, res) {
     if (!kieKey) return res.status(200).json({ ok: false, error: 'missing_kie_key', image: null });
     const rawImagePrompt = String(body.imagePrompt || body.prompt || '').trim();
     if (!rawImagePrompt) return res.status(200).json({ ok: false, error: 'missing_prompt', image: null });
-    const safeImagePrompt = await translateSingleKoreanImagePrompt(rawImagePrompt, geminiKey, String(body.industry || ''));
+    const safeImagePrompt = body.skipTranslation
+      ? rawImagePrompt
+      : await translateSingleKoreanImagePrompt(rawImagePrompt, geminiKey, String(body.industry || ''));
     const result = await generateSingleKieSceneImage(kieKey, safeImagePrompt, Number(body.index) || 0, body.aspectRatio || '9:16', String(body.industry || ''));
     return res.status(200).json({ ok: Boolean(result.image), image: result.image || null, error: result.error });
   }
@@ -1296,6 +1298,8 @@ async function handler(req, res) {
   if (body.mode === 'instagram-reel') return handleInstagramReel(body, res);
   if (body.mode === 'instagram-draft') return handleInstagramDraft(body, res);
   if (body.mode === 'shopping-shorts') return handleShoppingShorts(body, res);
+  if (body.mode === 'anime-shorts') return require('../lib/server/shorts-suite').handleAnimeShorts(body, res, { parseJsonLoose, readKieStream, HUMAN_TONE_RULES });
+  if (body.mode === 'multilang-pack') return require('../lib/server/shorts-suite').handleMultilangPack(body, res, { parseJsonLoose, readKieStream });
   if (body.mode === 'cardnews') return handleCardNews(body, res);
   if (body.mode === 'cardnews-edit') return handleCardNewsEdit(body, res);
   if (['meme-radar', 'meme-visuals', 'meme-mashup', 'foreign-remake', 'meme-url-import'].includes(body.mode)) return require('../lib/meme-remake-engine.cjs').handleMemeRemakeRequest(body, res);

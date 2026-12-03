@@ -3266,6 +3266,7 @@
       window.arOpenShoppingShorts = function arOpenShoppingShorts() {
         document.body.classList.remove('ar-meme-mode');
         document.getElementById('arMemeShortsBox')?.classList.add('hidden');
+        document.getElementById('arAnimeShortsBox')?.classList.add('hidden');
         const box = document.getElementById('arShoppingShortsBox');
         if (box) box.classList.remove('hidden');
         renderCatalog();
@@ -3368,4 +3369,578 @@
           if (btn) { btn.disabled = false; btn.textContent = '🛒 쇼핑 쇼츠 대본 + 고정 댓글 한 번에 만들기'; }
         }
       };
+
+      // =========================================================================
+      // ★ 유튜브 쇼츠 자동화 확장 4종 (쿠팡/쇼핑몰 링크 자동 사진 · 애니메이션 쇼츠 · 한/영/일 다국어 팩 · 전용 썸네일 PNG)
+      // =========================================================================
+      async function arApplyUrlPhotoToCut(cutIdx, photoUrl, title, needsProxy) {
+        const dlUrl = needsProxy && typeof arPhotoProxyUrl === 'function' ? arPhotoProxyUrl(photoUrl) : photoUrl;
+        const resp = await fetch(dlUrl, { credentials: needsProxy ? 'same-origin' : 'omit', signal: AbortSignal.timeout(18000) });
+        if (!resp.ok) throw new Error('photo_fetch_failed');
+        const blob = await resp.blob();
+        const mime = String(blob.type || 'image/jpeg').toLowerCase();
+        if (!/^image\/(?:jpeg|jpg|png|webp|gif)$/.test(mime)) throw new Error('invalid_mime');
+        const ext = mime.includes('png') ? 'png' : mime.includes('webp') ? 'webp' : 'jpg';
+        const file = new File([blob], `shop_cut_${cutIdx + 1}.${ext}`, { type: mime });
+        if (typeof arReplaceCutMediaFile === 'function') {
+          return await arReplaceCutMediaFile(cutIdx, file, null, { title: title || `상품 ${cutIdx + 1}컷` });
+        }
+        return false;
+      }
+
+      async function arApplyDataUrlToCut(cutIdx, dataUrl, title) {
+        const resp = await fetch(dataUrl);
+        const blob = await resp.blob();
+        const mime = String(blob.type || 'image/png').toLowerCase();
+        const ext = mime.includes('jpeg') || mime.includes('jpg') ? 'jpg' : mime.includes('webp') ? 'webp' : 'png';
+        const file = new File([blob], `anime_cut_${cutIdx + 1}.${ext}`, { type: mime });
+        if (typeof arReplaceCutMediaFile === 'function') {
+          return await arReplaceCutMediaFile(cutIdx, file, null, { title: title || `애니 ${cutIdx + 1}컷` });
+        }
+        return false;
+      }
+
+      // 2. 쿠팡 · 쇼핑몰 링크 붙여넣기 → 상품명/가격/실사진 컷 자동 채우기
+      window.arPasteShopUrl = async function arPasteShopUrl() {
+        const inp = document.getElementById('arShopUrlInput');
+        if (!inp) return;
+        try {
+          const txt = await navigator.clipboard.readText();
+          if (txt && txt.trim()) {
+            inp.value = txt.trim();
+            window.arAutoFillShopProductFromUrl();
+            return;
+          }
+        } catch (_) {}
+        inp.focus();
+        if (typeof arToast === 'function') arToast('상품 페이지 링크를 입력 칸에 붙여넣어 주세요.');
+      };
+
+      window.arAutoFillShopProductFromUrl = async function arAutoFillShopProductFromUrl() {
+        const urlEl = document.getElementById('arShopUrlInput');
+        const prodEl = document.getElementById('arShopProductInput');
+        const hiEl = document.getElementById('arShopHighlightsInput');
+        const btn = document.getElementById('arShopUrlFillBtn');
+        const st = document.getElementById('arShopUrlStatus');
+        const rawUrl = String(urlEl?.value || '').trim();
+        const fallbackQ = String(prodEl?.value || '').trim();
+        if (!rawUrl && !fallbackQ) {
+          if (st) { st.classList.remove('hidden'); st.textContent = '쿠팡/쇼핑몰 상품 링크 또는 아래 상품명을 입력해 주세요.'; }
+          urlEl?.focus();
+          return;
+        }
+        if (btn) { btn.disabled = true; btn.textContent = '가져오는 중…'; }
+        if (st) { st.classList.remove('hidden'); st.textContent = '상품 정보와 고화질 사진을 불러오고 있어요…'; }
+        try {
+          const endpoint = rawUrl
+            ? `/api/trends?productUrl=${encodeURIComponent(rawUrl)}&q=${encodeURIComponent(fallbackQ)}`
+            : `/api/trends?webPhoto=1&q=${encodeURIComponent(fallbackQ)}&sort=sim&industry=shop`;
+          const resp = await fetch(endpoint);
+          const json = await resp.json().catch(() => null);
+          const photos = Array.isArray(json?.photos) ? json.photos : (Array.isArray(json?.items) ? json.items : []);
+          if (json?.title && prodEl && !prodEl.value.trim()) prodEl.value = json.title;
+          if (json?.price && hiEl && !hiEl.value.includes(json.price)) {
+            hiEl.value = hiEl.value.trim() ? `${json.price} · ${hiEl.value.trim()}` : json.price;
+          }
+          if (!photos.length) {
+            throw new Error(json?.message || '상품 사진을 찾지 못했어요. 상품명을 입력한 뒤 다시 눌러 주세요.');
+          }
+          const targetCuts = Math.min(photos.length, Math.max(4, typeof getTargetCutCount === 'function' ? getTargetCutCount() : 6));
+          let filled = 0;
+          for (let i = 0; i < targetCuts; i++) {
+            const ph = photos[i];
+            if (!ph?.fullUrl && !ph?.thumbUrl) continue;
+            if (st) st.textContent = `상품 사진 컷 채우는 중… (${i + 1}/${targetCuts})`;
+            try {
+              const ok = await arApplyUrlPhotoToCut(i, ph.fullUrl || ph.thumbUrl, ph.title || json?.title, ph.needsProxy !== false);
+              if (ok) filled++;
+            } catch (_) {
+              if (ph.thumbUrl && ph.thumbUrl !== ph.fullUrl) {
+                try {
+                  const ok2 = await arApplyUrlPhotoToCut(i, ph.thumbUrl, ph.title || json?.title, ph.needsProxy !== false);
+                  if (ok2) filled++;
+                } catch (_) {}
+              }
+            }
+          }
+          if (filled > 0) {
+            const note = json?.note ? ` (${json.note})` : '';
+            if (st) st.textContent = `완료! 상품 사진 ${filled}장을 1~${filled}컷에 자동으로 채웠습니다.${note}`;
+            if (typeof arToast === 'function') arToast(`상품 사진 ${filled}장 자동 배치 완료!`, true);
+          } else {
+            throw new Error('원본 서버에서 사진을 내려받지 못했어요. 아래 [🔍 상품 실사진 찾기]를 이용해 주세요.');
+          }
+        } catch (err) {
+          if (st) st.textContent = err.message || '상품 사진을 불러오지 못했어요.';
+        } finally {
+          if (btn) { btn.disabled = false; btn.textContent = '사진 자동 채우기'; }
+        }
+      };
+
+      // 1. 애니메이션 정보 쇼츠 전용 모드 (동일 캐릭터 화풍 일러스트 전체 컷 생성)
+      const ANIME_TOPICS = [
+        '백만장자 되는 습관 5가지',
+        '잠 잘 오는 뇌과학 비법',
+        '부자들이 절대 안 하는 말',
+        '아침 5분 인생 바꾸는 루틴',
+        '살 안 찌는 식사 순서',
+        '구독자 0명에서 수익화하는 구조'
+      ];
+      window.__arAnimeState = { data: null, generated: {} };
+
+      function renderAnimeTopicChips() {
+        const wrap = document.getElementById('arAnimeTopicChips');
+        if (!wrap || wrap.childElementCount) return;
+        ANIME_TOPICS.forEach((t) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'px-2.5 py-1 rounded-[7px] text-[11.5px] font-medium bg-[#1e1b2e] border border-[#a78bfa]/30 text-[#e9d5ff] hover:bg-[#2d2648] cursor-pointer';
+          b.textContent = t;
+          b.onclick = () => {
+            const inp = document.getElementById('arAnimeTopicInput');
+            if (inp) { inp.value = t; inp.focus(); }
+          };
+          wrap.appendChild(b);
+        });
+      }
+
+      function renderAnimeCutGrid() {
+        const grid = document.getElementById('arAnimeCutGrid');
+        const st = window.__arAnimeState;
+        if (!grid || !st?.data) return;
+        const prompts = st.data.sceneImagePrompts || [];
+        const caps = st.data.cutCaptions || [];
+        grid.innerHTML = prompts.map((_, idx) => {
+          const imgUrl = st.generated[idx] || '';
+          const cap = String(caps[idx] || `${idx + 1}컷`).replace(/</g, '&lt;');
+          return `
+            <div class="ar-anime-cut-card">
+              <div class="ar-anime-cut-thumb" id="arAnimeThumb_${idx}">
+                ${imgUrl ? `<img src="${imgUrl}" alt="${idx + 1}컷 일러스트" />` : `<span>${idx + 1}컷 대기</span>`}
+              </div>
+              <div class="text-[10.5px] text-[#e2e8f0] truncate">${idx + 1}. ${cap}</div>
+              <button type="button" onclick="arRegenerateSingleAnimeCut(${idx})" class="ar-suite-btn-sm btn-secondary w-full text-[10.5px] cursor-pointer">${imgUrl ? '↻ 다시 그리기' : '이 컷 그리기'}</button>
+            </div>`;
+        }).join('');
+      }
+
+      window.arOpenAnimeShorts = function arOpenAnimeShorts() {
+        document.body.classList.remove('studio-home', 'ar-meme-mode');
+        document.getElementById('arMemeShortsBox')?.classList.add('hidden');
+        document.getElementById('arShoppingShortsBox')?.classList.add('hidden');
+        const animeBox = document.getElementById('arAnimeShortsBox');
+        if (animeBox) animeBox.classList.remove('hidden');
+        renderAnimeTopicChips();
+        const hTitle = document.getElementById('previewDealerHeader');
+        if (hTitle) hTitle.textContent = '애니메이션 정보 쇼츠 만들기';
+        if (typeof arShowStudioServices === 'function') arShowStudioServices(false);
+        if (typeof arSetupSheetMode === 'function') arSetupSheetMode();
+        if (typeof switchStudioTab === 'function') switchStudioTab('topic', true);
+        if (typeof arToggleSheet === 'function') arToggleSheet(false);
+        const col = document.getElementById('studioWorkflowColumn');
+        if (col) col.scrollTop = 0;
+        setTimeout(() => document.getElementById('arAnimeTopicInput')?.focus(), 120);
+      };
+
+      window.arCloseAnimeShorts = function arCloseAnimeShorts() {
+        document.getElementById('arAnimeShortsBox')?.classList.add('hidden');
+        const hTitle = document.getElementById('previewDealerHeader');
+        if (hTitle) hTitle.textContent = '오늘의 릴스 만들기';
+      };
+
+      window.arGenerateAnimeShorts = async function arGenerateAnimeShorts() {
+        const topicEl = document.getElementById('arAnimeTopicInput');
+        const styleEl = document.getElementById('arAnimeStyleSelect');
+        const cutEl = document.getElementById('arAnimeCutCount');
+        const langEl = document.getElementById('arAnimeLangSelect');
+        const charEl = document.getElementById('arAnimeCharInput');
+        const btn = document.getElementById('arAnimeScriptBtn');
+        const st = document.getElementById('arAnimeStatus');
+        const topic = String(topicEl?.value || '').trim();
+        if (!topic) {
+          if (st) st.textContent = '주제 키워드를 입력하거나 추천 주제를 눌러 주세요.';
+          topicEl?.focus();
+          return;
+        }
+        if (typeof arRequireAiAccess === 'function' && !arRequireAiAccess()) return;
+        if (btn) { btn.disabled = true; btn.textContent = '대본 + 캐릭터 시트 설계 중…'; }
+        if (st) st.textContent = `[${topic}] 대본과 일관된 캐릭터 장면 프롬프트를 만들고 있어요…`;
+        try {
+          const resp = await fetch('/api/generate-script', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              mode: 'anime-shorts',
+              topic,
+              style: styleEl?.value || 'webtoon',
+              character: String(charEl?.value || '').trim(),
+              lang: langEl?.value || 'ko',
+              cutCount: Number(cutEl?.value) || 6
+            })
+          });
+          const json = await resp.json().catch(() => null);
+          if (!resp.ok || !json?.ok || !json?.data) {
+            throw new Error(json?.message || '애니메이션 쇼츠 대본 생성에 실패했어요.');
+          }
+          const d = json.data;
+          window.__arAnimeState = { data: d, generated: {} };
+          campaign.vehicle = topic;
+          campaign.vehicleEntered = true;
+          campaign.hook = d.cutCaptions[0] || topic;
+          campaign.cutCaptions = d.cutCaptions.slice();
+          campaign.ttsLines = (Array.isArray(d.ttsLines) && d.ttsLines.length ? d.ttsLines : d.cutCaptions).slice();
+          campaign.cutCountOverride = campaign.cutCaptions.length;
+          const pInp = document.getElementById('aiPromptInput');
+          if (pInp) pInp.value = topic;
+          if (typeof arFinishScriptApply === 'function') arFinishScriptApply(campaign.cutCaptions.length);
+
+          // 업로드 문구 + 썸네일 문구 연동
+          renderResultMeta(d);
+          const thumbHeadline = document.getElementById('arThumbHeadlineInput');
+          if (thumbHeadline && d.thumbnailHook) thumbHeadline.value = d.thumbnailHook;
+
+          const sheetEl = document.getElementById('arAnimeCharSheetText');
+          if (sheetEl) sheetEl.textContent = d.characterSheet || '';
+          document.getElementById('arAnimeImagePanel')?.classList.remove('hidden');
+          renderAnimeCutGrid();
+          if (st) st.textContent = `1단계 완성! 이제 아래 [전체 컷 캐릭터 일러스트 한 번에 생성]을 누르면 ${d.cutCaptions.length}장이 통일된 화풍으로 그려집니다.`;
+          if (typeof arToast === 'function') arToast(`[${topic}] 애니메이션 대본 완성!`, true);
+        } catch (err) {
+          if (st) st.textContent = err.message || '생성에 실패했습니다.';
+        } finally {
+          if (btn) { btn.disabled = false; btn.textContent = '✨ 1. 대본 + 장면별 캐릭터 프롬프트 생성'; }
+        }
+      };
+
+      window.arRegenerateSingleAnimeCut = async function arRegenerateSingleAnimeCut(idx) {
+        const data = window.__arAnimeState?.data;
+        if (!data || !Array.isArray(data.sceneImagePrompts) || !data.sceneImagePrompts[idx]) return false;
+        if (typeof arRequireAiAccess === 'function' && !arRequireAiAccess()) return false;
+        const thumb = document.getElementById(`arAnimeThumb_${idx}`);
+        if (thumb) thumb.innerHTML = '<span style="color:#c4b5fd">그리는 중…</span>';
+        try {
+          const resp = await fetch('/api/generate-script', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              mode: 'scene-image',
+              index: idx,
+              imagePrompt: data.sceneImagePrompts[idx],
+              skipTranslation: true,
+              aspectRatio: '9:16',
+              industry: typeof IND !== 'undefined' ? IND.key : 'other'
+            })
+          });
+          const json = await resp.json().catch(() => null);
+          const imgDataUrl = json?.image?.dataUrl;
+          if (!resp.ok || !json?.ok || !imgDataUrl) {
+            throw new Error(json?.error || '이미지 생성 실패');
+          }
+          window.__arAnimeState.generated[idx] = imgDataUrl;
+          await arApplyDataUrlToCut(idx, imgDataUrl, `${data.topic} ${idx + 1}컷`);
+          renderAnimeCutGrid();
+          return true;
+        } catch (err) {
+          if (thumb) thumb.innerHTML = '<span style="color:#fca5a5">실패 · 재시도</span>';
+          return false;
+        }
+      };
+
+      window.arGenerateAllAnimeImages = async function arGenerateAllAnimeImages() {
+        const data = window.__arAnimeState?.data;
+        if (!data || !Array.isArray(data.sceneImagePrompts) || !data.sceneImagePrompts.length) {
+          if (typeof arToast === 'function') arToast('먼저 1단계 대본과 프롬프트를 생성해 주세요.');
+          return;
+        }
+        if (typeof arRequireAiAccess === 'function' && !arRequireAiAccess()) return;
+        const btn = document.getElementById('arAnimeGenAllBtn');
+        const st = document.getElementById('arAnimeStatus');
+        const total = data.sceneImagePrompts.length;
+        if (btn) { btn.disabled = true; btn.textContent = `캐릭터 일러스트 생성 중 (0/${total})…`; }
+        let done = 0;
+        let success = 0;
+        try {
+          // 2장씩 병렬 생성해 속도와 안정성 모두 확보
+          for (let i = 0; i < total; i += 2) {
+            const batch = [i];
+            if (i + 1 < total) batch.push(i + 1);
+            if (st) st.textContent = `동일 캐릭터 화풍으로 ${batch.map((n) => n + 1).join(', ')}컷 일러스트를 그리고 있어요… (${done}/${total})`;
+            const res = await Promise.all(batch.map((idx) => window.arRegenerateSingleAnimeCut(idx)));
+            res.forEach((ok) => { done++; if (ok) success++; });
+            if (btn) btn.textContent = `캐릭터 일러스트 생성 중 (${done}/${total})…`;
+          }
+          if (st) st.textContent = `완료! ${success}/${total}컷 캐릭터 일러스트가 자동 배치됐습니다. 빠진 컷은 개별 버튼으로 다시 그릴 수 있어요.`;
+          if (typeof arToast === 'function') arToast(`애니메이션 일러스트 ${success}장 배치 완료!`, true);
+        } finally {
+          if (btn) { btn.disabled = false; btn.textContent = '🎨 2. 전체 컷 캐릭터 일러스트 한 번에 생성'; }
+        }
+      };
+
+      // 3. 한·영·일 3개국어 다국어 팩 (원클릭 일괄 변환 + 즉시 전환)
+      window.__arMultilangPack = null;
+      window.__arMultilangActive = 'ko';
+
+      function syncMultilangButtons(activeLang) {
+        document.querySelectorAll('[data-ml-lang],[data-pub-ml]').forEach((btn) => {
+          const l = btn.getAttribute('data-ml-lang') || btn.getAttribute('data-pub-ml');
+          btn.classList.toggle('is-active', l === activeLang);
+        });
+      }
+
+      window.arBuildMultilangPack = async function arBuildMultilangPack() {
+        const caps = Array.isArray(campaign?.cutCaptions) ? campaign.cutCaptions.filter((s) => String(s || '').trim()) : [];
+        const st = document.getElementById('arMultilangStatus');
+        const btn = document.getElementById('arMultilangBuildBtn');
+        if (!caps.length) {
+          if (st) st.textContent = '먼저 위에서 대본을 작성한 뒤 다국어 팩을 만들어 주세요.';
+          return;
+        }
+        if (typeof arRequireAiAccess === 'function' && !arRequireAiAccess()) return;
+        if (btn) { btn.disabled = true; btn.textContent = '한·영·일 변환 중…'; }
+        if (st) st.textContent = '현재 대본과 업로드 문구를 한국어·영어·일본어 3개 버전으로 동시에 현지화하고 있어요…';
+        try {
+          const meta = window.__arShoppingMeta || {};
+          const resp = await fetch('/api/generate-script', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              mode: 'multilang-pack',
+              cutCaptions: caps,
+              ttsLines: Array.isArray(campaign?.ttsLines) && campaign.ttsLines.length ? campaign.ttsLines : caps,
+              ytTitle: meta.ytTitle || campaign.hook || caps[0],
+              ytDescription: meta.ytDescription || '',
+              pinnedComment: meta.pinnedComment || '',
+              thumbnailHook: document.getElementById('arThumbHeadlineInput')?.value || caps[0]
+            })
+          });
+          const json = await resp.json().catch(() => null);
+          if (!resp.ok || !json?.ok || !json?.pack) {
+            throw new Error(json?.message || '다국어 팩을 만들지 못했어요.');
+          }
+          window.__arMultilangPack = json.pack;
+          window.__arMultilangActive = 'ko';
+          document.getElementById('arMultilangSwitchRow')?.classList.remove('hidden');
+          document.getElementById('arPublishLangBar')?.classList.remove('hidden');
+          syncMultilangButtons('ko');
+          if (st) st.textContent = '완료! 아래 언어 버튼을 누르면 자막·성우 대사·업로드 제목/설명이 즉시 해당 언어로 바뀝니다.';
+          if (typeof arToast === 'function') arToast('🇰🇷🇺🇸🇯🇵 한·영·일 다국어 팩 준비 완료!', true);
+        } catch (err) {
+          if (st) st.textContent = err.message || '다국어 팩 생성에 실패했습니다.';
+        } finally {
+          if (btn) { btn.disabled = false; btn.textContent = '한·영·일 다시 만들기'; }
+        }
+      };
+
+      window.arSwitchMultilangPack = function arSwitchMultilangPack(lang) {
+        const pack = window.__arMultilangPack;
+        if (!pack || !pack[lang]) return;
+        const item = pack[lang];
+        window.__arMultilangActive = lang;
+        syncMultilangButtons(lang);
+
+        campaign.cutCaptions = item.cutCaptions.slice();
+        campaign.ttsLines = item.ttsLines.slice();
+        campaign.hook = item.cutCaptions[0] || campaign.hook;
+        campaign.cutCountOverride = campaign.cutCaptions.length;
+
+        // 업로드 문구 + 썸네일 문구 동시 갱신
+        renderResultMeta({
+          ytTitle: item.ytTitle,
+          ytDescription: item.ytDescription,
+          pinnedComment: item.pinnedComment,
+          photoQuery: window.__arShoppingMeta?.photoQuery || campaign.vehicle || ''
+        });
+        const thumbHeadline = document.getElementById('arThumbHeadlineInput');
+        if (thumbHeadline && item.thumbnailHook) thumbHeadline.value = item.thumbnailHook;
+
+        if (typeof arFinishScriptApply === 'function') arFinishScriptApply(campaign.cutCaptions.length);
+        if (typeof arResetAndRebuildNarration === 'function') arResetAndRebuildNarration();
+        const names = { ko: '한국어', en: 'English', ja: '日本語' };
+        const st = document.getElementById('arMultilangStatus');
+        if (st) st.textContent = `현재 [${names[lang] || lang}] 버전이 적용 중입니다. 화면을 탭해 음성을 듣고, 6 발행에서 바로 저장하세요.`;
+        if (typeof arToast === 'function') arToast(`[${names[lang] || lang}] 버전으로 전환했습니다!`, true);
+      };
+
+      // 4. 전용 썸네일 자동 생성 · 고화질 PNG 저장
+      window.arSyncThumbnailPanel = function arSyncThumbnailPanel() {
+        const sel = document.getElementById('arThumbCutSelect');
+        if (sel) {
+          const total = Math.max(1, typeof getTargetCutCount === 'function' ? getTargetCutCount() : (campaign?.cutCaptions?.length || 4));
+          const prev = Number(sel.value) || 0;
+          sel.replaceChildren();
+          for (let i = 0; i < total; i++) {
+            const cap = String(campaign?.cutCaptions?.[i] || '').replace(/\s+/g, ' ').trim().slice(0, 20);
+            sel.add(new Option(`${i + 1}컷${cap ? ' · ' + cap : ''}`, String(i)));
+          }
+          sel.value = String(Math.min(prev, total - 1));
+        }
+        const hInp = document.getElementById('arThumbHeadlineInput');
+        if (hInp && !hInp.value.trim()) {
+          const seed = String(campaign?.cutCaptions?.[0] || campaign?.hook || campaign?.vehicle || '').trim();
+          if (seed) hInp.value = seed.slice(0, 32);
+        }
+      };
+
+      function arWrapThumbLines(ctx, text, maxWidth, maxLines) {
+        const clean = String(text || '').replace(/\s+/g, ' ').trim();
+        if (!clean) return [];
+        const words = clean.split(' ');
+        const lines = [];
+        let cur = '';
+        for (const w of words) {
+          const test = cur ? cur + ' ' + w : w;
+          if (ctx.measureText(test).width <= maxWidth) {
+            cur = test;
+          } else {
+            if (cur) lines.push(cur);
+            cur = w;
+            if (lines.length >= maxLines - 1) break;
+          }
+        }
+        if (cur && lines.length < maxLines) lines.push(cur);
+        // 띄어쓰기가 없는 긴 한국어/일본어 문자열 보정
+        if (lines.length === 1 && ctx.measureText(lines[0]).width > maxWidth) {
+          const chars = Array.from(lines[0]);
+          const splitLines = [];
+          let buf = '';
+          for (const ch of chars) {
+            if (ctx.measureText(buf + ch).width > maxWidth && buf) {
+              splitLines.push(buf);
+              buf = ch;
+              if (splitLines.length >= maxLines - 1) break;
+            } else buf += ch;
+          }
+          if (buf) splitLines.push(buf);
+          return splitLines.slice(0, maxLines);
+        }
+        return lines.slice(0, maxLines);
+      }
+
+      window.arRenderStudioThumbnail = function arRenderStudioThumbnail(shouldDownload = false) {
+        window.arSyncThumbnailPanel();
+        const ratio = document.getElementById('arThumbRatio')?.value === '16:9' ? '16:9' : '9:16';
+        const cutIdx = Math.max(0, Number(document.getElementById('arThumbCutSelect')?.value) || 0);
+        const headline = String(document.getElementById('arThumbHeadlineInput')?.value || campaign?.cutCaptions?.[cutIdx] || campaign?.hook || campaign?.vehicle || 'AUTOREELS').trim();
+        const badge = String(document.getElementById('arThumbBadgeInput')?.value || '').trim();
+
+        const W = ratio === '16:9' ? 1280 : 1080;
+        const H = ratio === '16:9' ? 720 : 1920;
+        const off = document.createElement('canvas');
+        off.width = W;
+        off.height = H;
+        const ctx = off.getContext('2d');
+
+        // 배경 베이스
+        const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+        bgGrad.addColorStop(0, '#0f172a');
+        bgGrad.addColorStop(1, '#09090b');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, W, H);
+
+        // 선택한 컷의 사진 또는 현재 프리뷰 캔버스 가져오기
+        let srcMedia = null;
+        try {
+          const pIdx = campaign?.scenePlan?.[cutIdx]?.photoIdx ?? cutIdx;
+          const photoObj = campaign?.uploadedPhotos?.[pIdx] || campaign?.uploadedPhotos?.[cutIdx] || campaign?.uploadedPhotos?.[0];
+          if (photoObj && (photoObj.naturalWidth > 0 || photoObj.videoWidth > 0)) {
+            srcMedia = photoObj;
+          }
+        } catch (_) {}
+        if (!srcMedia && typeof canvas !== 'undefined' && canvas && canvas.width > 0) {
+          srcMedia = canvas;
+        }
+        if (srcMedia) {
+          const sw = srcMedia.naturalWidth || srcMedia.videoWidth || srcMedia.width;
+          const sh = srcMedia.naturalHeight || srcMedia.videoHeight || srcMedia.height;
+          if (sw > 0 && sh > 0) {
+            const scale = Math.max(W / sw, H / sh);
+            const dw = sw * scale;
+            const dh = sh * scale;
+            ctx.drawImage(srcMedia, (W - dw) / 2, (H - dh) / 2, dw, dh);
+          }
+        }
+
+        // 시네마틱 하단/중앙 대비 그라데이션 오버레이
+        const veil = ctx.createLinearGradient(0, H * 0.28, 0, H);
+        veil.addColorStop(0, 'rgba(0,0,0,0.08)');
+        veil.addColorStop(0.55, 'rgba(0,0,0,0.48)');
+        veil.addColorStop(1, 'rgba(0,0,0,0.88)');
+        ctx.fillStyle = veil;
+        ctx.fillRect(0, 0, W, H);
+
+        // 타이포그래피 설정
+        const padX = Math.round(W * 0.08);
+        const maxTextW = W - padX * 2;
+        const fontSize = ratio === '16:9' ? 84 : 96;
+        ctx.font = `900 ${fontSize}px "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        const lines = arWrapThumbLines(ctx, headline, maxTextW, 3);
+        const lineH = Math.round(fontSize * 1.2);
+        const blockH = lines.length * lineH;
+        const centerY = ratio === '16:9' ? H * 0.62 : H * 0.66;
+        const startY = centerY - blockH / 2 + lineH / 2;
+
+        // 선택 상단 배지
+        if (badge) {
+          ctx.save();
+          const bFont = ratio === '16:9' ? 32 : 36;
+          ctx.font = `800 ${bFont}px "Pretendard Variable", Pretendard, sans-serif`;
+          const bw = Math.min(maxTextW, ctx.measureText(badge).width + 52);
+          const bh = Math.round(bFont * 1.85);
+          const bx = (W - bw) / 2;
+          const by = startY - lineH * 0.72 - bh;
+          ctx.fillStyle = '#facc15';
+          ctx.beginPath();
+          ctx.roundRect(bx, by, bw, bh, bh / 2);
+          ctx.fill();
+          ctx.fillStyle = '#111113';
+          ctx.fillText(badge, W / 2, by + bh / 2 + 1);
+          ctx.restore();
+        }
+
+        // 고대비 헤드라인 (강한 외곽선 + 첫 줄 강조색)
+        lines.forEach((line, i) => {
+          const y = startY + i * lineH;
+          ctx.save();
+          ctx.lineJoin = 'round';
+          ctx.lineWidth = Math.round(fontSize * 0.16);
+          ctx.strokeStyle = 'rgba(0,0,0,0.88)';
+          ctx.shadowColor = 'rgba(0,0,0,0.65)';
+          ctx.shadowBlur = 18;
+          ctx.shadowOffsetY = 6;
+          ctx.strokeText(line, W / 2, y);
+          ctx.fillStyle = i === 0 && lines.length >= 2 ? '#fde047' : '#ffffff';
+          ctx.fillText(line, W / 2, y);
+          ctx.restore();
+        });
+
+        try {
+          const dataUrl = off.toDataURL('image/png');
+          const imgEl = document.getElementById('arThumbPreviewImg');
+          const wrapEl = document.getElementById('arThumbPreviewWrap');
+          if (imgEl && wrapEl) {
+            imgEl.src = dataUrl;
+            wrapEl.classList.remove('hidden');
+          }
+          if (shouldDownload) {
+            const a = document.createElement('a');
+            const slug = String(campaign?.vehicle || headline || 'thumbnail').replace(/[^\w가-힣-]+/g, '_').slice(0, 28);
+            a.download = `autoreels-thumb-${slug}-${ratio.replace(':', 'x')}.png`;
+            a.href = dataUrl;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            if (typeof arToast === 'function') arToast(`썸네일(${ratio}) PNG를 저장했습니다!`, true);
+          }
+        } catch (err) {
+          if (typeof arToast === 'function') arToast('썸네일 저장 중 오류가 발생했어요. 다른 컷 사진을 선택해 주세요.');
+        }
+      };
+
+      // 발행 탭 열릴 때 썸네일 컷 목록 자동 동기화
+      document.getElementById('studioTabBtn_publish')?.addEventListener('click', () => {
+        setTimeout(() => { if (typeof arSyncThumbnailPanel === 'function') arSyncThumbnailPanel(); }, 80);
+      });
     })();

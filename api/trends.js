@@ -724,6 +724,17 @@ async function handler(req, res) {
   if (req.method === 'GET' && req.query?.photoProxy) {
     return require('../lib/server/web-photo-search').proxyWebPhoto(req, res, req.query.photoProxy);
   }
+  if (req.method === 'GET' && req.query?.productUrl) {
+    const quota = await consume(req, 'trends', 1);
+    if (!quota.ok) return res.status(quota.status).json(quota.body);
+    const { extractProductFromUrl } = require('../lib/server/product-link-scraper');
+    const out = await extractProductFromUrl({
+      url: String(req.query.productUrl || '').trim(),
+      fallbackQuery: String(req.query.q || '').trim()
+    });
+    res.setHeader('Cache-Control', 'no-store');
+    return res.status(200).json(out);
+  }
   if (req.method === 'GET' && req.query?.webPhoto === '1') {
     const quota = await consume(req, 'trends', 1);
     if (!quota.ok) return res.status(quota.status).json(quota.body);

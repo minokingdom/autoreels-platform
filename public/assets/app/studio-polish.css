@@ -185,6 +185,58 @@
 #dailyKeywords .daily-keyword-more:hover {
   background: #1c2028; color: #ededed;
 }
+/* 쇼핑 링크 · 애니메이션 쇼츠 · 다국어 팩 · 썸네일 저장 공통 정렬 스타일 */
+.ar-suite-inline-row {
+  display: flex; align-items: stretch; gap: 6px;
+}
+.ar-suite-inline-row input,
+.ar-suite-inline-row select {
+  height: 36px; min-height: 36px; box-sizing: border-box;
+}
+.studio-panel .ar-suite-btn-pri,
+.studio-panel .ar-suite-btn-sec {
+  height: 36px; min-height: 36px; padding: 0 11px;
+  display: inline-flex; align-items: center; justify-content: center;
+  box-sizing: border-box; line-height: 1; white-space: nowrap;
+  border-radius: 8px; font-size: 12px; font-weight: 700;
+}
+.studio-panel .ar-suite-btn-sec {
+  background: #21252c; border: 1px solid #343943; color: #e4e4e7;
+}
+.studio-panel .ar-suite-btn-sec:hover {
+  background: #2c313a; color: #ffffff;
+}
+.studio-panel .ar-suite-btn-sm {
+  height: 30px; min-height: 30px; padding: 0 10px;
+  display: inline-flex; align-items: center; justify-content: center;
+  box-sizing: border-box; line-height: 1; white-space: nowrap;
+  border-radius: 7px; font-size: 11.5px; font-weight: 600;
+}
+.ar-ml-pill {
+  height: 32px; min-height: 32px; padding: 0 11px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  border-radius: 999px; border: 1px solid #343943;
+  background: #1a1d24; color: #cbd5e1;
+  font-size: 12px; font-weight: 600; cursor: pointer;
+}
+.ar-ml-pill:hover { background: #242934; color: #ffffff; }
+.ar-ml-pill.is-active {
+  background: #ededed; color: #141415; border-color: #ededed; font-weight: 700;
+}
+.ar-anime-cut-card {
+  display: flex; flex-direction: column; gap: 4px;
+  padding: 7px; border-radius: 9px;
+  background: #131624; border: 1px solid rgba(167,139,250,0.22);
+}
+.ar-anime-cut-thumb {
+  width: 100%; aspect-ratio: 9 / 16; max-height: 118px;
+  border-radius: 6px; background: #1d2030;
+  overflow: hidden; display: flex; align-items: center; justify-content: center;
+  font-size: 11px; color: #94a3b8;
+}
+.ar-anime-cut-thumb img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+}
 #storyReview input[type=number] {
   width: 3ch; min-width: 0; height: 42px; min-height: 0; padding: 0; margin: 0;
   border: 0; border-radius: 4px; text-align: center; background: transparent;

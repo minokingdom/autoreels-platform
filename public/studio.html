@@ -39,7 +39,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preload" as="script" href="/assets/shorts/sns-transport.js" />
-  <link rel="preload" as="script" href="/assets/app/app.js?v=20261203-kw-table" />
+  <link rel="preload" as="script" href="/assets/app/app.js?v=20261204-shorts-suite" />
   <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <!-- 장식·캔버스 전용 폰트(34종)는 첫 화면 렌더링을 막지 않도록 비동기 로드 -->
   <link rel="stylesheet" href="https://hangeul.pstatic.net/hangeul_static/css/maru-buri.css" media="print" onload="this.media='all'" />
@@ -423,7 +423,11 @@
         </button>
         <button type="button" id="openShoppingShortsBtn" onclick="if (typeof arOpenShoppingShorts === 'function') arOpenShoppingShorts()" class="service-tool service-wide">
           <svg class="service-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/><path d="M3 4h2.5l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.8a1.5 1.5 0 0 0 1.4-1.1L21 8H6.2"/></svg>
-          <span><strong>쇼핑 · 제휴 쇼츠</strong><small>유튜브 쇼핑 · 쿠팡 파트너스 상품 대본 + 고정 댓글 자동 완성</small></span>
+          <span><strong>쇼핑 · 제휴 쇼츠</strong><small>유튜브 쇼핑 · 쿠팡 링크 사진 자동 채우기 + 고정 댓글 완성</small></span>
+        </button>
+        <button type="button" id="openAnimeShortsBtn" onclick="if (typeof arOpenAnimeShorts === 'function') arOpenAnimeShorts()" class="service-tool service-wide">
+          <svg class="service-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.2 4.6L19 9.5l-3.6 3.5.9 5-4.3-2.3L7.7 18l.9-5L5 9.5l4.8-1.9z"/></svg>
+          <span><strong>애니메이션 정보 쇼츠</strong><small>키워드 하나로 동일 캐릭터 일러스트 전체 컷 + 다국어 자동 생성</small></span>
         </button>
         <button type="button" id="openVideoEditor" class="service-tool">
           <svg class="service-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h13v10H3zM7 4v10M3 8h4m9-1 5 5m-6 4 6-8"/><circle cx="14" cy="18" r="2"/><circle cx="20" cy="18" r="2"/></svg>
@@ -864,6 +868,18 @@
               <button type="button" onclick="if (typeof arCloseShoppingShorts === 'function') arCloseShoppingShorts()" class="btn-secondary h-7 px-2.5 text-[11px] shrink-0">닫기</button>
             </div>
 
+            <div class="space-y-1.5 rounded-[10px] bg-[#0b0e17] border border-white/10 p-2.5">
+              <div class="text-[11.5px] font-semibold text-[#bae6fd]">🔗 쿠팡 · 쇼핑몰 링크로 상품 정보·사진 자동 채우기</div>
+              <div class="ar-suite-inline-row">
+                <input id="arShopUrlInput" type="url" placeholder="https://www.coupang.com/vp/products/... 또는 스마트스토어 링크"
+                  onkeydown="if(event.key==='Enter'){event.preventDefault();if(typeof arAutoFillShopProductFromUrl==='function')arAutoFillShopProductFromUrl();}"
+                  class="studio-input flex-1 min-w-0 px-2.5 text-[12px]" />
+                <button type="button" onclick="if (typeof arPasteShopUrl === 'function') arPasteShopUrl()" class="ar-suite-btn-sec shrink-0 cursor-pointer">붙여넣기</button>
+                <button type="button" id="arShopUrlFillBtn" onclick="if (typeof arAutoFillShopProductFromUrl === 'function') arAutoFillShopProductFromUrl()" class="ar-suite-btn-pri btn-primary shrink-0 cursor-pointer">사진 자동 채우기</button>
+              </div>
+              <p id="arShopUrlStatus" class="hidden text-[11px] text-[#93c5fd] m-0" role="status"></p>
+            </div>
+
             <div class="space-y-1.5">
               <div class="text-[11.5px] font-medium text-[#cbd5e1]">1. 고전환 카테고리 · 인기 상품 빠른 선택</div>
               <div id="arShopCatRow" class="flex flex-wrap gap-1.5"></div>
@@ -925,6 +941,77 @@
                   <pre id="arShopOutDesc" class="text-[#cbd5e1] whitespace-pre-wrap font-sans mt-1 text-[11.5px] leading-relaxed"></pre>
                 </div>
               </div>
+            </div>
+          </section>
+
+          <!-- 🎨 애니메이션 정보 쇼츠 전용 워크스페이스 (동일 캐릭터 화풍 일러스트 일괄 생성 + 다국어) -->
+          <section id="arAnimeShortsBox" data-noind class="hidden rounded-[14px] bg-[#141322] border border-[#a78bfa]/40 p-4 space-y-3.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="px-2.5 py-0.5 rounded-full bg-[#7c3aed] text-white text-[11px] font-bold shrink-0">🎨 애니메이션 정보 쇼츠</span>
+                <span class="text-[12px] text-[#ddd6fe] truncate">일관된 캐릭터 화풍 · 전체 컷 자동 생성</span>
+              </div>
+              <button type="button" onclick="if (typeof arCloseAnimeShorts === 'function') arCloseAnimeShorts()" class="ar-suite-btn-sm btn-secondary shrink-0 cursor-pointer">닫기</button>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="text-[11.5px] font-medium text-[#cbd5e1]">추천 정보 쇼츠 주제 (누르면 바로 입력)</div>
+              <div id="arAnimeTopicChips" class="flex flex-wrap gap-1.5"></div>
+            </div>
+
+            <div class="space-y-2.5">
+              <div>
+                <label for="arAnimeTopicInput" class="block text-[11.5px] text-[#cbd5e1] mb-1">주제 키워드 <span class="text-[#a78bfa]">*</span></label>
+                <input id="arAnimeTopicInput" type="text" maxlength="100" placeholder="예: 백만장자 되는 습관 5가지, 잠 잘 오는 뇌과학 비법" class="studio-input w-full h-10 px-3 text-[13.5px]" />
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <div>
+                  <label for="arAnimeStyleSelect" class="block text-[11.5px] text-[#cbd5e1] mb-1">캐릭터 화풍 (전체 통일)</label>
+                  <select id="arAnimeStyleSelect" class="studio-input w-full h-9 px-2 text-[12.5px]">
+                    <option value="webtoon">한국 웹툰 (셀 셰이딩)</option>
+                    <option value="minimal_char">미니멀 귀여운 캐릭터</option>
+                    <option value="ghibli">따뜻한 2D 감성 애니</option>
+                    <option value="pixar3d">3D 픽사 시네마틱</option>
+                    <option value="cyber_pop">네온 그래픽 노블</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="arAnimeCutCount" class="block text-[11.5px] text-[#cbd5e1] mb-1">장면 수</label>
+                  <select id="arAnimeCutCount" class="studio-input w-full h-9 px-2 text-[12.5px]">
+                    <option value="4">4컷 (짧은 훅)</option>
+                    <option value="6" selected>6컷 (추천 · 30초)</option>
+                    <option value="8">8컷 (심화 정보)</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="arAnimeLangSelect" class="block text-[11.5px] text-[#cbd5e1] mb-1">기본 언어</label>
+                  <select id="arAnimeLangSelect" class="studio-input w-full h-9 px-2 text-[12.5px]">
+                    <option value="ko">한국어</option>
+                    <option value="en">English (글로벌)</option>
+                    <option value="ja">日本語 (일본)</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label for="arAnimeCharInput" class="block text-[11.5px] text-[#cbd5e1] mb-1">주인공 캐릭터 설정 <span class="text-[#6e6e73]">(비워두면 AI가 고정 캐릭터 자동 설계)</span></label>
+                <input id="arAnimeCharInput" type="text" maxlength="120" placeholder="예: 안경 쓴 20대 한국인 남자 캐릭터, 네이비 후드티" class="studio-input w-full h-9 px-3 text-[12.5px]" />
+              </div>
+
+              <button type="button" id="arAnimeScriptBtn" onclick="if (typeof arGenerateAnimeShorts === 'function') arGenerateAnimeShorts()" class="btn-primary w-full h-10 text-[13px] font-bold cursor-pointer">
+                ✨ 1. 대본 + 장면별 캐릭터 프롬프트 생성
+              </button>
+              <p id="arAnimeStatus" class="text-[12px] text-[#c4b5fd] m-0" role="status"></p>
+            </div>
+
+            <div id="arAnimeImagePanel" class="hidden rounded-[11px] bg-[#0b0d17] border border-[#a78bfa]/30 p-3 space-y-2.5">
+              <div class="text-[11.5px] text-[#cbd5e1] leading-relaxed">
+                <strong class="text-[#ddd6fe]">고정 캐릭터 시트:</strong>
+                <span id="arAnimeCharSheetText" class="text-[#94a3b8]"></span>
+              </div>
+              <button type="button" id="arAnimeGenAllBtn" onclick="if (typeof arGenerateAllAnimeImages === 'function') arGenerateAllAnimeImages()" class="btn-primary w-full h-10 text-[13px] font-bold cursor-pointer">
+                🎨 2. 전체 컷 캐릭터 일러스트 한 번에 생성
+              </button>
+              <div id="arAnimeCutGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
             </div>
           </section>
 
@@ -1215,6 +1302,20 @@
               <label for="aiExcludeInput">쉼표로 구분해 입력하세요.</label>
               <input id="aiExcludeInput" type="text" aria-label="제외할 문구" placeholder="예: 최저가, 무료" class="studio-input" />
             </details>
+          </div>
+
+          <!-- 🌐 한·영·일 3개국어 다국어 팩 (글로벌 쇼츠 원클릭 변환·전환) -->
+          <div id="arMultilangPackBox" class="studio-sub p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="text-[12.5px] font-semibold text-[#ededed]">🌐 한·영·일 글로벌 다국어 팩</span>
+              <button type="button" id="arMultilangBuildBtn" onclick="if (typeof arBuildMultilangPack === 'function') arBuildMultilangPack()" class="ar-suite-btn-sm btn-secondary cursor-pointer">한·영·일 한 번에 만들기</button>
+            </div>
+            <div id="arMultilangSwitchRow" class="hidden flex items-center gap-1.5 flex-wrap">
+              <button type="button" data-ml-lang="ko" onclick="if (typeof arSwitchMultilangPack === 'function') arSwitchMultilangPack('ko')" class="ar-ml-pill is-active">🇰🇷 한국어</button>
+              <button type="button" data-ml-lang="en" onclick="if (typeof arSwitchMultilangPack === 'function') arSwitchMultilangPack('en')" class="ar-ml-pill">🇺🇸 English</button>
+              <button type="button" data-ml-lang="ja" onclick="if (typeof arSwitchMultilangPack === 'function') arSwitchMultilangPack('ja')" class="ar-ml-pill">🇯🇵 日本語</button>
+            </div>
+            <p id="arMultilangStatus" class="text-[11px] text-[#85858b] m-0" role="status">현재 대본을 한국어·영어·일본어 3개 버전으로 한 번에 현지화해 바로 전환할 수 있어요.</p>
           </div>
 
           <section id="storyReview" class="studio-sub hidden" aria-label="대본과 사진 계획">
@@ -1835,6 +1936,49 @@
               <button id="exportVideoBtn" onclick="exportSynthesizedVideo()" class="btn-primary h-9 px-4 text-[12px] flex items-center justify-center gap-2 cursor-pointer">
                 <span id="exportBtnText">영상 만들기 · 12초</span>
               </button>
+            </div>
+          </div>
+
+          <!-- 🌐 다국어 팩 발행 빠른 전환 바 (다국어 팩 생성 후 자동 표시) -->
+          <div id="arPublishLangBar" class="hidden studio-sub p-3.5 space-y-2">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="text-[12.5px] font-semibold text-[#ededed]">🌐 다국어 버전별 영상 저장 · 업로드</span>
+              <span class="text-[11px] text-[#85858b]">언어 선택 → 위 [영상 만들기]로 버전별 저장</span>
+            </div>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <button type="button" data-pub-ml="ko" onclick="if (typeof arSwitchMultilangPack === 'function') arSwitchMultilangPack('ko')" class="ar-ml-pill is-active">🇰🇷 한국어</button>
+              <button type="button" data-pub-ml="en" onclick="if (typeof arSwitchMultilangPack === 'function') arSwitchMultilangPack('en')" class="ar-ml-pill">🇺🇸 English</button>
+              <button type="button" data-pub-ml="ja" onclick="if (typeof arSwitchMultilangPack === 'function') arSwitchMultilangPack('ja')" class="ar-ml-pill">🇯🇵 日本語</button>
+            </div>
+          </div>
+
+          <!-- 🖼️ 전용 썸네일 자동 생성 · PNG 저장 -->
+          <div id="arThumbnailExportBox" class="studio-sub p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div>
+                <div class="text-[13px] font-semibold text-[#ededed]">🖼️ 전용 썸네일 만들기 · 저장</div>
+                <p class="text-[11.5px] text-[#85858b] mt-0.5 m-0">쇼츠·릴스 커버(9:16)나 유튜브 썸네일(16:9)을 고화질 PNG로 바로 저장합니다.</p>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <select id="arThumbRatio" onchange="if (typeof arRenderStudioThumbnail === 'function') arRenderStudioThumbnail(false)" class="studio-input h-9 px-2 text-[12px]">
+                <option value="9:16">9:16 쇼츠·릴스 커버 (1080×1920)</option>
+                <option value="16:9">16:9 유튜브 썸네일 (1280×720)</option>
+              </select>
+              <select id="arThumbCutSelect" onchange="if (typeof arRenderStudioThumbnail === 'function') arRenderStudioThumbnail(false)" class="studio-input h-9 px-2 text-[12px]">
+                <option value="0">1컷 사진 사용</option>
+              </select>
+            </div>
+            <div class="ar-suite-inline-row">
+              <input id="arThumbBadgeInput" type="text" maxlength="16" placeholder="상단 배지 (예: 추천, 필수)" class="studio-input w-28 px-2.5 text-[12px]" />
+              <input id="arThumbHeadlineInput" type="text" maxlength="36" placeholder="썸네일 핵심 문구 (비워두면 1컷 자막 사용)" class="studio-input flex-1 min-w-0 px-2.5 text-[12px]" />
+            </div>
+            <div class="ar-suite-inline-row">
+              <button type="button" onclick="if (typeof arRenderStudioThumbnail === 'function') arRenderStudioThumbnail(false)" class="ar-suite-btn-sec flex-1 cursor-pointer">미리보기 만들기</button>
+              <button type="button" onclick="if (typeof arRenderStudioThumbnail === 'function') arRenderStudioThumbnail(true)" class="ar-suite-btn-pri btn-primary flex-1 cursor-pointer">🖼️ 썸네일 PNG 저장</button>
+            </div>
+            <div id="arThumbPreviewWrap" class="hidden pt-1 flex justify-center">
+              <img id="arThumbPreviewImg" alt="생성된 썸네일 미리보기" class="max-h-56 rounded-[10px] border border-white/15 shadow-lg" />
             </div>
           </div>
           <!-- 내 SNS 계정 연결 관리 & 동시 발행 채널 선택 -->
@@ -3373,7 +3517,7 @@
       document.body.className = '';
       document.body.innerHTML = '<div class="bar"><span>모바일 화면 (390×844)</span><a href="/studio">PC 버전으로</a></div><div class="frame"><iframe src="/studio?v=20261120b" title="오토릴스메이커 모바일 스튜디오"></iframe></div>';
     } else {
-      document.write('<script src="/assets/shorts/sns-transport.js"><\/script><script src="/assets/app/app.js?v=20261203-kw-table"><\/script>');
+      document.write('<script src="/assets/shorts/sns-transport.js"><\/script><script src="/assets/app/app.js?v=20261204-shorts-suite"><\/script>');
     }
   </script>
   <!--
@@ -3383,7 +3527,7 @@
     - 원래 클래스는 그대로 두었으니, 이 블록만 지우면 이전 모양으로 돌아갑니다.
   -->
   <link rel="stylesheet" href="/assets/app/readability.css" id="ar-readability" />
-  <link rel="stylesheet" href="/assets/app/studio-polish.css?v=20261203-kw-table" />
+  <link rel="stylesheet" href="/assets/app/studio-polish.css?v=20261204-shorts-suite" />
   <link rel="stylesheet" href="/assets/shorts/launch.css">
   <script src="/assets/shorts/launch.js?v=cuts2"></script>
 <script defer src="/assets/shorts/lottie-canvas.js"></script><script defer src="/assets/shorts/motion-library.js"></script>
