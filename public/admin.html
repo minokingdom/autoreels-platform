@@ -8,16 +8,22 @@
   <link rel="stylesheet" href="/assets/app/astryx-tokens.css?v=0.7.16">
   <link rel="stylesheet" href="/assets/design-system.css?v=1">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/assets/admin.css?v=admin-design-1">
+  <link rel="stylesheet" href="/assets/admin.css?v=admin-dashboard-1">
 </head>
 <body>
   <main>
     <header class="page-head">
       <a href="/studio" class="login-brand" aria-label="스튜디오로 이동"><img src="/favicon.svg" alt="" width="30" height="30"><strong>AutoReelsMaker</strong></a>
       <h1>운영 관리</h1>
+      <nav class="side-nav" aria-label="운영 메뉴">
+        <a href="#overview" data-nav="overview"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" class="nav-icon"><path d="M3 3h6v6H3zM11 3h6v4h-6zM11 9h6v8h-6zM3 11h6v6H3z"/></svg><span>대시보드</span></a>
+        <a href="#members" data-nav="members"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" class="nav-icon"><path d="M7 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM1.5 17c.6-3 2.8-5 5.5-5s4.9 2 5.5 5M13.5 9.5a2.5 2.5 0 1 0 0-5M15 12c1.9.5 3.1 2.3 3.5 5"/></svg><span>회원 관리</span></a>
+        <a href="#nightlyKeywords" data-nav="nightlyKeywords"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" class="nav-icon"><path d="M15.5 12.5A6.5 6.5 0 0 1 7.5 4.5a6.5 6.5 0 1 0 8 8z"/></svg><span>새벽 키워드</span></a>
+        <a href="#styleCollection" data-nav="styleCollection"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" class="nav-icon"><path d="M10 2.5 2.5 6.5 10 10.5l7.5-4zM2.5 10 10 14l7.5-4M2.5 13.5 10 17.5l7.5-4"/></svg><span>스타일 수집</span></a>
+        <a href="#specialtyMembers" data-nav="specialtyMembers"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" class="nav-icon"><path d="M3 4.5h14M3 10h14M3 15.5h9"/></svg><span>세부 업종</span><span id="specialtiesCount" class="nav-count"></span></a>
+      </nav>
       <div class="actions">
         <a href="/studio">스튜디오 <span class="studio-arrow" aria-hidden="true">↗</span></a>
-        <button type="button" id="refreshAdmin" hidden>새로고침</button>
         <button type="button" id="adminLogout" hidden>로그아웃</button>
       </div>
     </header>
@@ -32,19 +38,56 @@
       </div>
       <p id="adminMessage" role="status">관리자 인증을 확인하고 있습니다.</p>
     </div>
-    <section id="adminDashboard" aria-labelledby="membersHeading" hidden>
+    <section id="adminDashboard" aria-labelledby="dashTitle" hidden>
+      <div id="overview" class="dash-top">
+        <div>
+          <h2 id="dashTitle">대시보드</h2>
+          <p id="dashUpdated" class="muted">불러오는 중…</p>
+        </div>
+        <button type="button" id="refreshAdmin" hidden>새로고침</button>
+      </div>
       <dl class="summary summary-4">
-        <div class="panel"><dt>전체 회원</dt><dd id="accountsCount">–</dd></div>
-        <div class="panel" data-tier="pro"><dt>프로 (무상 포함)</dt><dd id="proCount">–</dd></div>
-        <div class="panel" data-tier="standard"><dt>베이직</dt><dd id="standardCount">–</dd></div>
-        <div class="panel" data-tier="trial"><dt>무료 체험 중</dt><dd id="trialCount">–</dd></div>
+        <div class="panel kpi"><dt>전체 회원</dt><dd id="accountsCount">–</dd><p id="accountsSub" class="kpi-sub"></p></div>
+        <div class="panel kpi"><dt>유료 회원</dt><dd id="paidCount">–</dd><p id="paidSub" class="kpi-sub"></p></div>
+        <div class="panel kpi"><dt>무료 체험 중</dt><dd id="trialCount">–</dd><p id="trialSub" class="kpi-sub"></p></div>
+        <div class="panel kpi"><dt>오늘 가입</dt><dd id="todayCount">–</dd><p id="todaySub" class="kpi-sub"></p></div>
       </dl>
-      <nav class="actions section-navigation" aria-label="운영 현황 바로가기">
-        <a href="#members">회원 관리</a>
-        <a href="#nightlyKeywords">새벽 키워드</a>
-        <a href="#styleCollection">스타일 수집</a>
-        <a href="#specialtyMembers">세부 업종 <span id="specialtiesCount" class="nav-count"></span></a>
-      </nav>
+
+      <section class="panel chart-card span-2" aria-labelledby="signupHeading">
+        <div class="card-head">
+          <div><h3 id="signupHeading">가입 추이</h3><p class="muted">최근 30일 · 하루 가입 수</p></div>
+          <p class="card-figure"><strong id="signupTotal">–</strong><span>명</span></p>
+        </div>
+        <div id="signupChart" class="chart chart-bars"></div>
+      </section>
+
+      <section class="panel chart-card" aria-labelledby="tierHeading">
+        <div class="card-head">
+          <div><h3 id="tierHeading">등급 구성</h3><p class="muted">전체 회원 기준</p></div>
+          <p class="card-figure"><span>유료</span><strong id="paidRate">–</strong><span>%</span></p>
+        </div>
+        <div id="tierChart" class="chart chart-stack"></div>
+        <ul id="tierLegend" class="legend"></ul>
+      </section>
+
+      <section class="panel span-2" aria-labelledby="actionHeading">
+        <div class="card-head"><div><h3 id="actionHeading">챙겨야 할 회원</h3><p class="muted">눌러서 회원 관리에서 바로 열기</p></div></div>
+        <div class="action-cols">
+          <div>
+            <h4>이용권 만료 임박 <span class="muted">7일 이내</span> <span id="expiringCount" class="count-pill">0</span></h4>
+            <ul id="expiringList" class="action-list"></ul>
+          </div>
+          <div>
+            <h4>체험 종료 임박 <span class="muted">3일 이내</span> <span id="trialsEndingCount" class="count-pill">0</span></h4>
+            <ul id="trialsEndingList" class="action-list"></ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel chart-card" aria-labelledby="industryHeading">
+        <div class="card-head"><div><h3 id="industryHeading">업종별 회원</h3><p class="muted">많은 순</p></div></div>
+        <div id="industryChart" class="chart chart-hbars"></div>
+      </section>
 
       <section id="members" class="panel monitor-panel" aria-labelledby="membersHeading">
         <div class="section-head">
@@ -65,6 +108,7 @@
           <button type="button" class="filter-chip" data-filter="trial" role="tab" aria-selected="false">체험 중</button>
           <button type="button" class="filter-chip" data-filter="free" role="tab" aria-selected="false">무료</button>
         </div>
+        <div class="member-cols" aria-hidden="true"><span>회원</span><span>연락처</span><span>매장 · 업종</span><span>등급</span><span>이용 기한</span><span>가입일</span></div>
         <div id="memberRows"></div>
         <p id="memberStatus" class="muted" role="status"></p>
         <div class="actions pagination">
@@ -78,7 +122,7 @@
         <h2 id="nightlyHeading">새벽 키워드</h2>
         <dl class="monitor-list">
           <div><dt>공통 업종 · 04:13 예정</dt><dd id="sharedTrendStatus">불러오는 중…</dd></div>
-          <div><dt>세부 업종 · 04:00대 예정</dt><dd id="specialtyRunStatus">불러오는 중…</dd></div>
+          <div><dt>세부 업종 · 04:00대 예정</dt><dd id="specialtyRunStatus">불러오는 중…</dd><div id="specialtyRunBar" class="run-bar"></div></div>
         </dl>
         <details>
           <summary>공통 업종 키워드 보기</summary>
@@ -123,6 +167,6 @@
   </main>
   <div id="adminToast" class="admin-toast" role="status" aria-live="polite" hidden></div>
   <script defer src="/assets/landing/industries.js"></script>
-  <script defer src="/assets/admin.js?v=admin-design-1"></script>
+  <script defer src="/assets/admin.js?v=admin-dashboard-1"></script>
 </body>
 </html>

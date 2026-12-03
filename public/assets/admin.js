@@ -48,8 +48,226 @@ function dateTime(value) {
   return Number.isFinite(timestamp) ? kstDateTime.format(timestamp) : '시각 미기록';
 }
 
+// ===== 대시보드 차트 (HTML 막대, 색은 admin.css 클래스로만 지정) =====
+const fmt = n => Number(n || 0).toLocaleString('ko-KR');
+const pct = (part, whole) => (whole ? Math.round((part / whole) * 100) : 0);
+const kstLong = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', month: 'long', day: 'numeric', weekday: 'long' });
+const kstTime = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', hour: 'numeric', minute: '2-digit' });
+const kstMonthDay = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric' });
+const TIERS = [
+  { key: 'pro', label: '프로', stat: 'pro' },
+  { key: 'standard', label: '베이직', stat: 'standard' },
+  { key: 'trial', label: '체험 중', stat: 'inTrial' },
+  { key: 'free', label: '무료', stat: 'free' }
+];
+
+function el(tag, cls, text) {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function dayParts(iso) {
+  const [y, m, d] = iso.split('-').map(Number);
+  return { m, d, wd: '일월화수목금토'[new Date(Date.UTC(y, m - 1, d)).getUTCDay()] };
+}
+
+// 차트 위 말풍선: 막대에 마우스를 올리거나 탭하면 값 표시
+function attachTip(box, target, lines) {
+  let tip = box.querySelector(':scope > .chart-tip');
+  if (!tip) {
+    tip = el('div', 'chart-tip');
+    tip.hidden = true;
+    box.append(tip);
+  }
+  const show = () => {
+    tip.replaceChildren(el('strong', '', lines[0]), ...lines.slice(1).map(line => el('span', '', line)));
+    tip.hidden = false;
+    const boxRect = box.getBoundingClientRect();
+    const rect = target.getBoundingClientRect();
+    const left = rect.left - boxRect.left + rect.width / 2 - tip.offsetWidth / 2;
+    tip.style.left = Math.max(0, Math.min(box.clientWidth - tip.offsetWidth, left)) + 'px';
+    tip.style.top = Math.max(-8, rect.top - boxRect.top - tip.offsetHeight - 8) + 'px';
+    target.classList.add('is-hover');
+  };
+  const hide = () => {
+    tip.hidden = true;
+    target.classList.remove('is-hover');
+  };
+  target.addEventListener('pointerenter', show);
+  target.addEventListener('pointerleave', hide);
+  target.addEventListener('focus', show);
+  target.addEventListener('blur', hide);
+}
+
+function renderSignupChart(signups = []) {
+  const box = byId('signupChart');
+  box.replaceChildren();
+  const total = signups.reduce((sum, row) => sum + row.count, 0);
+  byId('signupTotal').textContent = fmt(total);
+  if (!signups.length) return;
+  const max = Math.max(1, ...signups.map(row => row.count));
+  const tickStep = [1, 2, 5, 10, 20, 25, 50, 100, 200, 500, 1000].find(step => Math.ceil(max / step) <= 4) || Math.ceil(max / 4);
+  const top = Math.ceil(max / tickStep) * tickStep;
+
+  const plot = el('div', 'bars-plot');
+  const axis = el('div', 'bars-axis');
+  const area = el('div', 'bars-area');
+  for (let value = 0; value <= top; value += tickStep) {
+    const line = el('div', value === 0 ? 'bars-grid is-base' : 'bars-grid');
+    line.style.bottom = (value / top) * 100 + '%';
+    area.append(line);
+    const label = el('span', 'axis-label', fmt(value));
+    label.style.bottom = (value / top) * 100 + '%';
+    axis.append(label);
+  }
+  const cols = el('div', 'bars-cols');
+  const xRow = el('div', 'bars-x');
+  signups.forEach((row, index) => {
+    const { m, d, wd } = dayParts(row.date);
+    const col = el('div', 'bar-col');
+    col.tabIndex = 0;
+    col.setAttribute('aria-label', `${m}월 ${d}일 가입 ${row.count}명`);
+    const bar = el('div', 'bar');
+    bar.style.height = (row.count / top) * 100 + '%';
+    col.append(bar);
+    cols.append(col);
+    attachTip(box, col, [`${m}월 ${d}일 (${wd})`, `가입 ${fmt(row.count)}명`]);
+    const fromEnd = signups.length - 1 - index;
+    xRow.append(el('span', 'x-label', fromEnd % 7 === 0 ? (fromEnd === 0 ? '오늘' : `${m}.${d}`) : ''));
+  });
+  area.append(cols);
+  plot.append(axis, area);
+  box.append(plot, xRow);
+}
+
+function renderTierChart(stats) {
+  const box = byId('tierChart');
+  const legend = byId('tierLegend');
+  box.replaceChildren();
+  legend.replaceChildren();
+  const total = stats?.total || 0;
+  if (!total) {
+    box.append(el('p', 'muted', '아직 회원이 없습니다.'));
+    return;
+  }
+  const track = el('div', 'stack-track');
+  for (const tier of TIERS) {
+    const count = stats[tier.stat] || 0;
+    if (count) {
+      const seg = el('div', 'stack-seg');
+      seg.dataset.tier = tier.key;
+      seg.style.flexGrow = String(count);
+      seg.tabIndex = 0;
+      seg.setAttribute('aria-label', `${tier.label} ${count}명`);
+      track.append(seg);
+      attachTip(box, seg, [tier.label, `${fmt(count)}명 · ${pct(count, total)}%`]);
+    }
+    const item = el('li');
+    const dot = el('span', 'legend-dot');
+    dot.dataset.tier = tier.key;
+    item.append(dot, el('span', 'legend-label', tier.label), el('strong', '', fmt(count) + '명'), el('span', 'legend-pct', pct(count, total) + '%'));
+    legend.append(item);
+  }
+  box.append(track);
+}
+
+function renderIndustryChart(rows = []) {
+  const box = byId('industryChart');
+  box.replaceChildren();
+  if (!rows.length) {
+    box.append(el('p', 'muted', '아직 회원이 없습니다.'));
+    return;
+  }
+  const total = rows.reduce((sum, row) => sum + row.count, 0);
+  const shown = rows.slice(0, 6);
+  const rest = rows.slice(6).reduce((sum, row) => sum + row.count, 0);
+  if (rest) shown.push({ industry: '', count: rest });
+  const max = Math.max(...shown.map(row => row.count));
+  for (const row of shown) {
+    const name = row.industry ? (allIndustryOptions[row.industry]?.name || row.industry) : '기타';
+    const line = el('div', 'hbar-row');
+    line.tabIndex = 0;
+    const track = el('div', 'hbar-track');
+    const fill = el('div', 'hbar-fill');
+    fill.style.width = Math.max(2, (row.count / max) * 100) + '%';
+    track.append(fill);
+    line.append(el('span', 'hbar-label', name), track, el('span', 'hbar-value', fmt(row.count)));
+    box.append(line);
+    attachTip(box, line, [name, `${fmt(row.count)}명 · ${pct(row.count, total)}%`]);
+  }
+}
+
+function daysLeft(value) {
+  const end = new Date(value || '').getTime();
+  return Number.isFinite(end) ? Math.max(0, Math.ceil((end - Date.now()) / 86400000)) : null;
+}
+
+function renderActionList(listId, countId, rows = [], count = 0, emptyText) {
+  const list = byId(listId);
+  list.replaceChildren();
+  byId(countId).textContent = fmt(count);
+  byId(countId).toggleAttribute('data-zero', !count);
+  if (!rows.length) {
+    list.append(el('li', 'action-empty', emptyText));
+    return;
+  }
+  for (const row of rows) {
+    const item = el('li');
+    const button = el('button', 'action-item');
+    button.type = 'button';
+    button.dataset.memberId = row.id;
+    const who = el('span', 'action-who');
+    who.append(el('strong', row.name ? '' : 'is-empty', row.name || '이름 미입력'), el('span', 'muted', [row.branch, allIndustryOptions[row.industry]?.name].filter(Boolean).join(' · ') || `#${row.id}`));
+    const left = daysLeft(row.endsAt);
+    const when = el('span', 'action-when');
+    when.append(el('strong', '', left === 0 ? '오늘' : `D-${left}`), el('span', 'muted', kstMonthDay.format(new Date(row.endsAt))));
+    button.append(who, when);
+    item.append(button);
+    list.append(item);
+  }
+}
+
+function renderInsights(insights, stats) {
+  if (!insights || !stats) return;
+  const paid = stats.pro + stats.standard;
+  byId('accountsSub').textContent = `최근 7일 +${fmt(insights.newWeek)}명 · 지난주 +${fmt(insights.newPrevWeek)}명`;
+  byId('paidCount').textContent = fmt(paid);
+  byId('paidSub').textContent = `프로 ${fmt(stats.pro)} · 베이직 ${fmt(stats.standard)}`;
+  byId('paidRate').textContent = pct(paid, stats.total);
+  byId('trialSub').textContent = `3일 안에 종료 ${fmt(insights.trialsEndingCount)}명`;
+  byId('todayCount').textContent = fmt(insights.newToday);
+  byId('todaySub').textContent = `어제 ${fmt(insights.newYesterday)}명`;
+  renderSignupChart(insights.signups);
+  renderTierChart(stats);
+  renderIndustryChart(insights.industries);
+  renderActionList('expiringList', 'expiringCount', insights.expiring, insights.expiringCount, '7일 안에 만료되는 유료 회원이 없습니다.');
+  renderActionList('trialsEndingList', 'trialsEndingCount', insights.trialsEnding, insights.trialsEndingCount, '3일 안에 끝나는 체험이 없습니다.');
+}
+
+function renderRunBar(run) {
+  const bar = byId('specialtyRunBar');
+  bar.replaceChildren();
+  if (!run || run.status === 'running' || run.status === 'failed' || !run.attempted) return;
+  const empty = Math.max(0, run.attempted - run.collected - run.failed);
+  const parts = [['collected', '수집', run.collected], ['empty', '결과 없음', empty], ['failed', '실패', run.failed]];
+  const track = el('div', 'stack-track is-thin');
+  for (const [key, label, count] of parts) {
+    if (!count) continue;
+    const seg = el('div', 'stack-seg');
+    seg.dataset.status = key;
+    seg.style.flexGrow = String(count);
+    seg.tabIndex = 0;
+    track.append(seg);
+    attachTip(bar, seg, [label, `${count}개 · ${pct(count, run.attempted)}%`]);
+  }
+  bar.append(track);
+}
+
 function renderSpecialtyRun(run) {
   const status = byId('specialtyRunStatus');
+  renderRunBar(run);
   if (!run) {
     status.textContent = '아직 실행 기록이 없습니다.';
     return;
@@ -156,12 +374,14 @@ function showLogin() {
   membersQuery = '';
   membersFilter = 'all';
   membersNext = membersLoaded = false;
-  for (const id of ['accountsCount', 'proCount', 'standardCount', 'trialCount', 'configuredCount']) {
+  for (const id of ['accountsCount', 'paidCount', 'trialCount', 'todayCount', 'configuredCount', 'paidRate', 'signupTotal']) {
     const el = byId(id);
     if (el) el.textContent = '–';
   }
   const spCnt = byId('specialtiesCount');
   if (spCnt) spCnt.textContent = '';
+  for (const id of ['accountsSub', 'paidSub', 'trialSub', 'todaySub']) byId(id).textContent = '';
+  for (const id of ['signupChart', 'tierChart', 'tierLegend', 'industryChart', 'expiringList', 'trialsEndingList', 'specialtyRunBar']) byId(id).replaceChildren();
   hasNext = false;
 }
 
@@ -203,7 +423,7 @@ function renderRows(data) {
   byId('accountsCount').textContent = data.summary.accounts.toLocaleString('ko-KR');
   byId('configuredCount').textContent = data.summary.configured.toLocaleString('ko-KR');
   const spCnt = byId('specialtiesCount');
-  if (spCnt) spCnt.textContent = `(${data.summary.specialties.toLocaleString('ko-KR')})`;
+  if (spCnt) spCnt.textContent = data.summary.specialties.toLocaleString('ko-KR');
   output.replaceChildren();
   for (const row of data.rows) {
     const tr = output.insertRow();
@@ -242,8 +462,7 @@ function memberField(list, label, value) {
 function updateMemberStats(stats) {
   if (!stats) return;
   byId('accountsCount').textContent = stats.total.toLocaleString('ko-KR');
-  byId('proCount').textContent = stats.pro.toLocaleString('ko-KR');
-  byId('standardCount').textContent = stats.standard.toLocaleString('ko-KR');
+  byId('paidCount').textContent = (stats.pro + stats.standard).toLocaleString('ko-KR');
   byId('trialCount').textContent = stats.inTrial.toLocaleString('ko-KR');
   const labels = {
     all: `전체 (${stats.total})`,
@@ -276,44 +495,57 @@ function memberRow(member, openByDefault = false) {
   const head = document.createElement('summary');
   head.className = 'member-summary';
 
-  const mainInfo = document.createElement('div');
-  mainInfo.className = 'member-main-info';
-
-  const lineTop = document.createElement('div');
-  lineTop.className = 'member-line-top';
+  // 목록 한 줄: PC는 표처럼 6칸, 휴대폰은 카드처럼 접힘 (admin.css .mc-*)
+  const cell = (cls, ...kids) => {
+    const node = document.createElement('span');
+    node.className = 'mc ' + cls;
+    node.append(...kids);
+    return node;
+  };
   const nameEl = document.createElement('strong');
   nameEl.textContent = member.name || '이름 미입력';
   if (!member.name) nameEl.className = 'is-empty';
   const idTag = document.createElement('span');
   idTag.className = 'member-id-tag';
-  // 휴대폰 로그인 회원은 아이디가 핸드폰번호와 같아 아래 줄과 겹치므로 번호만 표시
+  // 휴대폰 로그인 회원은 아이디가 핸드폰번호와 같아 연락처 칸과 겹치므로 번호만 표시
   idTag.textContent = member.loginId && member.loginId !== member.phone ? `#${member.id} · ${member.loginId}` : `#${member.id}`;
-  lineTop.append(nameEl, idTag);
+  const who = cell('mc-who', nameEl, idTag);
 
-  const lineSub = document.createElement('div');
-  lineSub.className = 'member-line-sub';
-  const phoneSpan = document.createElement('span');
-  phoneSpan.className = 'member-phone-inline';
-  phoneSpan.textContent = member.phone || '번호 미등록';
-  lineSub.append(phoneSpan);
+  const phoneCell = cell('mc-phone', member.phone || '번호 미등록');
+  if (!member.phone) phoneCell.classList.add('is-empty');
+
   const indLabel = allIndustryOptions[member.industry]?.name || member.industry;
-  const metaTail = [member.branch, indLabel, member.specialty].filter(Boolean).join(' · ');
-  if (metaTail) lineSub.append(document.createTextNode(' · ' + metaTail));
+  const store = cell('mc-store', [member.branch, indLabel, member.specialty].filter(Boolean).join(' · ') || '매장 미입력');
   if (member.adminNote) {
     const notePill = document.createElement('span');
     notePill.className = 'member-note-pill';
     notePill.textContent = member.adminNote.slice(0, 18);
-    lineSub.append(notePill);
+    store.append(notePill);
   }
-
-  mainInfo.append(lineTop, lineSub);
 
   const grade = document.createElement('span');
   grade.className = 'member-grade';
   grade.dataset.tier = tierBadgeKey(member);
   grade.textContent = member.grade;
 
-  head.append(mainInfo, grade);
+  const plan = member.subscription;
+  let untilText = '–';
+  let untilSoon = false;
+  if (plan?.active) {
+    const left = daysLeft(plan.endsAt);
+    untilText = plan.complimentary || left === null ? '기한 없음' : `${kstMonthDay.format(new Date(plan.endsAt))}까지 · D-${left}`;
+    untilSoon = !plan.complimentary && left !== null && left <= 7;
+  } else if (member.trial?.active) {
+    const left = daysLeft(member.trial.endsAt);
+    untilText = left === null ? '체험 중' : `체험 ${kstMonthDay.format(new Date(member.trial.endsAt))}까지 · D-${left}`;
+    untilSoon = left !== null && left <= 3;
+  }
+  const until = cell('mc-until', untilText);
+  if (untilSoon) until.classList.add('is-soon');
+  const joinedMs = new Date(member.joinedAt || '').getTime();
+  const joined = cell('mc-joined', Number.isFinite(joinedMs) ? kstDate.format(joinedMs).replaceAll('-', '.') : '–');
+
+  head.append(who, phoneCell, store, cell('mc-grade', grade), until, joined);
 
   const body = document.createElement('div');
   body.className = 'member-body';
@@ -528,6 +760,7 @@ async function loadMembers(targetPage = membersPage, search = membersQuery, tier
     membersNext = response.body.hasNext;
     byId('memberSearchReset').hidden = !search && tierFilter === 'all';
     updateMemberStats(response.body.stats);
+    renderInsights(response.body.insights, response.body.stats);
     byId('memberRows').replaceChildren(...response.body.members.map(m => memberRow(m, keepOpenId && m.id === String(keepOpenId))));
     byId('memberPage').textContent = `${membersPage}페이지 · ${response.body.totalFiltered ?? response.body.members.length}명`;
     status.textContent = response.body.members.length ? '' : search ? '검색 결과가 없습니다.' : '해당 조건의 회원이 없습니다.';
@@ -556,6 +789,8 @@ async function loadDashboard(reloadCollections = false) {
   renderRows(result.body);
   updateUrl();
   message('');
+  const now = new Date();
+  byId('dashUpdated').textContent = kstLong.format(now) + ' · ' + kstTime.format(now) + ' 기준';
   if (!membersLoaded || reloadCollections) await loadMembers();
   if (!dashboard.hidden && (!loadedCollections || reloadCollections)) await loadCollections();
 }
@@ -607,6 +842,38 @@ document.querySelectorAll('#memberFilterTabs .filter-chip').forEach(btn => {
     void run(() => loadMembers(1, byId('memberSearch').value.trim(), nextFilter));
   });
 });
+// '챙겨야 할 회원'을 누르면 회원 관리에서 그 회원만 찾아 펼침
+dashboard.addEventListener('click', event => {
+  const target = event.target.closest('.action-item[data-member-id]');
+  if (!target) return;
+  const id = target.dataset.memberId;
+  byId('memberSearch').value = '#' + id;
+  void run(async () => {
+    await loadMembers(1, '#' + id, 'all', id);
+    byId('members').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+});
+
+// 왼쪽 메뉴: 지금 보고 있는 구역 표시
+if ('IntersectionObserver' in window) {
+  const navLinks = [...document.querySelectorAll('.side-nav a[data-nav]')];
+  const markCurrent = id => navLinks.forEach(link => {
+    const on = link.dataset.nav === id;
+    link.classList.toggle('is-current', on);
+    if (on) link.setAttribute('aria-current', 'true');
+    else link.removeAttribute('aria-current');
+  });
+  const watcher = new IntersectionObserver(entries => {
+    const visible = entries.filter(entry => entry.isIntersecting);
+    if (visible.length) markCurrent(visible[0].target.id);
+  }, { rootMargin: '-20% 0px -70% 0px' });
+  for (const link of navLinks) {
+    const section = byId(link.dataset.nav);
+    if (section) watcher.observe(section);
+  }
+  markCurrent('overview');
+}
+
 byId('prevMembers').addEventListener('click', () => void run(() => loadMembers(membersPage - 1, membersQuery, membersFilter)));
 byId('nextMembers').addEventListener('click', () => void run(() => loadMembers(membersPage + 1, membersQuery, membersFilter)));
 void run(loadDashboard);
