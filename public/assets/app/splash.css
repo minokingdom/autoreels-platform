@@ -1,11 +1,11 @@
 /* 시작 스플래시 (코덱스 H 시안: 도형 조각이 모여 로고 마크가 되고 글자가 떠오름) — 색은 앱 톤(그라파이트·크림)에 맞춤
-   - 페이지를 열자마자 보여서 앱 스크립트 로딩 시간을 가림, 준비되면 12-account-billing-sns.js 가 즉시 닫음
+   - 페이지를 열자마자 보여서 앱 스크립트 로딩 시간을 가림, 준비되면 12-account-billing-sns.js 가 닫음(최소 2.5초)
    - 움직임은 CSS 애니메이션: 앱 스크립트를 읽는 동안에도 끊기지 않음
    - .ar-play 를 다시 붙이면 처음부터 다시 재생 */
 #arSplashIntro {
   --sp-bg: #151518; --sp-cream: #efe4d2; --sp-caramel: #c9a27a; --sp-muted: #a39e95;
   position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; overflow: hidden;
-  transition: opacity .22s ease; background: var(--sp-bg); color: var(--sp-cream); font-family: 'Pretendard Variable', Pretendard, sans-serif;
+  transition: opacity .45s ease; background: var(--sp-bg); color: var(--sp-cream); font-family: 'Pretendard Variable', Pretendard, sans-serif;
 }
 #arSplashIntro.hidden { display: none; }
 html.ar-tool-return #arSplashIntro, html.ar-landing-boot #arSplashIntro { display: none; } /* 랜딩으로 열릴 때는 스플래시 없음 */
@@ -26,14 +26,14 @@ html.ar-tool-return #arSplashIntro, html.ar-landing-boot #arSplashIntro { displa
 #arSplashIntro .sp-reg i:nth-child(2) { background: var(--sp-caramel); }
 #arSplashIntro .sp-reg i:nth-child(3) { background: #3a3836; }
 
-/* 한 번만 재생 (빠른 진입에 맞춘 경쾌한 0.55초 시퀀스) */
-#arSplashIntro.ar-play .sp-body { animation: arSpBody .34s cubic-bezier(.33, 1, .68, 1) .02s both; }
-#arSplashIntro.ar-play .sp-cap { animation: arSpCap .30s cubic-bezier(.33, 1, .68, 1) .10s both; }
-#arSplashIntro.ar-play .sp-notch { animation: arSpFade .30s cubic-bezier(.33, 1, .68, 1) .10s both; }
-#arSplashIntro.ar-play .sp-wedge { animation: arSpWedge .26s cubic-bezier(.33, 1, .68, 1) .18s both; }
-#arSplashIntro.ar-play .sp-symbol { animation: arSpSettle .22s cubic-bezier(.33, 1, .68, 1) .30s both; }
-#arSplashIntro.ar-play .sp-type { animation: arSpType .24s cubic-bezier(.33, 1, .68, 1) .24s both; }
-#arSplashIntro.ar-play .sp-corner { animation: arSpCornerA .24s cubic-bezier(.33, 1, .68, 1) .28s both; }
+/* 한 번만 재생 (원래 시안의 0~1.8초 구간을 CSS 로) */
+#arSplashIntro.ar-play .sp-body { animation: arSpBody 1.05s cubic-bezier(.33, 1, .68, 1) .08s both; }
+#arSplashIntro.ar-play .sp-cap { animation: arSpCap .95s cubic-bezier(.33, 1, .68, 1) .32s both; }
+#arSplashIntro.ar-play .sp-notch { animation: arSpFade .95s cubic-bezier(.33, 1, .68, 1) .32s both; }
+#arSplashIntro.ar-play .sp-wedge { animation: arSpWedge .8s cubic-bezier(.33, 1, .68, 1) .65s both; }
+#arSplashIntro.ar-play .sp-symbol { animation: arSpSettle .65s cubic-bezier(.33, 1, .68, 1) 1.08s both; }
+#arSplashIntro.ar-play .sp-type { animation: arSpType .7s cubic-bezier(.33, 1, .68, 1) .95s both; }
+#arSplashIntro.ar-play .sp-corner { animation: arSpCornerA .65s cubic-bezier(.33, 1, .68, 1) 1.08s both; }
 #arSplashIntro.ar-play .sp-corner.second { animation-name: arSpCornerB; }
 @keyframes arSpBody { from { transform: translate(-140%, 75%) rotate(-32deg) scale(1.5); } to { transform: none; } }
 @keyframes arSpCap { from { transform: translate(110%, -170%) rotate(65deg); } to { transform: none; } }

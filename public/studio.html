@@ -39,7 +39,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preload" as="script" href="/assets/shorts/sns-transport.js" />
-  <link rel="preload" as="script" href="/assets/app/app.js?v=20261203-photo-clean" />
+  <link rel="preload" as="script" href="/assets/app/app.js?v=20261203-splash2500" />
   <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <!-- 장식·캔버스 전용 폰트(34종)는 첫 화면 렌더링을 막지 않도록 비동기 로드 -->
   <link rel="stylesheet" href="https://hangeul.pstatic.net/hangeul_static/css/maru-buri.css" media="print" onload="this.media='all'" />
@@ -69,7 +69,7 @@
   <link rel="stylesheet" href="/assets/design-system.css?v=1" />
   <link rel="stylesheet" href="/assets/cut-panel.css?v=responsive-editor" />
   <link rel="stylesheet" href="/assets/app/app.css?v=domestic-photos-1" />
-  <link rel="stylesheet" href="/assets/app/splash.css?v=fast-20261203" />
+  <link rel="stylesheet" href="/assets/app/splash.css?v=restore-2500" />
   <script>
     // 랜딩(첫 방문자의 /)으로 열릴 때는 스플래시를 그리지 않음 — 12-account-billing-sns.js 의 shouldShowLandingOnBoot 와 같은 판단
     (function () {
@@ -92,7 +92,7 @@
 </head>
 <body class="antialiased px-4 py-6 md:px-8 md:py-8 pb-24 md:pb-12">
   <!-- 시작 스플래시 (코덱스 H 시안, 앱 색 톤): 페이지를 열자마자 보여 앱 로딩 시간을 가림. 준비되면 12-account-billing-sns.js 가 닫음. 누르면 바로 닫힘 -->
-  <div id="arSplashIntro" onclick="if (window.dismissAutoReelsSplash) dismissAutoReelsSplash()" class="ar-play fixed inset-0 z-[100] flex items-center justify-center px-5 select-none transition-opacity duration-200 cursor-pointer" style="opacity:1;" role="status" aria-label="오토릴스메이커 시작 화면">
+  <div id="arSplashIntro" onclick="if (window.dismissAutoReelsSplash) dismissAutoReelsSplash()" class="ar-play fixed inset-0 z-[100] flex items-center justify-center px-5 select-none transition-opacity duration-500 cursor-pointer" style="opacity:1;" role="status" aria-label="오토릴스메이커 시작 화면">
     <div class="sp-corner" aria-hidden="true"></div>
     <div class="sp-corner second" aria-hidden="true"></div>
     <div class="sp-reg" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -110,9 +110,9 @@
     </div>
   </div>
   <script>
-    window.__arSplashT0 = Date.now(); // 스플래시가 처음 보인 시각 (앱 준비 완료 시 즉시 닫힘)
-    // 안전장치: 앱 스크립트가 지연돼도 스플래시가 화면을 오래 가리지 않게 4초 뒤에는 닫음
-    setTimeout(function () { var s = document.getElementById('arSplashIntro'); if (s && !s.classList.contains('hidden')) { s.style.opacity = '0'; s.style.pointerEvents = 'none'; setTimeout(function () { s.classList.add('hidden'); }, 220); } }, 4000);
+    window.__arSplashT0 = Date.now(); // 스플래시가 처음 보인 시각 (최소 2.5초는 보여 주기 위해)
+    // 안전장치: 앱 스크립트가 실패해도 스플래시가 화면을 계속 가리지 않게 8초 뒤에는 닫음
+    setTimeout(function () { var s = document.getElementById('arSplashIntro'); if (s && !s.classList.contains('hidden')) { s.style.opacity = '0'; s.style.pointerEvents = 'none'; setTimeout(function () { s.classList.add('hidden'); }, 450); } }, 8000);
   </script>
 
   <!-- 첫 방문자용 랜딩 페이지 (/) : 한번 스튜디오를 연 사람은 / 에서 바로 /studio 로 이동
@@ -3257,7 +3257,7 @@
       document.body.className = '';
       document.body.innerHTML = '<div class="bar"><span>모바일 화면 (390×844)</span><a href="/studio">PC 버전으로</a></div><div class="frame"><iframe src="/studio?v=20261120b" title="오토릴스메이커 모바일 스튜디오"></iframe></div>';
     } else {
-      document.write('<script src="/assets/shorts/sns-transport.js"><\/script><script src="/assets/app/app.js?v=20261203-photo-clean"><\/script>');
+      document.write('<script src="/assets/shorts/sns-transport.js"><\/script><script src="/assets/app/app.js?v=20261203-splash2500"><\/script>');
     }
   </script>
   <!--
