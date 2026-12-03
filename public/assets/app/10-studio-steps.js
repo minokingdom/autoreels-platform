@@ -3925,7 +3925,7 @@
         const centerY = ratio === '16:9' ? H * 0.62 : H * 0.66;
         const startY = centerY - blockH / 2 + lineH / 2;
 
-        // 선택 상단 배지
+        // 선택 상단 배지 (구형 iOS Safari 호환 라운드 사각형)
         if (badge) {
           ctx.save();
           const bFont = ratio === '16:9' ? 32 : 36;
@@ -3934,9 +3934,19 @@
           const bh = Math.round(bFont * 1.85);
           const bx = (W - bw) / 2;
           const by = startY - lineH * 0.72 - bh;
+          const br = bh / 2;
           ctx.fillStyle = '#facc15';
           ctx.beginPath();
-          ctx.roundRect(bx, by, bw, bh, bh / 2);
+          if (typeof ctx.roundRect === 'function') {
+            ctx.roundRect(bx, by, bw, bh, br);
+          } else {
+            ctx.moveTo(bx + br, by);
+            ctx.arcTo(bx + bw, by, bx + bw, by + bh, br);
+            ctx.arcTo(bx + bw, by + bh, bx, by + bh, br);
+            ctx.arcTo(bx, by + bh, bx, by, br);
+            ctx.arcTo(bx, by, bx + bw, by, br);
+            ctx.closePath();
+          }
           ctx.fill();
           ctx.fillStyle = '#111113';
           ctx.fillText(badge, W / 2, by + bh / 2 + 1);
@@ -3968,14 +3978,46 @@
             wrapEl.classList.remove('hidden');
           }
           if (shouldDownload) {
-            const a = document.createElement('a');
             const slug = String(campaign?.vehicle || headline || 'thumbnail').replace(/[^\w가-힣-]+/g, '_').slice(0, 28);
-            a.download = `autoreels-thumb-${slug}-${ratio.replace(':', 'x')}.png`;
-            a.href = dataUrl;
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-            if (typeof arToast === 'function') arToast(`썸네일(${ratio}) PNG를 저장했습니다!`, true);
+            const filename = `autoreels-thumb-${slug}-${ratio.replace(':', 'x')}.png`;
+            const triggerBlobDownload = (blob) => {
+              const objUrl = URL.createObjectURL(blob);
+              const a = document.createElement('a');
+              a.download = filename;
+              a.href = objUrl;
+              document.body.appendChild(a);
+              a.click();
+              a.remove();
+              setTimeout(() => URL.revokeObjectURL(objUrl), 5000);
+              if (typeof arToast === 'function') arToast(`썸네일(${ratio}) PNG를 저장했습니다!`, true);
+            };
+            if (typeof off.toBlob === 'function') {
+              off.toBlob(async (blob) => {
+                if (!blob) return;
+                const isMobileUa = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || '');
+                try {
+                  if (isMobileUa && navigator.share && typeof File === 'function') {
+                    const file = new File([blob], filename, { type: 'image/png' });
+                    if (!navigator.canShare || navigator.canShare({ files: [file] })) {
+                      await navigator.share({ files: [file], title: filename });
+                      if (typeof arToast === 'function') arToast('썸네일을 기기에 저장·공유했습니다!', true);
+                      return;
+                    }
+                  }
+                } catch (shareErr) {
+                  if (shareErr?.name === 'AbortError') return;
+                }
+                triggerBlobDownload(blob);
+              }, 'image/png');
+            } else {
+              const a = document.createElement('a');
+              a.download = filename;
+              a.href = dataUrl;
+              document.body.appendChild(a);
+              a.click();
+              a.remove();
+              if (typeof arToast === 'function') arToast(`썸네일(${ratio}) PNG를 저장했습니다!`, true);
+            }
           }
         } catch (err) {
           if (typeof arToast === 'function') arToast('썸네일 저장 중 오류가 발생했어요. 다른 컷 사진을 선택해 주세요.');
