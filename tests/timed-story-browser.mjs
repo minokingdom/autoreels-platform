@@ -7,7 +7,7 @@ const browser = await chromium.launch(process.env.CHROME_CHANNEL ? {channel:proc
 try {
   const page=await browser.newPage({viewport:{width:390,height:844}});
   const script=['아침에 문을 열어요.','오늘은 따뜻한 빵을 준비했어요.','따끈할 때 한 입 드세요.','내일도 여기서 만나요.'];
-  let voiceCalls=0, generationCalls=0;
+  let voiceCalls=0, generationCalls=0, testChirpMarks=false;
   const requests=[], photoRequests=[], errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   await page.route('**/*',async route=>{
@@ -38,6 +38,9 @@ try {
       wav.writeUInt16LE(1,20); wav.writeUInt16LE(1,22); wav.writeUInt32LE(rate,24); wav.writeUInt32LE(rate*2,28);
       wav.writeUInt16LE(2,32); wav.writeUInt16LE(16,34); wav.write('data',36); wav.writeUInt32LE(samples*2,40);
       for(let i=0;i<samples;i++) wav.writeInt16LE(Math.round(8000*Math.sin(i/10)),44+2*i);
+      if(testChirpMarks) return route.fulfill({json:{model:'google-chirp3-hd',
+        clips_base64:lines.map(()=>wav.toString('base64')),
+        wordMarks:lines.map(line=>line.split(/\s+/).map((_,i)=>.2+i*.7))}});
       return route.fulfill({json:{model:'google-wavenet',parts:[{starts,audio_base64:wav.toString('base64')}]}});
     }
     const f=path.join(process.cwd(),'public',u.pathname==='/studio'?'studio.html':decodeURIComponent(u.pathname));
@@ -55,8 +58,9 @@ try {
   const input=page.locator('#storyText'), count=page.locator('#storyPhotoCount');
   assert.equal(await input.inputValue(),script.join('\n'));
   await page.evaluate(()=>switchStudioTab('photo'));
-  assert.equal(await page.locator('#studioPanel_photo').evaluate(e=>e.classList.contains('hidden')),true);
+  assert.equal(await page.locator('#studioPanel_photo').evaluate(e=>e.classList.contains('hidden')),false);
   assert.equal(voiceCalls,0);
+  await page.evaluate(()=>switchStudioTab('script'));
   await page.locator('#storyDuration').fill('30'); await page.locator('#storyDuration').press('Tab');
   assert.equal(await input.inputValue(),script.join('\n')); assert.equal(generationCalls,1);
   await page.locator('#scriptDurRewriteBar button').click();
@@ -74,10 +78,12 @@ try {
       lengths:getCutLengths(),text:d.text,key:a.key,valid:storyValidApproval()};
   });
   const first=await verify(); assert.equal(first.count,4); assert.equal(first.duration,first.recorded);
+  const cuesBefore=await page.evaluate(()=>storyDraft().approved.sentenceCues);
   assert.equal(first.duration,10.5); assert(first.valid);
   await page.evaluate(()=>switchStudioTab('script')); await page.locator('#storyMore').click();
   const second=await verify(); assert.equal(second.count,5);assert.equal(second.duration,first.duration);
   assert.equal(second.text,first.text);assert.equal(voiceCalls,1);
+  assert.deepEqual(await page.evaluate(()=>storyDraft().approved.sentenceCues),cuesBefore);
   assert.deepEqual(second.lengths,[1.5,2,2,2,3]);
   await page.locator('#storyLess').click(); assert.equal((await verify()).count,4);
   await page.evaluate(()=>{storyMovePhoto(3,1); arMoveCutTo(3,1,false);});
@@ -186,7 +192,7 @@ try {
   assert.equal(preview.custom,'직접 고친 자막');
   // 실제 성우 선택 시트에서 선택한 뒤, 사운드 화면을 떠나지 않고 전체 대본을 적용한다.
   // 모바일에서는 보이는 버튼으로도 길게 누를 때와 같은 컷 편집 시트를 연다.
-  const editEntry=page.getByRole('button',{name:'현재 컷 편집'});
+  const editEntry=page.locator('#studioCutEdit');
   await editEntry.click();
   await page.getByRole('button',{name:'편집창 닫기'}).click();
   await editEntry.waitFor();
@@ -271,5 +277,33 @@ try {
   assert.equal(await page.evaluate(()=>storyDraft().approved.voice),voices[0]);
   assert.equal(await page.evaluate(()=>AudioEngine.masterKey),await page.evaluate(()=>storyDraft().approved.key));
   assert.deepEqual(errors,[]);
+  await page.evaluate(()=>{
+    switchStudioTab('script');
+    const field=document.getElementById('storyText');
+    field.value='운동 강도를 직접 조절해 드립니다. 함께 천천히 시작해요.';
+    field.dispatchEvent(new Event('input',{bubbles:true}));
+    switchStudioTab('sound');
+  });
+  testChirpMarks=true;
+  await choose(voices[1]);
+  await page.locator('#storyVoicePhotos').waitFor({state:'visible'});
+  assert.equal(await page.evaluate(()=>Boolean(storyDraft().approved)),false);
+  await page.locator('#storyVoicePhotos').click();
+  assert.equal(await page.locator('#studioTabBtn_photo').getAttribute('aria-selected'),'true');
+  assert(await page.evaluate(()=>storyValidApproval()));
+  const marks=await page.evaluate(()=>storyDraft().approved.wordMarks);
+  assert.deepEqual(marks[0],[.2,.2+.7,.2+2*.7,.2+3*.7,.2+4*.7]);
+  assert(marks[1][0]>marks[0].at(-1));
+  const breath=await page.evaluate(()=>{
+    const sr=8000, samples=new Float32Array(4*sr).fill(.5);
+    samples.fill(0,1.3*sr,2.2*sr);
+    const pauses=storyRecordingPauses({sampleRate:sr,duration:4,getChannelData:()=>samples});
+    const phrase={text:'오늘은 여기에서 함께 시작해요.',start:0,end:4};
+    const estimated=storyPhraseWords(phrase,pauses);
+    const marked=storyPhraseWords(phrase,pauses,[0,.8,2.22,3]);
+    return {estimated,marked};
+  });
+  assert(breath.estimated.some(w=>w.breath && Math.abs(w.start-2.2)<.03));
+  assert.deepEqual(breath.marked.map(w=>w.start),[0,.8,2.22,3]);
   console.log('PASS duration rewrite, 1-second script, reviewed audio timing, photo count changes, scene reorder and saved audio');
 } finally {await browser.close();}

@@ -674,7 +674,7 @@
           end: Math.min(clip.length, end + Math.round(clip.sampleRate * 0.10))
         };
       },
-      async renderNarrationClips(ctx, clips, speed, trimChirp = false) {
+      async renderNarrationClips(ctx, clips, speed, trimChirp = false, clipMarks) {
         const sampleRate = ctx.sampleRate;
         const rate = speed >= 0.8 && speed <= 1.5 ? Number(speed) : 1.1;
         const offsets = [0];
@@ -692,12 +692,19 @@
           const duration = (offsets[i + 1] - offsets[i]) / sampleRate;
           source.start(offsets[i] / sampleRate, ranges[i].start / clip.sampleRate, duration * rate);
         });
-        return { full: await output.startRendering(), bounds: offsets.map((frame) => frame / sampleRate) };
+        const bounds=offsets.map(frame=>frame/sampleRate);
+        const wordMarks=clips.map((clip,i)=>{
+          if(!Array.isArray(clipMarks?.[i])) return null;
+          const trimmed=ranges[i].start/clip.sampleRate;
+          return clipMarks[i].map(t=>bounds[i]+Math.max(0,t-trimmed)/rate);
+        });
+        return { full: await output.startRendering(), bounds, wordMarks };
       },
       async decodeGoogleNarration(ctx, parts, lineCount) {
         if (!Array.isArray(parts) || parts.length === 0) throw new Error('google_tts_invalid_timing');
         const clips = await Promise.all(parts.map((part) => this.decodeNarration(ctx, part.audio_base64)));
         const bounds = [];
+        const wordMarks = [];
         let elapsed = 0;
         for (let i = 0; i < parts.length; i++) {
           const starts = parts[i].starts;
@@ -706,12 +713,17 @@
             throw new Error('google_tts_invalid_timing');
           }
           bounds.push(...starts.map((start) => elapsed + start));
+          starts.forEach((start,j)=>{
+            const times=parts[i].wordMarks?.[j], end=starts[j+1] ?? clips[i].duration;
+            wordMarks.push(Array.isArray(times) && times.every(t=>Number.isFinite(t) && t>=start && t<end)
+              ? times.map(t=>elapsed+t) : null);
+          });
           elapsed += clips[i].duration;
         }
         if (bounds.length !== lineCount) throw new Error('google_tts_invalid_timing');
         const full = clips.length === 1 ? clips[0] : (await this.renderNarrationClips(ctx, clips, 1)).full;
         bounds.push(full.duration);
-        return { full, bounds };
+        return { full, bounds, wordMarks };
       },
       fetchScriptNarration(lines) {
         const voice = this.ttsVoice;
@@ -726,7 +738,7 @@
         const job = (async () => {
           if (!ctx) throw new Error('no_audio_context');
           if (!window.location.protocol.startsWith('http')) throw new Error('offline');
-          let body, full, exactBounds;
+          let body, full, exactBounds, wordMarks;
           const url = `/api/tts-script?v=13&provider=fish&speed=${speed}&ref=${encodeURIComponent(voice)}&lines=${encodeURIComponent(JSON.stringify(lines))}`;
           const res = await this.runTtsRequest(() => this.isGoogleVoice(voice) ? fetch('/api/tts-script', {
             method: 'POST',
@@ -749,7 +761,7 @@
           if (body?.model === 'google-wavenet') {
             provider = 'google';
             try {
-              ({ full, bounds: exactBounds } = await this.decodeGoogleNarration(ctx, body.parts, lines.length));
+              ({ full, bounds: exactBounds, wordMarks } = await this.decodeGoogleNarration(ctx, body.parts, lines.length));
             } catch (error) {
               throw new Error(this.isTtsServiceError(error.message) ? error.message : 'google_tts_invalid_audio');
             }
@@ -763,7 +775,7 @@
             try {
               const clips = await Promise.all(body.clips_base64.map((clip) => this.decodeNarration(ctx, clip)));
               // Chirp는 서버에서 말하기 속도를 적용해 오디오를 반환합니다.
-              ({ full, bounds: exactBounds } = await this.renderNarrationClips(ctx, clips, chirp ? 1 : speed, chirp));
+              ({ full, bounds: exactBounds, wordMarks } = await this.renderNarrationClips(ctx, clips, chirp ? 1 : speed, chirp, body.wordMarks));
             } catch (error) { throw new Error(audioError); }
           } else {
             this.noteTtsModel(body && body.model);
@@ -819,7 +831,7 @@
           // ★ 원테이크 마스터 오디오: 대본별로 보관하고, 지금 대본의 녹음일 때만 재생용으로 씀
           //   (예전에는 나중에 끝난 녹음이 무조건 재생용이 되어, 업종이 정해지기 전 자동차 대본 녹음이
           //    늦게 도착하면 미용실 영상 첫머리에 "쏘렌토…"가 나왔음)
-          this.scriptMasters.set(scriptKey, { full, peak, bounds });
+          this.scriptMasters.set(scriptKey, { full, peak, bounds, wordMarks });
           if (this.masterWantKey === scriptKey) this.useScriptMaster(scriptKey);
 
           lines.forEach((line, i) => {

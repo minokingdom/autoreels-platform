@@ -79,6 +79,60 @@ function storyRecordedLines(draft, outro) {
   if (outro) lines.pop();
   return lines.join(' ') === AudioEngine.cleanNarration(draft.text) ? lines : null;
 }
+// 녹음에서 0.14초 이상 이어지는 쉼을 찾아 저장한다. 무음·균일한 파형은 기존 추정을 쓴다.
+function storyRecordingPauses(buffer) {
+  const samples=buffer.getChannelData(0), step=Math.max(1,Math.round(buffer.sampleRate*.02));
+  const power=[];
+  let peak=0;
+  for(let i=0;i<samples.length;i+=step){
+    let sum=0, n=0;
+    for(let j=i;j<Math.min(i+step,samples.length);j+=4){sum+=samples[j]*samples[j];n++;}
+    const value=Math.sqrt(sum/n);
+    power.push(value); peak=Math.max(peak,value);
+  }
+  const pauses=[];
+  if(!peak) return pauses;
+  const threshold=peak*.045;
+  for(let i=0;i<power.length;){
+    if(power[i]>threshold){i++;continue;}
+    const first=i;
+    while(i<power.length && power[i]<=threshold)i++;
+    if(i-first>=7) pauses.push({start:first*step/buffer.sampleRate,end:Math.min(buffer.duration,i*step/buffer.sampleRate)});
+  }
+  return pauses;
+}
+function storyPhraseWords(phrase,pauses,marks) {
+  const texts=phrase.text.split(/\s+/);
+  if(Array.isArray(marks) && marks.length===texts.length && marks.every((t,i)=>Number.isFinite(t) && t>=phrase.start && t<phrase.end && (!i || t>marks[i-1])))
+    return texts.map((text,i)=>({text,start:marks[i],breath:i>0 && pauses.some(p=>Math.abs(p.end-marks[i])<.09)}));
+  let start=phrase.start, end=phrase.end;
+  for(const p of pauses){
+    if(p.start<=start+.02 && p.end>start && p.end<end) start=p.end;
+    if(p.end>=end-.02 && p.start<end && p.start>start) end=p.start;
+  }
+  const gaps=pauses.filter(p=>p.start>start && p.end<end);
+  const speaking=end-start-gaps.reduce((n,p)=>n+p.end-p.start,0);
+  const weight=texts.reduce((n,t)=>n+t.length,0);
+  let offset=0;
+  const words=texts.map(text=>{
+    let at=start+speaking*offset/weight;
+    for(const p of gaps) if(at>=p.start) at+=p.end-p.start;
+    offset+=text.length;
+    return {text,start:at};
+  });
+  // 가장 가까운 어절 시작을 실제 쉼 끝에 맞추되 붙여 읽을 표현은 보존한다.
+  for(const p of gaps){
+    let best=0, distance=.55;
+    for(let i=1;i<words.length;i++){
+      if(words[i].breath || words[i-1].start>=p.start || (words[i+1]?.start ?? end)<=p.end ||
+          gCaptionPredicateLink(words[i-1].text,words[i].text)) continue;
+      const gap=Math.min(Math.abs(words[i].start-p.start),Math.abs(words[i].start-p.end));
+      if(gap<distance){best=i;distance=gap;}
+    }
+    if(best){words[best].start=p.end;words[best].breath=true;}
+  }
+  return words;
+}
 // 문장과 녹음은 그대로 두고, 긴 문장부터 추가 사진을 배치한다.
 function storyPhotoSlots(scenes, count, wordTimes, previous) {
   if (!scenes.length) return [];
@@ -102,7 +156,9 @@ function storyPhotoSlots(scenes, count, wordTimes, previous) {
       if(j<size){
         const target=scene.start+span*j;
         const nearby=landmarks.filter(w=>Math.abs(w.start-target)<span*.35);
-        end=nearby.reduce((best,w)=>!best || Math.abs(w.start-target)<Math.abs(best.start-target)?w:best,null)?.start ?? target;
+        const score=w=>Math.abs(w.start-target)-(w.breath ? span*.25 : 0);
+        const natural=nearby.filter(w=>!w.linked);
+        end=natural.reduce((best,w)=>!best || score(w)<score(best)?w:best,null)?.start ?? target;
       }
       slots.push({scene:index,start,end});
       start=end;
@@ -118,7 +174,7 @@ function storyBuild(draft) {
   const key = AudioEngine.scriptKeyFor(spoken);
   const master = AudioEngine.scriptMasters.get(key);
   const saved = draft.approved?.canonical === key ? draft.approved : null;
-  const times = master?.bounds || saved?.sourceBounds;
+  const times = saved?.sourceBounds || master?.bounds;
   const total = master?.full.duration || saved?.total || draft.writtenFor || BASE_DURATION;
   const weight = s => Math.max(1, s.replace(/\s/g, '').length);
   const sum = spoken.reduce((n,s) => n + weight(s), 0) || 1;
@@ -129,14 +185,17 @@ function storyBuild(draft) {
     const end = times ? (i === spoken.length-1 ? total : times[i+1]) : elapsed;
     return {text,start,end};
   });
-  const words = [];
-  for (const phrase of phrases.slice(0,lines.length)) {
-    let t = phrase.start;
-    for (const text of phrase.text.split(/\s+/)) {
-      words.push({text,start:t});
-      t += (phrase.end-phrase.start) * weight(text) / weight(phrase.text);
-    }
-  }
+  const pauses=master ? (master.pauses ||= storyRecordingPauses(master.full)) : saved?.pauses || [];
+  const marks=master?.wordMarks || saved?.wordMarks;
+  const words=phrases.slice(0,lines.length).flatMap((phrase,i)=>storyPhraseWords(phrase,pauses,marks?.[i]));
+  words.forEach((w,i)=>{w.linked=i>0 && gCaptionPredicateLink(words[i-1].text,w.text);});
+  let wordIndex=0;
+  const sentenceCues=sentences.flatMap(sentence=>{
+    const size=sentence.split(/\s+/).length;
+    const part=words.slice(wordIndex,wordIndex+size);
+    wordIndex+=size;
+    return storyCaptionCues(part.map(w=>({text:w.text,time:w.start,breath:w.breath})),part[0]?.start);
+  });
   const end = phrases[lines.length-1]?.end || 0;
   const suggested = Math.min(10, sentences.length);
   const requested = draft.manualCount || draft.approved ? Number(draft.count) : suggested;
@@ -144,7 +203,7 @@ function storyBuild(draft) {
   const groups = storySceneGroups(sentences, count);
   // 음성 요청은 긴 문장을 나누거나 짧은 문장을 묶을 수 있다. 녹음 구간과
   // 대본을 같은 글자 위치로 연결해 전송 단위가 사진 경계가 되지 않게 한다.
-  let phraseIndex = 0, phraseOffset = 0, offset = 0, start = 0;
+  let phraseIndex = 0, phraseOffset = 0, offset = 0, start = 0, nextWord=0;
   const scenes = groups.map((text, i) => {
     offset += weight(text);
     while (phraseIndex < lines.length-1 && offset > phraseOffset + weight(lines[phraseIndex])) {
@@ -152,14 +211,15 @@ function storyBuild(draft) {
     }
     const phrase = phrases[phraseIndex];
     const size = weight(phrase.text);
+    nextWord+=text.split(/\s+/).length;
     const finish = i === groups.length-1 ? end : offset === phraseOffset + size ? phrase.end :
-      phrase.start + (phrase.end-phrase.start) * (offset-phraseOffset) / size;
+      words[nextWord]?.start ?? (phrase.start + (phrase.end-phrase.start) * (offset-phraseOffset) / size);
     const scene = {text, start, end:finish};
     start = finish;
     return scene;
   });
   const slots=storyPhotoSlots(scenes,count,words,draft.approved?.photosPerScene);
-  return {key,master,spoken,phrases,scenes,slots,suggested,end,total,outro,wordTimes:words.map((w,i)=>({...w,end:words[i+1]?.start ?? end}))};
+  return {key,master,spoken,phrases,scenes,slots,sentenceCues,pauses,wordMarks:marks,suggested,end,total,outro,wordTimes:words.map((w,i)=>({...w,end:words[i+1]?.start ?? end}))};
 }
 function storyValidApproval() {
   const d=storyDraft(), a=d?.approved;
@@ -274,6 +334,7 @@ function storyShowVoiceResult() {
   const action=storyById('storyVoiceAction');
   action.hidden=job.pending || job.voice==='off';
   action.textContent=job.failed?'다시 만들기':state.player?'듣기 멈추기':'다시 듣기';
+  storyById('storyVoicePhotos').hidden=job.pending || job.failed || job.voice==='off' || !state.reviewed;
 }
 function storyApplySelectedVoice() {
   if(!storyDraft() && storySupported() && !window.__arScriptGenerating && campaign.ttsLines?.some(line=>line?.trim())) storyBegin();
@@ -319,10 +380,10 @@ async function storyListen({voiceJob=null}={}) {
     const master=AudioEngine.scriptMasters.get(p.key);
     if(!master || !master.full.duration || master.bounds.length!==p.spoken.length+1) throw Error('음성 시간을 확인할 수 없어요. 다시 들어 주세요.');
     if(voiceJob){
-      if(!storyValidApproval()) storyPlace(d,storyBuild(d),{retime:true});
-      else { AudioEngine.masterWantKey=d.approved.key; AudioEngine.useScriptMaster(d.approved.key); }
+      if(d.approved && !storyValidApproval()) storyPlace(d,storyBuild(d),{retime:true});
+      else if(storyValidApproval()) { AudioEngine.masterWantKey=d.approved.key; AudioEngine.useScriptMaster(d.approved.key); }
       state.reviewed=p.key;
-      voiceJob.message='선택한 성우의 음성을 적용했어요 · '+Number(master.full.duration.toFixed(1))+'초';
+      voiceJob.message=(d.approved?'선택한 성우의 음성을 적용했어요':'대본을 듣고 사진 배치를 확인해 주세요')+' · '+Number(master.full.duration.toFixed(1))+'초';
     }
     const player=ctx.createBufferSource(); player.buffer=master.full; player.connect(ctx.destination);
     player.onended=()=>{if(state.player===player){player.disconnect(); state.player=null; storyRender();}};
@@ -342,12 +403,13 @@ function storyCaptionCues(words,start) {
     const word=words[i];
     let text=word.text;
     while(i+1<words.length && gCaptionPredicateLink(words[i].text,words[i+1].text)) text+=' '+words[++i].text;
-    groups.push({text,time:word.time});
+    groups.push({text,time:word.time,breath:word.breath});
   }
   for(let i=0;i<groups.length;){
     let stop=i+1, length=groups[i].text.length, clause=0;
     while(stop<groups.length){
       const previous=groups[stop-1].text;
+      if(length>=10 && groups[stop].breath) break;
       if(length>=12 && /[.!?。！？,，]$/.test(previous)) break;
       if(length>=10 && gCaptionPhraseEnd(previous)) clause=stop;
       const nextLength=length+1+groups[stop].text.length;
@@ -457,7 +519,13 @@ function storySyncPhotoCaptions() {
 }
 function storyFrameCaption(index,time) {
   const slot=storySyncPhotoCaptions()?.[index];
-  if (!slot || campaign.cutCaptions[index]!==slot.caption || slot.cues.length<2) return null;
+  if (!slot || campaign.cutCaptions[index]!==slot.caption) return null;
+  const cues=storyDraft().approved.sentenceCues;
+  if(cues?.length) {
+    for(let i=cues.length-1;i>=0;i--) if(cues[i].start<=time) return cues[i].text;
+    return ' ';
+  }
+  if(slot.cues.length<2) return null;
   for (let i=slot.cues.length-1;i>0;i--) if(slot.cues[i].start<=time) return slot.cues[i].text;
   return slot.cues[0].text;
 }
@@ -480,7 +548,8 @@ function storyPlace(d,p,{retime=false}={}) {
   const photos=campaign.uploadedPhotos||[];
   d.count=slots.length;
   d.approved={key, canonical:p.key, voice:AudioEngine.ttsVoice,speed:AudioEngine.ttsSpeed,closing:p.outro,transcript:lines.join('\n'),
-    photosPerScene, bounds, sourceBounds:[...p.master.bounds], recordingId:crypto.getRandomValues(new Uint32Array(4)).join('-'), total:p.total,outro:p.total-p.end,lengths:slots.map(s=>s.end-s.start)};
+    photosPerScene, bounds, sourceBounds:[...p.phrases.map(s=>s.start),p.total], sentenceCues:p.sentenceCues,pauses:p.pauses,wordMarks:p.wordMarks,
+    recordingId:crypto.getRandomValues(new Uint32Array(4)).join('-'), total:p.total,outro:p.total-p.end,lengths:slots.map(s=>s.end-s.start)};
   storySyncPhotoCaptions();
   storySaveAudio(d,p.master);
   if(editedCaptions) editedCaptions.forEach((caption,i)=>{if(caption!=null)campaign.cutCaptions[i]=caption;});
@@ -537,6 +606,7 @@ async function storyCount(value) {
   storyById('storyMore').addEventListener('click',()=>storyCount(Number(storyById('storyPhotoCount').value)+1));
   storyById('storyListen').addEventListener('click',storyListen);
   storyById('storyConfirm').addEventListener('click',storyConfirm);
+  storyById('storyVoicePhotos').addEventListener('click',storyConfirm);
   storyById('storyVoiceAction').addEventListener('click',()=>{
     if(storyState().player){storyStop();storyRender();} else storyApplySelectedVoice();
   });
@@ -559,7 +629,7 @@ function storyAudioStore(action,value) {
 }
 function storySaveAudio(d,master) {
   const buffer=master.full;
-  const data={id:d.approved.recordingId,rate:buffer.sampleRate,peak:master.peak,bounds:master.bounds,
+  const data={id:d.approved.recordingId,rate:buffer.sampleRate,peak:master.peak,bounds:d.approved.sourceBounds,
     channels:Array.from({length:buffer.numberOfChannels},(_,i)=>buffer.getChannelData(i).slice())};
   storyAudioStore('put',data).catch(()=>{});
 }
@@ -620,11 +690,33 @@ function storyReorderAudio(order) {
   if(a.outro>0) sourceBounds.push(bounds[n]);
   sourceBounds.push(full.duration);
   const photosPerScene=groups.map((k,i)=>(groups[i+1]??n)-k);
-  const master={full,peak:old.peak,bounds:sourceBounds};
+  // 확인된 어절의 시각도 문장 녹음과 같은 거리만큼 옮긴다.
+  const oldLines=a.canonical.slice((a.voice+'@'+a.speed+'|').length).split('\n');
+  const marks=oldLines.flatMap((line,i)=>a.wordMarks?.[i] ?? line.split(/\s+/).map(()=>null));
+  let firstWord=0;
+  const previous=a.transcript.split('\n').map(line=>{
+    const size=line ? line.split(/\s+/).length : 0;
+    firstWord+=size;
+    return marks.slice(firstWord-size,firstWord);
+  });
+  if(a.closing) previous.push(marks.slice(firstWord));
+  const wordMarks=indices.flatMap((idx,i)=>{
+    const group=previous[idx];
+    if(!group?.length) return [];
+    return [group.every(Number.isFinite) ? group.map(t=>bounds[i]+Math.max(0,t-a.bounds[idx])) : null];
+  });
+  const master={full,peak:old.peak,bounds:sourceBounds,wordMarks};
+  a.wordMarks=wordMarks;
+  delete a.pauses;
   Object.assign(a,{key,canonical,transcript:reordered.join('\n'),bounds,sourceBounds,photosPerScene,
     recordingId:crypto.getRandomValues(new Uint32Array(4)).join('-'),
     lengths:bounds.slice(1,n+1).map((t,k)=>t-bounds[k])});
   AudioEngine.scriptMasters.set(canonical,master);
   AudioEngine.scriptMasters.set(key,{...master,bounds});
+  if(a.sentenceCues){
+    const timing=storyBuild(d);
+    a.sentenceCues=timing.sentenceCues;
+    a.pauses=timing.pauses;
+  }
   storySaveAudio(d,master); storyState().reviewed=canonical;
 }

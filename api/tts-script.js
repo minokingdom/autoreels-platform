@@ -55,6 +55,18 @@ function cleanScriptLines(lines) {
   return lines.map((line) => String(line || '').replace(/\s+/g, ' ').trim().slice(0, MAX_LINE_LENGTH));
 }
 
+// 기본 성우의 문장별 MP3를 서버 안에서 정렬한다. 정렬기가 바쁘면 녹음을 바로 반환한다.
+async function clipWordMarks(lines, clips) {
+  if (process.env.AR_NARRATION_ALIGN !== '1') return undefined;
+  try {
+    const result=await fetch('http://127.0.0.1:18764/align', {
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({lines,clips}),signal:AbortSignal.timeout(4500)
+    });
+    return result.ok ? await result.json() : undefined;
+  } catch (_) { return undefined; }
+}
+
 async function handler(req, res) {
   const input = scriptInput(req);
   const google = googleVoiceModel(input.ref);
@@ -101,6 +113,7 @@ async function handler(req, res) {
       const audio = google === CHIRP_MODEL
         ? { clips_base64: await synthesizeChirpScript(lines, ref, speed) }
         : { parts: await synthesizeGoogleScript(lines, ref, speed) };
+      if (audio.clips_base64) audio.wordMarks = await clipWordMarks(lines, audio.clips_base64);
       res.setHeader('Cache-Control', 'no-store');
       return res.status(200).json({ ok: true, model: google, ...audio });
     } catch (error) {
@@ -113,7 +126,7 @@ async function handler(req, res) {
     try {
       const clips_base64 = await synthesizeAiryScript(lines, ref, toneKey);
       res.setHeader('Cache-Control', 'private, max-age=86400');
-      return res.status(200).json({ ok: true, model: AIRY_MODEL, clips_base64 });
+      return res.status(200).json({ ok: true, model: AIRY_MODEL, clips_base64, wordMarks:await clipWordMarks(lines,clips_base64) });
     } catch (error) {
       return sendAiryError(res, error);
     }
