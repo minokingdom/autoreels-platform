@@ -3752,7 +3752,7 @@
         const data = window.__arAnimeState?.data;
         if (!data || !Array.isArray(data.sceneImagePrompts) || !data.sceneImagePrompts[idx]) return false;
         if (!arRequireProForAnime(document.getElementById('arPhotoAnimeStatus'))) return false;
-        const qualityMode = document.getElementById('arPhotoAnimeQuality')?.value || 'pro';
+        const qualityMode = document.getElementById('arPhotoAnimeQuality')?.value || 'kie_pro';
         const thumb = document.getElementById(`arAnimeThumb_${idx}`);
         if (thumb) thumb.innerHTML = '<span style="color:#c4b5fd">그리는 중…</span>';
         for (let attempt = 0; attempt < 2; attempt++) {

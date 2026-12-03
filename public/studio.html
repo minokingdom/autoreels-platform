@@ -39,7 +39,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preload" as="script" href="/assets/shorts/sns-transport.js" />
-  <link rel="preload" as="script" href="/assets/app/app.js?v=20261204-anime-v3" />
+  <link rel="preload" as="script" href="/assets/app/app.js?v=20261204-kie-default" />
   <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <!-- 장식·캔버스 전용 폰트(34종)는 첫 화면 렌더링을 막지 않도록 비동기 로드 -->
   <link rel="stylesheet" href="https://hangeul.pstatic.net/hangeul_static/css/maru-buri.css" media="print" onload="this.media='all'" />
@@ -1540,9 +1540,9 @@
                 <div>
                   <label for="arPhotoAnimeQuality" class="block text-[11px] text-[#a1a1aa] mb-1">이미지 모델 (화질 · 단가)</label>
                   <select id="arPhotoAnimeQuality" class="studio-input w-full h-9 px-2 text-[12px]">
-                    <option value="pro">Gemini 3 Pro Image (최고 화질 · 약 190원/장)</option>
-                    <option value="kie_pro">Kie Nano Banana Pro (동일 최상위 · 약 126원/장)</option>
+                    <option value="kie_pro" selected>Kie Nano Banana Pro (기본 · 선불 · 약 126원/장)</option>
                     <option value="flash">Gemini 2.5 Flash Image (가성비 · 약 55원/장)</option>
+                    <option value="pro">Gemini 3 Pro Image 직결 (약 190원/장)</option>
                   </select>
                 </div>
               </div>
@@ -3549,7 +3549,7 @@
       document.body.className = '';
       document.body.innerHTML = '<div class="bar"><span>모바일 화면 (390×844)</span><a href="/studio">PC 버전으로</a></div><div class="frame"><iframe src="/studio?v=' + Date.now() + '" title="오토릴스메이커 모바일 스튜디오"></iframe></div>';
     } else {
-      document.write('<script src="/assets/shorts/sns-transport.js"><\/script><script src="/assets/app/app.js?v=20261204-anime-v3"><\/script>');
+      document.write('<script src="/assets/shorts/sns-transport.js"><\/script><script src="/assets/app/app.js?v=20261204-kie-default"><\/script>');
     }
   </script>
   <!--
