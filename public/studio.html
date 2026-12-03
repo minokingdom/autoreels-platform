@@ -39,7 +39,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preload" as="script" href="/assets/shorts/sns-transport.js" />
-  <link rel="preload" as="script" href="/assets/app/app.js?v=20261203-shopping-shorts" />
+  <link rel="preload" as="script" href="/assets/app/app.js?v=20261203-script-dur" />
   <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <!-- 장식·캔버스 전용 폰트(34종)는 첫 화면 렌더링을 막지 않도록 비동기 로드 -->
   <link rel="stylesheet" href="https://hangeul.pstatic.net/hangeul_static/css/maru-buri.css" media="print" onload="this.media='all'" />
@@ -1145,8 +1145,8 @@
             <button type="button" class="ig-ctx-chip" data-business-product onclick="arOpenProductSheet()"><span>상품</span><strong class="ar-product-name">내 상품</strong></button>
           </div>
           <div id="scriptDurRewriteBar" class="hidden flex items-center justify-between gap-2 p-3 rounded-[10px] bg-[#141415] border border-[#f5a524]/40">
-            <span id="scriptDurRewriteText" class="text-[11px] text-[#f5a524]">컷 수가 바뀌었어요. 새 길이에 맞춰 대본을 다시 쓸까요?</span>
-            <button type="button" onclick="generateStoryboardFromPrompt({rewriteForDuration:true})" class="h-7 px-2.5 rounded-[6px] bg-[#3b82f6] hover:bg-[#2563eb] text-white text-[11px] font-semibold shrink-0 cursor-pointer">AI 대본 다시 쓰기</button>
+            <span id="scriptDurRewriteText" class="text-[11px] text-[#f5a524]">컷 수가 바뀌었어요. 새 길이에 맞춰 대본을 작성할까요?</span>
+            <button type="button" onclick="generateStoryboardFromPrompt({rewriteForDuration:true})" class="h-7 px-2.5 rounded-[6px] bg-[#3b82f6] hover:bg-[#2563eb] text-white text-[11px] font-semibold shrink-0 cursor-pointer">AI 대본 작성하기</button>
           </div>
           <p id="todayTopicBadge" class="hidden text-[12px] text-[#4cc38a]"></p>
           <div id="scriptGeneratingStatus" class="studio-sub ar-script-loading hidden" role="status" aria-live="polite">
@@ -1181,8 +1181,11 @@
 
           <div id="scriptRewritePanel" class="studio-sub">
             <div class="rewrite-heading">
-              <label for="aiPromptInput">대본 다시 쓰기</label>
-              <button type="button" id="aiGenBtn" onclick="generateStoryboardFromPrompt()" class="btn-primary">다시 쓰기</button>
+              <label for="aiPromptInput">대본 작성</label>
+              <div class="rewrite-heading-actions">
+                <label class="story-duration" title="목표 영상 길이(초)">목표 <input id="storyDuration" aria-label="목표 영상 길이" type="number" min="6" max="90" step="1" inputmode="numeric" value="30">초</label>
+                <button type="button" id="aiGenBtn" onclick="generateStoryboardFromPrompt()" class="btn-primary">대본 작성하기</button>
+              </div>
             </div>
             <textarea id="aiPromptInput" rows="2" aria-label="원하는 내용과 말투" placeholder="원하는 내용과 말투" class="studio-input"></textarea>
             <details class="rewrite-exclusions">
@@ -1193,7 +1196,7 @@
           </div>
 
           <section id="storyReview" class="studio-sub hidden" aria-label="대본과 사진 계획">
-            <div class="story-heading"><label for="storyText">전체 대본</label><label class="story-duration">목표 <input id="storyDuration" aria-label="목표 영상 길이" type="number" min="6" max="90" step="1" inputmode="numeric">초</label></div>
+            <div class="story-heading"><label for="storyText">전체 대본</label></div>
             <textarea id="storyText" class="studio-input" rows="4" maxlength="1400" placeholder="읽어 줄 대본을 입력하세요"></textarea>
             <div class="story-count-row">
               <div><label for="storyPhotoCount">사진 수</label><div id="storyRecommend"></div></div>
@@ -3347,7 +3350,7 @@
       document.body.className = '';
       document.body.innerHTML = '<div class="bar"><span>모바일 화면 (390×844)</span><a href="/studio">PC 버전으로</a></div><div class="frame"><iframe src="/studio?v=20261120b" title="오토릴스메이커 모바일 스튜디오"></iframe></div>';
     } else {
-      document.write('<script src="/assets/shorts/sns-transport.js"><\/script><script src="/assets/app/app.js?v=20261203-shopping-shorts"><\/script>');
+      document.write('<script src="/assets/shorts/sns-transport.js"><\/script><script src="/assets/app/app.js?v=20261203-script-dur"><\/script>');
     }
   </script>
   <!--
@@ -3357,7 +3360,7 @@
     - 원래 클래스는 그대로 두었으니, 이 블록만 지우면 이전 모양으로 돌아갑니다.
   -->
   <link rel="stylesheet" href="/assets/app/readability.css" id="ar-readability" />
-  <link rel="stylesheet" href="/assets/app/studio-polish.css?v=20261203-shopping-shorts" />
+  <link rel="stylesheet" href="/assets/app/studio-polish.css?v=20261203-script-dur" />
   <link rel="stylesheet" href="/assets/shorts/launch.css">
   <script src="/assets/shorts/launch.js?v=cuts2"></script>
 <script defer src="/assets/shorts/lottie-canvas.js"></script><script defer src="/assets/shorts/motion-library.js"></script>

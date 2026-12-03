@@ -1151,6 +1151,10 @@
     function setVideoTotalDuration(sec) {
       const prevCuts = getTargetCutCount();
       BASE_DURATION = Math.max(6, Math.min(90, Number(sec) || 12));
+      const storyDurEl = document.getElementById('storyDuration');
+      if (storyDurEl && Number(storyDurEl.value) !== Math.round(BASE_DURATION)) {
+        storyDurEl.value = Math.round(BASE_DURATION);
+      }
       if (typeof campaign !== 'undefined') {
         if (!storyDraft() && (!document.body.classList.contains('ar-meme-mode') || !window.__arCurrentMemeItem)) delete campaign.cutCountOverride;
         campaign.cutLenScale = [];

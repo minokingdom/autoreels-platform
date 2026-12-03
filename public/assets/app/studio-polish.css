@@ -57,6 +57,36 @@
   border: 1px solid var(--story-line); border-radius: 10px;
 }
 #storyReview .story-duration { padding: 0 10px; font-size: 13px; color: var(--story-muted); }
+/* 대본 작성 헤더 옆 목표 초 선택 */
+#scriptRewritePanel .rewrite-heading {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  flex-wrap: wrap; margin-bottom: 8px;
+}
+#scriptRewritePanel .rewrite-heading-actions {
+  display: inline-flex; align-items: center; gap: 6px; margin-left: auto; flex-wrap: nowrap;
+}
+#scriptRewritePanel .story-duration {
+  display: inline-flex; flex: none; align-items: center; gap: 2px;
+  height: 32px; padding: 0 9px;
+  background: #21252c; border: 1px solid #343943; border-radius: 8px;
+  font-size: 12px; font-weight: 500; color: #a7afbd;
+  font-variant-numeric: tabular-nums;
+}
+#scriptRewritePanel .story-duration:focus-within {
+  border-color: #6b7280; background: #262b34;
+}
+#scriptRewritePanel .story-duration input[type=number] {
+  width: 2.8ch; min-width: 0; height: 28px; min-height: 0; padding: 0; margin: 0;
+  border: 0; border-radius: 4px; text-align: center; background: transparent;
+  color: #f4f5f7; font-family: inherit; font-size: 14px; font-weight: 700;
+  appearance: textfield; -moz-appearance: textfield; box-shadow: none;
+}
+#scriptRewritePanel .story-duration input::-webkit-inner-spin-button,
+#scriptRewritePanel .story-duration input::-webkit-outer-spin-button { appearance: none; margin: 0; }
+#scriptRewritePanel #aiGenBtn {
+  min-height: 32px; height: 32px; padding: 0 11px; border-radius: 8px;
+  font-size: 12px; font-weight: 700; white-space: nowrap;
+}
 #storyReview input[type=number] {
   width: 3ch; min-width: 0; height: 42px; min-height: 0; padding: 0; margin: 0;
   border: 0; border-radius: 4px; text-align: center; background: transparent;

@@ -258,12 +258,13 @@ function storyRender() {
   panel.classList.toggle('hidden', !d || loading);
   storyById('storyMoveLabel')?.classList.toggle('hidden', !d?.approved);
   storyById('scriptCutsPanel')?.classList.toggle('hidden', !!d || loading);
+  const durEl=storyById('storyDuration');
+  if (durEl) durEl.value=Math.round(BASE_DURATION);
   if (!d || loading) return;
   const p=storyBuild(d), field=storyById('storyText');
   if (field.value!==d.text) field.value=d.text;
   const suggested=p.suggested;
   storyById('storyTarget').textContent=(p.master || d.approved?.canonical===p.key ? '녹음 ' : '예상 ')+Number(p.total.toFixed(1))+'초';
-  storyById('storyDuration').value=BASE_DURATION;
   storyById('storyRecommend').textContent=suggested ? '권장 '+suggested+'장 · 최대 10장' : '대본을 입력해 주세요';
   storyById('storyPhotoCount').value=p.slots.length || (d.manualCount ? d.count : 1);
   storyById('storyPhotoCount').max=10;
@@ -273,7 +274,7 @@ function storyRender() {
   bar.classList.toggle('hidden',d.writtenFor===BASE_DURATION);
   if (d.writtenFor!==BASE_DURATION) {
     storyById('scriptDurRewriteText').textContent=d.writtenFor+'초 대본을 보관 중이에요.';
-    bar.querySelector('button').textContent=BASE_DURATION+'초용 대본 다시 쓰기';
+    bar.querySelector('button').textContent=BASE_DURATION+'초용 대본 작성하기';
   }
   const rows=storyById('storyIntervals');
   rows.replaceChildren();
@@ -604,7 +605,11 @@ async function storyCount(value) {
   const field=storyById('storyText'); if(!field)return;
   field.addEventListener('input',()=>{const d=storyDraft(); if(!d)return; storyStop(); storyState().reviewed=''; storyState().message=''; const invalidate=!!d.approved || !!AudioEngine.masterBuffer; d.text=field.value; delete d.approved; delete d.voiceLines; if(invalidate) arResetAndRebuildNarration(); storyRender(); saveAiScriptPrefs();});
   storyById('storyPhotoCount').addEventListener('change',e=>storyCount(Number(e.target.value)));
-  storyById('storyDuration').addEventListener('change', e=>setVideoTotalDuration(Math.round(Number(e.target.value))));
+  const durEl=storyById('storyDuration');
+  if (durEl) {
+    durEl.value=Math.round(BASE_DURATION);
+    durEl.addEventListener('change', e=>setVideoTotalDuration(Math.round(Number(e.target.value))));
+  }
   storyById('storyLess').addEventListener('click',()=>storyCount(Number(storyById('storyPhotoCount').value)-1));
   storyById('storyMore').addEventListener('click',()=>storyCount(Number(storyById('storyPhotoCount').value)+1));
   storyById('storyListen').addEventListener('click',storyListen);
