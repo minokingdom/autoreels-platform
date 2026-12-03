@@ -318,19 +318,31 @@ function renderSharedTrends(snapshot) {
   }
 }
 
-const STYLE_SAMPLE_PHOTOS = {
-  '브이로그': '/assets/topics/cafe/1.jpg',
-  '감성': '/assets/topics/interior/1.jpg',
-  '고급': '/assets/topics/beauty/1.jpg',
-  '타이포': '/assets/topics/shop/1.jpg',
-  '테크': '/assets/topics/auto/1.jpg',
-  '카드뉴스': '/assets/topics/restaurant/1.jpg',
-  '스포츠': '/assets/topics/fitness/1.jpg'
+const STYLE_SAMPLE_POOLS = {
+  '브이로그': ['/assets/scenes/cafe/1.jpg', '/assets/scenes/interior/2.jpg', '/assets/scenes/restaurant/3.jpg', '/assets/scenes/cafe/4.jpg', '/assets/scenes/beauty/5.jpg', '/assets/scenes/shop/6.jpg'],
+  '감성': ['/assets/scenes/interior/1.jpg', '/assets/scenes/cafe/2.jpg', '/assets/scenes/beauty/3.jpg', '/assets/scenes/interior/4.jpg', '/assets/scenes/cafe/5.jpg', '/assets/scenes/beauty/6.jpg'],
+  '고급': ['/assets/scenes/beauty/1.jpg', '/assets/scenes/auto/2.jpg', '/assets/scenes/interior/3.jpg', '/assets/scenes/beauty/4.jpg', '/assets/scenes/shop/5.jpg', '/assets/scenes/auto/6.jpg'],
+  '타이포': ['/assets/scenes/shop/1.jpg', '/assets/scenes/cafe/3.jpg', '/assets/scenes/auto/4.jpg', '/assets/scenes/shop/2.jpg', '/assets/scenes/interior/5.jpg', '/assets/scenes/restaurant/6.jpg'],
+  '테크': ['/assets/scenes/auto/1.jpg', '/assets/scenes/auto/3.jpg', '/assets/scenes/auto/5.jpg', '/assets/scenes/auto/7.jpg', '/assets/scenes/auto/9.jpg'],
+  '카드뉴스': ['/assets/scenes/restaurant/1.jpg', '/assets/scenes/restaurant/2.jpg', '/assets/scenes/cafe/3.jpg', '/assets/scenes/restaurant/4.jpg', '/assets/scenes/shop/2.jpg'],
+  '스포츠': ['/assets/scenes/fitness/1.jpg', '/assets/scenes/fitness/2.jpg', '/assets/scenes/fitness/3.jpg', '/assets/scenes/fitness/4.jpg', '/assets/scenes/fitness/5.jpg']
 };
-let allCollectedStyles = [];
-let activeStyleFilter = 'all';
+const STYLE_POS_LABEL = { top: '상단', middle: '중앙', center: '중앙', bottom: '하단' };
+const STYLE_CAMERA_LABEL = { 'zoom-in': '천천히 확대', 'zoom-out': '천천히 축소', 'pan-left': '왼쪽 패닝', 'pan-right': '오른쪽 패닝', still: '고정' };
+const STYLE_TRANS_LABEL = { cut: '바로 전환', fade: '부드럽게 전환' };
+const STYLE_MOTION_LABEL = { fade: '페이드', rise: '아래서 올라옴', mask: '마스크 드러남', focus: '포커스 강조' };
 
-function buildStyleStageElement(style, isNew) {
+let allCollectedStyles = [];
+let hiddenStyleIds = new Set();
+let activeStyleFilter = 'all';
+let activeStylePreviewCleanup = null;
+
+function styleSamplePhotoFor(style, idx = 0) {
+  const pool = STYLE_SAMPLE_POOLS[style.category] || STYLE_SAMPLE_POOLS['브이로그'];
+  return pool[Math.abs(idx) % pool.length];
+}
+
+function buildStyleStageElement(style, isNew, isHidden, idx = 0) {
   const stage = el('div', 'style-stage');
   stage.dataset.layout = style.layout || 'full';
   stage.style.background = style.background || '#14171d';
@@ -339,7 +351,7 @@ function buildStyleStageElement(style, isNew) {
   photo.className = 'style-stage-photo';
   photo.loading = 'lazy';
   photo.alt = '';
-  photo.src = STYLE_SAMPLE_PHOTOS[style.category] || '/assets/topics/cafe/1.jpg';
+  photo.src = styleSamplePhotoFor(style, idx);
   stage.append(photo);
 
   const shade = el('div', 'style-stage-shade');
@@ -372,41 +384,163 @@ function buildStyleStageElement(style, isNew) {
   cap.append(bar, headline);
   stage.append(cap);
 
-  if (isNew) stage.append(el('span', 'style-stage-new', 'NEW'));
+  if (isHidden) stage.append(el('span', 'style-stage-hidden', '제외됨'));
+  else if (isNew) stage.append(el('span', 'style-stage-new', 'NEW'));
   if (style.category) stage.append(el('span', 'style-stage-cat', style.category));
+  stage.append(el('span', 'style-stage-play', '▶ 실시간 미리보기'));
   return stage;
 }
 
-function openStylePreviewModal(style, isNew) {
+function cleanupStylePreviewModal() {
+  if (typeof activeStylePreviewCleanup === 'function') {
+    activeStylePreviewCleanup();
+    activeStylePreviewCleanup = null;
+  }
+}
+
+async function toggleCollectedStyleHidden(style, hide) {
+  const result = await request('admin-style-action', {
+    op: hide ? 'hide' : 'restore',
+    styleId: style.id,
+    styleName: style.name || style.id
+  });
+  if (result.status === 401 || result.status === 403) {
+    showLogin();
+    message('관리자 계정으로 다시 로그인해 주세요.', true);
+    return false;
+  }
+  if (!result.body?.ok) {
+    showToast(result.body?.message || '스타일 상태를 변경하지 못했습니다.', true);
+    return false;
+  }
+  hiddenStyleIds = new Set(Array.isArray(result.body.hiddenIds) ? result.body.hiddenIds : []);
+  renderStyleFilterAndGrid();
+  showToast(result.body.message || (hide ? '스튜디오에서 제외했습니다.' : '스튜디오에 다시 복구했습니다.'));
+  return true;
+}
+
+function openStylePreviewModal(style) {
   const modal = byId('stylePreviewModal');
   const title = byId('styleModalTitle');
   const body = byId('styleModalBody');
   if (!modal || !body) return;
+  cleanupStylePreviewModal();
+
+  const isHidden = hiddenStyleIds.has(style.id);
   if (title) title.textContent = style.name || '스타일 상세';
   body.replaceChildren();
-  body.append(buildStyleStageElement(style, isNew));
 
+  // 좌측: 실제 /studio?previewStyle=<id> 실시간 9:16 캔버스 모션 플레이어
+  const liveCol = el('div', 'style-live-col');
+  const liveFrame = el('div', 'style-live-frame');
+  const loading = el('div', 'style-live-loading');
+  loading.append(el('span', 'style-live-spinner'), el('span', '', '실시간 모션 미리보기\n불러오는 중…'));
+
+  const iframe = document.createElement('iframe');
+  iframe.className = 'style-live-iframe';
+  iframe.title = `${style.name || style.id} 실시간 미리보기`;
+  iframe.src = `/studio?previewStyle=${encodeURIComponent(style.id)}`;
+  liveFrame.append(iframe, loading);
+
+  let isPlayingPreview = true;
+  const controls = el('div', 'style-live-controls');
+  const restartBtn = el('button', '', '↻ 처음부터');
+  restartBtn.type = 'button';
+  restartBtn.addEventListener('click', () => {
+    try { iframe.contentWindow?.postMessage({ type: 'ar-preview-cmd', cmd: 'restart' }, location.origin); } catch {}
+  });
+  const toggleBtn = el('button', '', '⏸ 일시정지');
+  toggleBtn.type = 'button';
+  toggleBtn.addEventListener('click', () => {
+    try { iframe.contentWindow?.postMessage({ type: 'ar-preview-cmd', cmd: 'toggle' }, location.origin); } catch {}
+  });
+  controls.append(restartBtn, toggleBtn);
+  liveCol.append(liveFrame, controls);
+
+  let readyTimer = setTimeout(() => loading.classList.add('is-ready'), 3500);
+  iframe.addEventListener('load', () => {
+    clearTimeout(readyTimer);
+    readyTimer = setTimeout(() => loading.classList.add('is-ready'), 900);
+  });
+  const onMsg = (ev) => {
+    if (ev.origin !== location.origin || ev.source !== iframe.contentWindow) return;
+    const msg = ev.data;
+    if (!msg) return;
+    if (msg.type === 'ar-preview-ready') {
+      clearTimeout(readyTimer);
+      loading.classList.add('is-ready');
+    } else if (msg.type === 'ar-preview-state') {
+      isPlayingPreview = !!msg.playing;
+      toggleBtn.textContent = isPlayingPreview ? '⏸ 일시정지' : '▶ 재생';
+    }
+  };
+  window.addEventListener('message', onMsg);
+  activeStylePreviewCleanup = () => {
+    clearTimeout(readyTimer);
+    window.removeEventListener('message', onMsg);
+    try { iframe.src = 'about:blank'; } catch {}
+  };
+
+  // 우측: 상태 + 깔끔한 스펙 + 제외/복구 액션
   const specs = el('div', 'style-modal-specs');
-  specs.append(el('p', '', style.summary || '참조 스타일 설명이 없습니다.'));
+  const statusPill = el('span', 'style-status-pill');
+  statusPill.dataset.state = isHidden ? 'hidden' : 'active';
+  statusPill.append(document.createElement('i'), document.createTextNode(isHidden ? '스튜디오에서 제외됨' : '스튜디오 노출 중'));
+  specs.append(statusPill, el('p', 'style-modal-summary', style.summary || '참조 스타일 설명이 없습니다.'));
+
   const dl = el('dl', 'style-modal-dl');
-  const rows = [
-    ['카테고리', style.category || '–'],
-    ['레이아웃', style.layout || 'full'],
-    ['자막 위치', style.captionPosition || 'bottom'],
-    ['텍스트 모션', style.textMotion || '–'],
-    ['카메라 / 전환', `${style.camera || 'still'} · ${style.transition || 'cut'}`],
-    ['폰트', style.font || '–'],
-    ['배경 / 글자 / 강조', `${style.background || '–'} · ${style.foreground || '–'} · ${style.accent || '–'}`],
-    ['등록일', dateTime(style.addedAt)]
-  ];
-  for (const [k, v] of rows) {
-    dl.append(el('dt', '', k), el('dd', '', v));
+  const addRow = (k, vNodeOrText) => {
+    const dt = el('dt', '', k);
+    const dd = document.createElement('dd');
+    if (vNodeOrText instanceof Node) dd.append(vNodeOrText);
+    else dd.textContent = vNodeOrText;
+    dl.append(dt, dd);
+  };
+  addRow('카테고리', style.category || '–');
+  addRow('레이아웃', style.layout || 'full');
+  addRow('자막 · 모션', `${STYLE_POS_LABEL[style.captionPosition] || style.captionPosition || '하단'} · ${STYLE_MOTION_LABEL[style.textMotion] || style.textMotion || '페이드'}`);
+  addRow('카메라 · 전환', `${STYLE_CAMERA_LABEL[style.camera] || style.camera || '고정'} · ${STYLE_TRANS_LABEL[style.transition] || style.transition || '바로 전환'}`);
+  addRow('폰트', style.font || '–');
+
+  const colorWrap = document.createDocumentFragment();
+  for (const [label, hex] of [['배경', style.background], ['글자', style.foreground], ['강조', style.accent]]) {
+    if (!hex) continue;
+    const chip = el('span', 'style-color-chip');
+    const dot = document.createElement('i');
+    dot.style.background = hex;
+    chip.append(dot, document.createTextNode(`${label} ${hex}`));
+    colorWrap.append(chip);
   }
+  addRow('색상', colorWrap);
+  addRow('등록일', dateTime(style.addedAt));
   specs.append(dl);
-  const openBtn = el('a', 'primary', '스튜디오에서 보기 ↗');
-  openBtn.href = '/studio';
-  specs.append(openBtn);
-  body.append(specs);
+
+  const actions = el('div', 'style-modal-actions');
+  const curateBtn = document.createElement('button');
+  curateBtn.type = 'button';
+  curateBtn.className = isHidden ? 'style-btn-restore' : 'style-btn-danger';
+  curateBtn.textContent = isHidden ? '↺ 스튜디오에 다시 복구' : '🗑️ 스튜디오에서 제외 (삭제)';
+  curateBtn.addEventListener('click', async () => {
+    curateBtn.disabled = true;
+    curateBtn.textContent = isHidden ? '복구 중…' : '제외하는 중…';
+    const ok = await toggleCollectedStyleHidden(style, !isHidden);
+    if (ok) {
+      modal.close();
+    } else {
+      curateBtn.disabled = false;
+      curateBtn.textContent = isHidden ? '↺ 스튜디오에 다시 복구' : '🗑️ 스튜디오에서 제외 (삭제)';
+    }
+  });
+
+  const openBtn = el('a', 'primary style-btn-studio', '스튜디오에서 이 스타일 쓰기 ↗');
+  openBtn.href = `/studio?style=${encodeURIComponent(style.id)}`;
+  openBtn.target = '_blank';
+  openBtn.rel = 'noopener noreferrer';
+
+  actions.append(curateBtn, openBtn);
+  specs.append(actions);
+
+  body.append(liveCol, specs);
   modal.showModal();
 }
 
@@ -419,21 +553,27 @@ function renderStyleCardsGrid() {
     return t > 0 && t <= now && now - t < 7 * 86400000;
   };
   const filtered = allCollectedStyles.filter(s => {
+    const isHidden = hiddenStyleIds.has(s.id);
+    if (activeStyleFilter === 'hidden') return isHidden;
+    if (isHidden) return false;
     if (activeStyleFilter === 'all') return true;
     if (activeStyleFilter === 'new') return isNewStyle(s);
     return s.category === activeStyleFilter;
   });
   list.replaceChildren();
   if (!filtered.length) {
-    list.append(el('p', 'muted', '이 카테고리에 등록된 스타일이 없습니다.'));
+    list.append(el('p', 'muted', activeStyleFilter === 'hidden'
+      ? '제외된 스타일이 없습니다. 카드를 눌러 미리보기 후 마음에 들지 않는 스타일을 제외할 수 있습니다.'
+      : '이 카테고리에 표시할 스타일이 없습니다.'));
     return;
   }
-  for (const style of filtered) {
+  filtered.forEach((style, idx) => {
     const isNew = isNewStyle(style);
+    const isHidden = hiddenStyleIds.has(style.id);
     const card = document.createElement('button');
     card.type = 'button';
-    card.className = 'style-card';
-    card.append(buildStyleStageElement(style, isNew));
+    card.className = 'style-card' + (isHidden ? ' is-hidden-style' : '');
+    card.append(buildStyleStageElement(style, isNew, isHidden, idx));
 
     const info = el('div', 'style-card-info');
     info.append(el('div', 'style-card-title', style.name || style.id));
@@ -451,32 +591,37 @@ function renderStyleCardsGrid() {
     const tags = el('div', 'style-card-tags');
     tags.append(
       el('span', '', style.layout || 'full'),
-      el('span', '', style.captionPosition || 'bottom'),
-      el('span', '', style.textMotion || 'fade')
+      el('span', '', STYLE_POS_LABEL[style.captionPosition] || style.captionPosition || '하단'),
+      el('span', '', STYLE_MOTION_LABEL[style.textMotion] || style.textMotion || '페이드')
     );
     info.append(meta, tags);
     card.append(info);
-    card.addEventListener('click', () => openStylePreviewModal(style, isNew));
+    card.addEventListener('click', () => openStylePreviewModal(style));
     list.append(card);
-  }
+  });
 }
 
-function renderCollectedStyles(styles) {
+function renderStyleFilterAndGrid() {
   const dateRank = style => Date.parse(style.addedAt || '') || 0;
-  allCollectedStyles = styles.slice().sort((a, b) => dateRank(b) - dateRank(a));
   const now = Date.now();
-  const newCount = allCollectedStyles.filter(style => dateRank(style) <= now && now - dateRank(style) < 7 * 86400000).length;
-  byId('styleCollectionStatus').textContent = '기본 내장 165종+ · 참조 스타일 ' + allCollectedStyles.length + '개 등록 · 신규 ' + newCount + '개'
+  const activeStyles = allCollectedStyles.filter(s => !hiddenStyleIds.has(s.id));
+  const hiddenCount = allCollectedStyles.length - activeStyles.length;
+  const newCount = activeStyles.filter(style => dateRank(style) <= now && now - dateRank(style) < 7 * 86400000).length;
+
+  byId('styleCollectionStatus').textContent =
+    `기본 내장 165종+ · 사용 중 ${activeStyles.length}개 · 제외됨 ${hiddenCount}개 · 신규 ${newCount}개`
     + (allCollectedStyles.length && dateRank(allCollectedStyles[0]) ? ' · 최근 등록 ' + dateTime(allCollectedStyles[0].addedAt) : '');
 
   const tabs = byId('styleFilterTabs');
   if (tabs) {
-    const cats = [...new Set(allCollectedStyles.map(s => s.category).filter(Boolean))];
+    const cats = [...new Set(activeStyles.map(s => s.category).filter(Boolean))];
     const chips = [
-      { key: 'all', label: `전체 (${allCollectedStyles.length})` },
+      { key: 'all', label: `사용 중 (${activeStyles.length})` },
       { key: 'new', label: `신규 (${newCount})` },
-      ...cats.map(c => ({ key: c, label: `${c} (${allCollectedStyles.filter(s => s.category === c).length})` }))
+      ...cats.map(c => ({ key: c, label: `${c} (${activeStyles.filter(s => s.category === c).length})` })),
+      { key: 'hidden', label: `제외됨 (${hiddenCount})` }
     ];
+    if (!chips.some(c => c.key === activeStyleFilter)) activeStyleFilter = 'all';
     tabs.replaceChildren();
     for (const c of chips) {
       const b = el('button', 'filter-chip' + (activeStyleFilter === c.key ? ' is-active' : ''), c.label);
@@ -492,7 +637,16 @@ function renderCollectedStyles(styles) {
   }
   renderStyleCardsGrid();
 }
+
+function renderCollectedStyles(styles, hiddenIds) {
+  const dateRank = style => Date.parse(style.addedAt || '') || 0;
+  allCollectedStyles = styles.slice().sort((a, b) => dateRank(b) - dateRank(a));
+  if (Array.isArray(hiddenIds)) hiddenStyleIds = new Set(hiddenIds);
+  renderStyleFilterAndGrid();
+}
+
 byId('styleModalClose')?.addEventListener('click', () => byId('stylePreviewModal')?.close());
+byId('stylePreviewModal')?.addEventListener('close', cleanupStylePreviewModal);
 byId('stylePreviewModal')?.addEventListener('click', e => {
   if (e.target === byId('stylePreviewModal')) byId('stylePreviewModal')?.close();
 });
@@ -504,15 +658,18 @@ async function readPublishedFile(path) {
 }
 
 async function loadCollections() {
-  const [trends, styles] = await Promise.allSettled([
+  const [trends, styles, hidden] = await Promise.allSettled([
     readPublishedFile('/trends-today.json').then(renderSharedTrends),
-    readPublishedFile('/assets/reference-styles.json').then(renderCollectedStyles)
+    readPublishedFile('/assets/reference-styles.json'),
+    request('hidden-styles').then(r => (r.body?.ok && Array.isArray(r.body.hiddenIds) ? r.body.hiddenIds : [])).catch(() => [])
   ]);
   if (trends.status === 'rejected') {
     byId('sharedTrendStatus').textContent = '공통 키워드 파일을 불러오지 못했습니다.';
     byId('sharedTrendRows').replaceChildren();
   }
-  if (styles.status === 'rejected') {
+  if (styles.status === 'fulfilled') {
+    renderCollectedStyles(styles.value, hidden.status === 'fulfilled' ? hidden.value : []);
+  } else {
     byId('styleCollectionStatus').textContent = '스타일 목록을 불러오지 못했습니다.';
     byId('collectedStyleRows').replaceChildren();
   }

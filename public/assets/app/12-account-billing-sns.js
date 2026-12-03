@@ -1722,7 +1722,7 @@
       applyLandingRouteState(showLanding);
       const sp = new URLSearchParams(window.location.search || '');
       // 스플래시는 페이지를 열 때부터 보이고 있음: 제작 화면이면 원래대로 최소 2.5초 보여 준 뒤 닫고, 랜딩·SNS 복귀면 바로 닫음
-      if (!showLanding && !sp.has('sns') && !sp.has('code')) {
+      if (!showLanding && !window.__AR_STYLE_PREVIEW_ID && !sp.has('sns') && !sp.has('code')) {
         const shown = Date.now() - (window.__arSplashT0 || Date.now());
         __arSplashTimer = setTimeout(() => dismissAutoReelsSplash(), Math.max(400, 2500 - shown));
       } else {

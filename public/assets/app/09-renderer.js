@@ -3494,7 +3494,7 @@
       const drmCode = evaluateDealerDrmStatus(getSelectedDealer());
       // ★ 2026-11-17: 미리보기가 첫 화면부터 보이므로, 미구독 띠는 완성 영상(내보내기)에만 크게 넣고
       //   미리보기에서는 작은 '체험판 미리보기' 표시만 (상단 제목 바와 겹치지 않게 오른쪽 아래 구석에 배치).
-      if (drmCode !== 1 && drmCode !== 3 && !window.__exportingVideo) {
+      if (drmCode !== 1 && drmCode !== 3 && !window.__exportingVideo && !window.__AR_STYLE_PREVIEW_ID) {
         {
           ctx.save();
           const fs = Math.round(W * 0.023);

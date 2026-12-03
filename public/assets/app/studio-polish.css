@@ -622,3 +622,61 @@ body.ar-cut-editing .ar-play-feedback { display: none !important; }
   font-weight: 600;
   cursor: pointer;
 }
+
+/* ============================================================================
+ * /studio?previewStyle=<id> — /admin 스타일 수집 모달용 실시간 9:16 캔버스 임베드
+ * ============================================================================ */
+html.ar-style-preview-embed,
+html.ar-style-preview-embed body {
+  margin: 0 !important;
+  padding: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  overflow: hidden !important;
+  background: #000 !important;
+}
+html.ar-style-preview-embed #arSplashIntro,
+html.ar-style-preview-embed #arLandingView,
+html.ar-style-preview-embed #adminTopBanner,
+html.ar-style-preview-embed header.studio-topbar,
+html.ar-style-preview-embed #studioServices,
+html.ar-style-preview-embed #mobilePreviewDock,
+html.ar-style-preview-embed #previewEditEntry,
+html.ar-style-preview-embed #igEditorHud,
+html.ar-style-preview-embed #cutOverlayEditorLayer,
+html.ar-style-preview-embed .ar-play-feedback,
+html.ar-style-preview-embed .ar-generation-status {
+  display: none !important;
+}
+html.ar-style-preview-embed #arStudioShell,
+html.ar-style-preview-embed #viewPreview,
+html.ar-style-preview-embed #mainMonitorColumn,
+html.ar-style-preview-embed #mainMonitorColumn > .monitor-frame {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: #000 !important;
+  max-width: none !important;
+}
+html.ar-style-preview-embed #previewViewport {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  max-width: none !important;
+  max-height: none !important;
+  aspect-ratio: auto !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: #000 !important;
+  z-index: 99999 !important;
+}
+html.ar-style-preview-embed #reelCanvas {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  display: block !important;
+}

@@ -5,13 +5,19 @@
   <script>try { localStorage.setItem('ar_visited_studio', '1'); } catch (e) {}</script>
   <script>
     try {
-      if (window.self === window.top && new URLSearchParams(location.search).get('mobile') === '1' && window.innerWidth >= 500) {
+      var __arSp = new URLSearchParams(location.search);
+      var __arPrevStyle = __arSp.get('previewStyle');
+      if (__arPrevStyle) {
+        window.__AR_STYLE_PREVIEW_ID = __arPrevStyle;
+        document.documentElement.classList.add('ar-style-preview-embed');
+      }
+      if (window.self === window.top && __arSp.get('mobile') === '1' && window.innerWidth >= 500) {
         window.__AR_MOBILE_SHELL = true;
         document.documentElement.classList.add('ar-mobile-shell');
       }
     } catch (e) {}
   </script>
-  <style>html.ar-mobile-shell body{display:none!important}</style>
+  <style>html.ar-mobile-shell body{display:none!important}html.ar-style-preview-embed #arSplashIntro{display:none!important}html.ar-style-preview-embed body{margin:0!important;padding:0!important;overflow:hidden!important;background:#000!important}</style>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>오토릴스메이커 — 누구나 쉽게 만드는 릴스·쇼츠</title>
   <meta name="description" content="사진과 아이디어만 준비하세요. 주제 추천부터 대본, 성우, 영상 제작까지 한 번에." />
@@ -39,7 +45,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preload" as="script" href="/assets/shorts/sns-transport.js" />
-  <link rel="preload" as="script" href="/assets/app/app.js?v=20261204-cut-order-labels" />
+  <link rel="preload" as="script" href="/assets/app/app.js?v=20261204-style-preview" />
   <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <!-- 장식·캔버스 전용 폰트(34종)는 첫 화면 렌더링을 막지 않도록 비동기 로드 -->
   <link rel="stylesheet" href="https://hangeul.pstatic.net/hangeul_static/css/maru-buri.css" media="print" onload="this.media='all'" />
@@ -3563,7 +3569,7 @@
       document.body.className = '';
       document.body.innerHTML = '<div class="bar"><span>모바일 화면 (390×844)</span><a href="/studio">PC 버전으로</a></div><div class="frame"><iframe src="/studio?v=' + Date.now() + '" title="오토릴스메이커 모바일 스튜디오"></iframe></div>';
     } else {
-      document.write('<script src="/assets/shorts/sns-transport.js"><\/script><script src="/assets/app/app.js?v=20261204-cut-order-labels"><\/script>');
+      document.write('<script src="/assets/shorts/sns-transport.js"><\/script><script src="/assets/app/app.js?v=20261204-style-preview"><\/script>');
     }
   </script>
   <!--
@@ -3573,7 +3579,7 @@
     - 원래 클래스는 그대로 두었으니, 이 블록만 지우면 이전 모양으로 돌아갑니다.
   -->
   <link rel="stylesheet" href="/assets/app/readability.css" id="ar-readability" />
-  <link rel="stylesheet" href="/assets/app/studio-polish.css?v=20261204-topic-dur" />
+  <link rel="stylesheet" href="/assets/app/studio-polish.css?v=20261204-style-preview" />
   <link rel="stylesheet" href="/assets/shorts/launch.css">
   <script src="/assets/shorts/launch.js?v=cuts2"></script>
 <script defer src="/assets/shorts/lottie-canvas.js"></script><script defer src="/assets/shorts/motion-library.js"></script>

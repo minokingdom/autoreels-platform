@@ -149,6 +149,18 @@ module.exports = async function handler(req, res) {
       }
       return send(res, 200, { ok: true, ...await readAdminSpecialties(industry, (page - 1) * 30) });
     }
+    if (action === 'hidden-styles' && req.method === 'GET') {
+      const adminStyles = require('../lib/server/admin-styles');
+      return send(res, 200, { ok: true, hiddenIds: await adminStyles.listHiddenStyleIds() });
+    }
+    if (action === 'admin-style-action' && req.method === 'POST') {
+      const session = adminSession.readAdmin(req);
+      const allowed = session && adminSession.allowed(session.id) && (await db.query("SELECT 1 FROM ar_users u JOIN ar_login_identities i ON i.user_id=u.id WHERE u.id=$1 AND u.session_version=$2 AND i.provider='kakao' AND i.connected", [session.id,session.version])).rows.length;
+      if (!allowed) return send(res, 401, { ok: false, error: 'admin_session_required', message: '관리자 인증이 만료되었습니다. 다시 로그인해 주세요.' });
+      const adminStyles = require('../lib/server/admin-styles');
+      const result = await adminStyles.applyStyleAction(await readBody(req));
+      return send(res, result.status, result.body);
+    }
     if (action === 'admin-member-action' && req.method === 'POST') {
       const session = adminSession.readAdmin(req);
       const allowed = session && adminSession.allowed(session.id) && (await db.query("SELECT 1 FROM ar_users u JOIN ar_login_identities i ON i.user_id=u.id WHERE u.id=$1 AND u.session_version=$2 AND i.provider='kakao' AND i.connected", [session.id,session.version])).rows.length;
