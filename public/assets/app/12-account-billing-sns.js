@@ -1618,7 +1618,7 @@
       if (__arSplashTimer) { clearTimeout(__arSplashTimer); __arSplashTimer = null; }
       sp.style.opacity = '0';
       sp.style.pointerEvents = 'none';
-      setTimeout(() => { sp.classList.add('hidden'); }, 450);
+      setTimeout(() => { sp.classList.add('hidden'); }, 220);
     }
 
     function runAutoReelsSplash() {
@@ -1635,7 +1635,7 @@
       sp.classList.add('ar-play');
       __arSplashTimer = setTimeout(() => {
         dismissAutoReelsSplash();
-      }, 2800);
+      }, 550);
     }
 
     function enterStudioFromLanding(indKey, planKey) {
@@ -1716,10 +1716,12 @@
       }
       applyLandingRouteState(showLanding);
       const sp = new URLSearchParams(window.location.search || '');
-      // 스플래시는 페이지를 열 때부터 보이고 있음: 제작 화면이면 조금 더 보여 준 뒤 닫고, 랜딩·SNS 복귀면 바로 닫음
+      // 스플래시는 초기 로딩 가림막 용도: 앱 부팅이 끝나면 불필요한 강제 대기 없이 즉시 닫음
       if (!showLanding && !sp.has('sns') && !sp.has('code')) {
         const shown = Date.now() - (window.__arSplashT0 || Date.now());
-        __arSplashTimer = setTimeout(() => dismissAutoReelsSplash(), Math.max(400, 2800 - shown));
+        const remain = Math.max(0, 350 - shown);
+        if (remain <= 16) dismissAutoReelsSplash();
+        else __arSplashTimer = setTimeout(() => dismissAutoReelsSplash(), remain);
       } else {
         dismissAutoReelsSplash();
       }

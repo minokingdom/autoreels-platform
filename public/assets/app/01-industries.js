@@ -1137,7 +1137,11 @@
       const changed = next.key !== IND.key;
       IND = next;
       try { localStorage.setItem('autoreels_industry', IND.key); } catch (e) {}
-      if (IND.key === 'auto') { delete campaign.priceTag; delete campaign.priceLine; }
+      if (IND.key === 'auto') {
+        delete campaign.priceTag;
+        delete campaign.priceLine;
+        if (typeof initDealerAvatars === 'function') initDealerAvatars();
+      }
       arRenderIndustryChip();
       arRenderPresetSelect();
       arRenderIndustryCaution();
