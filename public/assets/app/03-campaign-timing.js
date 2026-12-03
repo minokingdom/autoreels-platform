@@ -518,13 +518,23 @@
           return `<option value="${pIdx}" ${pIdx === activePhotoIdx ? 'selected' : ''}>${pLabel}</option>`;
         }).join('');
 
-        const widgetOpts = widgetKeys.map((wk) => {
-          const lbl = typeof indWord === 'function' ? indWord(WIDGET_LABELS[wk] || wk) : (WIDGET_LABELS[wk] || wk);
-          return `<option value="${wk}" ${wk === wKey ? 'selected' : ''}>${lbl}</option>`;
-        }).join('');
+        // 꾸밈: 실제로 그려지는 것만 선택된 것으로 표시 (예전엔 그려지지 않는 기본 그래픽 이름이 떠 있었음)
+        //  효과 = 지금 디자인 위에 겹침(campaign.cutDecos), 그래픽 = 이 컷만 구도가 바뀜(scenePlan.widget)
+        const plainLabel = (s) => String(s || '').replace(/[\p{Extended_Pictographic}️‍●]/gu, '').replace(/\s+/g, ' ').trim();
+        const widgetName = (wk) => (typeof indWord === 'function' ? indWord(WIDGET_LABELS[wk] || wk) : (WIDGET_LABELS[wk] || wk));
+        const decoEffects = (window.AR_CUT_DECO_OPTIONS || []).filter((o) => o.id && o.id !== 'none');
+        const curDecoId = (campaign.cutDecos && campaign.cutDecos[i]) || 'none';
+        const curDecoVal = plan._customWidget && plan.widget ? `widget:${plan.widget}` : (curDecoId !== 'none' ? `deco:${curDecoId}` : 'none');
+        const decoBadge = curDecoVal.startsWith('widget:') ? widgetName(plan.widget)
+          : curDecoVal.startsWith('deco:') ? plainLabel((decoEffects.find((o) => o.id === curDecoId) || {}).label || curDecoId) : '';
+        const widgetOpts = `<option value="none" ${curDecoVal === 'none' ? 'selected' : ''}>없음</option>`
+          + '<option value="random">랜덤으로 섞기</option>'
+          + (decoEffects.length ? `<optgroup label="효과 · 지금 디자인 위에 겹침">${decoEffects.map((o) => `<option value="deco:${o.id}" ${curDecoVal === `deco:${o.id}` ? 'selected' : ''}>${plainLabel(o.label)}</option>`).join('')}</optgroup>` : '')
+          + `<optgroup label="그래픽 · 이 컷 구도가 바뀜">${widgetKeys.map((wk) => `<option value="widget:${wk}" ${curDecoVal === `widget:${wk}` ? 'selected' : ''}>${widgetName(wk)}</option>`).join('')}</optgroup>`;
 
         const curCam = plan.customCam !== undefined ? String(plan.customCam) : 'auto';
         const camOpts = `<option value="auto" ${curCam === 'auto' ? 'selected' : ''}>자동</option>` +
+          '<option value="random">랜덤으로 섞기</option>' +
           camNames.map((cn, cIdx) => `<option value="${cIdx}" ${curCam === String(cIdx) ? 'selected' : ''}>${cn}</option>`).join('');
 
         // 대본 탭: 컷별 헤드라인·성우 대사만 (사진·화면·모션은 사진 탭)
@@ -555,7 +565,7 @@
                     <span class="font-mono text-[11px] text-[#85858b]">${s}~${e}초</span>
                   </div>
                   <div class="flex items-center gap-1.5">
-                    <span id="cutWidgetBadge${i}" class="text-[11px] text-[#a1a1a6]">${wLabel}</span>
+                    <span id="cutWidgetBadge${i}" class="text-[11px] text-[#a1a1a6]">${decoBadge}</span>
                     <button type="button" onclick="openCutEditor(${i}, 'photo')" class="px-2 py-1 rounded-[6px] bg-white/10 hover:bg-white/20 text-[11px] font-semibold text-[#ededed] cursor-pointer transition">🎛️ 편집</button>
                   </div>
                 </div>
@@ -569,12 +579,12 @@
                 </select>
               </label>
               <label class="cut-ctl"><span>꾸밈</span>
-                <select id="cutWidgetSelect${i}" onchange="updateCutSceneSetting(${i}, 'widget', this.value)" title="이 컷의 화면 꾸밈 변경" class="studio-input">
+                <select id="cutWidgetSelect${i}" onchange="arPickCutDeco(${i}, this.value)" title="이 컷의 꾸밈: 효과는 지금 디자인 위에 겹치고, 그래픽은 이 컷 구도를 바꿉니다" class="studio-input">
                   ${widgetOpts}
                 </select>
               </label>
               <label class="cut-ctl"><span>움직임</span>
-                <select onchange="updateCutSceneSetting(${i}, 'customCam', this.value)" title="이 컷의 카메라 움직임 변경" class="studio-input">
+                <select id="cutCamSelect${i}" onchange="arPickCutCam(${i}, this.value)" title="이 컷의 카메라 움직임 변경" class="studio-input">
                   ${camOpts}
                 </select>
               </label>

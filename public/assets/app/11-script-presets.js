@@ -1525,6 +1525,48 @@ POST https://graph.facebook.com/v19.0/${d.igUsername.replace('@', '')}/media
       }
     }
 
+    // 사진 탭 '꾸밈': 효과(지금 디자인 위에 겹침) 또는 그래픽(이 컷만 구도가 바뀜). '랜덤'은 효과 중에서 무작위로 섞음
+    function arPickCutDeco(cutIdx, value) {
+      const effects = (window.AR_CUT_DECO_OPTIONS || []).map((o) => o.id).filter((id) => id && id !== 'none');
+      let v = String(value || 'none');
+      if (v === 'random') {
+        const cur = campaign.cutDecos && campaign.cutDecos[cutIdx];
+        const pool = effects.filter((id) => id !== cur);
+        if (!pool.length) return;
+        v = 'deco:' + pool[Math.floor(Math.random() * pool.length)];
+      }
+      if (!Array.isArray(campaign.scenePlan)) campaign.scenePlan = [];
+      if (!campaign.scenePlan[cutIdx]) campaign.scenePlan[cutIdx] = {};
+      const plan = campaign.scenePlan[cutIdx];
+      if (v.startsWith('widget:')) {
+        if (Array.isArray(campaign.cutDecos)) campaign.cutDecos[cutIdx] = 'none';
+        updateCutSceneSetting(cutIdx, 'widget', v.slice(7));
+      } else {
+        // 효과·없음은 디자인을 그대로 두고 위에만 겹치므로 그래픽으로 바꿨던 구도는 되돌림
+        delete plan._customWidget;
+        delete plan.customLayout;
+        delete plan.customCap;
+        delete plan.customDeco;
+        if (typeof setCutDeco === 'function') setCutDeco(cutIdx, v.startsWith('deco:') ? v.slice(5) : 'none');
+        if (typeof seekToTime === 'function' && typeof getCutStart === 'function') seekToTime(getCutStart(cutIdx) + 0.1);
+      }
+      if (typeof renderDynamicCutCardsUI === 'function') renderDynamicCutCardsUI();
+    }
+
+    // 사진 탭 '움직임': 자동 / 랜덤 / 14종. '랜덤'은 지금과 다른 움직임으로 무작위
+    function arPickCutCam(cutIdx, value) {
+      let v = String(value || 'auto');
+      if (v === 'random') {
+        const n = typeof CAMERA_NAMES !== 'undefined' && CAMERA_NAMES.length ? CAMERA_NAMES.length : 14;
+        const cur = campaign.scenePlan && campaign.scenePlan[cutIdx] ? campaign.scenePlan[cutIdx].customCam : undefined;
+        let pick = Math.floor(Math.random() * n);
+        if (n > 1 && pick === cur) pick = (pick + 1 + Math.floor(Math.random() * (n - 1))) % n;
+        v = String(pick);
+      }
+      updateCutSceneSetting(cutIdx, 'customCam', v);
+      if (typeof renderDynamicCutCardsUI === 'function') renderDynamicCutCardsUI();
+    }
+
     function cycleCutDesign(cutIdx) {
       const keys = (typeof WIDGET_LABELS !== 'undefined' && Object.keys(WIDGET_LABELS)) || (typeof WIDGET_POOL !== 'undefined' && WIDGET_POOL) || [];
       if (!keys.length) return;
@@ -1535,7 +1577,7 @@ POST https://graph.facebook.com/v19.0/${d.igUsername.replace('@', '')}/media
       const next = keys[(idx + 1) % keys.length];
       campaign.scenePlan[cutIdx]._customWidget = true;
       const sel = document.getElementById(`cutWidgetSelect${cutIdx}`);
-      if (sel) sel.value = next;
+      if (sel) sel.value = 'widget:' + next;
       updateCutSceneSetting(cutIdx, 'widget', next);
       const rawLbl = (typeof WIDGET_LABELS !== 'undefined' && WIDGET_LABELS[next]) || next;
       const wLbl = typeof indWord === 'function' ? indWord(rawLbl) : rawLbl;

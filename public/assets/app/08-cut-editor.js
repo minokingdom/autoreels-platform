@@ -141,6 +141,8 @@ function arBindMotionPanel(host,index,item) {
       { id: 'scanline', label: '⚡ 스캔라인' },
       { id: 'prism', label: '🌈 프리즘' }
     ];
+    // 사진 탭 '꾸밈' 목록에서도 같은 효과를 씀 (03-campaign-timing.js는 앞 번호 파일이라 window로 넘김)
+    window.AR_CUT_DECO_OPTIONS = CUT_DECO_OPTIONS;
     const CUT_TEXT_FONTS = window.arCutPanel.fonts;
     window.__arFontPickerExpanded = window.__arFontPickerExpanded || {};
     function arRenderUnifiedFontPickerHtml(opts) {

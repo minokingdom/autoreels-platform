@@ -622,6 +622,48 @@
       c.restore();
     }
 
+    // 사진 탭 '움직임'(scenePlan[컷].customCam, CAMERA_NAMES 순서 14종)을 모든 모션 스타일 사진에 보이게 적용.
+    // 반환값: z(확대 배율 ≥1), x·y(사진 틀 폭·높이 대비 이동 비율), r(회전 라디안). 확대는 이동·회전으로 빈틈이 안 생기는 만큼 넉넉히.
+    function arCamMovePose(move, p, aspect) {
+      const q = mClamp(p);
+      const out = 1 - Math.pow(1 - q, 3);
+      const smooth = q * q * (3 - 2 * q);
+      const tau = Math.PI * 2;
+      switch (move) {
+        case 0: return { z: 1 + 0.18 * out, x: 0, y: 0, r: 0 };                                   // 빠르게 다가가기
+        case 1: return { z: 1.14, x: (0.5 - smooth) * 0.10, y: 0, r: 0 };                       // 옆으로 훑기
+        case 2: return { z: 1.18 - 0.16 * out, x: 0, y: 0, r: 0 };                                // 멀어지며 보여주기
+        case 3: return { z: 1.08 + 0.10 * smooth, x: (0.5 - smooth) * 0.05, y: (smooth - 0.5) * 0.04, r: 0 }; // 비스듬히 다가가기
+        case 4: return { z: 1.14, x: (smooth - 0.5) * 0.10, y: 0, r: 0 };                       // 반대로 훑기
+        case 5: return { z: 1.12, x: 0, y: (smooth - 0.5) * 0.08, r: 0 };                       // 아래에서 위로
+        case 6: return { z: 1.12, x: 0, y: (0.5 - smooth) * 0.08, r: 0 };                       // 위에서 아래로
+        case 7: return { z: 1.12 + 0.08 * out, x: 0, y: 0, r: -(1 - out) * 0.06 };              // 돌며 다가가기
+        case 8: return { z: 1.05 + 0.06 * Math.abs(Math.sin(q * Math.PI * 4)), x: 0, y: 0, r: 0 }; // 박자 맞춰 튀기
+        case 9: return {                                                                          // 손에 든 듯 흔들기
+          z: 1.08,
+          x: 0.012 * Math.sin(q * 23) + 0.007 * Math.sin(q * 41),
+          y: 0.010 * Math.sin(q * 19 + 1) + 0.005 * Math.sin(q * 37),
+          r: 0.006 * Math.sin(q * 17)
+        };
+        case 10: return { z: 1.12 + 0.03 * Math.sin(q * tau), x: 0.015 * Math.sin(q * tau + 0.6), y: 0, r: 0.022 * Math.sin(q * tau) }; // 입체로 흔들기
+        case 11: return { z: 1 + 0.22 * (1 - Math.pow(1 - mClamp(q / 0.22), 3)), x: 0, y: 0, r: 0 };     // 확 당기기
+        case 12: return { z: 1.12, x: 0.035 * Math.cos(q * tau), y: 0.02 * Math.sin(q * tau), r: 0 };      // 둘레 돌기
+        case 13: return { z: 1.14 + (aspect > 1.4 ? 0.02 : 0), x: 0, y: 0, r: (q - 0.5) * 0.08 };          // 기울여 보기
+        default: return null;
+      }
+    }
+    function arCutCamMove(S, k, w, h) {
+      if (!S || !S.cuts || typeof campaign === 'undefined' || !campaign || campaign.isPhotoCollageMode) return null;
+      const cut = Math.max(0, Math.min(S.cuts - 1, (S.cutIdx || 0) + k));
+      const cam = campaign.scenePlan && campaign.scenePlan[cut] ? campaign.scenePlan[cut].customCam : undefined;
+      if (!Number.isInteger(cam) || cam < 0) return null;
+      // 컷 편집기 '사진 > 카메라'에서 따로 고른 움직임이 있으면 그쪽을 우선
+      const ov = typeof getCutElementOverride === 'function' ? getCutElementOverride(cut) : null;
+      if (ov && ov.photo && ov.photo.cam && ov.photo.cam !== 'auto') return null;
+      const p = k < 0 ? 1 : k > 0 ? 0 : (Number.isFinite(S.p) ? S.p : 0);
+      return arCamMovePose(cam % 14, p, h / Math.max(1, w));
+    }
+
     function mPhoto(c, S, k, x, y, w, h, scale = 1.06, px = 0, py = 0) {
       const img = kitImg(S, k);
       if (!img) {
@@ -632,11 +674,21 @@
         c.fillRect(x, y, w, h);
         return;
       }
+      const move = arCutCamMove(S, k, w, h);
       c.save();
       c.beginPath();
       c.rect(x, y, w, h);
       c.clip();
-      kitCover(c, img, x, y, w, h, scale, px, py);
+      if (move) {
+        if (move.r) {
+          c.translate(x + w / 2, y + h / 2);
+          c.rotate(move.r);
+          c.translate(-(x + w / 2), -(y + h / 2));
+        }
+        kitCover(c, img, x, y, w, h, scale * move.z, px + move.x * w, py + move.y * h);
+      } else {
+        kitCover(c, img, x, y, w, h, scale, px, py);
+      }
       c.restore();
     }
     // 필요한 정보 패널만 반투명 유리로 구분한다. 사진은 그대로 비쳐 보인다.

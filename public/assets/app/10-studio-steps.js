@@ -2433,7 +2433,8 @@
         for (let i = 0; i < totalCuts; i++) {
           const cutBadge = document.getElementById(`cutWidgetBadge${i}`);
           const wKey = campaign.scenePlan[i]?.widget || WIDGET_POOL[i % WIDGET_POOL.length];
-          if (cutBadge) {
+          // 실제로 그려지는 그래픽(직접 고른 것)만 이름 표시 — 그려지지 않는 기본값 이름은 띄우지 않음
+          if (cutBadge && campaign.scenePlan[i]?._customWidget) {
             cutBadge.textContent = WIDGET_LABELS[wKey] || wKey;
           }
         }
