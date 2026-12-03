@@ -1,6 +1,73 @@
 {
   "quotes": [
     {
+      "id": "W6BZtWuKo6g",
+      "work": "욕망의 덫",
+      "quote": "사실은 나도...",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-12-03T11:20:34+00:00",
+      "context": "전혜원에게 입양 사실을 고백하는 윤해영"
+    },
+    {
+      "id": "fexG2PNnkwk",
+      "work": "욕망의 덫",
+      "quote": "그럼 다 때려치워!",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-12-03T11:14:52+00:00",
+      "context": "흔들리는 주새벽을 몰아세우는 장서희",
+      "scenePlayerId": "256AD7F8B273C62B9DAAC3B522081A1E0457"
+    },
+    {
+      "id": "yMR1MkEyr6Q",
+      "work": "사운드:트랙",
+      "quote": "혼자서도 잘할 수 있어",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-12-02T14:15:16+00:00",
+      "context": "시나리오 공모전에 선정된 서수빈"
+    },
+    {
+      "id": "VkPVatHSR4s",
+      "work": "사운드:트랙",
+      "quote": "다 너만큼 잘 버티는 거 아니야",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-12-02T13:59:52+00:00",
+      "context": "비 맞으면 싸우는 서수빈&한예지",
+      "scenePlayerId": "6499AC01D92BDA05D5B18001C9487DA2BD8E"
+    },
+    {
+      "id": "9r_nKQ5fh1A",
+      "work": "사운드:트랙",
+      "quote": "여행가자 우리",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-12-02T13:50:53+00:00",
+      "context": "서수빈의 시나리오를 본 한예지&정다빈",
+      "scenePlayerId": "84ABF56EB950847A58038395CA0125025D57"
+    },
+    {
+      "id": "IsLlRXURC1g",
+      "work": "사운드:트랙",
+      "quote": "영화 안 할 거야?",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-12-02T13:36:36+00:00",
+      "context": "정다빈의 말에 서운한 서수빈"
+    },
+    {
+      "id": "_Cwy1sUEhwA",
+      "work": "사운드:트랙",
+      "quote": "우리거라도 해 보자!",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-12-02T13:28:06+00:00",
+      "context": "한예지&정다빈에게 영화 찍자고 제안한 서수빈",
+      "scenePlayerId": "9CD3DE511D43E51DC9CEA1F9C4B3F1CB3996"
+    },
+    {
       "id": "ZQiWM-Ue_k4",
       "work": "엄마가 미쳤어요",
       "quote": "하나만 물어봅시다",
@@ -401,73 +468,25 @@
       "publishedAt": "2026-11-30T11:42:16+00:00",
       "context": "서로 깊은 대화를 하는 서권순&박현정",
       "scenePlayerId": "67C6404FF7F57DF907C5443A4E063DF6D9D5"
-    },
-    {
-      "id": "7rW-VpH1aII",
-      "work": "욕망의 덫",
-      "quote": "쪽 수로 움직여야 승산이 있는 거거든",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-11-30T11:38:26+00:00",
-      "context": "김광영의 말에 고민하는 장서희"
-    },
-    {
-      "id": "bwJLUrYuKPc",
-      "work": "욕망의 덫",
-      "quote": "이게 다 무슨 소리야?",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-11-30T11:36:23+00:00",
-      "context": "친 딸의 존재를 알게 된 윤해영",
-      "scenePlayerId": "EB8571FCD72D3186E0CE9C7C5F97885BFB1D"
-    },
-    {
-      "id": "heWipJXV8Ts",
-      "work": "가족관계증명서",
-      "quote": "엄마의 핏줄이 아니어서, 천만다행이에요",
-      "genre": "드라마",
-      "publisher": "MBCdrama",
-      "publishedAt": "2026-11-30T11:01:38+00:00",
-      "context": ""
-    },
-    {
-      "id": "Y358QDOkspE",
-      "work": "가족관계증명서",
-      "quote": "대체 나한테 뭔 짓을 한 거냐고!",
-      "genre": "드라마",
-      "publisher": "MBCdrama",
-      "publishedAt": "2026-11-30T10:51:47+00:00",
-      "context": "모든 사실을 알게 된 성이언"
-    },
-    {
-      "id": "CCS6g4424hA",
-      "work": "가족관계증명서",
-      "quote": "이거 뭐야..?",
-      "genre": "드라마",
-      "publisher": "MBCdrama",
-      "publishedAt": "2026-11-30T10:47:28+00:00",
-      "context": "성이언 사진을 본 전승빈"
-    },
-    {
-      "id": "yMIXjyssRh8",
-      "work": "가족관계증명서",
-      "quote": "언니 탓도 있어",
-      "genre": "드라마",
-      "publisher": "MBCdrama",
-      "publishedAt": "2026-11-30T10:37:35+00:00",
-      "context": "임지은 쫓아가는 한고은"
-    },
-    {
-      "id": "jTeYJcHMHX4",
-      "work": "가족관계증명서",
-      "quote": "이혼해, 지후야",
-      "genre": "드라마",
-      "publisher": "MBCdrama",
-      "publishedAt": "2026-11-30T10:26:27+00:00",
-      "context": "성이언을 잡아끄는 최수린"
     }
   ],
   "clips": [
+    {
+      "id": "E0b5PeAsf00YxO0v7F",
+      "title": "GIF by Utah Jazz",
+      "publisher": "Utah Jazz",
+      "publishedAt": "2026-12-02T18:41:42Z",
+      "url": "https://media.giphy.com/media/E0b5PeAsf00YxO0v7F/giphy.mp4",
+      "hasOriginalAudio": false
+    },
+    {
+      "id": "xu637VsQ6LWGXyOXpR",
+      "title": "GIF by GIPHY Studios",
+      "publisher": "GIPHY Studios",
+      "publishedAt": "2026-12-02T16:22:55Z",
+      "url": "https://media.giphy.com/media/xu637VsQ6LWGXyOXpR/giphy.mp4",
+      "hasOriginalAudio": false
+    },
     {
       "id": "lCWrapb1NB7HV66LHw",
       "title": "Staring Locked In GIF by NHL",
@@ -506,14 +525,6 @@
       "publisher": "stinkyzaba",
       "publishedAt": "2026-11-27T20:38:07Z",
       "url": "https://media.giphy.com/media/CJLJ1na8rciax1AGmo/giphy.mp4",
-      "hasOriginalAudio": false
-    },
-    {
-      "id": "ChldVnHnlD1sjCLl1N",
-      "title": "Lets Go Dancing GIF",
-      "publisher": "stinkyzaba",
-      "publishedAt": "2026-11-25T18:03:31Z",
-      "url": "https://media.giphy.com/media/ChldVnHnlD1sjCLl1N/giphy.mp4",
       "hasOriginalAudio": false
     }
   ]

@@ -5,31 +5,31 @@
     "color": "#203750",
     "cuts": [
       {
-        "line": "12월 2일 주요 뉴스",
+        "line": "12월 3일 주요 뉴스",
         "mediaType": "타이포그래피",
         "role": "도입",
         "sourceTag": "오늘의 브리핑"
       },
       {
-        "line": "AI부정행위 막으려면…\"처벌 강화, 모든 시험 응시 제재 연계\"",
+        "line": "한양대 'AI커닝' 수험생 부정행위도 미숙…범행동기는 논술사업?",
         "mediaType": "타이포그래피",
         "role": "소식 1",
         "sourceTag": "연합뉴스"
       },
       {
-        "line": "경찰, '심야 소집 갑질' DL그룹 회장 수사…강서경찰서 배당",
+        "line": "흉기난동 희생자 유족 \"직원들, 위험성 알고 미리 송곳·날카로운 물건 치워\"(종합)",
         "mediaType": "타이포그래피",
         "role": "소식 2",
-        "sourceTag": "SBS"
+        "sourceTag": "연합뉴스"
       },
       {
-        "line": "여수산단 공장서 석탄 더미 무너져 1명 사망·1명 중상",
+        "line": "경찰, '갑질 의혹' DL그룹 회장 수사 속도…내일 고발인 조사",
         "mediaType": "타이포그래피",
         "role": "소식 3",
         "sourceTag": "SBS"
       },
       {
-        "line": "선관위 특검, 선거물품 업체 대표 3명 구속영장 청구",
+        "line": "성남 제빵공장 화재로 근로자 330여 명 대피",
         "mediaType": "타이포그래피",
         "role": "소식 4",
         "sourceTag": "SBS"
@@ -41,41 +41,169 @@
         "sourceTag": "오늘의 브리핑"
       }
     ],
-    "factNote": "연합뉴스 · https://www.yna.co.kr/view/AKR20261202152000004\nSBS · https://news.sbs.co.kr/news/endPage.do?news_id=N1008874785\nSBS · https://news.sbs.co.kr/news/endPage.do?news_id=N1008874855\nSBS · https://news.sbs.co.kr/news/endPage.do?news_id=N1008874752",
+    "factNote": "연합뉴스 · https://www.yna.co.kr/view/AKR20261203163800004\n연합뉴스 · https://www.yna.co.kr/view/AKR20261203186251063\nSBS · https://news.sbs.co.kr/news/endPage.do?news_id=N1008876781\nSBS · https://news.sbs.co.kr/news/endPage.do?news_id=N1008876616",
     "factoryType": "briefing",
     "genre": "뉴스 브리핑",
-    "id": "briefing_2026-12-02",
-    "previewSheet": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 312 360\" font-family=\"sans-serif\"><g transform=\"translate(0 0)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">도입</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">12월 2일 주요</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">뉴스</text><text x=\"7\" y=\"160\" font-size=\"7\">오늘의 브리핑</text></g></g><g transform=\"translate(104 0)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">소식 1</text><text x=\"7\" y=\"64\" font-size=\"10\" font-weight=\"700\">AI부정행위</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">막으려면…\"처벌</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">강화, 모든 시험</text><text x=\"7\" y=\"106\" font-size=\"10\" font-weight=\"700\">응시 제재 연계\"</text><text x=\"7\" y=\"160\" font-size=\"7\">연합뉴스</text></g></g><g transform=\"translate(208 0)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">소식 2</text><text x=\"7\" y=\"57\" font-size=\"10\" font-weight=\"700\">경찰, '심야</text><text x=\"7\" y=\"71\" font-size=\"10\" font-weight=\"700\">소집 갑질'</text><text x=\"7\" y=\"85\" font-size=\"10\" font-weight=\"700\">DL그룹 회장</text><text x=\"7\" y=\"99\" font-size=\"10\" font-weight=\"700\">수사…강서경찰서</text><text x=\"7\" y=\"113\" font-size=\"10\" font-weight=\"700\">배당</text><text x=\"7\" y=\"160\" font-size=\"7\">SBS</text></g></g><g transform=\"translate(0 180)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">소식 3</text><text x=\"7\" y=\"64\" font-size=\"10\" font-weight=\"700\">여수산단 공장서</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">석탄 더미 무너져</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">1명 사망·1명</text><text x=\"7\" y=\"106\" font-size=\"10\" font-weight=\"700\">중상</text><text x=\"7\" y=\"160\" font-size=\"7\">SBS</text></g></g><g transform=\"translate(104 180)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">소식 4</text><text x=\"7\" y=\"64\" font-size=\"10\" font-weight=\"700\">선관위 특검,</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">선거물품 업체</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">대표 3명</text><text x=\"7\" y=\"106\" font-size=\"10\" font-weight=\"700\">구속영장 청구</text><text x=\"7\" y=\"160\" font-size=\"7\">SBS</text></g></g><g transform=\"translate(208 180)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">마무리</text><text x=\"7\" y=\"71\" font-size=\"10\" font-weight=\"700\">기사별 출처는</text><text x=\"7\" y=\"85\" font-size=\"10\" font-weight=\"700\">설명에서</text><text x=\"7\" y=\"99\" font-size=\"10\" font-weight=\"700\">확인하세요.</text><text x=\"7\" y=\"160\" font-size=\"7\">오늘의 브리핑</text></g></g></svg>",
+    "id": "briefing_2026-12-03",
+    "previewSheet": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 312 360\" font-family=\"sans-serif\"><g transform=\"translate(0 0)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">도입</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">12월 3일 주요</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">뉴스</text><text x=\"7\" y=\"160\" font-size=\"7\">오늘의 브리핑</text></g></g><g transform=\"translate(104 0)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">소식 1</text><text x=\"7\" y=\"57\" font-size=\"10\" font-weight=\"700\">한양대</text><text x=\"7\" y=\"71\" font-size=\"10\" font-weight=\"700\">'AI커닝'</text><text x=\"7\" y=\"85\" font-size=\"10\" font-weight=\"700\">수험생 부정행위도</text><text x=\"7\" y=\"99\" font-size=\"10\" font-weight=\"700\">미숙…범행동기는</text><text x=\"7\" y=\"113\" font-size=\"10\" font-weight=\"700\">논술사업?</text><text x=\"7\" y=\"160\" font-size=\"7\">연합뉴스</text></g></g><g transform=\"translate(208 0)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">소식 2</text><text x=\"7\" y=\"50\" font-size=\"10\" font-weight=\"700\">흉기난동 희생자</text><text x=\"7\" y=\"64\" font-size=\"10\" font-weight=\"700\">유족 \"직원들,</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">위험성 알고 미리</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">송곳·날카로운</text><text x=\"7\" y=\"106\" font-size=\"10\" font-weight=\"700\">물건</text><text x=\"7\" y=\"120\" font-size=\"10\" font-weight=\"700\">치워\"(종합)</text><text x=\"7\" y=\"160\" font-size=\"7\">연합뉴스</text></g></g><g transform=\"translate(0 180)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">소식 3</text><text x=\"7\" y=\"57\" font-size=\"10\" font-weight=\"700\">경찰, '갑질</text><text x=\"7\" y=\"71\" font-size=\"10\" font-weight=\"700\">의혹' DL그룹</text><text x=\"7\" y=\"85\" font-size=\"10\" font-weight=\"700\">회장 수사</text><text x=\"7\" y=\"99\" font-size=\"10\" font-weight=\"700\">속도…내일 고발인</text><text x=\"7\" y=\"113\" font-size=\"10\" font-weight=\"700\">조사</text><text x=\"7\" y=\"160\" font-size=\"7\">SBS</text></g></g><g transform=\"translate(104 180)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">소식 4</text><text x=\"7\" y=\"71\" font-size=\"10\" font-weight=\"700\">성남 제빵공장</text><text x=\"7\" y=\"85\" font-size=\"10\" font-weight=\"700\">화재로 근로자</text><text x=\"7\" y=\"99\" font-size=\"10\" font-weight=\"700\">330여 명 대피</text><text x=\"7\" y=\"160\" font-size=\"7\">SBS</text></g></g><g transform=\"translate(208 180)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">마무리</text><text x=\"7\" y=\"71\" font-size=\"10\" font-weight=\"700\">기사별 출처는</text><text x=\"7\" y=\"85\" font-size=\"10\" font-weight=\"700\">설명에서</text><text x=\"7\" y=\"99\" font-size=\"10\" font-weight=\"700\">확인하세요.</text><text x=\"7\" y=\"160\" font-size=\"7\">오늘의 브리핑</text></g></g></svg>",
     "sourceTag": "연합뉴스",
-    "sourceUrl": "https://www.yna.co.kr/view/AKR20261202152000004",
+    "sourceUrl": "https://www.yna.co.kr/view/AKR20261203163800004",
     "sources": [
       {
-        "headline": "AI부정행위 막으려면…\"처벌 강화, 모든 시험 응시 제재 연계\"",
+        "headline": "한양대 'AI커닝' 수험생 부정행위도 미숙…범행동기는 논술사업?",
         "name": "연합뉴스",
-        "url": "https://www.yna.co.kr/view/AKR20261202152000004"
+        "url": "https://www.yna.co.kr/view/AKR20261203163800004"
       },
       {
-        "headline": "경찰, '심야 소집 갑질' DL그룹 회장 수사…강서경찰서 배당",
-        "name": "SBS",
-        "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008874785"
+        "headline": "흉기난동 희생자 유족 \"직원들, 위험성 알고 미리 송곳·날카로운 물건 치워\"(종합)",
+        "name": "연합뉴스",
+        "url": "https://www.yna.co.kr/view/AKR20261203186251063"
       },
       {
-        "headline": "여수산단 공장서 석탄 더미 무너져 1명 사망·1명 중상",
+        "headline": "경찰, '갑질 의혹' DL그룹 회장 수사 속도…내일 고발인 조사",
         "name": "SBS",
-        "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008874855"
+        "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008876781"
       },
       {
-        "headline": "선관위 특검, 선거물품 업체 대표 3명 구속영장 청구",
+        "headline": "성남 제빵공장 화재로 근로자 330여 명 대피",
         "name": "SBS",
-        "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008874752"
+        "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008876616"
       }
     ],
-    "title": "12월 2일 주요 뉴스",
+    "title": "12월 3일 주요 뉴스",
     "why": "오늘 보도된 기사 제목을 한눈에 살펴보세요.",
-    "year": "2026-12-02"
+    "year": "2026-12-03"
   },
-  "date": "2026-12-02",
+  "date": "2026-12-03",
   "quotes": [
+    {
+      "badge": "최근 게시",
+      "cat": "명대사",
+      "color": "#433954",
+      "cuts": [
+        {
+          "line": "사실은 나도...",
+          "mediaType": "타이포그래피",
+          "role": "대사",
+          "sourceTag": "KBS Drama"
+        },
+        {
+          "line": "전혜원에게 입양 사실을 고백하는 윤해영",
+          "mediaType": "타이포그래피",
+          "role": "장면",
+          "sourceTag": "KBS Drama"
+        }
+      ],
+      "factNote": "KBS Drama · https://www.youtube.com/watch?v=W6BZtWuKo6g",
+      "factoryType": "quote",
+      "genre": "드라마",
+      "id": "quote_W6BZtWuKo6g",
+      "previewSheet": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 104 360\" font-family=\"sans-serif\"><g transform=\"translate(0 0)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#433954\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">대사</text><text x=\"7\" y=\"85\" font-size=\"10\" font-weight=\"700\">사실은 나도...</text><text x=\"7\" y=\"160\" font-size=\"7\">KBS Drama</text></g></g><g transform=\"translate(0 180)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#433954\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">장면</text><text x=\"7\" y=\"71\" font-size=\"10\" font-weight=\"700\">전혜원에게 입양</text><text x=\"7\" y=\"85\" font-size=\"10\" font-weight=\"700\">사실을 고백하는</text><text x=\"7\" y=\"99\" font-size=\"10\" font-weight=\"700\">윤해영</text><text x=\"7\" y=\"160\" font-size=\"7\">KBS Drama</text></g></g></svg>",
+      "publishedAt": "2026-12-03T11:20:34+00:00",
+      "quote": "사실은 나도...",
+      "scenePlayerId": "",
+      "sourceTag": "KBS Drama",
+      "sourceUrl": "https://www.youtube.com/watch?v=W6BZtWuKo6g",
+      "title": "사실은 나도...",
+      "why": "전혜원에게 입양 사실을 고백하는 윤해영",
+      "work": "욕망의 덫"
+    },
+    {
+      "badge": "최근 게시",
+      "cat": "명대사",
+      "color": "#433954",
+      "cuts": [
+        {
+          "line": "그럼 다 때려치워!",
+          "mediaType": "타이포그래피",
+          "role": "대사",
+          "sourceTag": "KBS Drama"
+        },
+        {
+          "line": "흔들리는 주새벽을 몰아세우는 장서희",
+          "mediaType": "타이포그래피",
+          "role": "장면",
+          "sourceTag": "KBS Drama"
+        }
+      ],
+      "factNote": "KBS Drama · https://www.youtube.com/watch?v=fexG2PNnkwk",
+      "factoryType": "quote",
+      "genre": "드라마",
+      "id": "quote_fexG2PNnkwk",
+      "previewSheet": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 104 360\" font-family=\"sans-serif\"><g transform=\"translate(0 0)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#433954\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">대사</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">그럼 다</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">때려치워!</text><text x=\"7\" y=\"160\" font-size=\"7\">KBS Drama</text></g></g><g transform=\"translate(0 180)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#433954\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">장면</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">흔들리는 주새벽을</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">몰아세우는 장서희</text><text x=\"7\" y=\"160\" font-size=\"7\">KBS Drama</text></g></g></svg>",
+      "publishedAt": "2026-12-03T11:14:52+00:00",
+      "quote": "그럼 다 때려치워!",
+      "scenePlayerId": "256AD7F8B273C62B9DAAC3B522081A1E0457",
+      "sourceTag": "KBS Drama",
+      "sourceUrl": "https://www.youtube.com/watch?v=fexG2PNnkwk",
+      "title": "그럼 다 때려치워!",
+      "why": "흔들리는 주새벽을 몰아세우는 장서희",
+      "work": "욕망의 덫"
+    },
+    {
+      "badge": "최근 게시",
+      "cat": "명대사",
+      "color": "#433954",
+      "cuts": [
+        {
+          "line": "혼자서도 잘할 수 있어",
+          "mediaType": "타이포그래피",
+          "role": "대사",
+          "sourceTag": "KBS Drama"
+        },
+        {
+          "line": "시나리오 공모전에 선정된 서수빈",
+          "mediaType": "타이포그래피",
+          "role": "장면",
+          "sourceTag": "KBS Drama"
+        }
+      ],
+      "factNote": "KBS Drama · https://www.youtube.com/watch?v=yMR1MkEyr6Q",
+      "factoryType": "quote",
+      "genre": "드라마",
+      "id": "quote_yMR1MkEyr6Q",
+      "previewSheet": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 104 360\" font-family=\"sans-serif\"><g transform=\"translate(0 0)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#433954\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">대사</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">혼자서도 잘할 수</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">있어</text><text x=\"7\" y=\"160\" font-size=\"7\">KBS Drama</text></g></g><g transform=\"translate(0 180)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#433954\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">장면</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">시나리오 공모전에</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">선정된 서수빈</text><text x=\"7\" y=\"160\" font-size=\"7\">KBS Drama</text></g></g></svg>",
+      "publishedAt": "2026-12-02T14:15:16+00:00",
+      "quote": "혼자서도 잘할 수 있어",
+      "scenePlayerId": "",
+      "sourceTag": "KBS Drama",
+      "sourceUrl": "https://www.youtube.com/watch?v=yMR1MkEyr6Q",
+      "title": "혼자서도 잘할 수 있어",
+      "why": "시나리오 공모전에 선정된 서수빈",
+      "work": "사운드:트랙"
+    },
+    {
+      "badge": "최근 게시",
+      "cat": "명대사",
+      "color": "#433954",
+      "cuts": [
+        {
+          "line": "다 너만큼 잘 버티는 거 아니야",
+          "mediaType": "타이포그래피",
+          "role": "대사",
+          "sourceTag": "KBS Drama"
+        },
+        {
+          "line": "비 맞으면 싸우는 서수빈&한예지",
+          "mediaType": "타이포그래피",
+          "role": "장면",
+          "sourceTag": "KBS Drama"
+        }
+      ],
+      "factNote": "KBS Drama · https://www.youtube.com/watch?v=VkPVatHSR4s",
+      "factoryType": "quote",
+      "genre": "드라마",
+      "id": "quote_VkPVatHSR4s",
+      "previewSheet": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 104 360\" font-family=\"sans-serif\"><g transform=\"translate(0 0)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#433954\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">대사</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">다 너만큼 잘</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">버티는 거 아니야</text><text x=\"7\" y=\"160\" font-size=\"7\">KBS Drama</text></g></g><g transform=\"translate(0 180)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#433954\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">장면</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">비 맞으면 싸우는</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">서수빈&amp;한예지</text><text x=\"7\" y=\"160\" font-size=\"7\">KBS Drama</text></g></g></svg>",
+      "publishedAt": "2026-12-02T13:59:52+00:00",
+      "quote": "다 너만큼 잘 버티는 거 아니야",
+      "scenePlayerId": "6499AC01D92BDA05D5B18001C9487DA2BD8E",
+      "sourceTag": "KBS Drama",
+      "sourceUrl": "https://www.youtube.com/watch?v=VkPVatHSR4s",
+      "title": "다 너만큼 잘 버티는 거 아니야",
+      "why": "비 맞으면 싸우는 서수빈&한예지",
+      "work": "사운드:트랙"
+    },
     {
       "badge": "최근 게시",
       "cat": "명대사",
@@ -139,70 +267,6 @@
       "title": "오늘은 대표 찬스 써요",
       "why": "회식을 가는 정민아에게 카드를 내미는 강경헌",
       "work": "엄마가 미쳤어요"
-    },
-    {
-      "badge": "최근 게시",
-      "cat": "명대사",
-      "color": "#433954",
-      "cuts": [
-        {
-          "line": "엄마가 한번 꼭 보고 싶은데",
-          "mediaType": "타이포그래피",
-          "role": "대사",
-          "sourceTag": "KBS Drama"
-        },
-        {
-          "line": "전혜원과 만나고 싶은 박현정",
-          "mediaType": "타이포그래피",
-          "role": "장면",
-          "sourceTag": "KBS Drama"
-        }
-      ],
-      "factNote": "KBS Drama · https://www.youtube.com/watch?v=lLMBptdLWbw",
-      "factoryType": "quote",
-      "genre": "드라마",
-      "id": "quote_lLMBptdLWbw",
-      "previewSheet": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 104 360\" font-family=\"sans-serif\"><g transform=\"translate(0 0)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#433954\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">대사</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">엄마가 한번 꼭</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">보고 싶은데</text><text x=\"7\" y=\"160\" font-size=\"7\">KBS Drama</text></g></g><g transform=\"translate(0 180)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#433954\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">장면</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">전혜원과 만나고</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">싶은 박현정</text><text x=\"7\" y=\"160\" font-size=\"7\">KBS Drama</text></g></g></svg>",
-      "publishedAt": "2026-12-02T11:41:56+00:00",
-      "quote": "엄마가 한번 꼭 보고 싶은데",
-      "scenePlayerId": "",
-      "sourceTag": "KBS Drama",
-      "sourceUrl": "https://www.youtube.com/watch?v=lLMBptdLWbw",
-      "title": "엄마가 한번 꼭 보고 싶은데",
-      "why": "전혜원과 만나고 싶은 박현정",
-      "work": "욕망의 덫"
-    },
-    {
-      "badge": "최근 게시",
-      "cat": "명대사",
-      "color": "#433954",
-      "cuts": [
-        {
-          "line": "도대체 주 이사랑 어디까지 엮인 거야",
-          "mediaType": "타이포그래피",
-          "role": "대사",
-          "sourceTag": "KBS Drama"
-        },
-        {
-          "line": "머리가 아픈 전혜원",
-          "mediaType": "타이포그래피",
-          "role": "장면",
-          "sourceTag": "KBS Drama"
-        }
-      ],
-      "factNote": "KBS Drama · https://www.youtube.com/watch?v=X_HyZPWrhLc",
-      "factoryType": "quote",
-      "genre": "드라마",
-      "id": "quote_X_HyZPWrhLc",
-      "previewSheet": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 104 360\" font-family=\"sans-serif\"><g transform=\"translate(0 0)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#433954\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">대사</text><text x=\"7\" y=\"71\" font-size=\"10\" font-weight=\"700\">도대체 주 이사랑</text><text x=\"7\" y=\"85\" font-size=\"10\" font-weight=\"700\">어디까지 엮인</text><text x=\"7\" y=\"99\" font-size=\"10\" font-weight=\"700\">거야</text><text x=\"7\" y=\"160\" font-size=\"7\">KBS Drama</text></g></g><g transform=\"translate(0 180)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#433954\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">장면</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">머리가 아픈</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">전혜원</text><text x=\"7\" y=\"160\" font-size=\"7\">KBS Drama</text></g></g></svg>",
-      "publishedAt": "2026-12-02T11:39:08+00:00",
-      "quote": "도대체 주 이사랑 어디까지 엮인 거야",
-      "scenePlayerId": "",
-      "sourceTag": "KBS Drama",
-      "sourceUrl": "https://www.youtube.com/watch?v=X_HyZPWrhLc",
-      "title": "도대체 주 이사랑 어디까지 엮인 거야",
-      "why": "머리가 아픈 전혜원",
-      "work": "욕망의 덫"
     },
     {
       "badge": "최근 게시",

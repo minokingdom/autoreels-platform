@@ -1,59 +1,115 @@
 {
   "source": "https://trends.google.com/trending/rss?geo=KR",
-  "collectedAt": "2026-12-02T22:04:27.972787+09:00",
+  "collectedAt": "2026-12-03T20:26:38.817898+09:00",
   "items": [
     {
-      "term": "안젤리나 졸리",
-      "startedAt": "2026-12-02T03:30:00-08:00",
-      "traffic": "200+"
-    },
-    {
-      "term": "acl two",
-      "startedAt": "2026-12-02T03:00:00-08:00",
-      "traffic": "200+"
-    },
-    {
-      "term": "티켓링크",
-      "startedAt": "2026-12-02T02:40:00-08:00",
-      "traffic": "1000+"
-    },
-    {
-      "term": "정을영",
-      "startedAt": "2026-12-02T02:30:00-08:00",
-      "traffic": "5000+"
-    },
-    {
-      "term": "배그",
-      "startedAt": "2026-12-02T02:10:00-08:00",
+      "term": "고양 소노 대 서울 sk",
+      "startedAt": "2026-12-03T02:00:00-08:00",
       "traffic": "500+"
     },
     {
-      "term": "구속영장",
-      "startedAt": "2026-12-02T01:50:00-08:00",
+      "term": "창원 lg 대 안양 정관장",
+      "startedAt": "2026-12-03T02:00:00-08:00",
       "traffic": "500+"
     },
     {
-      "term": "viettel fc vs persib bandung",
-      "startedAt": "2026-12-02T01:40:00-08:00",
+      "term": "agf",
+      "startedAt": "2026-12-03T02:00:00-08:00",
       "traffic": "500+"
     },
     {
-      "term": "대구 대 화성",
-      "startedAt": "2026-12-02T01:30:00-08:00",
-      "traffic": "5000+"
+      "term": "비트코인",
+      "startedAt": "2026-12-03T01:50:00-08:00",
+      "traffic": "2000+"
     },
     {
-      "term": "티오더",
-      "startedAt": "2026-12-02T01:30:00-08:00",
+      "term": "서인영",
+      "startedAt": "2026-12-03T01:50:00-08:00",
       "traffic": "200+"
     },
     {
-      "term": "전북 대 감바 오사카",
-      "startedAt": "2026-12-02T01:20:00-08:00",
-      "traffic": "10000+"
+      "term": "빗썸",
+      "startedAt": "2026-12-03T01:50:00-08:00",
+      "traffic": "100+"
+    },
+    {
+      "term": "황정민",
+      "startedAt": "2026-12-03T01:40:00-08:00",
+      "traffic": "500+"
+    },
+    {
+      "term": "코인판",
+      "startedAt": "2026-12-03T01:40:00-08:00",
+      "traffic": "200+"
+    },
+    {
+      "term": "업비트",
+      "startedAt": "2026-12-03T01:30:00-08:00",
+      "traffic": "500+"
+    },
+    {
+      "term": "코인니스",
+      "startedAt": "2026-12-03T01:30:00-08:00",
+      "traffic": "500+"
     }
   ],
   "issues": [
+    {
+      "term": "AI 부정행위 논란",
+      "day": "2026-12-03",
+      "kind": "보도",
+      "publisher": "연합뉴스",
+      "url": "https://www.yna.co.kr/view/AKR20261203163800004",
+      "publishedAt": "2026-12-03T16:38:55+09:00",
+      "headline": "한양대 'AI커닝' 수험생 부정행위도 미숙…범행동기는 논술사업?"
+    },
+    {
+      "term": "흉기난동 희생자 유족",
+      "day": "2026-12-03",
+      "kind": "보도",
+      "publisher": "연합뉴스",
+      "url": "https://www.yna.co.kr/view/AKR20261203186251063",
+      "publishedAt": "2026-12-03T19:23:04+09:00",
+      "headline": "흉기난동 희생자 유족 \"직원들, 위험성 알고 미리 송곳·날카로운 물건 치워\"(종합)"
+    },
+    {
+      "term": "경찰",
+      "day": "2026-12-03",
+      "kind": "보도",
+      "publisher": "SBS",
+      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008876781",
+      "publishedAt": "2026-12-03T18:22:00+09:00",
+      "headline": "경찰, '갑질 의혹' DL그룹 회장 수사 속도…내일 고발인 조사"
+    },
+    {
+      "term": "성남 제빵공장 화재로",
+      "day": "2026-12-03",
+      "kind": "보도",
+      "publisher": "SBS",
+      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008876616",
+      "publishedAt": "2026-12-03T17:35:00+09:00",
+      "headline": "성남 제빵공장 화재로 근로자 330여 명 대피"
+    },
+    {
+      "term": "내년",
+      "day": "2026-12-03",
+      "kind": "보도",
+      "publisher": "SBS",
+      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008876507",
+      "publishedAt": "2026-12-03T16:22:00+09:00",
+      "headline": "내년 12∼26세 여성 HPV 무료 접종…질병청 예산 1조 5천억 원"
+    },
+    {
+      "term": "내년 노인 일자리",
+      "day": "2026-12-03",
+      "kind": "보도",
+      "publisher": "SBS",
+      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008876506",
+      "publishedAt": "2026-12-03T16:19:00+09:00",
+      "headline": "내년 노인 일자리 '역대 최대' 130만 개…예산 4천여억 원↑"
+    }
+  ],
+  "previousIssues": [
     {
       "term": "AI 부정행위 논란",
       "day": "2026-12-02",
@@ -107,53 +163,6 @@
       "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008874661",
       "publishedAt": "2026-12-02T17:16:00+09:00",
       "headline": "현직 검사 \"개정 형소법, 영장신청권 침해\" 권한쟁의심판 청구"
-    }
-  ],
-  "previousIssues": [
-    {
-      "term": "수능",
-      "day": "2026-12-01",
-      "kind": "보도",
-      "publisher": "SBS",
-      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008872578",
-      "publishedAt": "2026-12-01T17:13:00+09:00",
-      "headline": "수능 이의신청 문항 76개…평가원 \"모두 이상 없음\""
-    },
-    {
-      "term": "경주 산불 4시간",
-      "day": "2026-12-01",
-      "kind": "보도",
-      "publisher": "SBS",
-      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008872610",
-      "publishedAt": "2026-12-01T17:45:00+09:00",
-      "headline": "경주 산불 4시간 만에 주불 진화…당국, 야간 잔불 정리"
-    },
-    {
-      "term": "김기현 2심",
-      "day": "2026-12-01",
-      "kind": "보도",
-      "publisher": "SBS",
-      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008872615",
-      "publishedAt": "2026-12-01T17:23:00+09:00",
-      "headline": "'김건희 명품백' 김기현 2심…특검 \"남편 모르게 전달 불가능\" 주장"
-    },
-    {
-      "term": "경주 산불 진화율",
-      "day": "2026-12-01",
-      "kind": "보도",
-      "publisher": "SBS",
-      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008872594",
-      "publishedAt": "2026-12-01T17:15:00+09:00",
-      "headline": "경주 산불 진화율 90%…산림 당국 야간 진화체제 전환"
-    },
-    {
-      "term": "신종마약 항공 특송으로",
-      "day": "2026-12-01",
-      "kind": "보도",
-      "publisher": "SBS",
-      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008872524",
-      "publishedAt": "2026-12-01T16:45:00+09:00",
-      "headline": "신종마약 항공 특송으로 국내 반입 20대 베트남인 징역 5년"
     }
   ]
 }
