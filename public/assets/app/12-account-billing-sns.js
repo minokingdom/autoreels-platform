@@ -2232,6 +2232,7 @@ async function arRestoreLastProject(){
 
   setTimeout(async () => {
     try {
+      if (window.__AR_STYLE_PREVIEW_ID) return;
       const rec = await idbGet();
       if (!rec || !rec.snapshot || !rec.savedAt || Date.now() - rec.savedAt > 24 * 3600 * 1000) return;
 
@@ -2630,6 +2631,7 @@ async function arRestoreLastProject(){
   // 초기 진입/재로그인 시: 기본 예시(BMW 등) 대신 이전에 올리거나 생성한 내 업종 이미지가 있으면 자동 재사용
   setTimeout(async () => {
     try {
+      if (window.__AR_STYLE_PREVIEW_ID) return;
       await window.arRenderMediaVault();
       if (window.__arRestoredLocalSnapshot || arProjectInteracted) return;
       if (typeof campaign === 'undefined' || campaign.isUserCustomPhotos) return;

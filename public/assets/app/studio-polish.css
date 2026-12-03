@@ -635,17 +635,12 @@ html.ar-style-preview-embed body {
   overflow: hidden !important;
   background: #000 !important;
 }
-html.ar-style-preview-embed #arSplashIntro,
-html.ar-style-preview-embed #arLandingView,
-html.ar-style-preview-embed #adminTopBanner,
-html.ar-style-preview-embed header.studio-topbar,
-html.ar-style-preview-embed #studioServices,
-html.ar-style-preview-embed #mobilePreviewDock,
-html.ar-style-preview-embed #previewEditEntry,
-html.ar-style-preview-embed #igEditorHud,
-html.ar-style-preview-embed #cutOverlayEditorLayer,
-html.ar-style-preview-embed .ar-play-feedback,
-html.ar-style-preview-embed .ar-generation-status {
+html.ar-style-preview-embed body > :not(#arStudioShell),
+html.ar-style-preview-embed #arStudioShell > :not(#viewPreview),
+html.ar-style-preview-embed #viewPreview > :not(#mainMonitorColumn),
+html.ar-style-preview-embed #mainMonitorColumn > :not(.monitor-frame),
+html.ar-style-preview-embed #mainMonitorColumn > .monitor-frame > :not(#previewViewport),
+html.ar-style-preview-embed #previewViewport > :not(#reelCanvas) {
   display: none !important;
 }
 html.ar-style-preview-embed #arStudioShell,
@@ -660,10 +655,16 @@ html.ar-style-preview-embed #mainMonitorColumn > .monitor-frame {
   border: 0 !important;
   background: #000 !important;
   max-width: none !important;
+  width: 100vw !important;
+  height: 100vh !important;
 }
 html.ar-style-preview-embed #previewViewport {
   position: fixed !important;
   inset: 0 !important;
+  top: 0 !important;
+  left: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
   width: 100vw !important;
   height: 100vh !important;
   max-width: none !important;
@@ -672,11 +673,12 @@ html.ar-style-preview-embed #previewViewport {
   border: 0 !important;
   border-radius: 0 !important;
   background: #000 !important;
-  z-index: 99999 !important;
+  z-index: 2147483647 !important;
 }
 html.ar-style-preview-embed #reelCanvas {
   width: 100% !important;
   height: 100% !important;
   object-fit: cover !important;
   display: block !important;
+  margin: 0 !important;
 }
