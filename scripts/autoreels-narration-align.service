@@ -1,0 +1,26 @@
+[Unit]
+Description=AutoReels Korean narration alignment
+After=network.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+WorkingDirectory=/srv/autoreels-align
+ExecStart=/srv/autoreels-align/venv/bin/python /srv/autoreels-live/current/scripts/narration-align.py
+Environment=AR_ALIGN_MODEL=/srv/autoreels-align/model
+Environment=OPENBLAS_NUM_THREADS=1
+Environment=OMP_NUM_THREADS=1
+Environment=HF_HUB_OFFLINE=1
+Nice=10
+CPUQuota=85%
+MemoryHigh=360M
+MemoryMax=480M
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+Restart=on-failure
+RestartSec=15
+
+[Install]
+WantedBy=multi-user.target
