@@ -4862,13 +4862,13 @@
           const idxNow = (window.__arStyleBagTotal || designs.length) - window.__arStyleBag.length;
           const totalNow = window.__arStyleBagTotal || designs.length;
           arToast(
-            `🎲 ${pick.name}${bgmPicked ? ' · 🎵 ' + bgmPicked : ''} (${idxNow}/${totalNow}) · 누르면 설정·제외`,
+            `${pick.name}${bgmPicked ? ' · ' + bgmPicked : ''} · 누르면 제외`,
             true,
             shuffleBtn || null,
             () => {
               excludeStyleFromShuffle(pick.id);
               toggleShuffleFilterPanel(true);
-              arToast(`🚫 '${pick.name}'을 랜덤 섞기에서 뺐습니다`, false, shuffleBtn || null);
+              arToast(`'${pick.name}'을 랜덤 섞기에서 뺐습니다`, false, shuffleBtn || null);
             }
           );
         }

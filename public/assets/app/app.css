@@ -2157,12 +2157,16 @@ body.ar-cut-editing #previewEditEntry, #previewViewport:has([data-generation-sta
 #webPhotoDialog::backdrop { background: rgb(0 0 0 / 65%); }
 .web-photo-heading, #webPhotoForm > div, #webPhotoSuggestions { display: flex; align-items: center; gap: 6px; }
 .web-photo-heading { flex: none; justify-content: space-between; padding: 6px 12px 6px 16px; border-bottom: 1px solid var(--border-strong); }
-#webPhotoClose { min-width: 48px; min-height: 44px; }
+#webPhotoDialog:focus { outline: none; }
+#webPhotoClose { min-width: 0; min-height: 36px; padding: 4px 14px; font-size: 13px; font-weight: 500; }
+#webPhotoDialog .studio-input { min-height: 40px; }
+#webPhotoForm > div > button { flex: 0 0 auto; min-height: 40px; padding: 0 16px; font-size: 13.5px; font-weight: 600; white-space: nowrap; }
+#webPhotoSuggestions .btn-secondary { min-height: 32px; padding: 4px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 500; white-space: nowrap; }
 .web-photo-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 16px 16px; }
 #webPhotoDialog label { display: block; margin: 8px 0 3px; font-size: .8rem; }
 #webPhotoDialog .studio-input { width: 100%; min-width: 0; }
 #webPhotoDialog button { cursor: pointer; }
-#webPhotoSuggestions { flex-wrap: wrap; margin-top: 6px; }
+#webPhotoSuggestions { flex-wrap: wrap; margin-top: 8px; }
 #webPhotoStatus, #webPhotoResults a { font-size: .78rem; margin-block: 8px; }
 #webPhotoResults { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px 8px; }
 #webPhotoResults button { width: 100%; text-align: left; }

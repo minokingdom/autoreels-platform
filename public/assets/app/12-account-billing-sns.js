@@ -505,9 +505,13 @@
         document.body.appendChild(el);
       }
       el.textContent = msg;
-      el.style.background = ok ? '#0f2a1d' : '#2a1414';
-      el.style.borderColor = ok ? '#4cc38a' : '#e5484d';
+      el.title = msg;
+      // 형광 테두리 대신 차분한 중립색, 긴 문구는 화면 끝에서 잘리지 않게 말줄임
+      el.style.background = ok ? '#1c1e23' : '#2a1618';
+      el.style.borderColor = ok ? 'rgba(255,255,255,0.16)' : 'rgba(229,72,77,0.5)';
       el.style.color = '#ededed';
+      el.style.overflow = 'hidden';
+      el.style.textOverflow = 'ellipsis';
       if (typeof onClick === 'function') {
         el.style.pointerEvents = 'auto';
         el.style.cursor = 'pointer';

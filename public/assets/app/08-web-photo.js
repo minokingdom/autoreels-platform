@@ -64,7 +64,8 @@ function arOpenWebPhotoSearch(initialCut) {
 
   cut.replaceChildren();
   for (let i = 0; i < getTargetCutCount(); i++) {
-    const caption = campaign.cutCaptions?.[i];
+    // 자막의 이모지는 목록에서 빼고 글자만 보여 줌
+    const caption = String(campaign.cutCaptions?.[i] || '').replace(/[\p{Extended_Pictographic}️‍]/gu, '').replace(/\s+/g, ' ').trim();
     cut.add(new Option((i + 1) + '컷' + (caption ? ' · ' + caption.slice(0, 34) : ''), String(i)));
   }
   cut.selectedIndex = Number.isInteger(initialCut) && initialCut >= 0 && initialCut < cut.length ? initialCut : 0;
@@ -239,6 +240,9 @@ function arOpenWebPhotoSearch(initialCut) {
   };
 
   dialog.showModal();
+  // 열자마자 [닫기]에 파란 포커스 테두리가 뜨지 않게 처음 포커스는 창 자체로 (Tab을 누르면 창 안 버튼으로 이동)
+  dialog.tabIndex = -1;
+  dialog.focus({ preventScroll: true });
   dialog.querySelector('.web-photo-body').scrollTop = 0;
   status.textContent = '검색어를 입력하면 최신 실사진을 찾아 컷에 바로 적용할 수 있습니다.';
   if (query.value.trim()) search();

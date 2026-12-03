@@ -301,8 +301,8 @@ body.ar-cut-editing .ar-play-feedback { display: none !important; }
   gap: 8px;
 }
 #webPhotoDialog .web-photo-sort-wrap {
-  width: 108px;
-  flex: 0 0 108px;
+  width: 124px;
+  flex: 0 0 124px;
 }
 #webPhotoDialog .web-photo-notice {
   margin: 8px 0 2px;
