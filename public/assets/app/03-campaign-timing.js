@@ -557,9 +557,6 @@
                   <div class="flex items-center gap-1.5">
                     <span id="cutWidgetBadge${i}" class="text-[11px] text-[#a1a1a6]">${wLabel}</span>
                     <button type="button" onclick="openCutEditor(${i}, 'photo')" class="px-2 py-1 rounded-[6px] bg-white/10 hover:bg-white/20 text-[11px] font-semibold text-[#ededed] cursor-pointer transition">🎛️ 편집</button>
-                    <button type="button" onclick="cycleCutDesign(${i})" class="px-2.5 py-1 rounded-[6px] bg-[#232325] hover:bg-[#3b82f6] text-[11px] font-medium text-[#ededed] cursor-pointer transition-colors" title="누를 때마다 이 컷의 디자인을 바꾸고 바로 미리보기로 보여줍니다">
-                      꾸밈 바꾸기
-                    </button>
                   </div>
                 </div>
                 <p class="text-[13px] text-[#d4d4d8] leading-snug line-clamp-2">${subVal || '(대본 탭에서 문구를 적어 주세요)'}</p>
@@ -585,9 +582,6 @@
                 📁 이 컷을 내 사진·영상으로 바꾸기
                 <input type="file" accept="image/*,video/*" class="hidden" onchange="replaceCutMedia(${i}, event)" />
               </label>
-              <button type="button" onclick="arApplySinglePhotoAllCuts(${Math.max(0, activePhotoIdx)})" class="cut-upload cursor-pointer" title="지금 컷의 사진 1장으로 모든 컷을 통일합니다">
-                🖼️ 이 사진 1장으로 전체 통일
-              </button>
             </div>
           </div>
         `;
@@ -1210,7 +1204,7 @@
       }
       const previewBadge = document.getElementById('previewDurationCutLabel');
       if (previewBadge) {
-        previewBadge.textContent = `${targetCuts}컷 기준`;
+        previewBadge.textContent = `${TOTAL_DURATION.toFixed(1).replace(/\.0$/, '')}초 · ${targetCuts}컷`;
       }
 
       // 상단 빠른 시간 버튼 하이라이트 동기화 (미리보기 + 시트 상단)

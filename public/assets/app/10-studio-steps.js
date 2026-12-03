@@ -903,10 +903,26 @@
       if (key !== 'sound' && document.querySelector('#arOptionSheet[data-source-select="ttsVoiceSelect"]:not(.hidden)')) arCloseOptionSheet();
       if (!STUDIO_TABS.includes(key)) return;
       const silentReview=AudioEngine.ttsVoice==='off' && storyDraft()?.approved && storyState().voiceSelection?.voice==='off';
-      if (storyDraft() && ['photo','publish'].includes(key) && !silentReview && !storyValidApproval()) {
+      if (storyDraft() && key === 'photo' && !silentReview && !storyValidApproval()) {
+        // 3 사진 탭으로 바로 이동하려는 소비자를 막지 않고, 현재 대본의 문구만 먼저 반영해 사진 편집을 자유롭게 허용
+        try {
+          const d = storyDraft();
+          const p = typeof storyBuild === 'function' ? storyBuild(d) : null;
+          if (p && Array.isArray(p.scenes) && p.scenes.length) {
+            const texts = p.scenes.map((s) => String(s.text || '').trim()).filter(Boolean);
+            if (texts.length) {
+              campaign.cutCountOverride = texts.length;
+              campaign.cutCaptions = texts.slice();
+              campaign.ttsLines = texts.slice();
+              if (typeof applyVideoDurations === 'function') applyVideoDurations();
+            }
+          }
+        } catch (_) {}
+      }
+      if (storyDraft() && key === 'publish' && !silentReview && !storyValidApproval()) {
         if(storyState().voiceSelection?.pending) { arToast('성우 음성을 준비하고 있어요.'); return; }
         key = 'script';
-        if (typeof arToast === 'function') arToast('대본에서 음성을 듣고 사진 배치를 확인해 주세요.');
+        if (typeof arToast === 'function') arToast('발행 전에 [2 대본]에서 음성을 먼저 확인해 주세요.');
       }
       if (key === 'script' && document.body.classList.contains('ar-cut-editing')) closeCutEditor();
       if (key === 'script' && !storyDraft() && storySupported() && !window.__arScriptGenerating && campaign.ttsLines?.some(Boolean)) storyBegin();

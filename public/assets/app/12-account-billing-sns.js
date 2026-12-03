@@ -525,11 +525,14 @@
       if (rect && rect.width > 0 && rect.height > 0) {
         const cx = Math.max(120, Math.min(window.innerWidth - 120, rect.left + rect.width / 2));
         el.style.left = `${Math.round(cx)}px`;
+        el.style.top = 'auto';
         el.style.bottom = `${Math.max(16, Math.round(window.innerHeight - rect.top + 10))}px`;
         el.style.transform = 'translateX(-50%)';
       } else {
+        // 하단 버튼·모바일 바텀시트를 가리지 않도록 상단 중앙에 깔끔하게 표시
         el.style.left = '50%';
-        el.style.bottom = '96px';
+        el.style.top = 'max(14px, env(safe-area-inset-top))';
+        el.style.bottom = 'auto';
         el.style.transform = 'translateX(-50%)';
       }
       el.style.display = 'block';

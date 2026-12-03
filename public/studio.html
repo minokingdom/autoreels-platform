@@ -694,8 +694,8 @@
             </div>
           </div>
 
-          <!-- 영상 총 길이(초) 원클릭 선택 -->
-          <div class="space-y-1 bg-[#141415] px-2.5 py-2 rounded-[8px] border border-[var(--border)]">
+          <!-- 영상 총 길이(초) 원클릭 선택: 우측 상단 '길이' 선택기로 단일화 (JS 호환을 위해 DOM 유지·숨김) -->
+          <div class="hidden space-y-1 bg-[#141415] px-2.5 py-2 rounded-[8px] border border-[var(--border)]" aria-hidden="true">
             <div class="flex items-center justify-between text-[11px] text-[#85858b]">
               <span>⏱ 영상 길이</span>
               <span id="previewDurationCutLabel" class="font-mono text-[#a1a1a6]">4컷 기준</span>
@@ -1918,6 +1918,7 @@
           <div class="flex items-center justify-between gap-1.5 px-3 sm:px-6 pt-2 lg:pt-5">
             <div class="flex items-center gap-2 min-w-0">
               <div class="ar-mode-switch" role="group" aria-label="제작 형식 전환">
+                <button type="button" onclick="arCloseCardNewsModal(); if(typeof arShowStudioServices==='function') arShowStudioServices(true);" class="ar-mode-btn" aria-pressed="false">제작 메뉴</button>
                 <button type="button" onclick="arCloseCardNewsModal()" class="ar-mode-btn" aria-pressed="false">릴스</button>
                 <button type="button" class="ar-mode-btn active" aria-pressed="true">카드뉴스</button>
               </div>
@@ -2196,9 +2197,8 @@
                 <button type="button" id="arCnDownloadPptBtn" onclick="arCnDownloadPptx()" class="btn-secondary h-10 text-[12px] font-semibold cursor-pointer">📊 PPT 파일 저장</button>
                 <button type="button" id="arCnToReelsBtn" onclick="arCnApplyToStudioReels()" class="btn-secondary h-10 text-[12px] font-semibold text-[#93c5fd] border-[#60a5fa]/40 cursor-pointer">🎬 릴스 영상 변환 →</button>
               </div>
-              <div class="ar-cn-panel-nav flex items-center justify-between pt-2 border-t border-[var(--border)]">
+              <div class="ar-cn-panel-nav flex items-center justify-start pt-2 border-t border-[var(--border)]">
                 <button type="button" onclick="arCnOpenSheet('photo')" class="btn-secondary h-9 px-3 text-[12px] cursor-pointer">← 사진·배치</button>
-                <button type="button" onclick="arCloseCardNewsModal()" class="btn-secondary h-9 px-3.5 text-[12px] cursor-pointer">릴스 스튜디오로 돌아가기</button>
               </div>
             </div>
           </div>
@@ -3192,7 +3192,7 @@
       document.body.className = '';
       document.body.innerHTML = '<div class="bar"><span>모바일 화면 (390×844)</span><a href="/studio">PC 버전으로</a></div><div class="frame"><iframe src="/studio?v=20261120b" title="오토릴스메이커 모바일 스튜디오"></iframe></div>';
     } else {
-      document.write('<script src="/assets/shorts/sns-transport.js"><\/script><script src="/assets/app/app.js?v=20261203-stage2-cleanup"><\/script>');
+      document.write('<script src="/assets/shorts/sns-transport.js"><\/script><script src="/assets/app/app.js?v=20261203-stage3-dedup"><\/script>');
     }
   </script>
   <!--
@@ -3202,7 +3202,7 @@
     - 원래 클래스는 그대로 두었으니, 이 블록만 지우면 이전 모양으로 돌아갑니다.
   -->
   <link rel="stylesheet" href="/assets/app/readability.css" id="ar-readability" />
-  <link rel="stylesheet" href="/assets/app/studio-polish.css?v=20261203-stage2" />
+  <link rel="stylesheet" href="/assets/app/studio-polish.css?v=20261203-stage3" />
   <link rel="stylesheet" href="/assets/shorts/launch.css">
   <script src="/assets/shorts/launch.js?v=cuts2"></script>
 <script defer src="/assets/shorts/lottie-canvas.js"></script><script defer src="/assets/shorts/motion-library.js"></script>
