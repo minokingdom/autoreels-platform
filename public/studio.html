@@ -39,7 +39,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preload" as="script" href="/assets/shorts/sns-transport.js" />
-  <link rel="preload" as="script" href="/assets/app/app.js?v=20261204-topic-dur" />
+  <link rel="preload" as="script" href="/assets/app/app.js?v=20261204-cut-pronunciation" />
   <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <!-- 장식·캔버스 전용 폰트(34종)는 첫 화면 렌더링을 막지 않도록 비동기 로드 -->
   <link rel="stylesheet" href="https://hangeul.pstatic.net/hangeul_static/css/maru-buri.css" media="print" onload="this.media='all'" />
@@ -68,7 +68,7 @@
   <link rel="stylesheet" href="/assets/app/astryx-tokens.css?v=0.7.16" />
   <link rel="stylesheet" href="/assets/design-system.css?v=1" />
   <link rel="stylesheet" href="/assets/cut-panel.css?v=responsive-editor" />
-  <link rel="stylesheet" href="/assets/app/app.css?v=domestic-photos-1" />
+  <link rel="stylesheet" href="/assets/app/app.css?v=cut-sheet-pronunciation-1" />
   <link rel="stylesheet" href="/assets/app/splash.css?v=restore-2500" />
   <script>
     // 랜딩(첫 방문자의 /)으로 열릴 때는 스플래시를 그리지 않음 — 12-account-billing-sns.js 의 shouldShowLandingOnBoot 와 같은 판단
@@ -1303,6 +1303,15 @@
           <section id="storyReview" class="studio-sub hidden" aria-label="대본과 사진 계획">
             <div class="story-heading"><label for="storyText">전체 대본</label></div>
             <textarea id="storyText" class="studio-input" rows="4" maxlength="1400" placeholder="읽어 줄 대본을 입력하세요"></textarea>
+            <details class="story-detail" id="storyPronunciation">
+              <summary>성우 발음 편집</summary>
+              <div class="story-pronunciation">
+                <label>화면 표기<input id="storyWritten" class="studio-input" placeholder="GV80" maxlength="64"></label>
+                <label>읽을 발음<input id="storyReading" class="studio-input" placeholder="지브이 팔공" maxlength="100"></label>
+                <button type="button" id="storySaveReading" class="btn-secondary">적용</button>
+              </div>
+              <div id="storyReadings" aria-live="polite"></div>
+            </details>
             <div class="story-count-row">
               <div><label for="storyPhotoCount">사진 수</label><div id="storyRecommend"></div></div>
               <div class="story-stepper"><button type="button" id="storyLess" aria-label="사진 한 장 줄이기">−</button><input id="storyPhotoCount" aria-label="사진 수" type="number" min="1" max="10" step="1" inputmode="numeric"><button type="button" id="storyMore" aria-label="사진 한 장 늘리기">+</button></div>
@@ -3554,7 +3563,7 @@
       document.body.className = '';
       document.body.innerHTML = '<div class="bar"><span>모바일 화면 (390×844)</span><a href="/studio">PC 버전으로</a></div><div class="frame"><iframe src="/studio?v=' + Date.now() + '" title="오토릴스메이커 모바일 스튜디오"></iframe></div>';
     } else {
-      document.write('<script src="/assets/shorts/sns-transport.js"><\/script><script src="/assets/app/app.js?v=20261204-topic-dur"><\/script>');
+      document.write('<script src="/assets/shorts/sns-transport.js"><\/script><script src="/assets/app/app.js?v=20261204-cut-pronunciation"><\/script>');
     }
   </script>
   <!--

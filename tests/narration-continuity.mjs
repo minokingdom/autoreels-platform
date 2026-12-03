@@ -9,6 +9,7 @@ for (const [input, spoken] of [
   ['bmw 세 시리즈와 비엠더블유 다섯시리즈', 'bmw 삼시리즈와 비엠더블유 오시리즈'],
   ['13시리즈, 15시리즈, 차량 3대와 5대', '13시리즈, 15시리즈, 차량 세 대와 다섯 대']
 ]) assert.equal(koreanNumbers.normalizeKoreanNumbers(input), spoken);
+assert.equal(koreanNumbers.normalizeKoreanNumbers('GV80과 gv 80, GV800은 80만 원'), '지브이 팔공과 지브이 팔공, GV800은 팔십만 원');
 assert.equal(koreanNumbers.normalizeKoreanNumbers('BMW 7시리즈, BMW 일곱 시리즈, 재고 7대'), 'BMW 칠시리즈, BMW 칠시리즈, 재고 일곱 대');
 import fs from 'node:fs';
 import vm from 'node:vm';

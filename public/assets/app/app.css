@@ -1578,7 +1578,8 @@ body.ar-cut-editing #arQuickBar { display: none; }
   }
 
   /* 아래: 바텀시트 */
-  body.ar-sheet:not(.ar-cut-editing) #studioWorkflowColumn {
+  body.ar-sheet:not(.ar-cut-editing) #studioWorkflowColumn,
+  body.ar-sheet.ar-cut-editing #studioWorkflowColumn:has(> #cutEditorPanel:not(.hidden)) {
     position: fixed; left: 0; right: 0; bottom: var(--ar-msb); height: var(--ar-sheet); z-index: 35;
     overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
     scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.2) transparent;
@@ -1593,7 +1594,8 @@ body.ar-cut-editing #arQuickBar { display: none; }
   body.ar-sheet:not(.ar-cut-editing) #previewDealerHeader { display: none; }
   body.ar-sheet:not(.ar-cut-editing) #studioWorkflowColumn > .studio-card > div:first-child { padding: 2px 12px 4px; }
   body.ar-sheet:not(.ar-cut-editing) #studioWorkflowColumn > .studio-card > div.sticky { padding-top: 8px; padding-bottom: 8px; }
-  body.ar-sheet:not(.ar-cut-editing) #arSheetHandle {
+  body.ar-sheet:not(.ar-cut-editing) #arSheetHandle,
+  body.ar-sheet.ar-cut-editing #studioWorkflowColumn:has(> #cutEditorPanel:not(.hidden)) > #arSheetHandle {
     display: flex; position: sticky; top: 0; z-index: 25; width: 100%; align-items: center; justify-content: center;
     background: var(--card); border: 0; cursor: pointer; touch-action: none; height: calc(30px + var(--ar-handle-inset, 0px)); padding: var(--ar-handle-inset, 0px) 0 0;
   }
@@ -2072,19 +2074,47 @@ body:not(.ar-cn-mode):has(#viewPreview.ar-service-home:not(.hidden)) #mobileLive
 body.ar-sheet:where(.ar-work-docked),body.ar-cn-mode{--ar-sheet:calc(50dvh - var(--ar-msb))}
 #studioWorkPreview,#arCnWorkPreview{white-space:nowrap}
 @media(max-width:1023px){
-  body.ar-sheet.ar-work-docked.ar-cut-editing #mainMonitorColumn{position:fixed;inset:0 0 auto;height:50dvh;padding:4px 48px 4px 8px;background:var(--bg-deep);box-sizing:border-box}
+  body.ar-sheet.ar-work-docked.ar-cut-editing #mainMonitorColumn{position:fixed;inset:0 0 auto;height:calc(100dvh - var(--ar-cut-sheet-height,50dvh));padding:4px 48px 4px 8px;background:var(--bg-deep);box-sizing:border-box}
   body.ar-sheet.ar-work-docked.ar-cut-editing #mainMonitorColumn>.monitor-frame{height:100%;width:100%;max-width:none;display:flex;align-items:center;justify-content:center;gap:0}
   body.ar-sheet.ar-work-docked.ar-cut-editing #mainMonitorColumn>.monitor-frame>:not(#previewViewport):not(#arQuickBar){display:none!important}
   body.ar-sheet.ar-work-docked.ar-cut-editing #previewViewport{margin:0;flex:0 1 auto;width:auto;height:100%;max-height:100%;max-width:100%;aspect-ratio:9/16}
   body.ar-sheet.ar-work-docked.ar-cut-editing #igEditorHud{display:none}
-  body.ar-sheet.ar-work-docked.ar-cut-editing #mainMonitorColumn>.monitor-frame>#arQuickBar{display:flex!important;position:fixed;right:4px;left:auto;top:25dvh;bottom:auto;transform:translateY(-50%);max-height:49dvh;overflow:auto}
+  body.ar-sheet.ar-work-docked.ar-cut-editing #mainMonitorColumn>.monitor-frame>#arQuickBar{display:flex!important;position:fixed;right:4px;left:auto;top:calc((100dvh - var(--ar-cut-sheet-height,50dvh)) / 2);bottom:auto;transform:translateY(-50%);max-height:calc(100dvh - var(--ar-cut-sheet-height,50dvh));overflow:auto}
 
 }
-@media(max-width:1023px){
-body.ar-work-docked #cutEditorPanel.ar-preview-sheet-backdrop:not(.hidden){position:fixed;inset:auto 0 0;z-index:46;height:50dvh;max-height:50dvh;box-sizing:border-box;overflow:auto;overscroll-behavior:contain;border:1px solid var(--border);border-radius:18px 18px 0 0;background:var(--card);padding:0 10px max(8px,env(safe-area-inset-bottom));width:min(100%,800px);margin:0 auto}
-body.ar-work-docked #cutEditorPanel:not(.hidden)::before{content:'';display:block;position:sticky;top:8px;z-index:1;width:38px;height:4px;background:#767c85;border-radius:9px;margin:8px auto}
-body.ar-work-docked #cutEditorPanel .ar-preview-bottom-sheet{max-height:none;overflow:visible;width:100%;height:auto;border:0;background:transparent;box-shadow:none}
+.ig-cut-body { display: grid; gap: 12px; min-width: 0; }
+.ig-cut-title { white-space: nowrap; font-size: 15px; }
+@media (max-width:1023px) {
+  body.ar-work-docked { --ar-cut-sheet-height: calc(var(--ar-sheet) + var(--ar-msb)); }
+  body.ar-work-docked.ar-sheet-min { --ar-cut-sheet-height: calc(82px + env(safe-area-inset-bottom)); }
+  body.ar-work-docked.ar-sheet-full.ar-cut-editing #mainMonitorColumn { visibility: hidden; }
+  body.ar-sheet.ar-work-docked.ar-cut-editing #studioWorkflowColumn:has(> #cutEditorPanel:not(.hidden)) {
+    display: flex; flex-direction: column; bottom: 0; height: var(--ar-cut-sheet-height);
+    z-index: 46; overflow: hidden;
+  }
+  #studioWorkflowColumn:has(> #cutEditorPanel:not(.hidden)) > :not(#arSheetHandle):not(#cutEditorPanel) { display: none !important; }
+  #studioWorkflowColumn > #arSheetHandle { flex-shrink: 0; }
+  body.ar-work-docked #studioWorkflowColumn > #cutEditorPanel:not(.hidden) {
+    flex: 1; min-height: 0; max-height: none; overflow: hidden; margin: 0; padding: 0; box-shadow: none;
+  }
+  #studioWorkflowColumn #cutEditorPanel .ig-sheet {
+    flex: 1; min-height: 0; padding: 0; gap: 0; border: 0; border-radius: 0; background: transparent;
+  }
+  #studioWorkflowColumn #cutEditorPanel .ig-sheet-head {
+    padding: 0 12px 6px; gap: 3px; border-bottom: 1px solid var(--border); flex: none;
+  }
+  #cutEditorPanel .ig-sheet-head strong { min-width: auto; }
+  #cutEditorPanel .ig-cut-title { margin-right: auto; }
+  #cutEditorPanel .ig-cut-body {
+    display: flex; flex-direction: column; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+    padding: 10px 12px max(12px, env(safe-area-inset-bottom)); scrollbar-width: thin;
+  }
+  #cutEditorPanel .ig-cut-body > * { flex-shrink: 0; min-width: 0; }
 }
+.story-pronunciation { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr) auto; align-items: end; gap: 6px; margin: 10px 0; }
+.story-pronunciation label { min-width: 0; }
+.story-pronunciation input { width: 100%; display: block; margin-top: 4px; padding: 7px; }
+#storyReadings button, .story-pronunciation button { min-height: 36px; padding: 4px 8px; }
 
 /* Use the visible fixed viewport when mobile Chrome's toolbar changes height. */
 @media(max-width:1023px){

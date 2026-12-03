@@ -464,6 +464,7 @@
           const ask = `댓글에 ${IND.cta || (IND.outroMode === 'store' ? '예약' : '문의')} 남겨주세요!`;
           text = who ? `${who}입니다. ${ask}` : ask;
         }
+        if (cutIdx < totalCuts) text = storyReadAloud(text || '', storyDraft());
         if (cutIdx < totalCuts && storyDraft()?.approved) return this.cleanNarration(text);
         return this.cleanNarration(text).slice(0,200);
       },

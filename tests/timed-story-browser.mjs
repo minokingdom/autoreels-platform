@@ -9,6 +9,7 @@ try {
   const script=['아침에 문을 열어요.','오늘은 따뜻한 빵을 준비했어요.','따끈할 때 한 입 드세요.','내일도 여기서 만나요.'];
   let voiceCalls=0, generationCalls=0, testChirpMarks=false;
   const requests=[], photoRequests=[], errors=[];
+  let sentLines;
   page.on('pageerror',e=>errors.push(e.message));
   await page.route('**/*',async route=>{
     const u=new URL(route.request().url());
@@ -31,6 +32,7 @@ try {
     if(u.pathname==='/api/tts-script'){
       voiceCalls++;
       const lines=route.request().method()==='POST'?route.request().postDataJSON().lines:JSON.parse(u.searchParams.get('lines'));
+      sentLines=lines;
       const starts=lines.map((_,i)=>i===0?0:1.5+2*(i-1)), rate=8000;
       const samples=rate*(starts.at(-1)+3);
       const wav=Buffer.alloc(44+samples*2);
@@ -305,5 +307,23 @@ try {
   });
   assert(breath.estimated.some(w=>w.breath && Math.abs(w.start-2.2)<.03));
   assert.deepEqual(breath.marked.map(w=>w.start),[0,.8,2.22,3]);
+  await page.evaluate(()=>switchStudioTab('script'));
+  await input.fill('GV80을 소개합니다. GV800은 다른 표기입니다.');
+  assert.equal(await page.evaluate(()=>storyBuild(storyDraft()).spoken[0]),'지브이 팔공을 소개합니다.');
+  assert.equal(await page.evaluate(()=>storyBuild(storyDraft()).spoken[1]),'GV800은 다른 표기입니다.');
+  await page.locator('#storyPronunciation summary').click();
+  await page.getByLabel('화면 표기',{exact:true}).fill('GV80을');
+  await page.getByLabel('읽을 발음',{exact:true}).fill('지브이 팔공 모델을');
+  await page.locator('#storySaveReading').click();
+  await page.locator('#storyListen').click();
+  await page.waitForFunction(()=>!document.querySelector('#storyConfirm').disabled);
+  assert.equal(sentLines[0],'지브이 팔공 모델을 소개합니다.');
+  await page.locator('#storyConfirm').click();
+  assert.match(await page.evaluate(()=>campaign.cutCaptions.join(' ')),/GV80을/);
+  assert(!await page.evaluate(()=>storyDraft().approved.sentenceCues.some(c=>c.text.includes('팔공'))));
+  await page.evaluate(()=>switchStudioTab('script'));
+  await page.getByRole('button',{name:'GV80을 발음 설정 삭제'}).click();
+  assert.equal(await page.evaluate(()=>storyBuild(storyDraft()).spoken[0]),'지브이 팔공을 소개합니다.');
+  assert.equal(await input.inputValue(),'GV80을 소개합니다. GV800은 다른 표기입니다.');
   console.log('PASS duration rewrite, 1-second script, reviewed audio timing, photo count changes, scene reorder and saved audio');
 } finally {await browser.close();}

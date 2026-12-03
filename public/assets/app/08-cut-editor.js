@@ -4015,13 +4015,13 @@ function arBindMotionPanel(host,index,item) {
       let panel = document.getElementById('cutEditorPanel');
       const vp = document.getElementById('previewViewport');
       // 편집창은 영상을 덮지 않도록 영상 틀 바로 아래에 둠 (인스타 편집처럼 화면은 깨끗하게)
-      const docked=document.body.classList.contains('ar-work-docked');
+      const dock = document.body.classList.contains('ar-work-docked') && document.getElementById('studioWorkflowColumn');
       const place=el=>{
-        if(docked || !vp)document.body.append(el);
+        if (dock || !vp) (dock || document.body).append(el);
         else vp.insertAdjacentElement('afterend',el);
       };
       if (panel) {
-        if(docked ? panel.parentElement!==document.body : vp && panel.previousElementSibling!==vp)place(panel);
+        if (dock ? panel.parentElement !== dock : vp && panel.previousElementSibling !== vp) place(panel);
         panel.className = panel.classList.contains('hidden')
           ? 'hidden ar-preview-sheet-backdrop'
           : 'ar-preview-sheet-backdrop';
@@ -4054,6 +4054,7 @@ function arBindMotionPanel(host,index,item) {
       if (inlineBar) inlineBar.classList.add('hidden');
       const vpEl = document.getElementById('previewViewport');
       if (vpEl) vpEl.classList.remove('ar-inline-edit-active', 'ar-longpress-holding');
+      if (!window.__arCutEditorOpen && arUsesWorkflowSheet()) arToggleSheet(false);
       window.__arCutEditorOpen = true;
       if (elKey) {
         window.__arActiveCutElKey = elKey;
@@ -5079,6 +5080,7 @@ function arBindMotionPanel(host,index,item) {
       panel.innerHTML = `
         <div class="ar-preview-bottom-sheet ig-sheet" onclick="event.stopPropagation()">
           <div class="ig-sheet-head">
+            <b class="ig-cut-title">컷 편집</b>
             <button type="button" class="ig-nav" onclick="openCutEditor(${Math.max(0, cutIdx - 1)}, '${activeKey}')" ${cutIdx === 0 ? 'disabled' : ''} aria-label="이전 컷">‹</button>
             <strong>${cutIdx + 1} <small>/ ${totalCuts}컷</small></strong>
             <button type="button" class="ig-nav" onclick="openCutEditor(${Math.min(totalCuts - 1, cutIdx + 1)}, '${activeKey}')" ${cutIdx >= totalCuts - 1 ? 'disabled' : ''} aria-label="다음 컷">›</button>
@@ -5086,6 +5088,7 @@ function arBindMotionPanel(host,index,item) {
             <button type="button" onclick="resetCutElementOverride(${cutIdx}, 'all')" class="ig-text-btn">처음대로</button>
             <button type="button" onclick="closeCutEditor()" class="ig-text-btn" aria-label="편집창 닫기">×</button>
           </div>
+          <div class="ig-cut-body">
           <div class="ig-cut-actions no-scrollbar">
             <div class="ar-cut-moves"><button type="button" onclick="arMoveCut(${cutIdx}, -1)" ${cutIdx === 0 ? 'disabled' : ''} class="ar-cut-move ar-cut-left">앞으로</button>
             <button type="button" onclick="arMoveCut(${cutIdx}, 1)" ${cutIdx >= totalCuts - 1 ? 'disabled' : ''} class="ar-cut-move ar-cut-right">뒤로</button></div>
@@ -5103,6 +5106,7 @@ function arBindMotionPanel(host,index,item) {
           </div>
           <div class="ar-el-inspector">
             ${inspectorHtml}
+          </div>
           </div>
         </div>
       `;
