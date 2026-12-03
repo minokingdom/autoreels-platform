@@ -5085,13 +5085,13 @@ function arBindMotionPanel(host,index,item) {
             <strong>${cutIdx + 1} <small>/ ${totalCuts}컷</small></strong>
             <button type="button" class="ig-nav" onclick="openCutEditor(${Math.min(totalCuts - 1, cutIdx + 1)}, '${activeKey}')" ${cutIdx >= totalCuts - 1 ? 'disabled' : ''} aria-label="다음 컷">›</button>
             <span class="ig-flex"></span>
-            <button type="button" onclick="resetCutElementOverride(${cutIdx}, 'all')" class="ig-text-btn">처음대로</button>
+            <button type="button" onclick="resetCutElementOverride(${cutIdx}, 'all')" class="ig-text-btn">컷 디자인 초기화</button>
             <button type="button" onclick="closeCutEditor()" class="ig-text-btn" aria-label="편집창 닫기">×</button>
           </div>
           <div class="ig-cut-body">
           <div class="ig-cut-actions no-scrollbar">
-            <div class="ar-cut-moves"><button type="button" onclick="arMoveCut(${cutIdx}, -1)" ${cutIdx === 0 ? 'disabled' : ''} class="ar-cut-move ar-cut-left">앞으로</button>
-            <button type="button" onclick="arMoveCut(${cutIdx}, 1)" ${cutIdx >= totalCuts - 1 ? 'disabled' : ''} class="ar-cut-move ar-cut-right">뒤로</button></div>
+            <div class="ar-cut-moves"><button type="button" onclick="arMoveCut(${cutIdx}, -1)" ${cutIdx === 0 ? 'disabled' : ''} class="ar-cut-move ar-cut-left">순서 당기기</button>
+            <button type="button" onclick="arMoveCut(${cutIdx}, 1)" ${cutIdx >= totalCuts - 1 ? 'disabled' : ''} class="ar-cut-move ar-cut-right">순서 미루기</button></div>
             <button type="button" onclick="arDuplicateCut(${cutIdx})" ${totalCuts >= 10 ? 'disabled' : ''} class="ig-act"><span>⧉</span>복사</button>
             <button type="button" onclick="arDeleteCut(${cutIdx})" ${totalCuts <= 2 ? 'disabled' : ''} class="ig-act"><span>🗑</span>빼기</button>
             <div class="ig-len">

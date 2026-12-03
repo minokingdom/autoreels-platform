@@ -149,7 +149,7 @@ try {
   }));
   const originalColors = await renderSourceColors();
   assert.notDeepEqual(originalColors[0],originalColors[1]);
-  await reel.getByRole('button',{name:/뒤로/}).click();
+  await reel.getByRole('button',{name:'순서 미루기',exact:true}).click();
   await reel.getByRole('button',{name:/복사/}).click();
   assert.deepEqual(await renderSourceColors(),[originalColors[1],originalColors[0],originalColors[0]]);
   await reel.getByRole('button',{name:'사진',exact:true}).click();
