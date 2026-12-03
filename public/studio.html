@@ -39,7 +39,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preload" as="script" href="/assets/shorts/sns-transport.js" />
-  <link rel="preload" as="script" href="/assets/app/app.js?v=20261204-photo-anime" />
+  <link rel="preload" as="script" href="/assets/app/app.js?v=20261204-pro-anime" />
   <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <!-- 장식·캔버스 전용 폰트(34종)는 첫 화면 렌더링을 막지 않도록 비동기 로드 -->
   <link rel="stylesheet" href="https://hangeul.pstatic.net/hangeul_static/css/maru-buri.css" media="print" onload="this.media='all'" />
@@ -427,7 +427,7 @@
         </button>
         <button type="button" id="openAnimeShortsBtn" onclick="if (typeof arOpenAnimeShorts === 'function') arOpenAnimeShorts()" class="service-tool service-wide">
           <svg class="service-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.2 4.6L19 9.5l-3.6 3.5.9 5-4.3-2.3L7.7 18l.9-5L5 9.5l4.8-1.9z"/></svg>
-          <span><strong>애니메이션 정보 쇼츠</strong><small>키워드 하나로 동일 캐릭터 일러스트 전체 컷 + 다국어 자동 생성</small></span>
+          <span><strong>애니메이션 정보 쇼츠 <em class="inline-block align-middle ml-1 px-1.5 py-0.5 rounded bg-[#7c3aed] text-white not-italic text-[10px] font-bold">PRO</em></strong><small>키워드 하나로 고화질 캐릭터 일러스트 전체 컷 + 다국어 생성</small></span>
         </button>
         <button type="button" id="openVideoEditor" class="service-tool">
           <svg class="service-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h13v10H3zM7 4v10M3 8h4m9-1 5 5m-6 4 6-8"/><circle cx="14" cy="18" r="2"/><circle cx="20" cy="18" r="2"/></svg>
@@ -847,7 +847,7 @@
             <p id="photoSlotSummary" class="studio-step-text"></p>
             <div class="photo-step-actions" role="group" aria-label="전체 컷 사진과 구도">
               <button type="button" id="openWebPhotoSearch" class="btn-secondary">실사진 검색</button>
-              <button type="button" id="openPhotoAnimeBtn" onclick="if (typeof arOpenPhotoAnimePanel === 'function') arOpenPhotoAnimePanel()" class="btn-secondary">🎨 캐릭터 일러스트</button>
+              <button type="button" id="openPhotoAnimeBtn" onclick="if (typeof arOpenPhotoAnimePanel === 'function') arOpenPhotoAnimePanel()" class="btn-secondary">🎨 캐릭터 일러스트 · PRO</button>
               <button type="button" id="regenTopicImgBtn" onclick="arRegenerateThemeImages()" class="btn-secondary">맞춤 이미지 생성</button>
               <button type="button" onclick="resetToAiPhotos()" class="btn-secondary">기본 사진 복원</button>
               <button type="button" onclick="arApplySinglePhotoAllCuts()" class="btn-secondary" title="현재 사진 한 장을 모든 컷에 적용합니다">한 장으로 통일</button>
@@ -1002,9 +1002,9 @@
                 ✨ 애니메이션 정보 대본 만들기
               </button>
               <p id="arAnimeStatus" class="text-[12px] text-[#c4b5fd] m-0" role="status"></p>
-              <div id="arAnimeNextRow" class="hidden ar-suite-inline-row pt-1">
-                <button type="button" onclick="switchStudioTab('script')" class="ar-suite-btn-sec flex-1 cursor-pointer">2 대본 확인·수정 →</button>
-                <button type="button" onclick="if (typeof arGoToPhotoAnimeStep === 'function') arGoToPhotoAnimeStep()" class="ar-suite-btn-pri btn-primary flex-1 cursor-pointer">🎨 3 사진에서 일러스트 생성 →</button>
+              <div id="arAnimeNextRow" class="hidden grid grid-cols-2 gap-2 pt-1">
+                <button type="button" onclick="switchStudioTab('script')" class="ar-suite-btn-sec w-full cursor-pointer">2 대본 수정 →</button>
+                <button type="button" onclick="if (typeof arGoToPhotoAnimeStep === 'function') arGoToPhotoAnimeStep()" class="ar-suite-btn-pri btn-primary w-full cursor-pointer">3 사진 일러스트 →</button>
               </div>
             </div>
           </section>
@@ -1537,7 +1537,7 @@
           <!-- 🎨 3 사진 단계: 현재 대본 기준 동일 캐릭터 일러스트 전체 컷 생성 -->
           <details id="arAnimeImagePanel" class="studio-sub rounded-[12px] border border-[#a78bfa]/35 p-3.5 space-y-2.5">
             <summary class="flex items-center justify-between gap-2 cursor-pointer list-none select-none">
-              <span class="text-[13px] font-semibold text-[#ededed]">🎨 AI 캐릭터 일러스트로 전체 컷 채우기 <span class="text-[11px] font-normal text-[#c4b5fd]">· 화풍·주인공 통일</span></span>
+              <span class="text-[13px] font-semibold text-[#ededed]">🎨 AI 캐릭터 일러스트로 전체 컷 채우기 <span class="ml-1 px-1.5 py-0.5 rounded bg-[#7c3aed] text-white text-[10px] font-bold">PRO 전용</span></span>
               <span class="text-[11px] text-[#85858b]">열기 ▾</span>
             </summary>
             <div class="pt-2.5 space-y-2.5">
@@ -3546,7 +3546,7 @@
       document.body.className = '';
       document.body.innerHTML = '<div class="bar"><span>모바일 화면 (390×844)</span><a href="/studio">PC 버전으로</a></div><div class="frame"><iframe src="/studio?v=' + Date.now() + '" title="오토릴스메이커 모바일 스튜디오"></iframe></div>';
     } else {
-      document.write('<script src="/assets/shorts/sns-transport.js"><\/script><script src="/assets/app/app.js?v=20261204-photo-anime"><\/script>');
+      document.write('<script src="/assets/shorts/sns-transport.js"><\/script><script src="/assets/app/app.js?v=20261204-pro-anime"><\/script>');
     }
   </script>
   <!--
@@ -3556,7 +3556,7 @@
     - 원래 클래스는 그대로 두었으니, 이 블록만 지우면 이전 모양으로 돌아갑니다.
   -->
   <link rel="stylesheet" href="/assets/app/readability.css" id="ar-readability" />
-  <link rel="stylesheet" href="/assets/app/studio-polish.css?v=20261204-shorts-suite" />
+  <link rel="stylesheet" href="/assets/app/studio-polish.css?v=20261204-pro-anime" />
   <link rel="stylesheet" href="/assets/shorts/launch.css">
   <script src="/assets/shorts/launch.js?v=cuts2"></script>
 <script defer src="/assets/shorts/lottie-canvas.js"></script><script defer src="/assets/shorts/motion-library.js"></script>

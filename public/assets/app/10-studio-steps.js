@@ -3569,6 +3569,19 @@
         if (hTitle) hTitle.textContent = '오늘의 릴스 만들기';
       };
 
+      function arRequireProForAnime(statusEl) {
+        if (typeof arRequireAiAccess === 'function' && !arRequireAiAccess()) return false;
+        const tier = (typeof AR_SERVER !== 'undefined' && AR_SERVER?.me?.entitlement?.tier) || '';
+        if (tier !== 'pro') {
+          const msg = '애니메이션 · 고화질 캐릭터 일러스트는 프로(Pro) 플랜 전용 기능입니다.';
+          if (statusEl) statusEl.textContent = msg;
+          if (typeof arToast === 'function') arToast(msg);
+          if (typeof openBillingCheckoutModal === 'function') openBillingCheckoutModal(false);
+          return false;
+        }
+        return true;
+      }
+
       window.arGenerateAnimeShorts = async function arGenerateAnimeShorts() {
         const topicEl = document.getElementById('arAnimeTopicInput');
         const styleEl = document.getElementById('arAnimeStyleSelect');
@@ -3583,7 +3596,7 @@
           topicEl?.focus();
           return;
         }
-        if (typeof arRequireAiAccess === 'function' && !arRequireAiAccess()) return;
+        if (!arRequireProForAnime(st)) return;
         if (btn) { btn.disabled = true; btn.textContent = '대본 + 캐릭터 시트 설계 중…'; }
         if (st) st.textContent = `[${topic}] 대본과 일관된 캐릭터 장면 프롬프트를 만들고 있어요…`;
         try {
@@ -3703,7 +3716,7 @@
       window.arRegenerateSingleAnimeCut = async function arRegenerateSingleAnimeCut(idx, refDataUrlOverride) {
         const data = window.__arAnimeState?.data;
         if (!data || !Array.isArray(data.sceneImagePrompts) || !data.sceneImagePrompts[idx]) return false;
-        if (typeof arRequireAiAccess === 'function' && !arRequireAiAccess()) return false;
+        if (!arRequireProForAnime(document.getElementById('arPhotoAnimeStatus'))) return false;
         const thumb = document.getElementById(`arAnimeThumb_${idx}`);
         if (thumb) thumb.innerHTML = '<span style="color:#c4b5fd">고화질 그리는 중…</span>';
         try {
@@ -3748,9 +3761,9 @@
       };
 
       window.arGenerateAllAnimeImages = async function arGenerateAllAnimeImages() {
-        if (typeof arRequireAiAccess === 'function' && !arRequireAiAccess()) return;
         const btn = document.getElementById('arAnimeGenAllBtn');
         const st = document.getElementById('arPhotoAnimeStatus') || document.getElementById('arAnimeStatus');
+        if (!arRequireProForAnime(st)) return;
         const panel = document.getElementById('arAnimeImagePanel');
         if (panel) panel.open = true;
         if (btn) { btn.disabled = true; btn.textContent = '장면 프롬프트 준비 중…'; }

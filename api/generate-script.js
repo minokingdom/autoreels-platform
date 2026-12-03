@@ -1269,7 +1269,7 @@ ${designGuide ? `\n[브랜드 톤 가이드]\n${designGuide}` : ''}
   return res.status(200).json({ ok: Boolean(next), slide: next || slide });
 }
 
-const { isSameSiteRequest, consumeNightlyMedia, consumeReferenceStyle } = require('../lib/server/usage');
+const { isSameSiteRequest, resolveSubject, consumeNightlyMedia, consumeReferenceStyle } = require('../lib/server/usage');
 
 async function handler(req, res) {
   if (!isSameSiteRequest(req)) {
@@ -1307,6 +1307,17 @@ async function handler(req, res) {
   if (['character-plan','character-render'].includes(body.mode)) return require('../lib/character-shorts.cjs').handleCharacter(body,res);
   if (body.mode === 'instagram-reel') return handleInstagramReel(body, res);
   if (body.mode === 'instagram-draft') return handleInstagramDraft(body, res);
+  const isProAnimeReq = body.mode === 'anime-shorts' || body.mode === 'anime-prompts' || (body.mode === 'scene-image' && body.styleMode === 'illustration');
+  if (isProAnimeReq) {
+    const subject = await resolveSubject(req).catch(() => null);
+    if (!subject || subject.kind !== 'user' || subject.tier !== 'pro') {
+      return res.status(403).json({
+        ok: false,
+        error: 'pro_only',
+        message: '애니메이션 정보 쇼츠 · 고화질 캐릭터 일러스트는 프로(Pro) 플랜 전용 기능입니다.'
+      });
+    }
+  }
   if (body.mode === 'shopping-shorts') return handleShoppingShorts(body, res);
   if (body.mode === 'anime-shorts') return require('../lib/server/shorts-suite').handleAnimeShorts(body, res, { parseJsonLoose, readKieStream, HUMAN_TONE_RULES });
   if (body.mode === 'anime-prompts') return require('../lib/server/shorts-suite').handleAnimePrompts(body, res, { parseJsonLoose, readKieStream });

@@ -195,10 +195,11 @@
 }
 .studio-panel .ar-suite-btn-pri,
 .studio-panel .ar-suite-btn-sec {
-  height: 36px; min-height: 36px; padding: 0 11px;
+  height: 36px !important; min-height: 36px !important; padding: 0 10px !important;
   display: inline-flex; align-items: center; justify-content: center;
   box-sizing: border-box; line-height: 1; white-space: nowrap;
-  border-radius: 8px; font-size: 12px; font-weight: 700;
+  border-radius: 8px; font-size: 12px !important; font-weight: 700 !important;
+  min-width: 0; overflow: hidden; text-overflow: ellipsis;
 }
 .studio-panel .ar-suite-btn-sec {
   background: #21252c; border: 1px solid #343943; color: #e4e4e7;
