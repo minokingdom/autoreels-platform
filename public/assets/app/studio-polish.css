@@ -107,18 +107,32 @@
 #storyReview :is(input,button,textarea,summary):focus-visible { outline: 2px solid #a7caff; outline-offset: -2px; }
 
 /* 2단계 UI 깨짐·겹침 정리 (2026-12-03) */
-/* 1) 카드뉴스 하단 페이지네이션(1..7 + 🗑 ▶) 버튼 겹침 방지 (readability.css의 min-width:32px 상쇄) */
-#arCnSlideNavRow { gap: 4px !important; align-items: center; }
-#arCnSlideNavRow > button,
-#arCnSlidePills button {
-  width: 28px !important;
-  min-width: 28px !important;
-  height: 28px !important;
-  min-height: 28px !important;
+/* 1) 카드뉴스 하단 페이지네이션(1..7 + 🗑 ▶) 버튼 겹침 방지 (readability.css의 min-width:32px 상쇄 + 7장 기본 1줄 수용) */
+#arCnSlideNavRow { gap: 3px !important; align-items: center; }
+#arCnSlideNavRow > button {
+  width: 26px !important;
+  min-width: 26px !important;
+  height: 26px !important;
+  min-height: 26px !important;
   padding: 0 !important;
-  flex: 0 0 28px !important;
+  flex: 0 0 26px !important;
 }
-#arCnSlidePills { gap: 4px !important; }
+#arCnSlideNavRow > div {
+  flex: 1 1 0% !important;
+  min-width: 0 !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+}
+#arCnSlidePills { gap: 3px !important; }
+#arCnSlidePills button {
+  width: 24px !important;
+  min-width: 24px !important;
+  height: 24px !important;
+  min-height: 24px !important;
+  padding: 0 !important;
+  flex: 0 0 24px !important;
+  font-size: 11px !important;
+}
 
 /* 2) 릴스 컷 편집 숫자 버튼(1~10)이 박스 밖으로 잘리지 않도록 줄바꿈 허용 */
 #previewCutPinBar {
