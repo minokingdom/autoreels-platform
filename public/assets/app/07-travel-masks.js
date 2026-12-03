@@ -1,6 +1,11 @@
 const AR_TRAVEL_MASK_LAYOUTS=new Set(['travel-aperture','spectrum-slices','pivot-fan','mirror-chevron','orbit-strip','five-lenses','focus-stack','contact-title','letter-trip']);
+function arTravelHeading(hook,firstCaption) {
+  const heading=gCleanCaption(hook||'');
+  const duplicate=[firstCaption,campaign.ttsLines?.[0]].some(line=>heading===gCleanCaption(line||''));
+  return duplicate?'':heading;
+}
 // 각 장면의 위치는 컷의 재생률에서 계산합니다. 되감기와 내보내기가 같은 장면을 사용합니다.
-function arTravelMaskFrame(c,W,H,S,r,idx,p,count,caption,entry,d) {
+function arTravelMaskFrame(c,W,H,S,r,idx,p,count,titleText) {
   const scene=cut=>arReferenceFanScene({...S,cuts:count},cut);
   const photo=(cut,x=0,y=0,w=W,h=H,zoom=1)=>mPhoto(c,scene(cut),0,x,y,w,h,zoom);
   const ease=arReferenceFanEase;
@@ -15,8 +20,7 @@ function arTravelMaskFrame(c,W,H,S,r,idx,p,count,caption,entry,d) {
   const rect=(x,y,w,h,draw)=>mask(()=>c.rect(x,y,w,h),draw);
   const circle=(x,y,rad,draw)=>mask(()=>c.arc(x,y,rad,0,Math.PI*2),draw);
   const current=()=>photo(idx,0,0,W,H,1+.025*p);
-  const title=(alpha=1)=>arReferenceCaption(c,caption,W,H,H*.35,H*.30,{...r,captionSize:.115},alpha);
-  let captionDrawn=false;
+  // 제목은 프로젝트의 훅을 사용합니다. 대사 자막의 시각이나 내용으로 사진 전환을 다시 시작하지 않습니다.
   photo(prev);
 
   switch(r.layout) {
@@ -28,7 +32,7 @@ function arTravelMaskFrame(c,W,H,S,r,idx,p,count,caption,entry,d) {
         const cut=cuts[Math.min(cuts.length-1,Math.floor(p/.54*cuts.length))];
         rect(0,H*(1-open)/2,W,H*open,()=>photo(cut%count));
       } else current();
-      if(idx===0){overlay(.12*ease((p-.48)/.22));title(ease((p-.50)/.20));captionDrawn=true;}
+      if(idx===0 && titleText){overlay(.12*ease((p-.48)/.22));arReferenceCaption(c,titleText,W,H,H*.35,H*.30,{...r,captionSize:.115},ease((p-.50)/.20));}
       break;
     }
     case 'spectrum-slices': {
@@ -151,7 +155,7 @@ function arTravelMaskFrame(c,W,H,S,r,idx,p,count,caption,entry,d) {
       if(idx>0 || p>=.9){current();break;}
       const expand=ease((p-.6)/.30);
       c.fillStyle=r.background;c.fillRect(0,0,W,H);
-      const letters=Array.from(caption.replace(/\s+/g,'')).slice(0,6);
+      const letters=Array.from(titleText.replace(/\s+/g,'')).slice(0,6);
       for(let n=0;n<6;n++) {
         const enter=ease((p-n*.082)/.11);
         if(!enter)continue;
@@ -165,16 +169,15 @@ function arTravelMaskFrame(c,W,H,S,r,idx,p,count,caption,entry,d) {
       break;
     }
     case 'letter-trip': {
-      if(idx===0 && caption && p<.80) {
+      if(idx===0 && titleText && p<.80) {
         c.fillStyle=r.background;c.fillRect(0,0,W,H);
         // 단색 바탕과 사진 글씨를 분리해 사용자가 입력한 긴 한글 문구도 같은 방식으로 합성합니다.
         const matte=arTravelTitleCanvas||(arTravelTitleCanvas=document.createElement('canvas'));
         if(matte.width!==W || matte.height!==H){matte.width=W;matte.height=H;}
         const ink=matte.getContext('2d');ink.clearRect(0,0,W,H);ink.save();
-        arReferenceCaption(ink,caption,W,H,H*.32,H*.34,{...r,captionSize:.16},1);
+        arReferenceCaption(ink,titleText,W,H,H*.32,H*.34,{...r,captionSize:.16},1);
         ink.globalCompositeOperation='source-in';mPhoto(ink,scene(idx),0,0,0,W,H,1.15);ink.restore();
         c.drawImage(matte,0,0,W,H);
-        captionDrawn=true;
       }
       const q=ease((p-(idx===0?.45:0))/(idx===0?.35:.55));
       for(let n=0;n<4;n++) {
@@ -184,11 +187,11 @@ function arTravelMaskFrame(c,W,H,S,r,idx,p,count,caption,entry,d) {
       break;
     }
   }
-  if(!captionDrawn) {
+}
+function arTravelSubtitle(c,W,H,caption,r,boxes) {
+    if(!caption)return;
     c.save();
     const shade=c.createLinearGradient(0,H*.63,0,H*.94);shade.addColorStop(0,'rgba(0,0,0,0)');shade.addColorStop(.65,'rgba(0,0,0,.31)');shade.addColorStop(1,'rgba(0,0,0,0)');
-    c.fillStyle=shade;c.fillRect(0,H*.63,W,H*.31);arReferenceCaption(c,caption,W,H,H*.73,H*.16,r,entry);c.restore();
-  }
-  inSign(c,d,W/2,H*.94,r.foreground,'center',W*.03);
+    c.fillStyle=shade;c.fillRect(0,H*.63,W,H*.31);arReferenceCaption(c,caption,W,H,H*.73,H*.16,r,1,boxes);c.restore();
 }
 let arTravelTitleCanvas;

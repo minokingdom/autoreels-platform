@@ -4522,7 +4522,8 @@
           const previewTime=ds.referenceStyle?.layout==='diagonal-fan'
             ? (mainDuration/totalCuts)*(Math.min(3,totalCuts-1)+.65)
             : (mainDuration/totalCuts)*.9;
-          renderGenreFrame(previewTime, mainDuration, totalCuts, getSelectedDealer());
+          const foreground=renderGenreFrame(previewTime, mainDuration, totalCuts, getSelectedDealer());
+          if(foreground)foreground();
           tctx.drawImage(canvas, 0, 0, thumb.width, thumb.height);
           const url = thumb.toDataURL('image/jpeg', 0.72);
           designThumbCache.urls[ds.id] = url;

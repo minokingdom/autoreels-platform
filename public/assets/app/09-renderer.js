@@ -55,12 +55,13 @@
       //   비디오 currentTime 충돌 및 컷 경계 플래시(깜빡임)를 유발하므로, 밈 전용 렌더러만 단독 실행합니다!
       // ========================================================================
       const isMemeShortsActive = document.body.classList.contains('ar-meme-mode') && Boolean(window.__arCurrentMemeItem);
+      let paintForeground;
       if (isMemeShortsActive) {
         // 밈 쇼츠 전용 단일 패스 렌더링 (이중 렌더링·하얀 플래시·비디오 강제 시크 0%)
       } else if (USE_GENRE_ENGINE) {
         // 장르 엔진 v2 (위에서 정의). 아래 기존 그리기 코드는 USE_GENRE_ENGINE=false일 때만 사용
         try {
-          renderGenreFrame(t, mainDuration, totalCuts, d);
+          paintForeground=renderGenreFrame(t, mainDuration, totalCuts, d);
         } finally { window.__arMixCut = -1; }
         // 컷마다 섞기: 디자인이 바뀌는 컷 경계에서 짧게 번쩍 넘어감 (인스타 템플릿 전환 느낌)
         const mci = window.__arActiveRenderCutIdx, msec = window.__arActiveRenderLocalSec || 0;
@@ -3488,6 +3489,7 @@
         const motion=isMemeShortsActive ? window.__arCurrentMemeItem?.cuts?.[cut]?.motion : campaign.cutMotions?.[cut];
         if(motion && motion.duration>0)arMotionLibrary.paint(ctx,motion.kind,(realTime-getCutStart(cut)-motion.start)/motion.duration,1,W,H);
       }
+      if(paintForeground)paintForeground();
       // 정품 확인은 화면용 명함(항목을 끈 것)이 아니라 실제 계정 정보로
       const drmCode = evaluateDealerDrmStatus(getSelectedDealer());
       // ★ 2026-11-17: 미리보기가 첫 화면부터 보이므로, 미구독 띠는 완성 영상(내보내기)에만 크게 넣고

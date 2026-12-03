@@ -2139,7 +2139,8 @@ function arBindMotionPanel(host,index,item) {
             const cx = cap.customPos && typeof cap.x === 'number' ? cap.x * W : (prevBox ? prevBox.cx : defC.x * W);
             const cy = cap.customPos && typeof cap.y === 'number' ? cap.y * H : (prevBox ? prevBox.cy : defC.y * H);
             const fontSpec = resolveArFontSpec(cap.font, 800, 34, sc);
-            const ast = computeArElementAnimState(cap.anim || 'default', localT);
+            const defaultAnim = AR_TRAVEL_MASK_LAYOUTS.has(design?.referenceStyle?.layout) ? 'static' : 'default';
+            const ast = computeArElementAnimState(!cap.anim || cap.anim==='default' ? defaultAnim : cap.anim, localT);
             c.save();
             const wrapped = gWrap(c, clean, W - 84, 3, fontSpec.fs, Math.round(fontSpec.fs * .8), fontSpec.css, fontSpec.weight);
             c.restore();
@@ -2284,7 +2285,10 @@ function arBindMotionPanel(host,index,item) {
     function drawCustomCutDecoOverlay(c, W, H, t, mainDuration, totalCuts, cutDur, design, V) {
       if (t >= mainDuration) return;
       const cutIdx = Math.min(totalCuts - 1, Math.floor(t / cutDur));
-      const localT = t - cutIdx * cutDur;
+      drawCutVisualDecorations(c,W,H,t,cutIdx,design,V);
+      drawCutForeground(c,W,H,cutIdx,t-cutIdx*cutDur,design,V);
+    }
+    function drawCutVisualDecorations(c,W,H,t,cutIdx,design,V) {
       const filterId = (campaign.cutFilters && campaign.cutFilters[cutIdx]) || 'none';
       if (filterId && filterId !== 'none') {
         const fObj = CUT_FILTER_OPTIONS.find((f) => f.id === filterId);
@@ -2318,6 +2322,8 @@ function arBindMotionPanel(host,index,item) {
           c.restore();
         }
       }
+    }
+    function drawCutForeground(c,W,H,cutIdx,localT,design,V) {
       drawCutElementOverridesOverlay(c, W, H, cutIdx, localT, design, V);
       const overlays = (campaign.cutOverlays && campaign.cutOverlays[cutIdx]) || [];
       const animPreview = window.__arAnimPreviewTarget && window.__arAnimPreviewTarget.cutIdx === cutIdx ? window.__arAnimPreviewTarget : null;
@@ -5808,7 +5814,7 @@ function arBindMotionPanel(host,index,item) {
       } catch (_) {}
     }
 
-    function applyCutTransitionPre(c, W, H, transId, localSec) {
+    function applyCutTransitionPre(c, W, H, transId, localSec, paintPreviousPhoto) {
       if (!transId || transId === 'default' || transId === 'none') return false;
       const isMorph = transId.startsWith('morph');
       const dur = isMorph ? 0.78 : 0.82;
@@ -5817,7 +5823,10 @@ function arBindMotionPanel(host,index,item) {
       const ep = tp < 0.5 ? 4 * tp * tp * tp : 1 - Math.pow(-2 * tp + 2, 3) / 2;
 
       // 원테이크 모핑: 직전 컷 스냅샷이 있으면 검은 화면 대신 이전 장면을 바닥에 그대로 깔아 끊김 없이 이어짐!
-      if (isMorph && window.__arPrevCutFrame && window.__arPrevCutIdx !== window.__arActiveRenderCutIdx) {
+      if (paintPreviousPhoto) {
+        // 썸네일 렌더나 탐색 직후에도 자막이 섞인 캐시 대신 직전 컷의 사진을 직접 그립니다.
+        paintPreviousPhoto(isMorph ? 1 + ep * .08 : 1);
+      } else if (isMorph && window.__arPrevCutFrame && window.__arPrevCutIdx !== window.__arActiveRenderCutIdx) {
         c.save();
         const outZoom = 1 + ep * 0.08;
         c.translate(W / 2, H / 2);
@@ -6122,10 +6131,14 @@ function arBindMotionPanel(host,index,item) {
       c.globalAlpha = 1;
       c.setLineDash([]);
       c.shadowBlur = 0;
+      const travelStyle=design.referenceStyle;
+      const travelScene=activeCutIdx>=0 && !campaign.isPhotoCollageMode && !campaign.scenePlan?.[activeCutIdx]?.customLayout &&
+        AR_TRAVEL_MASK_LAYOUTS.has(travelStyle?.layout) ? kitScene(t,mainDuration,false) : null;
       let hadTransPre = false;
       try {
         if (t < mainDuration) {
-          hadTransPre = applyCutTransitionPre(c, W, H, transId, localSec);
+          const paintPreviousPhoto=travelScene ? zoom=>mPhoto(c,arReferenceFanScene(travelScene,Math.max(0,activeCutIdx-1)),0,0,0,W,H,zoom) : null;
+          hadTransPre = applyCutTransitionPre(c, W, H, transId, localSec, paintPreviousPhoto);
         }
         // 사진 탭 또는 요소 편집 모달에서 이 컷의 화면 배치(customLayout)를 변경했으면, 모션·장르 디자인이어도 그 컷은 고른 배치로 그림
         if (t < mainDuration && design.engine !== 'kit' && !isStillLookbook) {
@@ -6150,6 +6163,27 @@ function arBindMotionPanel(host,index,item) {
               return;
             }
           }
+        }
+        if (travelScene) {
+          const frac = mClamp(localSec / cutDur);
+          const caption = gCleanCaption(campaign.cutCaptions?.[activeCutIdx] ?? campaign.hook ?? '');
+          const title = arTravelHeading(suppressBaseCaption ? savedHook : campaign.hook, suppressBaseCaption && activeCutIdx===0 ? savedCutCap : campaign.cutCaptions?.[0]);
+          c.fillStyle=travelStyle.background;c.fillRect(0,0,W,H);
+          arTravelMaskFrame(c,W,H,travelScene,travelStyle,activeCutIdx,frac,totalCuts,title);
+          const plan = campaign.scenePlan?.[activeCutIdx];
+          if(plan?._customWidget && plan.widget) drawCustomCutWidget(c,W,H,t,activeCutIdx,frac,plan.widget,d,V);
+          drawCutVisualDecorations(c,W,H,t,activeCutIdx,design,V);
+          applyCutTransitionPost(c,W,H,transId,localSec,hadTransPre);
+          hadTransPre=false;
+          // finally가 전환용 사진을 저장한 뒤 호출합니다. 편집 좌표와 자막에는 컷 변환이 남지 않습니다.
+          return () => {
+            c.save();
+            try {
+              if(!suppressBaseCaption) arTravelSubtitle(c,W,H,caption,travelStyle,window.__arLastRenderedBoxes?.[activeCutIdx]);
+              inSign(c,d,W/2,H*.94,travelStyle.foreground,'center',W*.03);
+              drawCutForeground(c,W,H,activeCutIdx,localSec,design,V);
+            } finally {c.restore();}
+          };
         }
         if (design.engine === 'motion') {
           const keepFinishedCard = isStillLookbook && campaign.lookbookFinishedCards;

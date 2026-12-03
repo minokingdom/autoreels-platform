@@ -17,7 +17,9 @@ function arRenderReferenceFrame(c,W,H,t,mainDuration,totalCuts,d,spec) {
   c.save();
   c.fillStyle=r.background;c.fillRect(0,0,W,H);
   if(AR_TRAVEL_MASK_LAYOUTS.has(r.layout)) {
-    arTravelMaskFrame(c,W,H,S,r,idx,p,totalCuts,caption,entry,d);
+    arTravelMaskFrame(c,W,H,S,r,idx,p,totalCuts,arTravelHeading(campaign.hook,campaign.cutCaptions?.[0]));
+    arTravelSubtitle(c,W,H,gCleanCaption(campaign.cutCaptions?.[idx] ?? campaign.hook ?? ''),r);
+    inSign(c,d,W/2,H*.94,r.foreground,'center',W*.03);
     c.restore();return;
   }
   if(r.layout==='prism-grid' || r.layout==='cross-horizon') {
@@ -464,13 +466,17 @@ function arReferenceFit(c,text,maxW,maxH,size,fontKey,maxLines=4) {
 
 
 // 공통 mCaption은 자체 alpha/이동을 설정하므로 분석 스타일의 페이드와 상승을 여기서 구분합니다.
-function arReferenceCaption(c,text,W,H,y,h,r,entry) {
+function arReferenceCaption(c,text,W,H,y,h,r,entry,boxes) {
   const F=KIT_FONTS[r.font]||KIT_FONTS.sans,size=W*r.captionSize;
   const maxLines=Math.max(1,Math.min(3,Math.floor(h/(size*F.k*1.28))));
   const fit=arReferenceFit(c,text,W*.80,h,size,r.font,maxLines);
   const top=y+Math.max(0,(h-fit.lines.length*fit.lh)/2);
   c.save();c.textAlign='center';c.textBaseline='middle';c.font=gFont(F.w,fit.size,F.f);c.fillStyle=r.foreground;
   if(r.textMotion==='fade')c.globalAlpha*=entry;
+  if(boxes && fit.lines.length) {
+    const w=Math.max(...fit.lines.map(line=>c.measureText(line).width));
+    boxes.caption={cx:W/2,cy:y+h/2,w:Math.min(W-24,Math.max(120,w+34)),h:Math.max(46,fit.lh*fit.lines.length+22)};
+  }
   const dy=r.textMotion==='rise'?(1-entry)*H*.025:0;
   fit.lines.forEach((line,i)=>c.fillText(line,W/2,top+(i+.5)*fit.lh+dy));
   c.restore();
