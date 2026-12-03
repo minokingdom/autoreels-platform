@@ -839,6 +839,132 @@ function buildFallbackCardNews(topic, slideCount, accountName) {
   return slides;
 }
 
+async function handleShoppingShorts(body, res) {
+  const clip = (v, n) => String(v || '').replace(/\s+/g, ' ').trim().slice(0, n);
+  const product = clip(body.product || body.topic || body.prompt, 80);
+  if (!product) return res.status(400).json({ ok: false, message: '상품명을 입력해 주세요.' });
+  const category = clip(body.category || '추천 상품', 40);
+  const highlights = clip(body.highlights, 220);
+  const ctaType = body.ctaType === 'comment' ? 'comment' : 'tag';
+  const lang = ['en', 'ja'].includes(body.lang) ? body.lang : 'ko';
+  const cutCount = Math.max(4, Math.min(8, Math.floor(Number(body.cutCount) || 6)));
+
+  const ctaGuide = {
+    ko: ctaType === 'comment'
+      ? '마지막 컷에서 "고정 댓글 링크에서 오늘 최저가 확인해 보세요"처럼 고정 댓글 링크 클릭을 자연스럽게 유도하세요.'
+      : '마지막 컷에서 "왼쪽 아래 제품 보기 눌러서 가격·후기 바로 확인해 보세요"처럼 유튜브 쇼핑 제품 보기 태그 클릭을 자연스럽게 유도하세요.',
+    en: ctaType === 'comment'
+      ? 'End the last cut by guiding viewers to tap the pinned comment link to check today\'s price.'
+      : 'End the last cut by guiding viewers to tap the "View Products" tag on screen to check the price and reviews.',
+    ja: ctaType === 'comment'
+      ? '最後のカットで固定コメントのリンクから価格をチェックするよう自然に案内してください。'
+      : '最後のカットで画面の「商品を見る」タグから詳細と価格をチェックするよう自然に案内してください。'
+  }[lang];
+
+  const disclosure = {
+    ko: '※ 이 영상은 유튜브 쇼핑 제휴 및 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받을 수 있습니다.',
+    en: '* This video contains affiliate links; I may earn a small commission at no extra cost to you.',
+    ja: '※ この動画にはアフィリエイトリンクが含まれており、購入時に報酬を受け取る場合があります。'
+  }[lang];
+
+  const langRule = lang === 'en'
+    ? 'Write all cutCaptions, ttsLines, ytTitle, ytDescription, and pinnedComment in natural conversational English for US/global YouTube Shorts.'
+    : lang === 'ja'
+      ? 'すべての cutCaptions, ttsLines, ytTitle, ytDescription, pinnedComment を自然な日本語のYouTubeショート口調で書いてください。'
+      : '모든 cutCaptions, ttsLines, ytTitle, ytDescription, pinnedComment를 자연스러운 한국어 구어체로 작성하세요.';
+
+  const sysPrompt = `당신은 유튜브 쇼핑·쿠팡 파트너스 고전환 쇼츠 전문 기획자입니다.
+상품 정보를 바탕으로 정확히 ${cutCount}컷짜리 쇼핑 제휴 쇼츠 대본과 업로드 패키지(제목·설명·고정 댓글)를 JSON으로만 출력하세요.
+${lang === 'ko' ? HUMAN_TONE_RULES : ''}
+${langRule}
+
+[쇼핑 쇼츠 고전환 구성 규칙]
+- 1컷 (0~2초 훅): 시청자가 스크롤을 멈추는 현실 불편·공감 질문 또는 반전 한 줄.
+- 2~${cutCount - 2}컷 (핵심 장점): 체감되는 실사용 장점·편의 포인트를 컷마다 1개씩 구체적으로.
+- ${cutCount - 1}컷 (추천 대상): 어떤 사람에게 특히 돈 안 아까운지 딱 정리.
+- ${cutCount}컷 (CTA): ${ctaGuide}
+- 입력에 없는 허위 할인율·가짜 가격·의학적 효능은 지어내지 마세요.
+- cutCaptions: 화면 자막 배열 (길이 ${cutCount}, 각 24자 이내, 짧고 강하게)
+- ttsLines: 성우 낭독 대사 배열 (길이 ${cutCount}, 각 42자 이내, 자연스럽게 이어지게)
+- ytTitle: 클릭하고 싶어지는 유튜브 쇼츠 제목 (50자 이내, #shorts 포함)
+- ytDescription: 바로 복붙할 설명란 2~3줄 + 관련 해시태그 4~5개
+- pinnedComment: 바로 복붙할 고정 댓글 (마지막에 [상품 링크 붙여넣기] 자리 표시 포함)
+- photoQuery: 상품 실사진을 찾기 좋은 짧은 핵심 상품명 (25자 이내)
+반드시 순수 JSON만 출력: {"cutCaptions":[],"ttsLines":[],"ytTitle":"","ytDescription":"","pinnedComment":"","photoQuery":""}`;
+
+  const userMsg = [
+    `상품명: ${product}`,
+    `카테고리: ${category}`,
+    highlights ? `핵심 특징/가격대: ${highlights}` : '',
+    `컷 수: ${cutCount}컷`
+  ].filter(Boolean).join('\n');
+
+  const fallbackCuts = lang === 'en'
+    ? [
+        `Still wasting time without ${product}?`,
+        `This ${product} solves the biggest daily hassle fast`,
+        `Simple setup and clean design that fits right in`,
+        `Great value if you use it every single day`,
+        `Perfect pick if you want less effort and better results`,
+        ctaType === 'comment' ? 'Check the pinned comment link for today\'s price' : 'Tap View Products on screen to check price & reviews'
+      ].slice(0, cutCount)
+    : lang === 'ja'
+      ? [
+          `${product}、まだ使ってないの？`,
+          `毎日のちょっとした手間をぐっと減らしてくれます`,
+          `使いやすくて見た目もすっきり馴染みます`,
+          `毎日使うものだからこそコスパ重視の方におすすめ`,
+          `迷っていたら今チェックしておく価値ありです`,
+          ctaType === 'comment' ? '固定コメントのリンクから最新価格をチェック' : '画面の「商品を見る」タグから詳細をチェック'
+        ].slice(0, cutCount)
+      : [
+          `${product}, 아직도 고민만 하세요?`,
+          `매일 번거롭던 시간을 확 줄여 주는 게 핵심이에요`,
+          `실제로 써 보면 손이 자주 가는 실용적인 구성입니다`,
+          highlights ? highlights.slice(0, 28) : `복잡한 기능 대신 꼭 필요한 장점만 깔끔하게 담았어요`,
+          `매일 쓰는 분이라면 가격 대비 만족도가 확실히 높습니다`,
+          ctaType === 'comment' ? '고정 댓글 링크에서 오늘 최저가 바로 확인해 보세요' : "왼쪽 아래 '제품 보기' 눌러서 가격·후기 확인해 보세요"
+        ].slice(0, cutCount);
+
+  const fallback = {
+    cutCaptions: fallbackCuts,
+    ttsLines: fallbackCuts,
+    ytTitle: lang === 'ko' ? `${product} 써보면 바로 알게 되는 이유 #shorts` : `${product} Honest Quick Review #shorts`,
+    ytDescription: `${product} 핵심 포인트만 20초로 정리했습니다.\n\n${disclosure}`,
+    pinnedComment: lang === 'ko'
+      ? `👇 영상 속 [${product}] 최저가·후기 확인하기\n▶ [여기에 상품 링크 붙여넣기]\n\n${disclosure}`
+      : `👇 Check [${product}] here:\n▶ [Paste affiliate link here]\n\n${disclosure}`,
+    photoQuery: product
+  };
+
+  const normalize = (raw) => {
+    if (!raw || !Array.isArray(raw.cutCaptions) || raw.cutCaptions.length < 3) return null;
+    const caps = raw.cutCaptions.map((s) => clip(s, 48)).filter(Boolean).slice(0, cutCount);
+    const tts = Array.isArray(raw.ttsLines) && raw.ttsLines.length >= caps.length
+      ? raw.ttsLines.slice(0, caps.length).map((s, i) => clip(s, 90) || caps[i])
+      : caps.slice();
+    const descBase = String(raw.ytDescription || fallback.ytDescription).trim().slice(0, 1200);
+    const ytDescription = descBase.includes('수수료') || descBase.includes('affiliate') || descBase.includes('アフィリエイト')
+      ? descBase
+      : `${descBase}\n\n${disclosure}`;
+    const pinBase = String(raw.pinnedComment || fallback.pinnedComment).trim().slice(0, 600);
+    const pinnedComment = pinBase.includes('수수료') || pinBase.includes('affiliate') || pinBase.includes('アフィリエイト')
+      ? pinBase
+      : `${pinBase}\n\n${disclosure}`;
+    return {
+      cutCaptions: caps,
+      ttsLines: tts,
+      ytTitle: clip(raw.ytTitle || fallback.ytTitle, 90),
+      ytDescription,
+      pinnedComment,
+      photoQuery: clip(raw.photoQuery || product, 40)
+    };
+  };
+
+  const { result, provider } = await generateStudioJson(body, sysPrompt, userMsg, normalize);
+  return res.status(200).json({ ok: true, provider, data: result || fallback });
+}
+
 async function handleCardNews(body, res) {
   const topic = String(body.topic || body.prompt || '').trim();
   const sourceText = String(body.sourceText || '').trim().slice(0, 3000);
@@ -1169,6 +1295,7 @@ async function handler(req, res) {
   if (['character-plan','character-render'].includes(body.mode)) return require('../lib/character-shorts.cjs').handleCharacter(body,res);
   if (body.mode === 'instagram-reel') return handleInstagramReel(body, res);
   if (body.mode === 'instagram-draft') return handleInstagramDraft(body, res);
+  if (body.mode === 'shopping-shorts') return handleShoppingShorts(body, res);
   if (body.mode === 'cardnews') return handleCardNews(body, res);
   if (body.mode === 'cardnews-edit') return handleCardNewsEdit(body, res);
   if (['meme-radar', 'meme-visuals', 'meme-mashup', 'foreign-remake', 'meme-url-import'].includes(body.mode)) return require('../lib/meme-remake-engine.cjs').handleMemeRemakeRequest(body, res);

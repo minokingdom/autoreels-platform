@@ -3153,6 +3153,7 @@
       document.getElementById('startAutoReels').addEventListener('click',()=>{
         document.body.classList.remove('ar-meme-mode');
         document.getElementById('arMemeShortsBox')?.classList.add('hidden');
+        document.getElementById('arShoppingShortsBox')?.classList.add('hidden');
         const hTitle = document.getElementById('previewDealerHeader');
         if (hTitle) hTitle.textContent = '오늘의 릴스 만들기';
         arShowStudioServices(false);
@@ -3169,4 +3170,170 @@
         if(typeof window.arNavPush==='function') window.arNavPush({mode:'home'});
         else history.pushState({...history.state,arReelsWorkspace:false},'');
       });
+    })();
+
+    // ===== 🛒 유튜브 쇼핑 · 쿠팡 파트너스 제휴 쇼츠 모듈 =====
+    (function initShoppingShortsModule() {
+      const SHOP_CATALOG = [
+        { key: 'digital', label: '디지털·소형가전', picks: ['로보락 로봇청소기', '미닉스 음식물처리기', '무선 핸디 청소기', '미니 빔프로젝터', '노이즈캔슬링 이어폰'] },
+        { key: 'kitchen', label: '주방·생활용품', picks: ['올스텐 에어프라이어', '자동 센서 휴지통', '캡슐 커피머신', '진공 쌀통', '접이식 건조대'] },
+        { key: 'beauty', label: '뷰티·헤어기기', picks: ['다이슨 에어랩 스타일러', '고속 BLDC 드라이기', '홈케어 LED 마스크', '갈바닉 마사지기', '무선 고데기'] },
+        { key: 'fitness', label: '홈트·건강', picks: ['가정용 워킹패드', '스마트 체성분 체중계', '마사지건 미니', '자동 혈압계', '접이식 스텝퍼'] },
+        { key: 'car', label: '차량용품', picks: ['맥세이프 차량용 무선충전기', '차량용 무선 청소기', 'HUD 헤드업 디스플레이', '통풍 쿨시트 방석', '4K 블랙박스'] },
+        { key: 'pet', label: '반려동물', picks: ['고양이 자동 화장실', '반려동물 자동 급식기', '강아지 털 드라이룸', '무선 반려동물 정수기', '슬개골 미끄럼방지 매트'] }
+      ];
+      let activeCat = SHOP_CATALOG[0].key;
+      window.__arShoppingMeta = null;
+
+      function renderCatalog() {
+        const catRow = document.getElementById('arShopCatRow');
+        const pickRow = document.getElementById('arShopPickRow');
+        if (!catRow || !pickRow) return;
+        catRow.replaceChildren();
+        SHOP_CATALOG.forEach((cat) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'ar-shop-chip' + (cat.key === activeCat ? ' is-active' : '');
+          btn.textContent = cat.label;
+          btn.onclick = () => { activeCat = cat.key; renderCatalog(); };
+          catRow.append(btn);
+        });
+        const cur = SHOP_CATALOG.find((c) => c.key === activeCat) || SHOP_CATALOG[0];
+        pickRow.replaceChildren();
+        cur.picks.forEach((name) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'ar-shop-pick';
+          btn.textContent = '+ ' + name;
+          btn.onclick = () => {
+            const inp = document.getElementById('arShopProductInput');
+            if (inp) { inp.value = name; inp.focus(); }
+          };
+          pickRow.append(btn);
+        });
+      }
+
+      function renderResultMeta(meta) {
+        window.__arShoppingMeta = meta;
+        const box = document.getElementById('arShopResultBox');
+        if (box) box.classList.toggle('hidden', !meta);
+        if (!meta) return;
+        const t = document.getElementById('arShopOutTitle');
+        const c = document.getElementById('arShopOutComment');
+        const d = document.getElementById('arShopOutDesc');
+        if (t) t.textContent = meta.ytTitle || '';
+        if (c) c.textContent = meta.pinnedComment || '';
+        if (d) d.textContent = meta.ytDescription || '';
+
+        const pubBox = document.getElementById('arShopPublishCopyBox');
+        const pubSum = document.getElementById('arShopPubSummary');
+        if (pubBox) pubBox.classList.remove('hidden');
+        if (pubSum) pubSum.textContent = `제목: ${meta.ytTitle || ''}`;
+      }
+
+      window.arOpenShoppingShorts = function arOpenShoppingShorts() {
+        document.body.classList.remove('ar-meme-mode');
+        document.getElementById('arMemeShortsBox')?.classList.add('hidden');
+        const box = document.getElementById('arShoppingShortsBox');
+        if (box) box.classList.remove('hidden');
+        renderCatalog();
+        const hTitle = document.getElementById('previewDealerHeader');
+        if (hTitle) hTitle.textContent = '쇼핑 · 제휴 쇼츠 만들기';
+        if (typeof arShowStudioServices === 'function') arShowStudioServices(false);
+        if (typeof arSetupSheetMode === 'function') arSetupSheetMode();
+        if (typeof switchStudioTab === 'function') switchStudioTab('topic', true);
+        if (typeof arToggleSheet === 'function') arToggleSheet(false);
+        const col = document.getElementById('studioWorkflowColumn');
+        if (col) col.scrollTop = 0;
+        setTimeout(() => document.getElementById('arShopProductInput')?.focus(), 120);
+      };
+
+      window.arCloseShoppingShorts = function arCloseShoppingShorts() {
+        document.getElementById('arShoppingShortsBox')?.classList.add('hidden');
+        const hTitle = document.getElementById('previewDealerHeader');
+        if (hTitle) hTitle.textContent = '오늘의 릴스 만들기';
+      };
+
+      window.arCopyShopField = function arCopyShopField(field) {
+        const meta = window.__arShoppingMeta;
+        const val = meta && meta[field] ? String(meta[field]) : '';
+        if (!val) return;
+        const labels = { ytTitle: '쇼츠 제목', pinnedComment: '고정 댓글 문구', ytDescription: '설명란 + 제휴 고지' };
+        if (navigator.clipboard?.writeText) {
+          navigator.clipboard.writeText(val)
+            .then(() => { if (typeof arToast === 'function') arToast(`${labels[field] || '문구'}를 복사했습니다!`, true); })
+            .catch(() => { if (typeof arToast === 'function') arToast('복사에 실패했습니다. 직접 선택해 복사해 주세요.'); });
+        }
+      };
+
+      window.arSearchShopProductPhotos = function arSearchShopProductPhotos() {
+        const q = String(window.__arShoppingMeta?.photoQuery || document.getElementById('arShopProductInput')?.value || '').trim();
+        if (typeof arOpenWebPhotoSearch === 'function') {
+          arOpenWebPhotoSearch(0);
+          const inp = document.getElementById('webPhotoQuery');
+          const form = document.getElementById('webPhotoForm');
+          if (inp && q) {
+            inp.value = q;
+            form?.dispatchEvent(new Event('submit', { cancelable: true }));
+          }
+        }
+      };
+
+      window.arGenerateShoppingShorts = async function arGenerateShoppingShorts() {
+        const prodEl = document.getElementById('arShopProductInput');
+        const hiEl = document.getElementById('arShopHighlightsInput');
+        const ctaEl = document.getElementById('arShopCtaType');
+        const langEl = document.getElementById('arShopLang');
+        const btn = document.getElementById('arShopGenBtn');
+        const statusEl = document.getElementById('arShopStatus');
+        const product = String(prodEl?.value || '').trim();
+        if (!product) {
+          if (statusEl) statusEl.textContent = '먼저 상품명을 입력하거나 위 추천 상품을 눌러 주세요.';
+          prodEl?.focus();
+          return;
+        }
+        if (typeof arRequireAiAccess === 'function' && !arRequireAiAccess()) return;
+        const catObj = SHOP_CATALOG.find((c) => c.key === activeCat) || SHOP_CATALOG[0];
+        if (btn) { btn.disabled = true; btn.textContent = '쇼핑 쇼츠 대본 · 고정 댓글 만드는 중…'; }
+        if (statusEl) statusEl.textContent = `[${product}] 구매 전환용 6컷 대본과 업로드 문구를 만들고 있어요…`;
+
+        try {
+          const resp = await fetch('/api/generate-script', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              mode: 'shopping-shorts',
+              product,
+              category: catObj.label,
+              highlights: String(hiEl?.value || '').trim(),
+              ctaType: ctaEl?.value === 'comment' ? 'comment' : 'tag',
+              lang: langEl?.value || 'ko',
+              cutCount: 6
+            })
+          });
+          const json = await resp.json().catch(() => null);
+          if (!resp.ok || !json?.ok || !json?.data) {
+            throw new Error(json?.message || '대본을 만들지 못했어요. 다시 시도해 주세요.');
+          }
+          const d = json.data;
+          campaign.vehicle = product;
+          campaign.vehicleEntered = true;
+          campaign.hook = d.cutCaptions[0] || product;
+          campaign.cutCaptions = d.cutCaptions.slice();
+          campaign.ttsLines = (Array.isArray(d.ttsLines) && d.ttsLines.length ? d.ttsLines : d.cutCaptions).slice();
+          campaign.cutCountOverride = campaign.cutCaptions.length;
+          const pInp = document.getElementById('aiPromptInput');
+          if (pInp) pInp.value = product;
+
+          if (typeof arFinishScriptApply === 'function') arFinishScriptApply(campaign.cutCaptions.length);
+          renderResultMeta(d);
+          if (statusEl) statusEl.textContent = `완성! 화면을 탭하면 바로 성우 음성을 들을 수 있고, 아래 버튼으로 상품 실사진을 채울 수 있어요.`;
+          if (typeof arToast === 'function') arToast(`[${product}] 쇼핑 쇼츠 대본 + 고정 댓글 완성!`, true);
+        } catch (err) {
+          if (statusEl) statusEl.textContent = err.message || '생성에 실패했습니다. 다시 시도해 주세요.';
+          if (typeof arToast === 'function') arToast(err.message || '생성에 실패했습니다.');
+        } finally {
+          if (btn) { btn.disabled = false; btn.textContent = '🛒 쇼핑 쇼츠 대본 + 고정 댓글 한 번에 만들기'; }
+        }
+      };
     })();

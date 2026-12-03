@@ -39,7 +39,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preload" as="script" href="/assets/shorts/sns-transport.js" />
-  <link rel="preload" as="script" href="/assets/app/app.js?v=20261203-voice-unlock" />
+  <link rel="preload" as="script" href="/assets/app/app.js?v=20261203-shopping-shorts" />
   <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <!-- 장식·캔버스 전용 폰트(34종)는 첫 화면 렌더링을 막지 않도록 비동기 로드 -->
   <link rel="stylesheet" href="https://hangeul.pstatic.net/hangeul_static/css/maru-buri.css" media="print" onload="this.media='all'" />
@@ -420,6 +420,10 @@
         <button type="button" id="openCardNewsBtn" onclick="arOpenCardNewsModal()" class="service-tool service-wide">
           <svg class="service-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="14" height="15" rx="2"/><path d="M7 6V4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-3"/></svg>
           <span><strong>인스타 카드뉴스</strong><small>여러 장 슬라이드 만들기</small></span>
+        </button>
+        <button type="button" id="openShoppingShortsBtn" onclick="if (typeof arOpenShoppingShorts === 'function') arOpenShoppingShorts()" class="service-tool service-wide">
+          <svg class="service-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/><path d="M3 4h2.5l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.8a1.5 1.5 0 0 0 1.4-1.1L21 8H6.2"/></svg>
+          <span><strong>쇼핑 · 제휴 쇼츠</strong><small>유튜브 쇼핑 · 쿠팡 파트너스 상품 대본 + 고정 댓글 자동 완성</small></span>
         </button>
         <button type="button" id="openVideoEditor" class="service-tool">
           <svg class="service-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h13v10H3zM7 4v10M3 8h4m9-1 5 5m-6 4 6-8"/><circle cx="14" cy="18" r="2"/><circle cx="20" cy="18" r="2"/></svg>
@@ -849,6 +853,80 @@
         </div>
         <!-- ★ 1단계 · 오늘의 주제: 요일·계절·다가오는 날·인기 키워드로 오늘 올릴 주제 후보를 보여 주고, 고르면 AI 대본을 바로 만듦 -->
         <div id="studioPanel_topic" role="tabpanel" aria-labelledby="studioTabBtn_topic" class="studio-panel p-5 sm:p-6 space-y-4">
+
+          <!-- 🛒 유튜브 쇼핑 · 쿠팡 파트너스 제휴 쇼츠 전용 패널 -->
+          <section id="arShoppingShortsBox" data-noind class="hidden rounded-[14px] bg-[#121622] border border-[#38bdf8]/40 p-4 space-y-3.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="px-2.5 py-0.5 rounded-full bg-[#0284c7] text-white text-[11px] font-bold shrink-0">🛒 쇼핑·제휴 쇼츠</span>
+                <span class="text-[12px] text-[#bae6fd] truncate">유튜브 쇼핑 · 쿠팡 파트너스 전용</span>
+              </div>
+              <button type="button" onclick="if (typeof arCloseShoppingShorts === 'function') arCloseShoppingShorts()" class="btn-secondary h-7 px-2.5 text-[11px] shrink-0">닫기</button>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="text-[11.5px] font-medium text-[#cbd5e1]">1. 고전환 카테고리 · 인기 상품 빠른 선택</div>
+              <div id="arShopCatRow" class="flex flex-wrap gap-1.5"></div>
+              <div id="arShopPickRow" class="flex flex-wrap gap-1.5 pt-0.5"></div>
+            </div>
+
+            <div class="space-y-2.5">
+              <div>
+                <label for="arShopProductInput" class="block text-[11.5px] text-[#cbd5e1] mb-1">2. 상품명 <span class="text-[#38bdf8]">*</span></label>
+                <input id="arShopProductInput" type="text" maxlength="80" placeholder="예: 로보락 S9 로봇청소기, 미닉스 음식물처리기" class="studio-input w-full h-10 px-3 text-[14px]" />
+              </div>
+              <div>
+                <label for="arShopHighlightsInput" class="block text-[11.5px] text-[#cbd5e1] mb-1">핵심 장점 · 가격대 <span class="text-[#6e6e73]">(선택)</span></label>
+                <input id="arShopHighlightsInput" type="text" maxlength="200" placeholder="예: 30만원대 · 물걸레 자동세척 · 소음 적음" class="studio-input w-full h-9 px-3 text-[13px]" />
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label for="arShopCtaType" class="block text-[11.5px] text-[#cbd5e1] mb-1">구매 유도 방식</label>
+                  <select id="arShopCtaType" class="studio-input w-full h-9 px-2 text-[12.5px]">
+                    <option value="tag">유튜브 '제품 보기' 태그형</option>
+                    <option value="comment">고정 댓글 링크형 (구독자 0명용)</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="arShopLang" class="block text-[11.5px] text-[#cbd5e1] mb-1">언어 (글로벌 쇼츠)</label>
+                  <select id="arShopLang" class="studio-input w-full h-9 px-2 text-[12.5px]">
+                    <option value="ko">한국어</option>
+                    <option value="en">English (해외)</option>
+                    <option value="ja">日本語 (일본)</option>
+                  </select>
+                </div>
+              </div>
+              <button type="button" id="arShopGenBtn" onclick="if (typeof arGenerateShoppingShorts === 'function') arGenerateShoppingShorts()" class="btn-primary w-full h-11 text-[13.5px] font-bold cursor-pointer">
+                🛒 쇼핑 쇼츠 대본 + 고정 댓글 한 번에 만들기
+              </button>
+              <p id="arShopStatus" class="text-[12px] text-[#93c5fd]" role="status"></p>
+            </div>
+
+            <!-- 생성된 업로드 패키지 (제목 · 설명란+제휴고지 · 고정 댓글 1클릭 복사 + 상품 실사진 검색) -->
+            <div id="arShopResultBox" class="hidden rounded-[11px] bg-[#0b0e17] border border-white/12 p-3 space-y-2.5">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <span class="text-[12px] font-bold text-[#e2e8f0]">📋 업로드용 제목 · 설명 · 고정 댓글</span>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <button type="button" onclick="if (typeof arSearchShopProductPhotos === 'function') arSearchShopProductPhotos()" class="btn-secondary h-8 px-2.5 text-[11.5px]">🔍 상품 실사진 찾기</button>
+                  <button type="button" onclick="switchStudioTab('photo')" class="btn-primary h-8 px-2.5 text-[11.5px]">3 사진 꾸미기 →</button>
+                </div>
+              </div>
+              <div class="space-y-2 text-[12px]">
+                <div class="ar-shop-copy-card">
+                  <div class="flex items-center justify-between gap-2"><span class="text-[#94a3b8]">쇼츠 제목</span><button type="button" onclick="arCopyShopField('ytTitle')" class="ar-shop-copy-btn">복사</button></div>
+                  <p id="arShopOutTitle" class="text-[#f8fafc] font-medium mt-1 break-words"></p>
+                </div>
+                <div class="ar-shop-copy-card">
+                  <div class="flex items-center justify-between gap-2"><span class="text-[#94a3b8]">고정 댓글 (상품 링크 자리 포함)</span><button type="button" onclick="arCopyShopField('pinnedComment')" class="ar-shop-copy-btn">복사</button></div>
+                  <pre id="arShopOutComment" class="text-[#e2e8f0] whitespace-pre-wrap font-sans mt-1 text-[11.5px] leading-relaxed"></pre>
+                </div>
+                <div class="ar-shop-copy-card">
+                  <div class="flex items-center justify-between gap-2"><span class="text-[#94a3b8]">설명란 + 제휴 수수료 고지</span><button type="button" onclick="arCopyShopField('ytDescription')" class="ar-shop-copy-btn">복사</button></div>
+                  <pre id="arShopOutDesc" class="text-[#cbd5e1] whitespace-pre-wrap font-sans mt-1 text-[11.5px] leading-relaxed"></pre>
+                </div>
+              </div>
+            </div>
+          </section>
 
           <!-- 🔥 밈 쇼츠 스튜디오 전용 워크스페이스 (body.ar-meme-mode 활성화 시 일반 매장 주제 화면 대신 단독 표시!) -->
           <section id="arMemeShortsBox" class="hidden rounded-[14px] bg-[#12141c] border border-[#3b82f6]/45 p-3.5 space-y-3">
@@ -1698,6 +1776,18 @@
         </div>
 
         <div id="studioPanel_publish" role="tabpanel" aria-labelledby="studioTabBtn_publish" class="studio-panel hidden p-5 sm:p-6 space-y-5">
+          <!-- 쇼핑·제휴 쇼츠 생성 시 발행 단계에서도 제목·설명·고정 댓글 바로 복사 -->
+          <div id="arShopPublishCopyBox" data-noind class="hidden studio-sub p-4 space-y-2.5" style="border-color:rgba(56,189,248,0.35)">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="text-[12.5px] font-semibold text-[#bae6fd]">🛒 쇼핑·제휴 업로드 문구 (1클릭 복사)</span>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <button type="button" onclick="arCopyShopField('ytTitle')" class="btn-secondary h-7 px-2.5 text-[11px]">제목 복사</button>
+                <button type="button" onclick="arCopyShopField('pinnedComment')" class="btn-primary h-7 px-2.5 text-[11px]">고정 댓글 복사</button>
+                <button type="button" onclick="arCopyShopField('ytDescription')" class="btn-secondary h-7 px-2.5 text-[11px]">설명란 복사</button>
+              </div>
+            </div>
+            <p id="arShopPubSummary" class="text-[11.5px] text-[#a1a1aa] break-words"></p>
+          </div>
           <!-- 발행 전 자동 디자인 검수 + 원클릭 자동 보정 -->
           <div id="arReelsCriticCard" class="studio-sub p-4 space-y-2">
             <div class="flex items-center justify-between gap-2">
@@ -3257,7 +3347,7 @@
       document.body.className = '';
       document.body.innerHTML = '<div class="bar"><span>모바일 화면 (390×844)</span><a href="/studio">PC 버전으로</a></div><div class="frame"><iframe src="/studio?v=20261120b" title="오토릴스메이커 모바일 스튜디오"></iframe></div>';
     } else {
-      document.write('<script src="/assets/shorts/sns-transport.js"><\/script><script src="/assets/app/app.js?v=20261203-voice-unlock"><\/script>');
+      document.write('<script src="/assets/shorts/sns-transport.js"><\/script><script src="/assets/app/app.js?v=20261203-shopping-shorts"><\/script>');
     }
   </script>
   <!--
@@ -3267,7 +3357,7 @@
     - 원래 클래스는 그대로 두었으니, 이 블록만 지우면 이전 모양으로 돌아갑니다.
   -->
   <link rel="stylesheet" href="/assets/app/readability.css" id="ar-readability" />
-  <link rel="stylesheet" href="/assets/app/studio-polish.css?v=20261203-stage7-photo" />
+  <link rel="stylesheet" href="/assets/app/studio-polish.css?v=20261203-shopping-shorts" />
   <link rel="stylesheet" href="/assets/shorts/launch.css">
   <script src="/assets/shorts/launch.js?v=cuts2"></script>
 <script defer src="/assets/shorts/lottie-canvas.js"></script><script defer src="/assets/shorts/motion-library.js"></script>

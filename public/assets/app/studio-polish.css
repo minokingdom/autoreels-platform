@@ -343,3 +343,52 @@ body.ar-cut-editing .ar-play-feedback { display: none !important; }
   font-size: 12px;
   line-height: 1.35;
 }
+
+/* 8단계 쇼핑·제휴 쇼츠 패널 스타일 */
+#arShoppingShortsBox .ar-shop-chip {
+  min-height: 30px !important;
+  height: auto !important;
+  padding: 4px 10px !important;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #cbd5e1;
+  font-size: 11.5px !important;
+  cursor: pointer;
+}
+#arShoppingShortsBox .ar-shop-chip.is-active {
+  background: #0284c7;
+  border-color: #38bdf8;
+  color: #ffffff;
+  font-weight: 700;
+}
+#arShoppingShortsBox .ar-shop-pick {
+  min-height: 28px !important;
+  height: auto !important;
+  padding: 3px 9px !important;
+  border-radius: 8px;
+  background: rgba(56, 189, 248, 0.09);
+  border: 1px solid rgba(56, 189, 248, 0.24);
+  color: #bae6fd;
+  font-size: 11.5px !important;
+  cursor: pointer;
+}
+#arShoppingShortsBox .ar-shop-copy-card {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+#arShoppingShortsBox .ar-shop-copy-btn {
+  min-height: 24px !important;
+  min-width: auto !important;
+  height: 24px !important;
+  padding: 0 8px !important;
+  border-radius: 6px;
+  background: rgba(56, 189, 248, 0.16);
+  border: 1px solid rgba(56, 189, 248, 0.32);
+  color: #bae6fd;
+  font-size: 11px !important;
+  font-weight: 600;
+  cursor: pointer;
+}
