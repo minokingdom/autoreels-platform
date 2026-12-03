@@ -8,54 +8,72 @@
   <link rel="stylesheet" href="/assets/app/astryx-tokens.css?v=0.7.16">
   <link rel="stylesheet" href="/assets/design-system.css?v=1">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/assets/admin.css?v=members-1">
+  <link rel="stylesheet" href="/assets/admin.css?v=members-2">
 </head>
 <body>
   <main>
     <header class="page-head">
-      <div class="login-brand"><img src="/favicon.svg" alt="" width="34" height="34"><strong>AutoReelsMaker</strong></div>
+      <a href="/studio" class="login-brand" aria-label="스튜디오로 이동"><img src="/favicon.svg" alt="" width="30" height="30"><strong>AutoReelsMaker</strong></a>
       <h1>오토릴스메이커 운영 관리</h1>
       <div class="actions">
         <a href="/studio">스튜디오 <span class="studio-arrow" aria-hidden="true">↗</span></a>
-        <button type="button" id="refreshAdmin" hidden>다시 불러오기</button>
+        <button type="button" id="refreshAdmin" hidden>새로고침</button>
         <button type="button" id="adminLogout" hidden>로그아웃</button>
       </div>
     </header>
     <div class="admin-access">
       <div class="login-intro">
         <h1>관리자 로그인</h1>
-        <p>회원 현황과 콘텐츠 수집을 관리하세요.</p>
+        <p>회원 등급(무료·베이직·프로), 핸드폰번호, 콘텐츠 수집을 스마트폰과 PC에서 바로 관리하세요.</p>
       </div>
       <div id="adminLogin" hidden>
         <a href="/api/account?action=kakao-start&amp;from=admin" class="admin-kakao"><img src="/assets/kakao-login-ko.svg" alt="카카오 로그인" width="224" height="46"></a>
+        <p class="login-hint">등록된 운영자 카카오 계정으로만 접속할 수 있습니다.</p>
       </div>
       <p id="adminMessage" role="status">관리자 인증을 확인하고 있습니다.</p>
     </div>
-    <section id="adminDashboard" aria-labelledby="specialtiesHeading" hidden>
-      <dl class="summary">
+    <section id="adminDashboard" aria-labelledby="membersHeading" hidden>
+      <dl class="summary summary-4">
         <div class="panel"><dt>전체 회원</dt><dd id="accountsCount">–</dd></div>
-        <div class="panel"><dt>세부 업종을 입력한 회원</dt><dd id="configuredCount">–</dd></div>
-        <div class="panel"><dt>등록된 세부 업종 유형</dt><dd id="specialtiesCount">–</dd></div>
+        <div class="panel"><dt>프로 (무상 포함)</dt><dd id="proCount" class="tone-pro">–</dd></div>
+        <div class="panel"><dt>베이직</dt><dd id="standardCount" class="tone-basic">–</dd></div>
+        <div class="panel"><dt>무료 체험 중</dt><dd id="trialCount" class="tone-trial">–</dd></div>
       </dl>
       <nav class="actions section-navigation" aria-label="운영 현황 바로가기">
         <a href="#members">회원 관리</a>
         <a href="#nightlyKeywords">새벽 키워드</a>
         <a href="#styleCollection">스타일 수집</a>
-        <a href="#specialtyMembers">세부 업종</a>
+        <a href="#specialtyMembers">세부 업종 <span id="specialtiesCount" class="nav-count"></span></a>
       </nav>
+
       <section id="members" class="panel monitor-panel" aria-labelledby="membersHeading">
-        <div class="section-head"><div><h2 id="membersHeading">회원 관리</h2>
-          <p>회원을 선택하면 가입 정보와 구독 내역을 볼 수 있습니다.</p></div>
-          <form id="memberSearchForm" class="actions" role="search" aria-label="회원 검색">
-            <input id="memberSearch" type="search" maxlength="80" aria-label="이름, 매장명 또는 회원번호" placeholder="이름, 매장명 또는 회원번호">
-            <button type="submit">검색</button>
+        <div class="section-head">
+          <div>
+            <h2 id="membersHeading">회원 관리</h2>
+            <p>회원을 탭하면 이름·아이디·핸드폰번호 수정과 베이직/프로/무상 PRO 즉시 변경을 할 수 있습니다.</p>
+          </div>
+          <form id="memberSearchForm" class="actions member-search-bar" role="search" aria-label="회원 검색">
+            <input id="memberSearch" type="search" maxlength="80" aria-label="이름, 아이디, 핸드폰번호 또는 매장명" placeholder="이름·아이디·핸드폰번호·매장명">
+            <button type="submit" class="primary">검색</button>
+            <button type="button" id="memberSearchReset" hidden>초기화</button>
           </form>
+        </div>
+        <div id="memberFilterTabs" class="filter-tabs" role="tablist" aria-label="회원 등급 필터">
+          <button type="button" class="filter-chip is-active" data-filter="all" role="tab" aria-selected="true">전체</button>
+          <button type="button" class="filter-chip" data-filter="pro" role="tab" aria-selected="false">프로</button>
+          <button type="button" class="filter-chip" data-filter="standard" role="tab" aria-selected="false">베이직</button>
+          <button type="button" class="filter-chip" data-filter="trial" role="tab" aria-selected="false">체험 중</button>
+          <button type="button" class="filter-chip" data-filter="free" role="tab" aria-selected="false">무료</button>
         </div>
         <div id="memberRows"></div>
         <p id="memberStatus" class="muted" role="status"></p>
-        <div class="actions pagination"><button type="button" id="prevMembers" disabled>이전</button>
-          <span id="memberPage">1페이지</span><button type="button" id="nextMembers" disabled>다음</button></div>
+        <div class="actions pagination">
+          <button type="button" id="prevMembers" disabled>이전</button>
+          <span id="memberPage">1페이지</span>
+          <button type="button" id="nextMembers" disabled>다음</button>
+        </div>
       </section>
+
       <section id="nightlyKeywords" class="panel monitor-panel" aria-labelledby="nightlyHeading">
         <h2 id="nightlyHeading">새벽 키워드</h2>
         <dl class="monitor-list">
@@ -67,6 +85,7 @@
           <dl id="sharedTrendRows" class="monitor-list"></dl>
         </details>
       </section>
+
       <section id="styleCollection" class="panel monitor-panel" aria-labelledby="styleCollectionHeading">
         <h2 id="styleCollectionHeading">스타일 수집</h2>
         <p id="styleCollectionStatus" class="muted">불러오는 중…</p>
@@ -76,11 +95,12 @@
           <ul id="collectedStyleRows" class="monitor-list"></ul>
         </details>
       </section>
+
       <section id="specialtyMembers" class="panel">
         <div class="section-head">
           <div>
             <h2 id="specialtiesHeading">세부 업종과 수집 현황</h2>
-            <p>새벽 수집 대상과 최근 결과를 확인합니다.</p>
+            <p>세부 업종 입력 회원 <strong id="configuredCount">–</strong>명 · 새벽 수집 대상과 최근 결과를 확인합니다.</p>
           </div>
           <div class="actions">
             <label for="industryFilter">대분류</label>
@@ -101,7 +121,8 @@
       </section>
     </section>
   </main>
+  <div id="adminToast" class="admin-toast" role="status" aria-live="polite" hidden></div>
   <script defer src="/assets/landing/industries.js"></script>
-  <script defer src="/assets/admin.js?v=members-1"></script>
+  <script defer src="/assets/admin.js?v=members-2"></script>
 </body>
 </html>

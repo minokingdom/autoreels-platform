@@ -670,7 +670,7 @@ async function handler(req, res) {
 
     const hasProvider = Boolean(process.env.APIFY_TOKEN || process.env.IG_ACCESS_TOKEN || process.env.YOUTUBE_API_KEY);
     const subject = hasProvider ? await resolveSubject(req) : null;
-    const publicOnly = Boolean(subject && (subject.kind !== 'user' || (subject.tier === 'free' && !trialFor(subject.createdAt).active)));
+    const publicOnly = Boolean(subject && (subject.kind !== 'user' || (subject.tier === 'free' && !trialFor(subject.createdAt, undefined, subject.trialUntil).active)));
     const { source, query, items, diag, reason } = await fetchTrendsForIndustry(indKey, customQ, { publicOnly, instagramOnly, postsOnly });
     if (!items.length) await refundUsage(req, 'trends', 1);
     if (!customQ && items.length && !publicOnly) {

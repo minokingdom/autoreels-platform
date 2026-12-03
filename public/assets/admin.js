@@ -10,6 +10,7 @@ const previous = byId('previousPage');
 const next = byId('nextPage');
 const output = byId('specialtyRows');
 const industries = Object.fromEntries(Object.entries(window.AR_LP_INDUSTRIES || {}).filter(([code]) => code !== 'personal'));
+const allIndustryOptions = { ...industries, personal: { name: '개인' } };
 const results = {
   started: '시도 기록됨',
   collected: '수집 완료',
@@ -27,9 +28,20 @@ const kstDate = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' });
 let loadedCollections = false;
 let membersPage = 1;
 let membersQuery = '';
+let membersFilter = 'all';
 let membersNext = false;
 let membersLoaded = false;
+let toastTimer = null;
 
+function showToast(text, isError = false) {
+  const el = byId('adminToast');
+  if (!el) return;
+  el.textContent = text;
+  el.toggleAttribute('data-error', isError);
+  el.hidden = false;
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.hidden = true; }, 3200);
+}
 
 function dateTime(value) {
   const timestamp = Date.parse(value || '');
@@ -138,11 +150,18 @@ function showLogin() {
   output.replaceChildren();
   byId('memberRows').replaceChildren();
   byId('memberSearch').value = '';
+  byId('memberSearchReset').hidden = true;
   byId('memberStatus').textContent = '';
   membersPage = 1;
   membersQuery = '';
+  membersFilter = 'all';
   membersNext = membersLoaded = false;
-  for (const id of ['accountsCount', 'configuredCount', 'specialtiesCount']) byId(id).textContent = '–';
+  for (const id of ['accountsCount', 'proCount', 'standardCount', 'trialCount', 'configuredCount']) {
+    const el = byId(id);
+    if (el) el.textContent = '–';
+  }
+  const spCnt = byId('specialtiesCount');
+  if (spCnt) spCnt.textContent = '';
   hasNext = false;
 }
 
@@ -154,8 +173,7 @@ function setPending(value) {
   next.disabled = value || !hasNext;
   byId('prevMembers').disabled = value || membersPage <= 1;
   byId('nextMembers').disabled = value || !membersNext;
-  byId('memberSearchForm').querySelector('button').disabled = value;
-
+  byId('memberSearchForm').querySelector('button[type="submit"]').disabled = value;
 }
 
 function updateUrl() {
@@ -171,20 +189,21 @@ async function request(action, body, query) {
   const url = new URL('/api/account', location.origin);
   url.searchParams.set('action', action);
   for (const [key, value] of Object.entries(query || {})) url.searchParams.set(key, value);
-  const options = { cache:'no-store' };
+  const options = { cache: 'no-store' };
   if (body !== undefined) {
     options.method = 'POST';
     options.headers = { 'Content-Type': 'application/json' };
     options.body = JSON.stringify(body);
   }
   const response = await fetch(url, options);
-  return { status:response.status, body:await response.json() };
+  return { status: response.status, body: await response.json() };
 }
 
 function renderRows(data) {
   byId('accountsCount').textContent = data.summary.accounts.toLocaleString('ko-KR');
   byId('configuredCount').textContent = data.summary.configured.toLocaleString('ko-KR');
-  byId('specialtiesCount').textContent = data.summary.specialties.toLocaleString('ko-KR');
+  const spCnt = byId('specialtiesCount');
+  if (spCnt) spCnt.textContent = `(${data.summary.specialties.toLocaleString('ko-KR')})`;
   output.replaceChildren();
   for (const row of data.rows) {
     const tr = output.insertRow();
@@ -210,52 +229,282 @@ function renderRows(data) {
 }
 
 function memberField(list, label, value) {
-  const group = document.createElement('div');
+  const item = document.createElement('div');
   const dt = document.createElement('dt');
   const dd = document.createElement('dd');
   dt.textContent = label;
-  dd.textContent = value || '미등록';
-  group.append(dt, dd);
-  list.append(group);
+  if (value instanceof Node) dd.append(value);
+  else dd.textContent = value || '미입력';
+  item.append(dt, dd);
+  list.append(item);
 }
 
-function memberRow(member) {
+function updateMemberStats(stats) {
+  if (!stats) return;
+  byId('accountsCount').textContent = stats.total.toLocaleString('ko-KR');
+  byId('proCount').textContent = stats.pro.toLocaleString('ko-KR');
+  byId('standardCount').textContent = stats.standard.toLocaleString('ko-KR');
+  byId('trialCount').textContent = stats.inTrial.toLocaleString('ko-KR');
+  const labels = {
+    all: `전체 (${stats.total})`,
+    pro: `프로 (${stats.pro})`,
+    standard: `베이직 (${stats.standard})`,
+    trial: `체험 중 (${stats.inTrial})`,
+    free: `무료 (${stats.free})`
+  };
+  document.querySelectorAll('#memberFilterTabs .filter-chip').forEach(btn => {
+    const k = btn.dataset.filter;
+    if (labels[k]) btn.textContent = labels[k];
+    const on = k === membersFilter;
+    btn.classList.toggle('is-active', on);
+    btn.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+}
+
+function tierBadgeKey(member) {
+  if (member.subscription?.active) return member.tier === 'pro' ? 'pro' : 'standard';
+  if (member.trial?.active) return 'trial';
+  return 'free';
+}
+
+function memberRow(member, openByDefault = false) {
   const row = document.createElement('details');
+  row.className = 'member-card';
+  row.dataset.memberId = member.id;
+  if (openByDefault) row.open = true;
+
   const head = document.createElement('summary');
-  const name = document.createElement('strong');
-  const id = document.createElement('small');
+  head.className = 'member-summary';
+
+  const mainInfo = document.createElement('div');
+  mainInfo.className = 'member-main-info';
+
+  const lineTop = document.createElement('div');
+  lineTop.className = 'member-line-top';
+  const nameEl = document.createElement('strong');
+  nameEl.textContent = member.name || '이름 미입력';
+  const idTag = document.createElement('span');
+  idTag.className = 'member-id-tag';
+  idTag.textContent = `#${member.id} · ${member.loginId}`;
+  lineTop.append(nameEl, idTag);
+
+  const lineSub = document.createElement('div');
+  lineSub.className = 'member-line-sub';
+  const phoneSpan = document.createElement('span');
+  phoneSpan.className = 'member-phone-inline';
+  phoneSpan.textContent = member.phone || '번호 미등록';
+  lineSub.append(phoneSpan);
+  const indLabel = allIndustryOptions[member.industry]?.name || member.industry;
+  const metaTail = [member.branch, indLabel, member.specialty].filter(Boolean).join(' · ');
+  if (metaTail) lineSub.append(document.createTextNode(' · ' + metaTail));
+  if (member.adminNote) {
+    const notePill = document.createElement('span');
+    notePill.className = 'member-note-pill';
+    notePill.textContent = member.adminNote.slice(0, 18);
+    lineSub.append(notePill);
+  }
+
+  mainInfo.append(lineTop, lineSub);
+
   const grade = document.createElement('span');
-  name.textContent = member.name || '이름 미등록';
-  id.textContent = '#' + member.id;
   grade.className = 'member-grade';
-  grade.dataset.tier = member.tier;
+  grade.dataset.tier = tierBadgeKey(member);
   grade.textContent = member.grade;
-  head.append(name, id, grade);
+
+  head.append(mainInfo, grade);
+
+  const body = document.createElement('div');
+  body.className = 'member-body';
+
+  // 1) 상세 정보 요약
   const fields = document.createElement('dl');
   fields.className = 'member-fields';
-  memberField(fields, '가입일', dateTime(member.joinedAt));
-  memberField(fields, '매장·지점', member.branch);
-  memberField(fields, '직함', member.title);
-  memberField(fields, '업종', [member.industry === 'personal' ? '개인' : industries[member.industry]?.name || member.industry, member.specialty].filter(Boolean).join(' · '));
+  memberField(fields, '이름', member.name || '미입력');
+  memberField(fields, '아이디 (로그인)', `#${member.id} · ${member.email || (member.hasKakao ? '카카오 로그인' : '휴대폰 로그인')}`);
+
+  if (member.phone) {
+    const phoneBox = document.createElement('span');
+    phoneBox.className = 'phone-actions';
+    const numTxt = document.createElement('span');
+    numTxt.textContent = member.phone;
+    const telLink = document.createElement('a');
+    telLink.className = 'mini-btn';
+    telLink.href = 'tel:' + member.phoneDigits;
+    telLink.textContent = '📞 전화';
+    const copyBtn = document.createElement('button');
+    copyBtn.type = 'button';
+    copyBtn.className = 'mini-btn';
+    copyBtn.textContent = '복사';
+    copyBtn.addEventListener('click', () => {
+      navigator.clipboard?.writeText(member.phone).then(() => showToast('핸드폰번호를 복사했습니다.')).catch(() => showToast(member.phone));
+    });
+    phoneBox.append(numTxt, telLink, copyBtn);
+    memberField(fields, '핸드폰번호', phoneBox);
+  } else {
+    memberField(fields, '핸드폰번호', '미등록');
+  }
+
   const sub = member.subscription;
   const states = { active: '이용 중', past_due: '결제 연체', canceling: '해지 예정', canceled: '해지됨', expired: '만료', incomplete: '등록 미완료' };
   if (sub) {
-    memberField(fields, '구독 상품', sub.plan);
     const state = sub.status === 'active' && !sub.active ? '기간 만료' : states[sub.status] || sub.status;
-    memberField(fields, '구독 상태', sub.complimentary ? '무상 이용 중' : sub.cancelAtEnd && sub.active && state !== '해지 예정' ? state + ' · 해지 예정' : state);
-    memberField(fields, '구독 기간 종료', sub.endsAt ? dateTime(sub.endsAt) : sub.complimentary ? '기한 없음' : '미정');
+    const statusLabel = sub.complimentary
+      ? (member.compProByEnv ? '무상 PRO (서버 고정)' : '무상 PRO')
+      : (sub.cancelAtEnd && sub.active && state !== '해지 예정' ? `${sub.plan} · ${state}(해지 예정)` : `${sub.plan} · ${state}`);
+    memberField(fields, '현재 등급 · 상태', statusLabel);
+    memberField(fields, '이용 만료일', sub.endsAt ? dateTime(sub.endsAt) : sub.complimentary ? '기한 없음' : '미정');
   } else {
-    memberField(fields, '구독 상태', '가입한 구독 없음');
+    memberField(fields, '현재 등급 · 상태', member.trial?.active ? '무료 체험 중' : '무료');
   }
-  if (member.trial?.endsAt) memberField(fields, '무료 AI 체험', (member.trial.active ? '이용 중 · ' : '종료 · ') + dateTime(member.trial.endsAt));
-  row.append(head, fields);
+  if (member.trial?.endsAt) {
+    memberField(fields, '무료 AI 체험', (member.trial.active ? '이용 중 · ~ ' : '종료 · ') + dateTime(member.trial.endsAt));
+  }
+  memberField(fields, '가입일', dateTime(member.joinedAt));
+
+  // 2) 빠른 등급 · 이용권 조치 (모바일 엄지 터치 최적화)
+  const ops = document.createElement('div');
+  ops.className = 'member-ops';
+  const opsTitle = document.createElement('div');
+  opsTitle.className = 'member-ops-title';
+  opsTitle.textContent = '등급 · 이용권 즉시 변경';
+  const opsGrid = document.createElement('div');
+  opsGrid.className = 'member-ops-grid';
+
+  const cardMsg = document.createElement('div');
+  cardMsg.className = 'member-card-msg';
+  cardMsg.setAttribute('role', 'status');
+
+  async function runMemberOp(payload, confirmText) {
+    if (confirmText && !window.confirm(confirmText)) return;
+    const buttons = body.querySelectorAll('button');
+    buttons.forEach(b => { b.disabled = true; });
+    cardMsg.textContent = '처리 중…';
+    cardMsg.removeAttribute('data-error');
+    try {
+      const res = await request('admin-member-action', { userId: Number(member.id), ...payload });
+      if (res.status === 401 || res.status === 403) {
+        showLogin();
+        message('관리자 인증이 만료되었습니다. 다시 로그인해 주세요.', true);
+        return;
+      }
+      if (!res.body.ok) {
+        cardMsg.textContent = res.body.message || '처리에 실패했습니다.';
+        cardMsg.setAttribute('data-error', '');
+        showToast(cardMsg.textContent, true);
+        return;
+      }
+      showToast(res.body.message || '반영되었습니다.');
+      await loadMembers(membersPage, membersQuery, membersFilter, member.id);
+    } catch {
+      cardMsg.textContent = '네트워크 오류가 발생했습니다.';
+      cardMsg.setAttribute('data-error', '');
+      showToast('네트워크 오류가 발생했습니다.', true);
+    } finally {
+      buttons.forEach(b => { b.disabled = false; });
+    }
+  }
+
+  const addOpBtn = (label, cls, payload, confirmText) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'op-btn ' + cls;
+    b.textContent = label;
+    b.addEventListener('click', () => void runMemberOp(payload, confirmText));
+    opsGrid.append(b);
+  };
+
+  addOpBtn('베이직 +30일', 'is-basic', { op: 'grant_plan', plan: 'standard', days: 30 });
+  addOpBtn('프로 +30일', 'is-pro', { op: 'grant_plan', plan: 'pro', days: 30 });
+  if (member.compPro) {
+    addOpBtn('무상 PRO 해제', 'is-danger', { op: 'revoke_comp_pro' }, `${member.name || '회원'}님의 무상 PRO를 해제할까요?`);
+  } else {
+    addOpBtn('무상 PRO 부여', 'is-pro', { op: 'grant_comp_pro' });
+  }
+  addOpBtn('체험 +14일 연장', 'is-trial', { op: 'extend_trial', days: 14 });
+  addOpBtn('무료로 전환', 'is-danger', { op: 'cancel_plan' }, `${member.name || '회원'}님의 이용권을 해지하고 무료 등급으로 전환할까요?`);
+  addOpBtn('강제 로그아웃', '', { op: 'force_logout' }, `${member.name || '회원'}님을 모든 기기에서 로그아웃시킬까요?`);
+
+  ops.append(opsTitle, opsGrid);
+
+  // 3) 회원 정보 · 메모 수정 폼
+  const editForm = document.createElement('form');
+  editForm.className = 'member-edit-form';
+  const editGrid = document.createElement('div');
+  editGrid.className = 'member-edit-grid';
+
+  const makeInput = (idSuffix, label, value, attrs = {}, full = false) => {
+    const wrap = document.createElement('div');
+    wrap.className = 'member-edit-field' + (full ? ' is-full' : '');
+    const lbl = document.createElement('label');
+    const fid = `m_${member.id}_${idSuffix}`;
+    lbl.htmlFor = fid;
+    lbl.textContent = label;
+    const inp = document.createElement('input');
+    inp.id = fid;
+    inp.value = value || '';
+    for (const [k, v] of Object.entries(attrs)) inp.setAttribute(k, v);
+    wrap.append(lbl, inp);
+    editGrid.append(wrap);
+    return inp;
+  };
+
+  const inName = makeInput('name', '이름', member.name, { maxlength: '40', placeholder: '회원 이름' });
+  const inPhone = makeInput('phone', '핸드폰번호', member.phone, { type: 'tel', maxlength: '20', placeholder: '010-0000-0000' });
+  const inEmail = makeInput('email', '아이디 / 이메일', member.email, { type: 'text', maxlength: '120', placeholder: '이메일 또는 아이디' });
+  const inBranch = makeInput('branch', '매장·지점명', member.branch, { maxlength: '80', placeholder: '매장 또는 지점명' });
+  const inTitle = makeInput('title', '직함', member.title, { maxlength: '40', placeholder: '대표 / 원장 / 실장' });
+
+  const indWrap = document.createElement('div');
+  indWrap.className = 'member-edit-field';
+  const indLbl = document.createElement('label');
+  const indId = `m_${member.id}_ind`;
+  indLbl.htmlFor = indId;
+  indLbl.textContent = '업종';
+  const inIndustry = document.createElement('select');
+  inIndustry.id = indId;
+  for (const [code, item] of Object.entries(allIndustryOptions)) {
+    inIndustry.add(new Option(item.name, code));
+  }
+  inIndustry.value = allIndustryOptions[member.industry] ? member.industry : 'auto';
+  indWrap.append(indLbl, inIndustry);
+  editGrid.append(indWrap);
+
+  const inSpec = makeInput('spec', '세부 업종', member.specialty, { maxlength: '36', placeholder: '예: 네일샵, 필라테스, 중고차' });
+  const inNote = makeInput('note', '관리자 메모 (운영자만 보임)', member.adminNote, { maxlength: '240', placeholder: '예: 지인 추천, 전화 상담 완료, 무상 지원 사유 등' }, true);
+
+  const editFooter = document.createElement('div');
+  editFooter.className = 'member-edit-footer';
+  const saveBtn = document.createElement('button');
+  saveBtn.type = 'submit';
+  saveBtn.className = 'primary';
+  saveBtn.textContent = '회원 정보 · 메모 저장';
+  editFooter.append(cardMsg, saveBtn);
+
+  editForm.append(editGrid, editFooter);
+  editForm.addEventListener('submit', event => {
+    event.preventDefault();
+    void runMemberOp({
+      op: 'update_profile',
+      name: inName.value,
+      phone: inPhone.value,
+      email: inEmail.value,
+      branch: inBranch.value,
+      title: inTitle.value,
+      industry: inIndustry.value,
+      specialty: inSpec.value,
+      adminNote: inNote.value
+    });
+  });
+
+  body.append(fields, ops, editForm);
+  row.append(head, body);
   return row;
 }
 
-async function loadMembers(targetPage = membersPage, search = membersQuery) {
+async function loadMembers(targetPage = membersPage, search = membersQuery, tierFilter = membersFilter, keepOpenId = null) {
   const status = byId('memberStatus');
   try {
-    const response = await request('admin-members', undefined, { page: targetPage, search });
+    const response = await request('admin-members', undefined, { page: targetPage, search, filter: tierFilter });
     if (response.status === 401 || response.status === 403) {
       showLogin();
       message('관리자 계정으로 다시 로그인해 주세요.', true);
@@ -264,27 +513,30 @@ async function loadMembers(targetPage = membersPage, search = membersQuery) {
     if (!response.body.ok || !Array.isArray(response.body.members)) throw new Error();
     membersPage = targetPage;
     membersQuery = search;
+    membersFilter = tierFilter;
     membersNext = response.body.hasNext;
-    byId('memberRows').replaceChildren(...response.body.members.map(memberRow));
-    byId('memberPage').textContent = membersPage + '페이지';
-    status.textContent = response.body.members.length ? '' : search ? '검색 결과가 없습니다.' : '표시할 회원이 없습니다.';
+    byId('memberSearchReset').hidden = !search && tierFilter === 'all';
+    updateMemberStats(response.body.stats);
+    byId('memberRows').replaceChildren(...response.body.members.map(m => memberRow(m, keepOpenId && m.id === String(keepOpenId))));
+    byId('memberPage').textContent = `${membersPage}페이지 · ${response.body.totalFiltered ?? response.body.members.length}명`;
+    status.textContent = response.body.members.length ? '' : search ? '검색 결과가 없습니다.' : '해당 조건의 회원이 없습니다.';
     membersLoaded = true;
   } catch {
-    status.textContent = '회원 목록을 불러오지 못했습니다. 다시 불러오기를 눌러 주세요.';
+    status.textContent = '회원 목록을 불러오지 못했습니다. 새로고침을 눌러 주세요.';
     membersLoaded = false;
   }
 }
 
 async function loadDashboard(reloadCollections = false) {
-  const result = await request('admin-specialties', undefined, {industry:filter.value, page});
+  const result = await request('admin-specialties', undefined, { industry: filter.value, page });
   if (result.status === 401) {
     showLogin();
     const reason = params.get('kakao');
     const notices = new Map([
-      ['denied','운영 권한이 등록된 카카오 계정으로 로그인해 주세요.'],
-      ['cancel','카카오 로그인을 취소했습니다.'],
-      ['failed','카카오 인증에 실패했습니다. 다시 시도해 주세요.'],
-      ['unavailable','카카오 로그인을 사용할 수 없습니다.']
+      ['denied', '운영 권한이 등록된 카카오 계정으로 로그인해 주세요.'],
+      ['cancel', '카카오 로그인을 취소했습니다.'],
+      ['failed', '카카오 인증에 실패했습니다. 다시 시도해 주세요.'],
+      ['unavailable', '카카오 로그인을 사용할 수 없습니다.']
     ]);
     message(notices.get(reason) || '', notices.has(reason) && reason !== 'cancel');
     return;
@@ -332,8 +584,18 @@ next.addEventListener('click', () => void run(async () => {
 }));
 byId('memberSearchForm').addEventListener('submit', event => {
   event.preventDefault();
-  void run(() => loadMembers(1, byId('memberSearch').value.trim()));
+  void run(() => loadMembers(1, byId('memberSearch').value.trim(), membersFilter));
 });
-byId('prevMembers').addEventListener('click', () => void run(() => loadMembers(membersPage - 1)));
-byId('nextMembers').addEventListener('click', () => void run(() => loadMembers(membersPage + 1)));
+byId('memberSearchReset').addEventListener('click', () => {
+  byId('memberSearch').value = '';
+  void run(() => loadMembers(1, '', 'all'));
+});
+document.querySelectorAll('#memberFilterTabs .filter-chip').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const nextFilter = btn.dataset.filter || 'all';
+    void run(() => loadMembers(1, byId('memberSearch').value.trim(), nextFilter));
+  });
+});
+byId('prevMembers').addEventListener('click', () => void run(() => loadMembers(membersPage - 1, membersQuery, membersFilter)));
+byId('nextMembers').addEventListener('click', () => void run(() => loadMembers(membersPage + 1, membersQuery, membersFilter)));
 void run(loadDashboard);

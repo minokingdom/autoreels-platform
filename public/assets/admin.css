@@ -6,16 +6,17 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body { margin: 0; }
-main { max-width: 1160px; margin: auto; padding: 32px clamp(16px, 4vw, 48px); }
+main { max-width: 1160px; margin: auto; padding: 24px clamp(14px, 4vw, 48px) 64px; }
 h1, h2, p, dl, dd { margin: 0; }
-h1 { font-size: clamp(21px, 4vw, 28px); font-weight: 700; }
+h1 { font-size: clamp(20px, 4vw, 28px); font-weight: 700; }
 h2 { font-size: 17px; }
 .page-head, .section-head, .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
 .page-head, .section-head { justify-content: space-between; margin-bottom: 16px; }
-.panel { padding: clamp(var(--astryx-spacing-3), 2.5vw, var(--astryx-spacing-5)); background: var(--card); border: 1px solid var(--border); border-radius: var(--astryx-radius-container); }
+.panel { padding: clamp(14px, 2.5vw, 24px); background: var(--card); border: 1px solid var(--border); border-radius: var(--astryx-radius-container); }
 #adminLogin { display: grid; gap: 10px; max-width: 400px; }
+.login-hint { font-size: 12.5px; color: #a7a39b; margin-top: 2px; }
 input, select, button, a {
-  min-height: 40px; padding: var(--astryx-spacing-2) var(--astryx-spacing-3); border: 1px solid var(--border); border-radius: var(--astryx-radius-element);
+  min-height: 42px; padding: var(--astryx-spacing-2) var(--astryx-spacing-3); border: 1px solid var(--border); border-radius: var(--astryx-radius-element);
   background: var(--raised); color: inherit; font: inherit;
 }
 button, a { cursor: pointer; }
@@ -26,10 +27,18 @@ button:not(:disabled):hover, a:hover { border-color: var(--border-strong); }
 .primary { background: var(--primary); color: var(--primary-foreground); border-color: transparent; font-weight: var(--astryx-font-weight-semibold); }
 #adminMessage { margin-block: var(--astryx-spacing-3); color: var(--secondary-foreground); }
 #adminMessage[data-error] { color: var(--semantic-negative); }
+
 .summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 16px; }
+.summary-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.summary .panel { padding: 14px 16px; }
 dt, .section-head p { color: var(--secondary-foreground); font-size: 13px; }
-dd { font-size: 24px; font-weight: 700; }
-.table-scroll { overflow-x: auto; }
+dd { font-size: 24px; font-weight: 700; margin-top: 2px; }
+.tone-pro { color: #d8b4fe; }
+.tone-basic { color: #93c5fd; }
+.tone-trial { color: #86efac; }
+
+.nav-count { margin-left: 4px; font-size: 12px; color: var(--secondary-foreground); }
+.table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 table { width: 100%; min-width: 690px; border-collapse: collapse; }
 th, td { text-align: left; vertical-align: top; padding: 10px; border-bottom: 1px solid var(--border); }
 th { color: var(--secondary-foreground); font-size: 13px; white-space: nowrap; }
@@ -40,8 +49,10 @@ td[data-result="failed"] { color: var(--semantic-negative); }
 td[data-result="started"] { color: var(--semantic-warning); }
 .pagination { justify-content: flex-end; margin-top: 14px; }
 .section-navigation, .monitor-panel { margin-bottom: 16px; }
+.section-navigation { gap: 8px; }
+.section-navigation a { min-height: 36px; padding: 6px 12px; font-size: 13px; }
 .monitor-panel { scroll-margin-top: 12px; }
-.monitor-panel h2 { margin-bottom: 8px; }
+.monitor-panel h2 { margin-bottom: 6px; }
 .monitor-panel p + p { margin-top: 6px; }
 .monitor-panel details { margin-top: 12px; }
 .monitor-panel summary { cursor: pointer; font-weight: 600; width: fit-content; }
@@ -49,18 +60,18 @@ td[data-result="started"] { color: var(--semantic-warning); }
 .monitor-list > * { padding: 7px 0; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
 .monitor-list dd { font-size: 14px; font-weight: 400; }
 .muted { color: var(--secondary-foreground); }
-@media (max-width: 480px) { .summary dt { min-height: 2lh; } }
 
+/* 로그인 화면 */
 .login-brand, .login-intro, .studio-arrow { display: none; }
 body:has(#adminDashboard[hidden]) {
   background: #100f0e;
-  background-image: linear-gradient(90deg, rgb(13 13 13 / 97%) 5%, rgb(15 14 13 / 86%) 32%, rgb(15 14 13 / 18%) 66%), url('/assets/landing/hero-cinema-kv.jpg');
+  background-image: linear-gradient(90deg, rgb(13 13 13 / 97%) 5%, rgb(15 14 13 / 88%) 34%, rgb(15 14 13 / 24%) 68%), url('/assets/landing/hero-cinema-kv.jpg');
   background-size: cover;
   background-position: center;
 }
 main:has(#adminDashboard[hidden]) {
   max-width: 1520px; min-height: 100vh; min-height: 100svh;
-  padding: clamp(18px, 4vh, 40px) clamp(22px, 7vw, 112px);
+  padding: clamp(18px, 4vh, 40px) clamp(20px, 7vw, 112px);
   display: grid; grid-template-rows: auto 1fr;
 }
 main:has(#adminDashboard[hidden]) .page-head {
@@ -68,39 +79,128 @@ main:has(#adminDashboard[hidden]) .page-head {
 }
 main:has(#adminDashboard[hidden]) .page-head h1 { display: none; }
 main:has(#adminDashboard[hidden]) .login-brand {
-  display: flex; align-items: center; gap: 8px;
+  display: inline-flex; align-items: center; gap: 8px; border: 0; padding: 0; background: transparent;
   color: #fff8ee; font: 700 clamp(17px, 2vw, 22px)/1 var(--brand-font); letter-spacing: -.045em;
 }
-main:has(#adminDashboard[hidden]) .page-head a { background: transparent; border-color: transparent; font-size: 14px; gap: 6px; }
-main:has(#adminDashboard[hidden]) .page-head a:hover { color: #ffd576; }
+main:has(#adminDashboard[hidden]) .page-head > .actions a { background: transparent; border-color: transparent; font-size: 14px; gap: 6px; }
+main:has(#adminDashboard[hidden]) .page-head > .actions a:hover { color: #ffd576; }
 main:has(#adminDashboard[hidden]) .studio-arrow { display: inline; }
-main:has(#adminDashboard[hidden]) .admin-access { align-self: center; width: min(100%, 380px); padding-block: clamp(30px, 8vh, 90px); }
-main:has(#adminDashboard[hidden]) .login-intro { display: block; margin-bottom: 32px; }
-.login-intro h1 { font-size: clamp(34px, 4.2vw, 62px); line-height: 1.12; letter-spacing: -.065em; color: #faf6ee; }
-.login-intro p { margin-top: 12px; font-size: 15px; color: #c8c4bd; }
-#adminLogin .admin-kakao { display: flex; justify-content: center; border: 0; padding: 0; background: #fee500; border-radius: 9px; }
-#adminLogin .admin-kakao img { display:block; max-width:100%; }
+main:has(#adminDashboard[hidden]) .admin-access { align-self: center; width: min(100%, 400px); padding-block: clamp(30px, 8vh, 90px); }
+main:has(#adminDashboard[hidden]) .login-intro { display: block; margin-bottom: 28px; }
+.login-intro h1 { font-size: clamp(32px, 4.2vw, 56px); line-height: 1.12; letter-spacing: -.05em; color: #faf6ee; }
+.login-intro p { margin-top: 12px; font-size: 15px; color: #d4d0c8; word-break: keep-all; }
+#adminLogin .admin-kakao { display: flex; justify-content: center; border: 0; padding: 0; background: #fee500; border-radius: 10px; min-height: 48px; }
+#adminLogin .admin-kakao img { display: block; max-width: 100%; }
 main:has(#adminDashboard[hidden]) #adminMessage { font-size: 14px; min-height: 1.5em; }
-@media (max-width: 640px) {
-  body:has(#adminDashboard[hidden]) {
-    background-image: linear-gradient(180deg, rgb(12 12 12 / 55%), transparent 23%, #100f0e 48%), url('/assets/landing/hero-cinema-kv.jpg');
-    background-size: 100% 100%, auto clamp(230px, 49svh, 420px);
-    background-position: center, 85% top; background-repeat: no-repeat;
-  }
-  main:has(#adminDashboard[hidden]) .admin-access { width: min(100%, 410px); justify-self: center; align-self: start; margin-top: clamp(90px, 29svh, 260px); padding-block: 14px 24px; }
-  main:has(#adminDashboard[hidden]) .login-intro { margin-bottom: 24px; }
+
+/* 회원 필터 & 검색 */
+.member-search-bar { flex: 1 1 280px; justify-content: flex-end; }
+#memberSearch { flex: 1 1 200px; min-width: 0; max-width: 300px; }
+.filter-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.filter-chip {
+  min-height: 36px; padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 500;
+  background: var(--raised); border: 1px solid var(--border); color: var(--secondary-foreground);
+}
+.filter-chip.is-active {
+  background: var(--primary); color: var(--primary-foreground); border-color: transparent; font-weight: 700;
 }
 
-#memberRows details { margin: 0; border-bottom: 1px solid var(--border); }
-#memberRows summary { display: flex; width: 100%; min-height: 48px; align-items: center; gap: 8px; padding: 8px 4px; }
-#memberRows summary::-webkit-details-marker { display: none; }
-#memberRows summary strong { min-width: 0; overflow-wrap: anywhere; }
-#memberRows summary small { color: var(--secondary-foreground); }
-#memberRows summary::after { content: ''; width: 7px; height: 7px; margin: 0 5px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
-#memberRows details[open] summary::after { transform: rotate(225deg); }
-.member-grade { margin-left: auto; padding: 2px 9px; border-radius: 1rem; background: var(--raised); font-size: 12px; white-space: nowrap; }
-.member-grade[data-tier="pro"] { background: #382b4c; color: #ead9ff; }
-.member-grade[data-tier="standard"] { background: #20394a; color: #c6e7ff; }
-.member-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 12px; padding: 12px; background: var(--raised); }
-.member-fields dd { font-size: 14px; overflow-wrap: anywhere; }
-#memberSearch { min-width: 0; width: min(210px, 100%); }
+/* 회원 카드 (모바일 1열 최적화) */
+#memberRows { display: grid; gap: 8px; }
+#memberRows details.member-card {
+  margin: 0; border: 1px solid var(--border); border-radius: 12px; background: rgba(255,255,255,0.015); overflow: hidden;
+}
+#memberRows details.member-card[open] { border-color: var(--border-strong); background: rgba(255,255,255,0.025); }
+#memberRows summary.member-summary {
+  display: flex; width: 100%; min-height: 58px; align-items: center; gap: 10px; padding: 10px 12px;
+  cursor: pointer; list-style: none;
+}
+#memberRows summary.member-summary::-webkit-details-marker { display: none; }
+.member-main-info { flex: 1 1 auto; min-width: 0; display: grid; gap: 2px; }
+.member-line-top { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+.member-line-top strong { font-size: 15px; font-weight: 700; color: var(--foreground); }
+.member-id-tag { font-size: 12px; color: var(--secondary-foreground); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.member-line-sub { font-size: 12.5px; color: var(--secondary-foreground); overflow-wrap: anywhere; }
+.member-phone-inline { color: #cbd5e1; font-weight: 500; }
+.member-note-pill { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 6px; background: rgba(250, 204, 21, 0.14); color: #fde68a; font-size: 11px; }
+
+.member-grade {
+  flex: 0 0 auto; padding: 4px 10px; border-radius: 999px; background: var(--raised);
+  font-size: 12px; font-weight: 700; white-space: nowrap;
+}
+.member-grade[data-tier="pro"] { background: #3b2458; color: #e9d5ff; }
+.member-grade[data-tier="standard"] { background: #1d3a5c; color: #bfdbfe; }
+.member-grade[data-tier="trial"] { background: #173b2c; color: #bbf7d0; }
+.member-grade[data-tier="free"] { background: #26262a; color: #a1a1aa; }
+#memberRows summary.member-summary::after {
+  content: ''; flex: 0 0 auto; width: 7px; height: 7px; margin: 0 4px 0 2px;
+  border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); opacity: .65;
+}
+#memberRows details[open] summary.member-summary::after { transform: rotate(225deg); }
+
+.member-body { border-top: 1px solid var(--border); padding: 14px 12px; display: grid; gap: 14px; background: var(--raised); }
+.member-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 165px), 1fr)); gap: 10px 14px; }
+.member-fields dt { font-size: 11.5px; color: var(--secondary-foreground); }
+.member-fields dd { font-size: 13.5px; font-weight: 500; margin-top: 2px; overflow-wrap: anywhere; }
+.phone-actions { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.mini-btn {
+  min-height: 28px; padding: 3px 9px; font-size: 12px; border-radius: 7px;
+  background: var(--card); border: 1px solid var(--border);
+}
+
+/* 등급 즉시 변경 버튼 패널 */
+.member-ops { display: grid; gap: 8px; }
+.member-ops-title { font-size: 12px; font-weight: 700; color: var(--secondary-foreground); }
+.member-ops-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(136px, 1fr)); gap: 8px; }
+.op-btn {
+  min-height: 42px; padding: 8px 10px; font-size: 13px; font-weight: 600; border-radius: 9px;
+  background: var(--card); border: 1px solid var(--border); color: var(--foreground); text-align: center;
+}
+.op-btn.is-pro { background: #3b2458; border-color: #6b3fa0; color: #f3e8ff; }
+.op-btn.is-basic { background: #1d3a5c; border-color: #346094; color: #dbeafe; }
+.op-btn.is-trial { background: #173b2c; border-color: #2b6b50; color: #dcfce7; }
+.op-btn.is-danger { background: rgba(229, 72, 77, 0.14); border-color: rgba(229, 72, 77, 0.35); color: #fca5a5; }
+
+/* 회원 정보 편집 폼 */
+.member-edit-form { display: grid; gap: 10px; padding-top: 10px; border-top: 1px dashed var(--border); }
+.member-edit-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 175px), 1fr)); gap: 8px; }
+.member-edit-field { display: grid; gap: 4px; }
+.member-edit-field label { font-size: 11.5px; color: var(--secondary-foreground); }
+.member-edit-field input, .member-edit-field select { width: 100%; min-height: 40px; font-size: 13.5px; background: var(--card); }
+.member-edit-field.is-full { grid-column: 1 / -1; }
+.member-edit-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.member-card-msg { font-size: 12.5px; color: #86efac; }
+.member-card-msg[data-error] { color: #fca5a5; }
+
+/* 상단 토스트 */
+.admin-toast {
+  position: fixed; left: 50%; top: max(14px, env(safe-area-inset-top)); transform: translateX(-50%);
+  z-index: 999; max-width: min(92vw, 440px); padding: 10px 16px; border-radius: 999px;
+  background: #18181b; border: 1px solid rgba(255,255,255,0.2); color: #fafaf9;
+  font-size: 13px; font-weight: 600; box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+}
+.admin-toast[data-error] { border-color: rgba(248, 113, 113, 0.5); color: #fecaca; }
+
+@media (max-width: 640px) {
+  main { padding: 16px 12px 56px; }
+  .summary-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .summary .panel { padding: 12px; }
+  .summary dd { font-size: 21px; }
+  .member-search-bar { width: 100%; }
+  #memberSearch { max-width: none; }
+  .member-ops-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .member-edit-footer button { width: 100%; }
+
+  body:has(#adminDashboard[hidden]) {
+    background-image:
+      linear-gradient(180deg, rgb(12 12 12 / 72%) 0%, rgb(12 12 12 / 35%) 24%, rgb(16 15 14 / 94%) 46%, #100f0e 60%),
+      url('/assets/landing/hero-cinema-kv.jpg');
+    background-size: 100% 100%, auto clamp(230px, 46svh, 390px);
+    background-position: center, 85% top; background-repeat: no-repeat;
+  }
+  main:has(#adminDashboard[hidden]) .admin-access {
+    width: min(100%, 410px); justify-self: center; align-self: start;
+    margin-top: clamp(110px, 28svh, 240px); padding-block: 14px 24px;
+  }
+  main:has(#adminDashboard[hidden]) .login-intro { margin-bottom: 22px; }
+}

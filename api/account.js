@@ -140,9 +140,18 @@ module.exports = async function handler(req, res) {
       const page = Math.min(10000, Math.max(1, Number.parseInt(req.query?.page, 10) || 1));
       if (action === 'admin-members') {
         const members = require('../lib/server/admin-members');
-        return send(res, 200, { ok: true, ...await members.readMembers(cut(req.query?.search, 80), page) });
+        const filter = String(req.query?.filter || 'all').trim();
+        return send(res, 200, { ok: true, ...await members.readMembers(cut(req.query?.search, 80), page, filter) });
       }
       return send(res, 200, { ok: true, ...await readAdminSpecialties(industry, (page - 1) * 30) });
+    }
+    if (action === 'admin-member-action' && req.method === 'POST') {
+      const session = adminSession.readAdmin(req);
+      const allowed = session && adminSession.allowed(session.id) && (await db.query("SELECT 1 FROM ar_users u JOIN ar_login_identities i ON i.user_id=u.id WHERE u.id=$1 AND u.session_version=$2 AND i.provider='kakao' AND i.connected", [session.id,session.version])).rows.length;
+      if (!allowed) return send(res, 401, { ok: false, error: 'admin_session_required', message: '관리자 인증이 만료되었습니다. 다시 로그인해 주세요.' });
+      const members = require('../lib/server/admin-members');
+      const result = await members.applyMemberAction(await readBody(req));
+      return send(res, result.status, result.body);
     }
     if (action === 'kakao-unlink' && req.method === 'POST') {
       return await kakao.unlink(req, res, await readBody(req));
