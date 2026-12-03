@@ -1,8 +1,8 @@
-import {setupBrandFinder} from './brand-finder.mjs';
-import {analyzeReference,mediaEvent} from './analysis.mjs';
-import {linkedFile,analyzeOnPhone,rewriteOnPhone} from './on-phone.mjs';
+import {setupBrandFinder} from './brand-finder.js';
+import {analyzeReference,mediaEvent} from './analysis.js';
+import {linkedFile,analyzeOnPhone,rewriteOnPhone} from './on-phone.js';
 
-import {nativeYouTube} from './native-reference.mjs';
+import {nativeYouTube} from './native-reference.js';
 if(nativeYouTube){
   document.getElementById('sourceTypes').textContent='유튜브 쇼츠·영상 파일·참고 링크 지원';
   document.getElementById('refName').textContent='휴대폰에 저장된 참고 영상 · 최대 250MB';
@@ -491,9 +491,9 @@ async function save(kind) {
   try {
     if (kind === 'project') {
       status('편집 프로젝트를 준비하고 있어요…');
-      const {projectZip} = await import('./project.mjs');
+      const {projectZip} = await import('./project.js');
       const zip = await projectZip(scenes,paint,photos,offsetFrames);
-      if(window.AutoReelsExport){const {saveAndroidFile}=await import('./native-export.mjs');await saveAndroidFile(zip,'zip');status('프로젝트를 저장했어요.');return;}
+      if(window.AutoReelsExport){const {saveAndroidFile}=await import('./native-export.js');await saveAndroidFile(zip,'zip');status('프로젝트를 저장했어요.');return;}
       const link = document.createElement('a'); link.href = URL.createObjectURL(zip);
       link.download = '오토릴스메이커-Hypit.zip'; document.body.append(link); link.click(); link.remove();
       setTimeout(() => URL.revokeObjectURL(link.href),60000); status('프로젝트 파일이 준비됐어요.'); return;
@@ -515,7 +515,7 @@ async function save(kind) {
 byId('download').addEventListener('click',async event=>{
   if(!window.AutoReelsExport || !savedUrl)return;
   event.preventDefault();if(busy)return;busy=true;
-  try{const {saveAndroidFile}=await import('./native-export.mjs');await saveAndroidFile(await (await fetch(savedUrl)).blob(),'mp4');status('MP4를 저장했어요.');}
+  try{const {saveAndroidFile}=await import('./native-export.js');await saveAndroidFile(await (await fetch(savedUrl)).blob(),'mp4');status('MP4를 저장했어요.');}
   catch(error){status(error.message);}finally{busy=false;}
 });
 byId('save').addEventListener('click',() => save('mp4'));

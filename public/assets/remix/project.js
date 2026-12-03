@@ -1,4 +1,4 @@
-import {zipSync, strToU8} from './fflate.mjs';
+import {zipSync, strToU8} from './fflate.js';
 
 function assetPath(file, index) {
   const suffix = file.name.split('.').pop().toLowerCase();

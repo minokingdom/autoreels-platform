@@ -105,3 +105,65 @@
 #storyReview #storyConfirm:disabled { display: none; }
 #storyReview .story-actions:has(#storyConfirm:enabled) #storyListen { background: #262c35; color: #e5e9f0; }
 #storyReview :is(input,button,textarea,summary):focus-visible { outline: 2px solid #a7caff; outline-offset: -2px; }
+
+/* 2단계 UI 깨짐·겹침 정리 (2026-12-03) */
+/* 1) 카드뉴스 하단 페이지네이션(1..7 + 🗑 ▶) 버튼 겹침 방지 (readability.css의 min-width:32px 상쇄) */
+#arCnSlideNavRow { gap: 4px !important; align-items: center; }
+#arCnSlideNavRow > button,
+#arCnSlidePills button {
+  width: 28px !important;
+  min-width: 28px !important;
+  height: 28px !important;
+  min-height: 28px !important;
+  padding: 0 !important;
+  flex: 0 0 28px !important;
+}
+#arCnSlidePills { gap: 4px !important; }
+
+/* 2) 릴스 컷 편집 숫자 버튼(1~10)이 박스 밖으로 잘리지 않도록 줄바꿈 허용 */
+#previewCutPinBar {
+  flex-wrap: wrap !important;
+  overflow-x: visible !important;
+  row-gap: 4px !important;
+}
+#previewCutPinBar button {
+  min-width: 28px !important;
+  height: 28px !important;
+  min-height: 28px !important;
+  padding: 0 7px !important;
+}
+
+/* 3) 컷 편집 모드 중 중앙 ▶ 재생 피드백 아이콘이 편집 칩과 겹치지 않도록 숨김 */
+body.ar-cut-editing .ar-play-feedback { display: none !important; }
+
+/* 4) 모바일 바텀시트에서 우측 세로 툴바(#arQuickBar, #arCnQuickBar) 하단 '설정' 버튼이 시트 뒤로 잘리지 않도록 높이·간격 보정 */
+@media (max-width: 1023px) {
+  body.ar-sheet:not(.ar-cut-editing):not(.ar-sheet-min) #arQuickBar,
+  body.ar-cn-mode:not(.ar-sheet-min) #arCnQuickBar {
+    max-height: calc(100dvh - var(--ar-sheet) - var(--ar-msb) - 10px) !important;
+    overflow-y: auto !important;
+    scrollbar-width: none;
+    padding: 3px 0 !important;
+    gap: 1px !important;
+    z-index: 36 !important;
+  }
+  body.ar-sheet:not(.ar-cut-editing):not(.ar-sheet-min) #arQuickBar::-webkit-scrollbar,
+  body.ar-cn-mode:not(.ar-sheet-min) #arCnQuickBar::-webkit-scrollbar { display: none; }
+  body.ar-sheet:not(.ar-cut-editing):not(.ar-sheet-min) #arQuickBar .aq-btn,
+  body.ar-cn-mode:not(.ar-sheet-min) #arCnQuickBar .aq-btn {
+    min-width: 40px !important;
+    min-height: 36px !important;
+    padding: 1px !important;
+    gap: 1px !important;
+  }
+  body.ar-sheet:not(.ar-cut-editing):not(.ar-sheet-min) #arQuickBar .aq-dot,
+  body.ar-cn-mode:not(.ar-sheet-min) #arCnQuickBar .aq-dot {
+    width: 28px !important;
+    height: 28px !important;
+  }
+  body.ar-sheet:not(.ar-cut-editing):not(.ar-sheet-min) #arQuickBar .aq-dot svg,
+  body.ar-cn-mode:not(.ar-sheet-min) #arCnQuickBar .aq-dot svg {
+    width: 15px !important;
+    height: 15px !important;
+  }
+}

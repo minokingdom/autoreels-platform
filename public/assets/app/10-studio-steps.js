@@ -388,9 +388,12 @@
         const feedDay = arKstDay.format(collected);
         const shown = new Set();
         const origins = { '교육부': 'https://www.moe.go.kr', '연합뉴스': 'https://www.yna.co.kr', SBS: 'https://news.sbs.co.kr' };
+        // 매장·브랜드 홍보에 부적합한 정치·범죄·사건사고·논란 키워드 제외
+        const unsafePromoRe = /특검|구속|검찰|검사|경찰|살인|폭행|성폭행|성추행|마약|탄핵|국회|선거|선관위|정당|대통령|피의자|피고인|재판|수사|기소|체포|부정행위|비리|뇌물|횡령|사기|실종|사망|추락|화재|참사|폭발|전쟁|미사일|북한|테러|석탄|사고|논란|고소|고발|징역|집행유예|압수수색|파면|위증|내란|계엄|파업|시위|청문회|국정감사|범죄|도박|음주운전/;
         function showIssues(issues, issueDay) {
           for (const issue of Array.isArray(issues) ? issues : []) {
             if (issue?.day !== issueDay || typeof issue.term !== 'string' || !issue.term.trim() || shown.has(issue.term)) continue;
+            if (unsafePromoRe.test(issue.term)) continue;
             if (!Object.hasOwn(origins, issue.publisher) || typeof issue.url !== 'string' ||
                 !issue.url.startsWith(origins[issue.publisher] + '/')) continue;
             const schedule = issue.kind === '일정' && issue.publisher === '교육부';
@@ -404,7 +407,7 @@
         }
         const todayTrends = (feedDay === day ? data.items : []).filter((item) => {
           const started = Date.parse(item?.startedAt);
-          return typeof item?.term === 'string' && item.term.trim() && Number.isFinite(started) &&
+          return typeof item?.term === 'string' && item.term.trim() && !unsafePromoRe.test(item.term) && Number.isFinite(started) &&
             started <= collected && arKstDay.format(started) === day;
         });
         function showTrends(items) {

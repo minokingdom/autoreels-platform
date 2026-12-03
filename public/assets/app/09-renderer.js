@@ -7742,7 +7742,10 @@
         ctx.font = `600 ${Math.round(24 * sc)}px ${tpl.fontBody}`;
         ctx.fillStyle = bottomOnPhoto ? 'rgba(255,255,255,0.9)' : muted;
         ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-        ctx.fillText(handleTxt.startsWith('@') ? handleTxt : `@${handleTxt}`, padX, footY);
+        const formattedHandle = handleTxt.startsWith('@')
+          ? handleTxt
+          : (/^[A-Za-z0-9._]+$/.test(handleTxt) ? `@${handleTxt}` : handleTxt);
+        ctx.fillText(formattedHandle, padX, footY);
       }
       if (tw.showDots !== false) {
         const dotR = Math.max(2, Math.round(5.5 * sc));
@@ -8183,7 +8186,11 @@
       arCnLoadBrandPreset();
       if (!_arCnState.handle) {
         const d = typeof getSelectedDealer === 'function' ? getSelectedDealer() : null;
-        if (d && (d.branch || d.name)) _arCnState.handle = d.branch || d.name;
+        const rawIg = String(d?.igUsername || d?.snsAccounts?.ig || '').trim();
+        const isSampleIg = /sample_|hyundai_minjun/i.test(rawIg);
+        const cleanName = (d && d.name && d.name !== '사용자' && !/^(홍길동|김영희|이철수)$/.test(d.name)) ? d.name : '';
+        if (rawIg && !isSampleIg) _arCnState.handle = rawIg.startsWith('@') ? rawIg : `@${rawIg}`;
+        else if (cleanName) _arCnState.handle = cleanName;
       }
       const hIn = document.getElementById('arCnHandleInput');
       if (hIn && _arCnState.handle) hIn.value = _arCnState.handle;
@@ -9460,8 +9467,25 @@
       const summaryEl = document.getElementById('dealerVariationSummary');
       if (!summaryEl) return;
 
-      const cutSeq = (v.cutOrder || [0, 1, 2, 3]).map((idx) => CUT_NAMES[idx % 4]).join(' → ');
+      const isAuto = typeof IND === 'undefined' || !IND || IND.key === 'auto';
       const camSeq = (v.cameraOrder || [0, 1, 2, 3]).map((idx) => (CAMERA_NAMES[idx % CAMERA_NAMES.length] || '').split('(')[0]).join(' → ');
+
+      if (!isAuto) {
+        const cutCount = typeof getTargetCutCount === 'function' ? getTargetCutCount() : 4;
+        const brandLabel = (d.name && d.name !== '사용자' ? d.name : '') || IND.name || '내 매장';
+        const ctaKw = IND.cta || '문의';
+        summaryEl.innerHTML =
+          `<div class="flex flex-wrap items-center justify-between gap-2 text-[#ededed] font-medium mb-1.5">` +
+          `<span>${brandLabel} · <span class="text-[#a1a1a6] font-normal">${IND.name} ${cutCount}컷 자동 구성</span></span>` +
+          `<span class="font-mono text-[11px] px-2 py-0.5 rounded-[6px] bg-[#232325] text-[#a1a1a6]">추천 댓글 키워드: ${ctaKw}</span>` +
+          `</div>` +
+          `<div class="text-[#85858b] space-y-0.5">` +
+          `<div>카메라 움직임: <span class="text-[#a1a1a6]">${camSeq}</span></div>` +
+          `</div>`;
+        return;
+      }
+
+      const cutSeq = (v.cutOrder || [0, 1, 2, 3]).map((idx) => CUT_NAMES[idx % 4]).join(' → ');
 
       summaryEl.innerHTML =
         `<div class="flex flex-wrap items-center justify-between gap-2 text-[#ededed] font-medium mb-1.5">` +

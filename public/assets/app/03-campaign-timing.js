@@ -509,7 +509,12 @@
         const seekSec = (getCutStart(i) + 0.1).toFixed(2);
 
         const photoOpts = photos.map((p, pIdx) => {
-          const pLabel = (p && p._label) || `${pIdx + 1}. 장면 ${pIdx + 1}`;
+          const rawLabel = String((p && p._label) || '').trim();
+          const sceneNote = String((p && p._sceneTitle) || '').trim();
+          let pLabel = rawLabel || `${pIdx + 1}. 장면 ${pIdx + 1}`;
+          if (rawLabel && !/^\d+\./.test(rawLabel)) {
+            pLabel = sceneNote ? `${pIdx + 1}. ${rawLabel} · ${sceneNote.slice(0, 14)}` : `${pIdx + 1}. ${rawLabel}`;
+          }
           return `<option value="${pIdx}" ${pIdx === activePhotoIdx ? 'selected' : ''}>${pLabel}</option>`;
         }).join('');
 

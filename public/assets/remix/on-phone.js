@@ -1,6 +1,6 @@
-import {analyzeReference,mediaEvent} from './analysis.mjs';
+import {analyzeReference,mediaEvent} from './analysis.js';
 
-import {nativeYouTube,videoId,nativeFile} from './native-reference.mjs';
+import {nativeYouTube,videoId,nativeFile} from './native-reference.js';
 
 const MAX_BYTES = 250*1024*1024;
 const galleryMessage='이 공유 링크는 휴대폰 브라우저에 영상 파일을 제공하지 않아요. 아래에서 갤러리에 저장한 참고 영상을 선택해 주세요.';
@@ -51,7 +51,7 @@ async function screenText(file,scenes,signal,update) {
     await mediaEvent(video,'loadeddata',()=>{video.src=url;},signal);
     const reader=window.webkit?.messageHandlers?.readCaption;
     if(!reader){
-      const engine=(await import('./ocr/ocr.mjs')).default;
+      const engine=(await import('./ocr/ocr.js')).default;
       const assets=new URL('./ocr/',import.meta.url).href;
       worker=await engine.createWorker('kor',1,{workerPath:assets+'worker.min.js',corePath:assets+'tesseract-core-lstm.wasm.js',langPath:assets,workerBlobURL:false});
       signal.throwIfAborted();
@@ -108,7 +108,7 @@ async function speechText(file,scenes,signal,update) {
   if(!audio.some((sample,i)=>i%32===0 && Math.abs(sample)>.002)) return;
   if(nativeYouTube && !window.crossOriginIsolated){
     update('휴대폰에서 음성 분석을 준비하고 있어요.');
-    const worker=new Worker(new URL('./native-speech-worker.mjs',import.meta.url),{type:'module'});
+    const worker=new Worker(new URL('./native-speech-worker.js',import.meta.url),{type:'module'});
     try {
       await new Promise((resolve,reject)=>{
         let timer;const abort=()=>finish(signal.reason);
@@ -193,7 +193,7 @@ export function replaceWords(scenes,change) {
 export async function rewriteOnPhone(scenes,change,signal,update) {
   const exact=replaceWords(scenes,change); if(exact) return exact;
   update('휴대폰에서 대본을 준비하고 있어요.');
-  const worker=new Worker(new URL('./rewrite-worker.mjs',import.meta.url),{type:'module'});
+  const worker=new Worker(new URL('./rewrite-worker.js',import.meta.url),{type:'module'});
   try {
     return await new Promise((resolve,reject)=>{
       const abort=()=>finish(signal.reason);

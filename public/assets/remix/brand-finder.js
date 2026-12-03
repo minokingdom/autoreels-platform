@@ -1,5 +1,5 @@
-import { linkedFile } from './on-phone.mjs';
-import { mediaEvent } from './analysis.mjs';
+import { linkedFile } from './on-phone.js';
+import { mediaEvent } from './analysis.js';
 
 const el=id=>document.getElementById(id);
 const key='ar_brand_reference_cards_v1';
