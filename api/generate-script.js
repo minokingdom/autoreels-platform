@@ -1309,6 +1309,7 @@ async function handler(req, res) {
   if (body.mode === 'instagram-draft') return handleInstagramDraft(body, res);
   if (body.mode === 'shopping-shorts') return handleShoppingShorts(body, res);
   if (body.mode === 'anime-shorts') return require('../lib/server/shorts-suite').handleAnimeShorts(body, res, { parseJsonLoose, readKieStream, HUMAN_TONE_RULES });
+  if (body.mode === 'anime-prompts') return require('../lib/server/shorts-suite').handleAnimePrompts(body, res, { parseJsonLoose, readKieStream });
   if (body.mode === 'multilang-pack') return require('../lib/server/shorts-suite').handleMultilangPack(body, res, { parseJsonLoose, readKieStream });
   if (body.mode === 'cardnews') return handleCardNews(body, res);
   if (body.mode === 'cardnews-edit') return handleCardNewsEdit(body, res);
