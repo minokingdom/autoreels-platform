@@ -313,19 +313,27 @@
       return String(value || '').normalize('NFKC').toLowerCase().replace(/\s+/g, '');
     }
     function arDailyKeywordRow(list, term, detailText, publisher, url) {
+      const rank = list.children.length + 1;
       const row = document.createElement('div');
-      row.className = 'daily-keyword-row';
+      row.className = 'daily-keyword-row' + (rank > 8 ? ' is-extra' : '');
       const button = document.createElement('button');
       button.dataset.term = term;
       button.type = 'button';
+      const num = document.createElement('em');
+      num.className = 'dk-rank' + (rank <= 3 ? ' is-top' : '');
+      num.setAttribute('aria-hidden', 'true');
+      num.textContent = String(rank);
       const title = document.createElement('span');
+      title.className = 'dk-term';
       title.textContent = term;
       const detail = document.createElement('small');
       detail.className = 'sr-only';
       detail.textContent = detailText;
-      button.title = detailText;
-      button.append(title, detail);
+      button.title = term + ' · ' + publisher + ' · ' + detailText;
+      button.append(num, title, detail);
       button.addEventListener('click', () => {
+        list.querySelectorAll('.daily-keyword-row.is-picked').forEach((el) => el.classList.remove('is-picked'));
+        row.classList.add('is-picked');
         const input = document.getElementById('topicCustomInput');
         input.value = term;
         input.dataset.keyword = term;
@@ -336,11 +344,26 @@
       link.href = url;
       link.target = '_blank';
       link.rel = 'noopener noreferrer';
-      link.textContent = publisher;
-      link.title = publisher + ' · ' + detailText;
+      link.textContent = '↗';
+      link.title = publisher + ' 원문 보기 · ' + detailText;
       link.setAttribute('aria-label', term + ' 출처 · ' + publisher);
       row.append(button, link);
       list.append(row);
+    }
+    function arRenderDailyKeywordToggle(panel, list) {
+      panel.querySelector('.daily-keyword-more')?.remove();
+      list.classList.remove('is-expanded');
+      const extraCount = list.querySelectorAll('.daily-keyword-row.is-extra').length;
+      if (!extraCount) return;
+      const toggle = document.createElement('button');
+      toggle.type = 'button';
+      toggle.className = 'daily-keyword-more';
+      toggle.textContent = `더보기 (+${extraCount}) ▾`;
+      toggle.addEventListener('click', () => {
+        const expanded = list.classList.toggle('is-expanded');
+        toggle.textContent = expanded ? '접기 ▴' : `더보기 (+${extraCount}) ▾`;
+      });
+      panel.append(toggle);
     }
     async function arLoadDailyKeywords() {
       const panel = document.getElementById('dailyKeywords');
@@ -357,6 +380,7 @@
       const yesterday = arKstDay.format(now.getTime() - 86400000);
       heading.textContent = '오늘의 키워드';
       list.replaceChildren();
+      panel.querySelector('.daily-keyword-more')?.remove();
       status.textContent = '키워드를 불러오는 중…';
       clearTimeout(arKeywordTimer);
       arKeywordTimer = setTimeout(arLoadDailyKeywords, 3600000 - now.getTime() % 3600000 + 50);
@@ -421,12 +445,13 @@
         showTrends(matchingTrends.length ? matchingTrends : todayTrends);
         if (feedDay === day) showIssues(data.issues, day);
         if (shown.size) {
-          status.textContent = day + ' ' + arKstTime.format(collected) + ' 수집';
+          status.textContent = arKstTime.format(collected) + ' 기준 · Google 트렌드';
         } else {
           showIssues(feedDay === yesterday ? data.issues : data.previousIssues, yesterday);
           if (shown.size) heading.textContent = '최근 이슈 · ' + yesterday;
-          status.textContent = shown.size ? '오늘 확인된 키워드가 없어 어제 이슈를 표시합니다.' : '아직 오늘 확인된 키워드가 없습니다.';
+          status.textContent = shown.size ? '어제 이슈' : '아직 오늘 확인된 키워드가 없습니다.';
         }
+        arRenderDailyKeywordToggle(panel, list);
       } catch {
         if (arKeywordDay === scope) {
           status.textContent = '키워드를 불러오지 못했습니다.';
