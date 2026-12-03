@@ -31,6 +31,7 @@ let membersQuery = '';
 let membersFilter = 'all';
 let membersNext = false;
 let membersLoaded = false;
+let apiCostsLoaded = false;
 let toastTimer = null;
 
 function showToast(text, isError = false) {
@@ -864,7 +865,75 @@ async function loadDashboard(reloadCollections = false) {
   const now = new Date();
   byId('dashUpdated').textContent = kstLong.format(now) + ' · ' + kstTime.format(now) + ' 기준';
   if (!membersLoaded || reloadCollections) await loadMembers();
+  if (!apiCostsLoaded || reloadCollections) void loadApiCosts();
   if (!dashboard.hidden && (!loadedCollections || reloadCollections)) await loadCollections();
+}
+
+function renderApiCosts(data) {
+  const u = data?.usage || {};
+  const setTxt = (id, v) => { const n = byId(id); if (n) n.textContent = v; };
+  setTxt('apiMonthAi', `${fmt(u.monthAiCalls)}회`);
+  setTxt('apiMonthTts', `${fmt(u.monthTtsChars)}자`);
+  setTxt('apiMonthExports', `${fmt(u.monthExports)}편`);
+  setTxt('apiDayCalls', `AI ${fmt(u.dayAiCalls)} · TTS ${fmt(u.dayTtsCalls)}`);
+  const sub = byId('apiCostsSub');
+  if (sub) {
+    sub.textContent = `${u.month || '이번 달'} 사용량 · 실시간 잔액 (${data?.checkedAt ? dateTime(data.checkedAt) : '방금'} · 환율 1$=${fmt(data?.usdToKrw || 1400)}원)`;
+  }
+  const grid = byId('apiCostsGrid');
+  if (!grid) return;
+  const list = Array.isArray(data?.providers) ? data.providers : [];
+  grid.replaceChildren();
+  if (!list.length) {
+    grid.append(el('p', 'muted', '표시할 API 항목이 없습니다.'));
+    return;
+  }
+  for (const p of list) {
+    const card = el('article', 'api-cost-card');
+    card.dataset.status = p.status || 'unconfigured';
+    const head = el('div', 'api-cost-head');
+    const title = el('div', 'api-cost-title');
+    title.append(el('span', 'api-dot'), el('span', '', p.name || p.id));
+    head.append(title);
+    if (p.consoleUrl) {
+      const a = el('a', 'api-cost-link', '콘솔 ↗');
+      a.href = p.consoleUrl;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      head.append(a);
+    }
+    card.append(
+      head,
+      el('div', 'api-cost-role', p.role || ''),
+      el('div', 'api-cost-balance', p.balanceText || '–'),
+      el('div', 'api-cost-meta', p.detail || ''),
+      el('div', 'api-cost-unit', `${p.billingType || ''} · ${p.unitGuide || ''}`)
+    );
+    grid.append(card);
+  }
+}
+
+async function loadApiCosts(showNotice = false) {
+  const btn = byId('refreshApiCosts');
+  if (btn) { btn.disabled = true; btn.textContent = '조회 중…'; }
+  try {
+    const response = await fetch('/api/account?action=admin-api-costs', {
+      cache: 'no-store',
+      credentials: 'same-origin'
+    });
+    const body = await response.json().catch(() => ({}));
+    if (response.ok && body.ok) {
+      apiCostsLoaded = true;
+      renderApiCosts(body);
+      if (showNotice) showToast('API 잔액과 사용량을 새로고침했습니다.');
+    } else if (showNotice) {
+      showToast(body.message || 'API 잔액을 불러오지 못했습니다.', true);
+    }
+  } catch {
+    if (showNotice) showToast('API 잔액 조회 중 오류가 발생했습니다.', true);
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '↻ 잔액 새로고침'; }
+  }
 }
 
 async function run(task) {
@@ -948,4 +1017,5 @@ if ('IntersectionObserver' in window) {
 
 byId('prevMembers').addEventListener('click', () => void run(() => loadMembers(membersPage - 1, membersQuery, membersFilter)));
 byId('nextMembers').addEventListener('click', () => void run(() => loadMembers(membersPage + 1, membersQuery, membersFilter)));
+byId('refreshApiCosts')?.addEventListener('click', () => void loadApiCosts(true));
 void run(loadDashboard);
