@@ -533,24 +533,45 @@ function memberRow(member, openByDefault = false) {
   grade.dataset.tier = tierBadgeKey(member);
   grade.textContent = member.grade;
 
+  // 이용 기한: '날짜까지'와 'D-n'을 각각 한 덩어리로 (D-와 숫자가 갈라지지 않게)
   const plan = member.subscription;
-  let untilText = '–';
+  let untilParts = ['–'];
   let untilSoon = false;
   if (plan?.active) {
     const left = daysLeft(plan.endsAt);
-    untilText = plan.complimentary || left === null ? '기한 없음' : `${kstMonthDay.format(new Date(plan.endsAt))}까지 · D-${left}`;
+    untilParts = plan.complimentary || left === null ? ['기한 없음'] : [`${kstMonthDay.format(new Date(plan.endsAt))}까지`, `D-${left}`];
     untilSoon = !plan.complimentary && left !== null && left <= 7;
   } else if (member.trial?.active) {
     const left = daysLeft(member.trial.endsAt);
-    untilText = left === null ? '체험 중' : `체험 ${kstMonthDay.format(new Date(member.trial.endsAt))}까지 · D-${left}`;
+    untilParts = left === null ? ['체험 중'] : [`체험 ${kstMonthDay.format(new Date(member.trial.endsAt))}까지`, `D-${left}`];
     untilSoon = left !== null && left <= 3;
   }
-  const until = cell('mc-until', untilText);
+  const until = cell('mc-until');
+  untilParts.forEach((part, index) => {
+    if (index) until.append(' · ');
+    until.append(el('span', 'nowrap', part));
+  });
   if (untilSoon) until.classList.add('is-soon');
   const joinedMs = new Date(member.joinedAt || '').getTime();
   const joined = cell('mc-joined', Number.isFinite(joinedMs) ? kstDate.format(joinedMs).replaceAll('-', '.') : '–');
 
-  head.append(who, phoneCell, store, cell('mc-grade', grade), until, joined);
+  // [수정] 버튼: 줄을 펼치고 바로 '회원 정보 · 메모 수정' 칸으로 이동 (줄 펼침과 별개로 눈에 띄는 편집 입구)
+  const editButton = document.createElement('button');
+  editButton.type = 'button';
+  editButton.className = 'mc-edit';
+  editButton.textContent = '수정';
+  editButton.setAttribute('aria-label', `${member.name || '회원'} #${member.id} 정보 수정`);
+  editButton.addEventListener('click', event => {
+    event.preventDefault();
+    event.stopPropagation();
+    row.open = true;
+    requestAnimationFrame(() => {
+      editForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      inName.focus({ preventScroll: true });
+    });
+  });
+
+  head.append(who, phoneCell, store, cell('mc-grade', grade), until, joined, editButton);
 
   const body = document.createElement('div');
   body.className = 'member-body';

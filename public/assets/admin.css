@@ -287,7 +287,7 @@ main:has(#adminDashboard[hidden]) #adminMessage { font-size: 14px; min-height: 1
 }
 
 /* 회원 목록: PC는 표처럼 6칸 */
-#members { container-type: inline-size; --member-cols: minmax(140px, 1.25fr) 120px minmax(140px, 1.7fr) 96px 140px 84px; }
+#members { container-type: inline-size; --member-cols: minmax(140px, 1.25fr) 120px minmax(130px, 1.7fr) 96px 130px 84px 58px; }
 .member-cols {
   display: grid; grid-template-columns: var(--member-cols); gap: 12px; padding: 0 42px 8px 14px;
   font-size: 12px; font-weight: 600; color: var(--secondary-foreground);
@@ -317,6 +317,12 @@ main:has(#adminDashboard[hidden]) #adminMessage { font-size: 14px; min-height: 1
 .mc-phone.is-empty { color: var(--secondary-foreground); }
 .mc-until, .mc-joined { font-variant-numeric: tabular-nums; }
 .mc-until.is-soon { color: var(--status-warning); }
+.nowrap { white-space: nowrap; }
+.mc-edit {
+  justify-self: end; min-height: 32px; padding: 4px 12px; border-radius: var(--astryx-radius-element);
+  background: transparent; border: 1px solid var(--border-strong); color: var(--foreground); font-size: 12.5px; font-weight: 600; white-space: nowrap;
+}
+.mc-edit:not(:disabled):hover { background: var(--hover-fill); border-color: var(--primary); color: var(--primary); }
 .member-note-pill {
   display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: 6px; border: 1px solid var(--border);
   background: rgb(255 255 255 / 5%); color: color-mix(in srgb, var(--foreground) 75%, transparent); font-size: 11.5px; line-height: 18px; vertical-align: 1px;
@@ -421,10 +427,10 @@ main:has(#adminDashboard[hidden]) #adminMessage { font-size: 14px; min-height: 1
 }
 
 /* 회원 목록은 화면 폭이 아니라 회원 관리 카드 폭으로 표/카드 전환 (왼쪽 메뉴가 있는 좁은 PC 대응) */
-@container (max-width: 860px) {
+@container (max-width: 890px) {
   .member-cols { display: none; }
   #memberRows summary.member-summary {
-    grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "who grade" "phone until" "store store";
+    grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "who grade" "phone until" "store edit";
     gap: 4px 10px; padding: 11px 38px 11px 12px;
   }
   .mc-who { grid-area: who; }
@@ -433,6 +439,7 @@ main:has(#adminDashboard[hidden]) #adminMessage { font-size: 14px; min-height: 1
   .mc-until { grid-area: until; justify-self: end; font-size: 12px; }
   .mc-store { grid-area: store; font-size: 12.5px; }
   .mc-joined { display: none; }
+  .mc-edit { grid-area: edit; align-self: end; }
 }
 @container (max-width: 640px) {
   .member-edit-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
