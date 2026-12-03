@@ -8654,6 +8654,9 @@
       if (btn) { btn.disabled = true; btn.textContent = '만드는 중...'; }
       try {
         const indName = (typeof IND !== 'undefined' && IND && IND.name) ? IND.name : '';
+        const trendContext = Array.isArray(window.__arTopics)
+          ? window.__arTopics.map((t) => String(t?.title || '').trim()).filter(Boolean).slice(0, 5)
+          : [];
         const resp = await fetch('/api/generate-script', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -8662,6 +8665,7 @@
             topic,
             sourceText,
             designGuide: _arCnState.designGuide || '',
+            trendContext,
             slideCount: _arCnState.targetCount,
             industry: indName,
             accountName: _arCnState.handle || ''

@@ -3908,10 +3908,43 @@ function arBindMotionPanel(host,index,item) {
         renderPreviewCutPinBar();
         if (typeof arToast === 'function') arToast(`${target + 1}컷 편집 모드 · 요소를 클릭해 수정하거나 상단에서 추가하세요`, true);
       };
-      document.getElementById('previewEditEntry').addEventListener('click', event => {
-        event.stopPropagation();
-        enterCutEdit();
-      });
+      const previewEditEntryEl = document.getElementById('previewEditEntry');
+      const dismissLongPressTip = (immediate = false) => {
+        if (!previewEditEntryEl || previewEditEntryEl.classList.contains('ar-tip-dismissed')) return;
+        try { localStorage.setItem('ar_longpress_tip_seen', '1'); } catch (_) {}
+        if (immediate) {
+          previewEditEntryEl.classList.add('ar-tip-dismissed');
+          return;
+        }
+        previewEditEntryEl.classList.add('ar-tip-fading');
+        setTimeout(() => previewEditEntryEl.classList.add('ar-tip-dismissed'), 420);
+      };
+      if (previewEditEntryEl) {
+        let seenTip = false;
+        try { seenTip = localStorage.getItem('ar_longpress_tip_seen') === '1'; } catch (_) {}
+        if (seenTip) {
+          previewEditEntryEl.classList.add('ar-tip-dismissed');
+        } else {
+          // 첫 방문 시 미리보기 진입 후 3.5초만 은은하게 보여 주고 자동으로 사라짐
+          let tipScheduled = false;
+          const scheduleFadeWhenVisible = () => {
+            if (tipScheduled || previewEditEntryEl.classList.contains('ar-tip-dismissed')) return;
+            const rect = previewEditEntryEl.getBoundingClientRect();
+            if (rect.width > 0 && rect.height > 0) {
+              tipScheduled = true;
+              setTimeout(() => dismissLongPressTip(false), 3500);
+            } else {
+              setTimeout(scheduleFadeWhenVisible, 600);
+            }
+          };
+          setTimeout(scheduleFadeWhenVisible, 500);
+        }
+        previewEditEntryEl.addEventListener('click', event => {
+          event.stopPropagation();
+          dismissLongPressTip(true);
+          enterCutEdit();
+        });
+      }
 
       const onPointerDown = (ev) => {
         if (ev.button && ev.button !== 0) return;
@@ -3945,6 +3978,7 @@ function arBindMotionPanel(host,index,item) {
           if (ringEl && ringEl.parentNode) ringEl.parentNode.removeChild(ringEl);
           ringEl = null;
 
+          dismissLongPressTip(true);
           enterCutEdit();
         }, 380);
       };

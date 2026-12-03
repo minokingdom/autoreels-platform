@@ -2641,3 +2641,85 @@ async function arRestoreLastProject(){
     } catch (_) {}
   }, 1700);
 })();
+
+// ===== 초보자 첫 방문 1회성 단계별 소프트 힌트 (Stage 5) =====
+(function initBeginnerHintsModule() {
+  const STORAGE_KEY = 'ar_seen_hints_v1';
+  const HINTS = [
+    { key: 'service_home', hostId: 'studioServices', text: "처음이시라면 '오토릴스 만들기'부터 눌러보세요. 사진 몇 장만 고르면 1분 안에 완성돼요." },
+    { key: 'reels_topic', hostId: 'studioPanel_topic', text: '아래 추천 주제 중 1개만 눌러도 대본이 바로 만들어져요. 직접 한 줄 입력해도 됩니다.' },
+    { key: 'reels_script', hostId: 'studioPanel_script', text: "글자를 눌러 바로 고칠 수 있어요. 확인했으면 '음성 만들고 듣기' 또는 바로 '3 사진'으로 넘어가세요." },
+    { key: 'reels_photo', hostId: 'studioPanel_photo', text: '매장 사진 3~6장을 올리면 컷마다 자동 배치돼요. 당장 사진이 없어도 기본 사진으로 바로 만들 수 있어요.' },
+    { key: 'reels_sound', hostId: 'studioPanel_sound', text: '성우와 배경음악을 고른 뒤, 왼쪽 미리보기 재생 버튼으로 실제 소리를 확인해 보세요.' },
+    { key: 'reels_card', hostId: 'studioPanel_card', text: '영상 맨 끝에 붙는 가게 정보 카드예요. 넣고 싶은 항목만 켜 두면 자동으로 마무리됩니다.' },
+    { key: 'reels_publish', hostId: 'studioPanel_publish', text: 'MP4로 저장해 폰에 옮기거나, 계정을 연결해 인스타그램·유튜브에 바로 올릴 수 있어요.' },
+    { key: 'cn_ai', hostId: 'arCnTab_ai', text: "주제 한 줄만 적고 '만들기'를 누르면 표지부터 마지막 장까지 카드뉴스 초안이 자동 완성돼요." },
+    { key: 'cn_theme', hostId: 'arCnTab_theme', text: '마음에 드는 디자인을 한 번만 눌러도 전체 카드 분위기가 한꺼번에 바뀝니다.' },
+    { key: 'cn_text', hostId: 'arCnTab_text', text: '왼쪽 미리보기 아래 숫자(1~7)로 장을 옮겨가며 글자를 고칠 수 있어요.' },
+    { key: 'cn_photo', hostId: 'arCnTab_photo', text: "각 장에 내 사진을 올리거나, 'AI 사진 자동 채우기'로 주제에 맞는 이미지를 채울 수 있어요." },
+    { key: 'cn_export', hostId: 'arCnTab_export', text: "한 장씩 PNG로 받거나 '전체 ZIP 저장'으로 모든 카드를 한 번에 내려받을 수 있어요." }
+  ];
+
+  function readSeen() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {}; } catch (_) { return {}; }
+  }
+  function markSeen(key) {
+    try {
+      const seen = readSeen();
+      seen[key] = 1;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(seen));
+    } catch (_) {}
+  }
+
+  function renderBeginnerHints() {
+    const seen = readSeen();
+    HINTS.forEach((h) => {
+      const host = document.getElementById(h.hostId);
+      if (!host) return;
+      const existing = host.querySelector(`:scope > .ar-soft-hint[data-hint-key="${h.key}"]`);
+      if (seen[h.key]) {
+        if (existing) existing.remove();
+        return;
+      }
+      if (existing) return;
+      const box = document.createElement('div');
+      box.className = 'ar-soft-hint';
+      box.dataset.hintKey = h.key;
+      box.setAttribute('role', 'note');
+      box.innerHTML = `<div class="ar-soft-hint-main"><span class="ar-soft-hint-badge">TIP</span><span class="ar-soft-hint-text"></span></div><button type="button" class="ar-soft-hint-close" aria-label="힌트 닫기">알겠어요</button>`;
+      box.querySelector('.ar-soft-hint-text').textContent = h.text;
+      box.querySelector('.ar-soft-hint-close').addEventListener('click', () => {
+        markSeen(h.key);
+        box.classList.add('ar-hint-hiding');
+        setTimeout(() => box.remove(), 240);
+      });
+      host.prepend(box);
+    });
+  }
+
+  window.arResetBeginnerHints = function arResetBeginnerHints() {
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem('ar_longpress_tip_seen');
+    } catch (_) {}
+    renderBeginnerHints();
+    const lp = document.getElementById('previewEditEntry');
+    if (lp) {
+      lp.classList.remove('ar-tip-dismissed', 'ar-tip-fading');
+      setTimeout(() => {
+        if (lp.classList.contains('ar-tip-dismissed')) return;
+        try { localStorage.setItem('ar_longpress_tip_seen', '1'); } catch (_) {}
+        lp.classList.add('ar-tip-fading');
+        setTimeout(() => lp.classList.add('ar-tip-dismissed'), 420);
+      }, 3500);
+    }
+    if (typeof closeStudioSettingsModal === 'function') closeStudioSettingsModal();
+    if (typeof arToast === 'function') arToast('처음 사용 힌트를 다시 켰어요!', true);
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', renderBeginnerHints, { once: true });
+  } else {
+    renderBeginnerHints();
+  }
+})();

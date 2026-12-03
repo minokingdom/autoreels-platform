@@ -196,3 +196,100 @@ body.ar-cut-editing .ar-play-feedback { display: none !important; }
     display: none !important;
   }
 }
+
+/* 5단계 미리보기 '화면을 길게 누르면 컷 편집' 1회성 반투명 힌트 (기존 거슬리는 파란 상시 버튼 대체) */
+#previewEditEntry {
+  background: rgba(15, 16, 20, 0.72) !important;
+  color: rgba(255, 255, 255, 0.88) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  min-height: 28px !important;
+  height: auto !important;
+  padding: 5px 12px !important;
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  letter-spacing: -0.01em;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.32) !important;
+  bottom: 10px !important;
+  opacity: 0.92;
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+#previewEditEntry.ar-tip-fading {
+  opacity: 0 !important;
+  transform: translate(-50%, 6px) !important;
+  pointer-events: none !important;
+}
+#previewEditEntry.ar-tip-dismissed {
+  display: none !important;
+}
+
+/* 5단계 초보자 첫 방문 1회성 단계별 소프트 힌트 배너 */
+.ar-soft-hint {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: rgba(147, 197, 253, 0.07);
+  border: 1px solid rgba(147, 197, 253, 0.22);
+  color: #dbeafe;
+  font-size: 12px;
+  line-height: 1.45;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+#studioServices > .ar-soft-hint {
+  grid-column: 1 / -1;
+  margin-bottom: 4px;
+}
+.ar-soft-hint-main {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.ar-soft-hint-badge {
+  flex: 0 0 auto;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(147, 197, 253, 0.18);
+  color: #93c5fd;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.ar-soft-hint-text {
+  min-width: 0;
+  word-break: keep-all;
+}
+.ar-soft-hint-close {
+  flex: 0 0 auto;
+  padding: 3px 8px !important;
+  min-width: auto !important;
+  min-height: 26px !important;
+  height: 26px !important;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #cbd5e1;
+  font-size: 11px !important;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ar-soft-hint-close:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+.ar-soft-hint.ar-hint-hiding {
+  opacity: 0;
+  transform: translateY(-4px);
+}
+@media (max-width: 639px) {
+  .ar-soft-hint {
+    padding: 8px 10px;
+    font-size: 11.5px;
+    gap: 8px;
+  }
+}
