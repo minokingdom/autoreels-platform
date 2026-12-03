@@ -87,6 +87,25 @@
   min-height: 32px; height: 32px; padding: 0 11px; border-radius: 8px;
   font-size: 12px; font-weight: 700; white-space: nowrap;
 }
+/* 1 주제: 인스타 직접 찾기 · 릴스 링크 분석 입력·버튼 높이 통일 */
+#arIgDirectBox .ar-ig-open-btn {
+  height: 30px; min-height: 30px; padding: 0 10px;
+  display: inline-flex; align-items: center; justify-content: center;
+  box-sizing: border-box; line-height: 1; white-space: nowrap;
+}
+#arIgDirectBox .ar-ig-search-row {
+  display: flex; align-items: stretch; gap: 6px;
+}
+#arIgDirectBox #arIgDirectInput {
+  height: 36px; min-height: 36px; box-sizing: border-box;
+}
+#arIgDirectBox .ar-ig-paste-btn,
+#arIgDirectBox #arIgDirectSearchBtn {
+  height: 36px; min-height: 36px; padding: 0 11px;
+  display: inline-flex; align-items: center; justify-content: center;
+  box-sizing: border-box; line-height: 1; white-space: nowrap;
+  border-radius: 8px; font-size: 12px; font-weight: 700;
+}
 #storyReview input[type=number] {
   width: 3ch; min-width: 0; height: 42px; min-height: 0; padding: 0; margin: 0;
   border: 0; border-radius: 4px; text-align: center; background: transparent;

@@ -1138,14 +1138,14 @@
             <div class="pt-2.5 space-y-2">
               <div class="flex items-center justify-between gap-2 flex-wrap">
                 <p class="text-[11px] text-[#85858b] m-0">인스타 앱에서 인기 릴스를 찾아 링크를 붙여넣거나 키워드로 바로 조회하세요.</p>
-                <button type="button" onclick="arOpenInstagramAppSearch('arIgDirectInput')" class="h-7 px-2.5 rounded-[7px] bg-[#21252c] hover:bg-[#2c313a] border border-[#343943] text-[#ededed] text-[11px] font-semibold shrink-0 cursor-pointer">인스타 앱에서 검색 ↗</button>
+                <button type="button" onclick="arOpenInstagramAppSearch('arIgDirectInput')" class="ar-ig-open-btn rounded-[7px] bg-[#21252c] hover:bg-[#2c313a] border border-[#343943] text-[#ededed] text-[11px] font-semibold shrink-0 cursor-pointer">인스타 앱에서 검색 ↗</button>
               </div>
-              <div class="flex items-center gap-1.5">
+              <div class="ar-ig-search-row">
                 <input id="arIgDirectInput" type="text" placeholder="키워드 또는 인스타 릴스·게시물 링크"
                   onkeydown="if(event.key==='Enter'){event.preventDefault();arSearchInstagramDirect();}"
-                  class="flex-1 min-w-0 h-8 px-2.5 rounded-[8px] bg-[#0f0f11] border border-[var(--border)] text-[12px] text-[#ededed] placeholder-[#6e6e73] focus:outline-none focus:border-[#60a5fa]" />
-                <button type="button" onclick="arPasteAndSearchInstagramDirect()" class="h-8 px-2.5 rounded-[8px] bg-[#21252c] hover:bg-[#2c313a] border border-[#343943] text-[#d4d4d8] text-[11px] font-semibold shrink-0 cursor-pointer" title="복사한 인스타 링크 바로 붙여넣기">붙여넣기</button>
-                <button id="arIgDirectSearchBtn" type="button" onclick="arSearchInstagramDirect()" class="btn-primary h-8 px-3 rounded-[8px] text-[12px] font-semibold shrink-0 cursor-pointer">조회·분석</button>
+                  class="flex-1 min-w-0 px-2.5 rounded-[8px] bg-[#0f0f11] border border-[var(--border)] text-[12px] text-[#ededed] placeholder-[#6e6e73] focus:outline-none focus:border-[#60a5fa]" />
+                <button type="button" onclick="arPasteAndSearchInstagramDirect()" class="ar-ig-paste-btn bg-[#21252c] hover:bg-[#2c313a] border border-[#343943] text-[#d4d4d8] shrink-0 cursor-pointer" title="복사한 인스타 링크 바로 붙여넣기">붙여넣기</button>
+                <button id="arIgDirectSearchBtn" type="button" onclick="arSearchInstagramDirect()" class="btn-primary shrink-0 cursor-pointer">조회·분석</button>
               </div>
               <div id="arIgDirectResults" class="hidden space-y-1.5 rounded-[8px] border border-[#30353e] bg-[#12151c] p-2"></div>
             </div>
@@ -3381,7 +3381,7 @@
     - 원래 클래스는 그대로 두었으니, 이 블록만 지우면 이전 모양으로 돌아갑니다.
   -->
   <link rel="stylesheet" href="/assets/app/readability.css" id="ar-readability" />
-  <link rel="stylesheet" href="/assets/app/studio-polish.css?v=20261203-script-dur" />
+  <link rel="stylesheet" href="/assets/app/studio-polish.css?v=20261203-ig-btn-align" />
   <link rel="stylesheet" href="/assets/shorts/launch.css">
   <script src="/assets/shorts/launch.js?v=cuts2"></script>
 <script defer src="/assets/shorts/lottie-canvas.js"></script><script defer src="/assets/shorts/motion-library.js"></script>
