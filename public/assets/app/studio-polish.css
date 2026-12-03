@@ -336,6 +336,22 @@ body.ar-shopping-mode #studioPanel_topic > :not(#arShoppingShortsBox):not(#arTop
 #storyReview .story-actions:has(#storyConfirm:enabled) #storyListen { background: #262c35; color: #e5e9f0; }
 #storyReview :is(input,button,textarea,summary):focus-visible { outline: 2px solid #a7caff; outline-offset: -2px; }
 
+/* 사운드 탭 성우 결과: 안내 문구 한 줄 + [다시 듣기] [이 음성으로 사진 배치] 같은 크기로 나란히 */
+#storyVoiceResult:not([hidden]) {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px;
+  padding: 12px 14px; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; background: rgba(255, 255, 255, 0.03);
+}
+#storyVoiceResult [hidden] { display: none !important; }
+#storyVoiceMessage { flex: 1 1 220px; min-width: 0; font-size: 13px; line-height: 1.45; color: #d4d4d8; word-break: keep-all; }
+#storyVoiceResult button {
+  flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
+  min-height: 40px; padding: 0 16px; border-radius: 10px; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer;
+}
+@media (max-width: 520px) {
+  #storyVoiceMessage { flex-basis: 100%; }
+  #storyVoiceResult button { flex: 1 1 0; padding: 0 10px; }
+}
+
 /* 2단계 UI 깨짐·겹침 정리 (2026-12-03) */
 /* 1) 카드뉴스 하단 페이지네이션(1..7 + 🗑 ▶) 버튼 겹침 방지 (readability.css의 min-width:32px 상쇄 + 7장 기본 1줄 수용) */
 #arCnSlideNavRow { gap: 3px !important; align-items: center; }
