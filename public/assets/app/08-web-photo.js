@@ -44,10 +44,29 @@ function arPhotoProxyUrl(rawUrl) {
   return `/api/trends?photoProxy=${encodeURIComponent(rawUrl)}`;
 }
 
+function arResolveTargetPhotoCut(initialCut, totalCuts) {
+  const valid = (n) => Number.isInteger(n) && n >= 0 && n < totalCuts;
+  if (valid(initialCut)) return initialCut;
+  if (valid(window.__arPinnedCut)) return window.__arPinnedCut;
+  const activeJump = document.querySelector('#cutMediaJumpBar .ar-cut-jump-btn.is-active');
+  if (activeJump) {
+    const jIdx = Number(activeJump.getAttribute('data-jump-cut'));
+    if (valid(jIdx)) return jIdx;
+  }
+  if (valid(window.__arActiveMediaCut)) return window.__arActiveMediaCut;
+  const curT = (window.__timelines && window.__timelines.main) ? (window.__timelines.main.currentTime || 0) : 0;
+  if (typeof getCutIndexAt === 'function') {
+    const tIdx = getCutIndexAt(curT);
+    if (valid(tIdx)) return tIdx;
+  }
+  return 0;
+}
+
 function arOpenWebPhotoSearch(initialCut) {
   const dialog = document.getElementById('webPhotoDialog');
   if (!dialog || dialog.open) return;
 
+  const titleEl = document.getElementById('webPhotoTitle');
   const cut = document.getElementById('webPhotoCut');
   const sortEl = document.getElementById('webPhotoSort');
   const query = document.getElementById('webPhotoQuery');
@@ -62,13 +81,21 @@ function arOpenWebPhotoSearch(initialCut) {
     return request;
   }
 
+  const totalCuts = getTargetCutCount();
   cut.replaceChildren();
-  for (let i = 0; i < getTargetCutCount(); i++) {
+  for (let i = 0; i < totalCuts; i++) {
     // 자막의 이모지는 목록에서 빼고 글자만 보여 줌
     const caption = String(campaign.cutCaptions?.[i] || '').replace(/[\p{Extended_Pictographic}️‍]/gu, '').replace(/\s+/g, ' ').trim();
     cut.add(new Option((i + 1) + '컷' + (caption ? ' · ' + caption.slice(0, 34) : ''), String(i)));
   }
-  cut.selectedIndex = Number.isInteger(initialCut) && initialCut >= 0 && initialCut < cut.length ? initialCut : 0;
+  const chosenCut = arResolveTargetPhotoCut(initialCut, cut.length);
+  cut.selectedIndex = chosenCut;
+  const syncDialogTitle = () => {
+    const idx = Number(cut.value) || 0;
+    if (titleEl) titleEl.textContent = `최신 실사진 검색 · ${idx + 1}컷`;
+  };
+  syncDialogTitle();
+  cut.onchange = syncDialogTitle;
   results.replaceChildren();
   suggestions.replaceChildren();
 
@@ -248,4 +275,4 @@ function arOpenWebPhotoSearch(initialCut) {
   if (query.value.trim()) search();
 }
 
-document.getElementById('openWebPhotoSearch')?.addEventListener('click', () => arOpenWebPhotoSearch(window.__arPinnedCut));
+document.getElementById('openWebPhotoSearch')?.addEventListener('click', () => arOpenWebPhotoSearch());

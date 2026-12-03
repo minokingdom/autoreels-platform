@@ -589,9 +589,12 @@
                 </select>
               </label>
               <label class="cut-upload" title="이 컷만 내 사진 또는 영상으로 교체">
-                📁 이 컷을 내 사진·영상으로 바꾸기
+                📁 ${i + 1}컷 내 사진·영상으로 바꾸기
                 <input type="file" accept="image/*,video/*" class="hidden" onchange="replaceCutMedia(${i}, event)" />
               </label>
+              <button type="button" onclick="arOpenWebPhotoSearch(${i})" class="cut-upload" title="${i + 1}컷만 실사진 검색해서 바꾸기">
+                🔍 ${i + 1}컷 실사진 검색
+              </button>
             </div>
           </div>
         `;
@@ -650,6 +653,9 @@
 
     function arSetActiveCutJumpBtn(bar, activeIdx) {
       if (!bar) return;
+      if (bar.id === 'cutMediaJumpBar' && Number.isInteger(activeIdx) && activeIdx >= 0) {
+        window.__arActiveMediaCut = activeIdx;
+      }
       const btns = bar.querySelectorAll('[data-jump-cut]');
       btns.forEach((b) => {
         const on = Number(b.getAttribute('data-jump-cut')) === activeIdx;
@@ -754,8 +760,12 @@
         });
       }
       let activeIdx = 0;
-      const curT = (window.__timelines && window.__timelines.main) ? (window.__timelines.main.currentTime || 0) : 0;
-      if (typeof getCutIndexAt === 'function') activeIdx = Math.max(0, Math.min(targetCuts - 1, getCutIndexAt(curT)));
+      if (kind === 'photo' && Number.isInteger(window.__arActiveMediaCut) && window.__arActiveMediaCut >= 0 && window.__arActiveMediaCut < targetCuts) {
+        activeIdx = window.__arActiveMediaCut;
+      } else {
+        const curT = (window.__timelines && window.__timelines.main) ? (window.__timelines.main.currentTime || 0) : 0;
+        if (typeof getCutIndexAt === 'function') activeIdx = Math.max(0, Math.min(targetCuts - 1, getCutIndexAt(curT)));
+      }
       if (bar.children.length !== targetCuts) {
         bar.innerHTML = Array.from({ length: targetCuts }, (_, i) => {
           const on = i === activeIdx;

@@ -1593,25 +1593,41 @@ POST https://graph.facebook.com/v19.0/${d.igUsername.replace('@', '')}/media
       const jobs = replaceCutMedia.jobs || (replaceCutMedia.jobs = {});
       const job = jobs[cutIdx] = (jobs[cutIdx] || 0) + 1;
       if (!Array.isArray(campaign.uploadedPhotos)) campaign.uploadedPhotos = [];
-      while (campaign.uploadedPhotos.length <= cutIdx) {
-        const fallback = campaign.uploadedPhotos[0];
-        if (!fallback) break;
-        campaign.uploadedPhotos.push(fallback);
-      }
       const applyObj = (mediaObj) => {
-        const previous = campaign.uploadedPhotos[cutIdx];
-        campaign.uploadedPhotos[cutIdx] = mediaObj;
-        if (!campaign.uploadedPhotos.includes(previous)) arReleasePhoto(previous);
-        campaign.isUserCustomPhotos = true;
+        const targetCuts = typeof getTargetCutCount === 'function' ? getTargetCutCount() : Math.max(cutIdx + 1, campaign.uploadedPhotos.length || 1);
         if (!Array.isArray(campaign.scenePlan)) campaign.scenePlan = [];
-        if (!campaign.scenePlan[cutIdx]) campaign.scenePlan[cutIdx] = {};
-        campaign.scenePlan[cutIdx].photoIdx = cutIdx;
+        const basePhotoLen = campaign.uploadedPhotos.length;
+        for (let i = 0; i < targetCuts; i++) {
+          if (!campaign.scenePlan[i]) campaign.scenePlan[i] = {};
+          if (campaign.scenePlan[i].photoIdx === undefined && basePhotoLen > 0) {
+            campaign.scenePlan[i].photoIdx = typeof arDefaultCutPhotoIndex === 'function'
+              ? arDefaultCutPhotoIndex(i, basePhotoLen, targetCuts)
+              : (i % basePhotoLen);
+          }
+        }
+        const curSlot = campaign.scenePlan[cutIdx].photoIdx;
+        const sharedByOtherCut = typeof curSlot === 'number' && campaign.scenePlan.some((p, i) => i !== cutIdx && p && p.photoIdx === curSlot);
+        let targetSlot;
+        if (typeof curSlot === 'number' && curSlot >= 0 && curSlot < campaign.uploadedPhotos.length && !sharedByOtherCut) {
+          const previous = campaign.uploadedPhotos[curSlot];
+          campaign.uploadedPhotos[curSlot] = mediaObj;
+          if (!campaign.uploadedPhotos.includes(previous)) arReleasePhoto(previous);
+          targetSlot = curSlot;
+        } else {
+          targetSlot = campaign.uploadedPhotos.push(mediaObj) - 1;
+        }
+        campaign.isUserCustomPhotos = true;
+        campaign.scenePlan[cutIdx].photoIdx = targetSlot;
+        campaign.scenePlan[cutIdx].photoManual = true;
+        window.__arActiveMediaCut = cutIdx;
         renderPhotoThumbnailsGrid();
         if (typeof window.arVaultSaveImages === 'function') window.arVaultSaveImages(campaign.uploadedPhotos, 'upload');
         if (typeof renderDynamicCutCardsUI === 'function') renderDynamicCutCardsUI();
         if (typeof renderCutEditorPanel === 'function') renderCutEditorPanel();
         if (typeof renderInlineQuickEditBar === 'function') renderInlineQuickEditBar();
-        if (typeof seekToTime === 'function' && typeof getCutStart === 'function') {
+        if (typeof arJumpToCutCard === 'function') {
+          arJumpToCutCard('photo', cutIdx);
+        } else if (typeof seekToTime === 'function' && typeof getCutStart === 'function') {
           seekToTime(getCutStart(cutIdx) + 0.1);
         } else if (window.__timelines?.main) {
           window.__timelines.main.seek(window.__timelines.main.currentTime);
