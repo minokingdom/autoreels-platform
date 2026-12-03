@@ -785,6 +785,7 @@ async function handleSceneImages(body, res) {
         prompt: rawImagePrompt,
         aspectRatio: body.aspectRatio || '9:16',
         referenceImageDataUrl: String(body.referenceImageDataUrl || '').trim(),
+        qualityMode: String(body.qualityMode || 'pro'),
         index: Number(body.index) || 0
       });
       return res.status(200).json(out);

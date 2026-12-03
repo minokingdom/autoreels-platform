@@ -238,6 +238,13 @@
 .ar-anime-cut-thumb img {
   width: 100%; height: 100%; object-fit: cover; display: block;
 }
+/* 애니메이션/쇼핑 전용 모드 진입 시 1 주제 하단의 일반 매장 주제와 겹치지 않게 깔끔하게 분리 */
+body.ar-anime-mode #studioPanel_topic > :not(#arAnimeShortsBox) {
+  display: none !important;
+}
+body.ar-shopping-mode #studioPanel_topic > :not(#arShoppingShortsBox) {
+  display: none !important;
+}
 #storyReview input[type=number] {
   width: 3ch; min-width: 0; height: 42px; min-height: 0; padding: 0; margin: 0;
   border: 0; border-radius: 4px; text-align: center; background: transparent;

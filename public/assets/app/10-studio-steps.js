@@ -3264,7 +3264,8 @@
       }
 
       window.arOpenShoppingShorts = function arOpenShoppingShorts() {
-        document.body.classList.remove('ar-meme-mode');
+        document.body.classList.remove('ar-meme-mode', 'ar-anime-mode');
+        document.body.classList.add('ar-shopping-mode');
         document.getElementById('arMemeShortsBox')?.classList.add('hidden');
         document.getElementById('arAnimeShortsBox')?.classList.add('hidden');
         const box = document.getElementById('arShoppingShortsBox');
@@ -3282,6 +3283,7 @@
       };
 
       window.arCloseShoppingShorts = function arCloseShoppingShorts() {
+        document.body.classList.remove('ar-shopping-mode');
         document.getElementById('arShoppingShortsBox')?.classList.add('hidden');
         const hTitle = document.getElementById('previewDealerHeader');
         if (hTitle) hTitle.textContent = '오늘의 릴스 만들기';
@@ -3545,8 +3547,15 @@
         }).join('');
       }
 
+      document.getElementById('startAutoReels')?.addEventListener('click', () => {
+        document.body.classList.remove('ar-anime-mode', 'ar-shopping-mode');
+        document.getElementById('arAnimeShortsBox')?.classList.add('hidden');
+        document.getElementById('arShoppingShortsBox')?.classList.add('hidden');
+      });
+
       window.arOpenAnimeShorts = function arOpenAnimeShorts() {
-        document.body.classList.remove('studio-home', 'ar-meme-mode');
+        document.body.classList.remove('studio-home', 'ar-meme-mode', 'ar-shopping-mode');
+        document.body.classList.add('ar-anime-mode');
         document.getElementById('arMemeShortsBox')?.classList.add('hidden');
         document.getElementById('arShoppingShortsBox')?.classList.add('hidden');
         const animeBox = document.getElementById('arAnimeShortsBox');
@@ -3564,6 +3573,7 @@
       };
 
       window.arCloseAnimeShorts = function arCloseAnimeShorts() {
+        document.body.classList.remove('ar-anime-mode');
         document.getElementById('arAnimeShortsBox')?.classList.add('hidden');
         const hTitle = document.getElementById('previewDealerHeader');
         if (hTitle) hTitle.textContent = '오늘의 릴스 만들기';
@@ -3584,10 +3594,10 @@
 
       window.arGenerateAnimeShorts = async function arGenerateAnimeShorts() {
         const topicEl = document.getElementById('arAnimeTopicInput');
-        const styleEl = document.getElementById('arAnimeStyleSelect');
         const cutEl = document.getElementById('arAnimeCutCount');
         const langEl = document.getElementById('arAnimeLangSelect');
-        const charEl = document.getElementById('arAnimeCharInput');
+        const styleVal = document.getElementById('arPhotoAnimeStyle')?.value || 'cartoon_mascot';
+        const charVal = String(document.getElementById('arPhotoAnimeChar')?.value || '').trim();
         const btn = document.getElementById('arAnimeScriptBtn');
         const st = document.getElementById('arAnimeStatus');
         const topic = String(topicEl?.value || '').trim();
@@ -3597,8 +3607,9 @@
           return;
         }
         if (!arRequireProForAnime(st)) return;
-        if (btn) { btn.disabled = true; btn.textContent = '대본 + 캐릭터 시트 설계 중…'; }
-        if (st) st.textContent = `[${topic}] 대본과 일관된 캐릭터 장면 프롬프트를 만들고 있어요…`;
+        const requestedCuts = Math.max(4, Math.min(8, Number(cutEl?.value) || 6));
+        if (btn) { btn.disabled = true; btn.textContent = `${requestedCuts}컷 애니메이션 대본 만드는 중…`; }
+        if (st) st.textContent = `[${topic}] ${requestedCuts}컷 대본을 만들고 있어요…`;
         try {
           const resp = await fetch('/api/generate-script', {
             method: 'POST',
@@ -3606,10 +3617,10 @@
             body: JSON.stringify({
               mode: 'anime-shorts',
               topic,
-              style: styleEl?.value || 'webtoon',
-              character: String(charEl?.value || '').trim(),
+              style: styleVal,
+              character: charVal,
               lang: langEl?.value || 'ko',
-              cutCount: Number(cutEl?.value) || 6
+              cutCount: requestedCuts
             })
           });
           const json = await resp.json().catch(() => null);
@@ -3617,19 +3628,29 @@
             throw new Error(json?.message || '애니메이션 쇼츠 대본 생성에 실패했어요.');
           }
           const d = json.data;
-          d._promptKey = JSON.stringify([d.cutCaptions, d.style || (styleEl?.value || 'webtoon'), String(charEl?.value || '').trim()]);
-          window.__arAnimeState = { data: d, generated: {}, refThumb: '', lastEngine: '' };
+          // 6컷이 3장으로 축약되지 않도록 영상 길이와 사진 수를 컷 수에 정확히 동기화
+          const exactCuts = d.cutCaptions.length;
+          if (typeof setVideoTotalDuration === 'function') {
+            setVideoTotalDuration(Math.max(18, Math.min(60, exactCuts * 5)));
+          }
+          d._promptKey = JSON.stringify([d.cutCaptions, d.style || styleVal, charVal]);
+          window.__arAnimeState = { data: d, generated: {}, refThumb: '', lastEngine: '', aborted: false };
           campaign.vehicle = topic;
           campaign.vehicleEntered = true;
           campaign.hook = d.cutCaptions[0] || topic;
           campaign.cutCaptions = d.cutCaptions.slice();
           campaign.ttsLines = (Array.isArray(d.ttsLines) && d.ttsLines.length ? d.ttsLines : d.cutCaptions).slice();
-          campaign.cutCountOverride = campaign.cutCaptions.length;
+          campaign.cutCountOverride = exactCuts;
           const pInp = document.getElementById('aiPromptInput');
           if (pInp) pInp.value = topic;
-          if (typeof arFinishScriptApply === 'function') arFinishScriptApply(campaign.cutCaptions.length);
+          if (typeof arFinishScriptApply === 'function') arFinishScriptApply(exactCuts);
+          if (typeof storyDraft === 'function' && storyDraft()) {
+            const sd = storyDraft();
+            sd.count = exactCuts;
+            sd.manualCount = true;
+            if (typeof storyRender === 'function') storyRender();
+          }
 
-          // 업로드 문구 + 썸네일 문구 연동
           renderResultMeta(d);
           const thumbHeadline = document.getElementById('arThumbHeadlineInput');
           if (thumbHeadline && d.thumbnailHook) thumbHeadline.value = d.thumbnailHook;
@@ -3637,20 +3658,17 @@
           const sheetEl = document.getElementById('arAnimeCharSheetText');
           if (sheetEl) sheetEl.textContent = d.characterSheet || '';
           document.getElementById('arAnimeCharSheetRow')?.classList.toggle('hidden', !d.characterSheet);
-          const pStyle = document.getElementById('arPhotoAnimeStyle');
-          if (pStyle && d.style) pStyle.value = d.style;
-          const pChar = document.getElementById('arPhotoAnimeChar');
-          if (pChar && charEl) pChar.value = charEl.value;
           const panel = document.getElementById('arAnimeImagePanel');
           if (panel) panel.open = true;
-          document.getElementById('arAnimeNextRow')?.classList.remove('hidden');
           renderAnimeCutGrid();
-          if (st) st.textContent = `대본 완성! [2 대본]에서 내용을 다듬은 뒤 [3 사진]에서 캐릭터 일러스트를 한 번에 생성하세요.`;
-          if (typeof arToast === 'function') arToast(`[${topic}] 애니메이션 대본 완성! 3 사진에서 일러스트를 생성하세요.`, true);
+          if (st) st.textContent = `${exactCuts}컷 대본 완성! 2 대본에서 확인한 뒤 3 사진에서 일러스트를 생성하세요.`;
+          if (typeof arToast === 'function') arToast(`[${topic}] ${exactCuts}컷 대본 완성! 2 대본으로 이동합니다.`, true);
+          // 자연스러운 1 주제 -> 2 대본 -> 3 사진 순서로 자동 이동
+          if (typeof switchStudioTab === 'function') switchStudioTab('script');
         } catch (err) {
           if (st) st.textContent = err.message || '생성에 실패했습니다.';
         } finally {
-          if (btn) { btn.disabled = false; btn.textContent = '✨ 애니메이션 정보 대본 만들기'; }
+          if (btn) { btn.disabled = false; btn.textContent = '✨ 대본 만들고 2 대본으로 이동 →'; }
         }
       };
 
@@ -3669,10 +3687,27 @@
         }, 120);
       };
 
+      window.arStopAnimeGeneration = function arStopAnimeGeneration() {
+        if (window.__arAnimeState) window.__arAnimeState.aborted = true;
+        const st = document.getElementById('arPhotoAnimeStatus');
+        if (st) st.textContent = '중지 요청됨 — 현재 컷 완료 후 멈춥니다.';
+      };
+
+      function arSetAnimeProgress(done, total, show) {
+        const wrap = document.getElementById('arAnimeProgressWrap');
+        const label = document.getElementById('arAnimeProgressLabel');
+        const bar = document.getElementById('arAnimeProgressBar');
+        if (wrap) wrap.classList.toggle('hidden', !show);
+        if (!show) return;
+        const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+        if (label) label.textContent = `이미지: ${done}/${total} (${pct}%)`;
+        if (bar) bar.style.width = `${pct}%`;
+      }
+
       async function arEnsureAnimePromptsForCurrentScript(statusEl) {
         const caps = Array.isArray(campaign?.cutCaptions) ? campaign.cutCaptions.map((s) => String(s || '').trim()).filter(Boolean) : [];
-        const style = document.getElementById('arPhotoAnimeStyle')?.value || document.getElementById('arAnimeStyleSelect')?.value || 'webtoon';
-        const character = String(document.getElementById('arPhotoAnimeChar')?.value || document.getElementById('arAnimeCharInput')?.value || '').trim();
+        const style = document.getElementById('arPhotoAnimeStyle')?.value || 'cartoon_mascot';
+        const character = String(document.getElementById('arPhotoAnimeChar')?.value || '').trim();
         const topic = String(campaign?.vehicle || document.getElementById('aiPromptInput')?.value || document.getElementById('arAnimeTopicInput')?.value || caps[0] || '').trim();
         const curKey = JSON.stringify([caps, style, character]);
         const cur = window.__arAnimeState?.data;
@@ -3682,7 +3717,7 @@
         if (!caps.length && !topic) {
           throw new Error('먼저 1 주제와 2 대본에서 대본을 작성해 주세요.');
         }
-        if (statusEl) statusEl.textContent = '현재 2 대본의 컷 자막에 맞춰 캐릭터 시트와 장면 프롬프트를 설계하고 있어요…';
+        if (statusEl) statusEl.textContent = `현재 ${caps.length || 6}컷 대본에 맞춰 캐릭터(${character || '자동'})와 장면 프롬프트를 설계하고 있어요…`;
         const resp = await fetch('/api/generate-script', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -3705,7 +3740,7 @@
           cutCaptions: caps.length ? caps : (cur?.cutCaptions || []),
           _promptKey: curKey
         };
-        window.__arAnimeState = { data: merged, generated: {}, refThumb: '', lastEngine: '' };
+        window.__arAnimeState = { data: merged, generated: {}, refThumb: '', lastEngine: '', aborted: false };
         const sheetEl = document.getElementById('arAnimeCharSheetText');
         if (sheetEl) sheetEl.textContent = merged.characterSheet || '';
         document.getElementById('arAnimeCharSheetRow')?.classList.toggle('hidden', !merged.characterSheet);
@@ -3717,88 +3752,148 @@
         const data = window.__arAnimeState?.data;
         if (!data || !Array.isArray(data.sceneImagePrompts) || !data.sceneImagePrompts[idx]) return false;
         if (!arRequireProForAnime(document.getElementById('arPhotoAnimeStatus'))) return false;
+        const qualityMode = document.getElementById('arPhotoAnimeQuality')?.value || 'pro';
         const thumb = document.getElementById(`arAnimeThumb_${idx}`);
-        if (thumb) thumb.innerHTML = '<span style="color:#c4b5fd">고화질 그리는 중…</span>';
-        try {
-          let refData = refDataUrlOverride || '';
-          if (!refData && idx > 0 && window.__arAnimeState.generated[0]) {
-            if (!window.__arAnimeState.refThumb) {
-              window.__arAnimeState.refThumb = await arCompactRefDataUrl(window.__arAnimeState.generated[0]);
+        if (thumb) thumb.innerHTML = '<span style="color:#c4b5fd">그리는 중…</span>';
+        for (let attempt = 0; attempt < 2; attempt++) {
+          try {
+            let refData = refDataUrlOverride || '';
+            if (!refData && idx > 0 && window.__arAnimeState.generated[0]) {
+              if (!window.__arAnimeState.refThumb) {
+                window.__arAnimeState.refThumb = await arCompactRefDataUrl(window.__arAnimeState.generated[0]);
+              }
+              refData = window.__arAnimeState.refThumb || '';
             }
-            refData = window.__arAnimeState.refThumb || '';
+            const resp = await fetch('/api/generate-script', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                mode: 'scene-image',
+                styleMode: 'illustration',
+                qualityMode,
+                index: idx,
+                imagePrompt: data.sceneImagePrompts[idx],
+                referenceImageDataUrl: idx > 0 ? refData : '',
+                skipTranslation: true,
+                aspectRatio: '9:16',
+                industry: typeof IND !== 'undefined' ? IND.key : 'other'
+              })
+            });
+            const json = await resp.json().catch(() => null);
+            const imgDataUrl = json?.image?.dataUrl;
+            if (!resp.ok || !json?.ok || !imgDataUrl) {
+              throw new Error(json?.error || '이미지 생성 실패');
+            }
+            window.__arAnimeState.generated[idx] = imgDataUrl;
+            if (json?.image?.engine) window.__arAnimeState.lastEngine = json.image.engine;
+            if (idx === 0) {
+              window.__arAnimeState.refThumb = await arCompactRefDataUrl(imgDataUrl);
+            }
+            await arApplyDataUrlToCut(idx, imgDataUrl, `${data.topic || '일러스트'} ${idx + 1}컷`);
+            renderAnimeCutGrid();
+            return true;
+          } catch (err) {
+            if (attempt === 0) {
+              if (thumb) thumb.innerHTML = '<span style="color:#fde047">재시도 중…</span>';
+              await new Promise((r) => setTimeout(r, 1200));
+            } else {
+              if (thumb) thumb.innerHTML = '<span style="color:#fca5a5">실패 · 재시도</span>';
+              return false;
+            }
           }
-          const resp = await fetch('/api/generate-script', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              mode: 'scene-image',
-              styleMode: 'illustration',
-              index: idx,
-              imagePrompt: data.sceneImagePrompts[idx],
-              referenceImageDataUrl: idx > 0 ? refData : '',
-              skipTranslation: true,
-              aspectRatio: '9:16',
-              industry: typeof IND !== 'undefined' ? IND.key : 'other'
-            })
-          });
-          const json = await resp.json().catch(() => null);
-          const imgDataUrl = json?.image?.dataUrl;
-          if (!resp.ok || !json?.ok || !imgDataUrl) {
-            throw new Error(json?.error || '이미지 생성 실패');
+        }
+        return false;
+      };
+
+      window.arTestFirstAnimeCut = async function arTestFirstAnimeCut() {
+        const testBtn = document.getElementById('arAnimeTestOneBtn');
+        const st = document.getElementById('arPhotoAnimeStatus');
+        if (!arRequireProForAnime(st)) return;
+        const panel = document.getElementById('arAnimeImagePanel');
+        if (panel) panel.open = true;
+        if (testBtn) { testBtn.disabled = true; testBtn.textContent = '1컷 생성 중…'; }
+        try {
+          await arEnsureAnimePromptsForCurrentScript(st);
+          if (st) st.textContent = '1컷 주인공 화질·성별·화풍을 먼저 테스트 생성하고 있어요…';
+          const ok = await window.arRegenerateSingleAnimeCut(0);
+          if (ok) {
+            if (typeof seekToTime === 'function' && typeof getCutStart === 'function') seekToTime(getCutStart(0) + 0.12);
+            const eng = window.__arAnimeState.lastEngine ? ` (${window.__arAnimeState.lastEngine})` : '';
+            if (st) st.textContent = `1컷 테스트 완료${eng}! 미리보기 화질이 마음에 들면 [🎨 전체 컷 생성]을 누르세요.`;
+            if (typeof arToast === 'function') arToast(`1컷 테스트 완료${eng}!`, true);
+          } else {
+            if (st) st.textContent = '1컷 생성에 실패했어요. 모델이나 설정을 확인 후 다시 눌러 주세요.';
           }
-          window.__arAnimeState.generated[idx] = imgDataUrl;
-          if (json?.image?.engine) window.__arAnimeState.lastEngine = json.image.engine;
-          if (idx === 0) {
-            window.__arAnimeState.refThumb = await arCompactRefDataUrl(imgDataUrl);
-          }
-          await arApplyDataUrlToCut(idx, imgDataUrl, `${data.topic || '일러스트'} ${idx + 1}컷`);
-          renderAnimeCutGrid();
-          return true;
         } catch (err) {
-          if (thumb) thumb.innerHTML = '<span style="color:#fca5a5">실패 · 재시도</span>';
-          return false;
+          if (st) st.textContent = err.message || '1컷 테스트에 실패했어요.';
+        } finally {
+          if (testBtn) { testBtn.disabled = false; testBtn.textContent = '1컷만 먼저 테스트'; }
         }
       };
 
       window.arGenerateAllAnimeImages = async function arGenerateAllAnimeImages() {
         const btn = document.getElementById('arAnimeGenAllBtn');
+        const testBtn = document.getElementById('arAnimeTestOneBtn');
         const st = document.getElementById('arPhotoAnimeStatus') || document.getElementById('arAnimeStatus');
         if (!arRequireProForAnime(st)) return;
         const panel = document.getElementById('arAnimeImagePanel');
         if (panel) panel.open = true;
-        if (btn) { btn.disabled = true; btn.textContent = '장면 프롬프트 준비 중…'; }
+        if (btn) { btn.disabled = true; btn.textContent = '프롬프트 준비 중…'; }
+        if (testBtn) testBtn.disabled = true;
         let done = 0;
         let success = 0;
         try {
           const data = await arEnsureAnimePromptsForCurrentScript(st);
+          window.__arAnimeState.aborted = false;
           const total = data.sceneImagePrompts.length;
-          if (btn) btn.textContent = `고화질 캐릭터 일러스트 생성 중 (0/${total})…`;
-          if (st) st.textContent = `1컷 주인공 기준 일러스트를 고화질로 그리고 있어요… (0/${total})`;
-          const firstOk = await window.arRegenerateSingleAnimeCut(0);
-          done = 1;
-          if (firstOk) success++;
-          if (btn) btn.textContent = `고화질 캐릭터 일러스트 생성 중 (${done}/${total})…`;
-          const refThumb = window.__arAnimeState.refThumb || '';
+          // 컷 수와 스토리 슬롯 수가 맞도록 한 번 더 보정
+          if (typeof storyDraft === 'function' && storyDraft() && storyDraft().count !== total) {
+            storyDraft().count = total;
+            storyDraft().manualCount = true;
+            if (typeof storyRender === 'function') storyRender();
+          }
+          arSetAnimeProgress(0, total, true);
+          if (btn) btn.textContent = `생성 중 (0/${total})…`;
 
-          for (let i = 1; i < total; i += 2) {
-            const batch = [i];
-            if (i + 1 < total) batch.push(i + 1);
-            if (st) st.textContent = `1컷 캐릭터 화풍·얼굴을 유지해 ${batch.map((n) => n + 1).join(', ')}컷을 그리고 있어요… (${done}/${total})`;
-            const res = await Promise.all(batch.map((idx) => window.arRegenerateSingleAnimeCut(idx, refThumb)));
-            res.forEach((ok) => { done++; if (ok) success++; });
-            if (btn) btn.textContent = `고화질 캐릭터 일러스트 생성 중 (${done}/${total})…`;
+          // 1컷부터 N컷까지 순차 생성 (각 컷 실패 시 자동 1회 재시도 + 450ms 간격으로 레이트리밋 방지!)
+          for (let idx = 0; idx < total; idx++) {
+            if (window.__arAnimeState.aborted) break;
+            // 이미 1컷 테스트로 방금 그려둔 게 있으면 재사용해 비용 절약
+            if (idx === 0 && window.__arAnimeState.generated[0]) {
+              done++; success++;
+              arSetAnimeProgress(done, total, true);
+              if (btn) btn.textContent = `생성 중 (${done}/${total})…`;
+              continue;
+            }
+            if (st) st.textContent = idx === 0
+              ? `1컷 주인공 기준 일러스트를 그리고 있어요… (0/${total})`
+              : `1컷 캐릭터를 유지해 ${idx + 1}/${total}컷을 그리고 있어요…`;
+            const refThumb = idx > 0 ? (window.__arAnimeState.refThumb || '') : '';
+            const ok = await window.arRegenerateSingleAnimeCut(idx, refThumb);
+            done++;
+            if (ok) success++;
+            arSetAnimeProgress(done, total, true);
+            if (btn) btn.textContent = `생성 중 (${done}/${total})…`;
+            if (idx < total - 1 && !window.__arAnimeState.aborted) {
+              await new Promise((r) => setTimeout(r, 450));
+            }
           }
           if (success > 0 && typeof seekToTime === 'function' && typeof getCutStart === 'function') {
             seekToTime(getCutStart(0) + 0.12);
           }
           const eng = window.__arAnimeState.lastEngine ? ` · 엔진: ${window.__arAnimeState.lastEngine}` : '';
-          if (st) st.textContent = `완료! ${success}/${total}컷 캐릭터 일러스트가 미리보기와 각 컷에 적용됐습니다${eng}. 썸네일을 누르면 해당 컷을 바로 볼 수 있어요.`;
-          if (typeof arToast === 'function') arToast(`고화질 캐릭터 일러스트 ${success}장 적용 완료!`, true);
+          if (window.__arAnimeState.aborted) {
+            if (st) st.textContent = `중지됨 (${success}/${total}컷 완료${eng}). 남은 컷은 아래 개별 버튼으로 이어서 그릴 수 있어요.`;
+          } else {
+            if (st) st.textContent = `완료! ${success}/${total}컷 캐릭터 일러스트가 미리보기와 각 컷에 적용됐습니다${eng}.`;
+            if (typeof arToast === 'function') arToast(`캐릭터 일러스트 ${success}/${total}컷 적용 완료!`, true);
+          }
         } catch (err) {
           if (st) st.textContent = err.message || '일러스트 생성에 실패했어요.';
           if (typeof arToast === 'function') arToast(err.message || '일러스트 생성에 실패했어요.');
         } finally {
-          if (btn) { btn.disabled = false; btn.textContent = '🎨 현재 대본 기준 전체 컷 일러스트 한 번에 생성'; }
+          if (btn) { btn.disabled = false; btn.textContent = '🎨 전체 컷 생성'; }
+          if (testBtn) testBtn.disabled = false;
         }
       };
 

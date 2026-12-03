@@ -39,7 +39,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preload" as="script" href="/assets/shorts/sns-transport.js" />
-  <link rel="preload" as="script" href="/assets/app/app.js?v=20261204-pro-anime" />
+  <link rel="preload" as="script" href="/assets/app/app.js?v=20261204-anime-v3" />
   <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <!-- 장식·캔버스 전용 폰트(34종)는 첫 화면 렌더링을 막지 않도록 비동기 로드 -->
   <link rel="stylesheet" href="https://hangeul.pstatic.net/hangeul_static/css/maru-buri.css" media="print" onload="this.media='all'" />
@@ -945,43 +945,35 @@
             </div>
           </section>
 
-          <!-- 🎨 애니메이션 정보 쇼츠 전용 워크스페이스 (동일 캐릭터 화풍 일러스트 일괄 생성 + 다국어) -->
+          <!-- 🎨 애니메이션 정보 쇼츠 — 1 주제 단계 (주제만 고르면 바로 2 대본 → 3 사진 순서대로 진행!) -->
           <section id="arAnimeShortsBox" data-noind class="hidden rounded-[14px] bg-[#141322] border border-[#a78bfa]/40 p-4 space-y-3.5">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2 min-w-0">
-                <span class="px-2.5 py-0.5 rounded-full bg-[#7c3aed] text-white text-[11px] font-bold shrink-0">🎨 애니메이션 정보 쇼츠</span>
-                <span class="text-[12px] text-[#ddd6fe] truncate">일관된 캐릭터 화풍 · 전체 컷 자동 생성</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-[#7c3aed] text-white text-[11px] font-bold shrink-0">🎨 애니메이션 쇼츠 · PRO</span>
+                <span class="text-[12px] text-[#ddd6fe] truncate">1 주제 → 2 대본 → 3 사진 일러스트</span>
               </div>
-              <button type="button" onclick="if (typeof arCloseAnimeShorts === 'function') arCloseAnimeShorts()" class="ar-suite-btn-sm btn-secondary shrink-0 cursor-pointer">닫기</button>
+              <button type="button" onclick="if (typeof arCloseAnimeShorts === 'function') arCloseAnimeShorts()" class="ar-suite-btn-sm btn-secondary shrink-0 cursor-pointer">일반 주제</button>
             </div>
 
             <div class="space-y-1.5">
-              <div class="text-[11.5px] font-medium text-[#cbd5e1]">추천 정보 쇼츠 주제 (누르면 바로 입력)</div>
+              <div class="text-[11.5px] font-medium text-[#cbd5e1]">인기 정보 쇼츠 주제 (누르면 바로 입력)</div>
               <div id="arAnimeTopicChips" class="flex flex-wrap gap-1.5"></div>
             </div>
 
             <div class="space-y-2.5">
               <div>
                 <label for="arAnimeTopicInput" class="block text-[11.5px] text-[#cbd5e1] mb-1">주제 키워드 <span class="text-[#a78bfa]">*</span></label>
-                <input id="arAnimeTopicInput" type="text" maxlength="100" placeholder="예: 백만장자 되는 습관 5가지, 잠 잘 오는 뇌과학 비법" class="studio-input w-full h-10 px-3 text-[13.5px]" />
+                <input id="arAnimeTopicInput" type="text" maxlength="100" placeholder="예: 백만장자 되는 습관 5가지, 잠 잘 오는 뇌과학 비법"
+                  onkeydown="if(event.key==='Enter'){event.preventDefault();if(typeof arGenerateAnimeShorts==='function')arGenerateAnimeShorts();}"
+                  class="studio-input w-full h-10 px-3 text-[13.5px]" />
               </div>
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <div class="grid grid-cols-2 gap-2">
                 <div>
-                  <label for="arAnimeStyleSelect" class="block text-[11.5px] text-[#cbd5e1] mb-1">캐릭터 화풍 (전체 통일)</label>
-                  <select id="arAnimeStyleSelect" class="studio-input w-full h-9 px-2 text-[12.5px]">
-                    <option value="webtoon">한국 웹툰 (셀 셰이딩)</option>
-                    <option value="minimal_char">미니멀 귀여운 캐릭터</option>
-                    <option value="ghibli">따뜻한 2D 감성 애니</option>
-                    <option value="pixar3d">3D 픽사 시네마틱</option>
-                    <option value="cyber_pop">네온 그래픽 노블</option>
-                  </select>
-                </div>
-                <div>
-                  <label for="arAnimeCutCount" class="block text-[11.5px] text-[#cbd5e1] mb-1">장면 수</label>
+                  <label for="arAnimeCutCount" class="block text-[11.5px] text-[#cbd5e1] mb-1">장면 수 (길이 자동 맞춤)</label>
                   <select id="arAnimeCutCount" class="studio-input w-full h-9 px-2 text-[12.5px]">
-                    <option value="4">4컷 (짧은 훅)</option>
-                    <option value="6" selected>6컷 (추천 · 30초)</option>
-                    <option value="8">8컷 (심화 정보)</option>
+                    <option value="4">4컷 (20초)</option>
+                    <option value="6" selected>6컷 (30초 · 추천)</option>
+                    <option value="8">8컷 (40초)</option>
                   </select>
                 </div>
                 <div>
@@ -993,19 +985,10 @@
                   </select>
                 </div>
               </div>
-              <div>
-                <label for="arAnimeCharInput" class="block text-[11.5px] text-[#cbd5e1] mb-1">주인공 캐릭터 설정 <span class="text-[#6e6e73]">(비워두면 AI가 고정 캐릭터 자동 설계)</span></label>
-                <input id="arAnimeCharInput" type="text" maxlength="120" placeholder="예: 안경 쓴 20대 한국인 남자 캐릭터, 네이비 후드티" class="studio-input w-full h-9 px-3 text-[12.5px]" />
-              </div>
-
               <button type="button" id="arAnimeScriptBtn" onclick="if (typeof arGenerateAnimeShorts === 'function') arGenerateAnimeShorts()" class="btn-primary w-full h-10 text-[13px] font-bold cursor-pointer">
-                ✨ 애니메이션 정보 대본 만들기
+                ✨ 대본 만들고 2 대본으로 이동 →
               </button>
-              <p id="arAnimeStatus" class="text-[12px] text-[#c4b5fd] m-0" role="status"></p>
-              <div id="arAnimeNextRow" class="hidden grid grid-cols-2 gap-2 pt-1">
-                <button type="button" onclick="switchStudioTab('script')" class="ar-suite-btn-sec w-full cursor-pointer">2 대본 수정 →</button>
-                <button type="button" onclick="if (typeof arGoToPhotoAnimeStep === 'function') arGoToPhotoAnimeStep()" class="ar-suite-btn-pri btn-primary w-full cursor-pointer">3 사진 일러스트 →</button>
-              </div>
+              <p id="arAnimeStatus" class="text-[11.5px] text-[#c4b5fd] m-0" role="status">대본을 만든 뒤 [2 대본]에서 확인하고, [3 사진]에서 화풍·주인공을 골라 일러스트를 생성합니다.</p>
             </div>
           </section>
 
@@ -1544,27 +1527,47 @@
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <div>
                   <label for="arPhotoAnimeStyle" class="block text-[11px] text-[#a1a1aa] mb-1">캐릭터 화풍 (전 컷 통일)</label>
-                  <select id="arPhotoAnimeStyle" onchange="const s=document.getElementById('arAnimeStyleSelect'); if(s) s.value=this.value;" class="studio-input w-full h-9 px-2 text-[12px]">
+                  <select id="arPhotoAnimeStyle" class="studio-input w-full h-9 px-2 text-[12px]">
+                    <option value="cartoon_mascot">2D 카툰 마스코트 (유튜브 인기)</option>
+                    <option value="stickman">졸라맨 · 2D 스틱맨</option>
+                    <option value="whiteboard">화이트보드 흑백 스케치</option>
                     <option value="webtoon">한국 웹툰 (셀 셰이딩)</option>
                     <option value="minimal_char">미니멀 귀여운 캐릭터</option>
                     <option value="ghibli">따뜻한 2D 감성 애니</option>
                     <option value="pixar3d">3D 픽사 시네마틱</option>
-                    <option value="cyber_pop">네온 그래픽 노블</option>
                   </select>
                 </div>
                 <div>
-                  <label for="arPhotoAnimeChar" class="block text-[11px] text-[#a1a1aa] mb-1">주인공 캐릭터 <span class="text-[#6e6e73]">(비워두면 자동)</span></label>
-                  <input id="arPhotoAnimeChar" type="text" maxlength="120" oninput="const c=document.getElementById('arAnimeCharInput'); if(c) c.value=this.value;" placeholder="예: 안경 쓴 20대 남자, 네이비 후드티" class="studio-input w-full h-9 px-2.5 text-[12px]" />
+                  <label for="arPhotoAnimeQuality" class="block text-[11px] text-[#a1a1aa] mb-1">이미지 모델 (화질 · 단가)</label>
+                  <select id="arPhotoAnimeQuality" class="studio-input w-full h-9 px-2 text-[12px]">
+                    <option value="pro">Gemini 3 Pro Image (최고 화질 · 약 190원/장)</option>
+                    <option value="kie_pro">Kie Nano Banana Pro (동일 최상위 · 약 126원/장)</option>
+                    <option value="flash">Gemini 2.5 Flash Image (가성비 · 약 55원/장)</option>
+                  </select>
                 </div>
+              </div>
+              <div>
+                <label for="arPhotoAnimeChar" class="block text-[11px] text-[#a1a1aa] mb-1">주인공 캐릭터 <span class="text-[#6e6e73]">(성별·연령·직업·마스코트 입력 시 그대로 고정)</span></label>
+                <input id="arPhotoAnimeChar" type="text" maxlength="120" placeholder="예: 40대 여자 교수님, 웃는 달러 지폐 캐릭터, 안경 쓴 20대 남자" class="studio-input w-full h-9 px-2.5 text-[12px]" />
               </div>
               <div id="arAnimeCharSheetRow" class="hidden text-[11px] text-[#94a3b8] leading-relaxed bg-[#0e1019] rounded-[8px] px-2.5 py-2 border border-white/10">
                 <strong class="text-[#ddd6fe]">고정 캐릭터 시트:</strong>
                 <span id="arAnimeCharSheetText"></span>
               </div>
-              <button type="button" id="arAnimeGenAllBtn" onclick="if (typeof arGenerateAllAnimeImages === 'function') arGenerateAllAnimeImages()" class="btn-primary w-full h-10 text-[13px] font-bold cursor-pointer">
-                🎨 현재 대본 기준 전체 컷 일러스트 한 번에 생성
-              </button>
-              <p id="arPhotoAnimeStatus" class="text-[11.5px] text-[#c4b5fd] m-0" role="status">2 대본에서 확정된 컷 자막에 맞춰 1컷 주인공을 먼저 그린 뒤, 같은 화풍·얼굴로 모든 컷을 채웁니다.</p>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" id="arAnimeTestOneBtn" onclick="if (typeof arTestFirstAnimeCut === 'function') arTestFirstAnimeCut()" class="ar-suite-btn-sec w-full cursor-pointer">1컷만 먼저 테스트</button>
+                <button type="button" id="arAnimeGenAllBtn" onclick="if (typeof arGenerateAllAnimeImages === 'function') arGenerateAllAnimeImages()" class="ar-suite-btn-pri btn-primary w-full cursor-pointer">🎨 전체 컷 생성</button>
+              </div>
+              <div id="arAnimeProgressWrap" class="hidden space-y-1.5">
+                <div class="flex items-center justify-between gap-2 text-[11px] text-[#cbd5e1]">
+                  <span id="arAnimeProgressLabel">이미지: 0/6 (0%)</span>
+                  <button type="button" id="arAnimeStopBtn" onclick="if (typeof arStopAnimeGeneration === 'function') arStopAnimeGeneration()" class="ar-suite-btn-sm btn-secondary cursor-pointer">중지</button>
+                </div>
+                <div class="w-full h-2 rounded-full bg-[#1f2433] overflow-hidden">
+                  <div id="arAnimeProgressBar" class="h-full bg-[#7c3aed] transition-all duration-300" style="width:0%"></div>
+                </div>
+              </div>
+              <p id="arPhotoAnimeStatus" class="text-[11.5px] text-[#c4b5fd] m-0" role="status">2 대본의 모든 컷에 맞춰 1컷 주인공을 먼저 그린 뒤, 같은 캐릭터·화풍으로 끝까지 채웁니다.</p>
               <div id="arAnimeCutGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
             </div>
           </details>
@@ -3546,7 +3549,7 @@
       document.body.className = '';
       document.body.innerHTML = '<div class="bar"><span>모바일 화면 (390×844)</span><a href="/studio">PC 버전으로</a></div><div class="frame"><iframe src="/studio?v=' + Date.now() + '" title="오토릴스메이커 모바일 스튜디오"></iframe></div>';
     } else {
-      document.write('<script src="/assets/shorts/sns-transport.js"><\/script><script src="/assets/app/app.js?v=20261204-pro-anime"><\/script>');
+      document.write('<script src="/assets/shorts/sns-transport.js"><\/script><script src="/assets/app/app.js?v=20261204-anime-v3"><\/script>');
     }
   </script>
   <!--
@@ -3556,7 +3559,7 @@
     - 원래 클래스는 그대로 두었으니, 이 블록만 지우면 이전 모양으로 돌아갑니다.
   -->
   <link rel="stylesheet" href="/assets/app/readability.css" id="ar-readability" />
-  <link rel="stylesheet" href="/assets/app/studio-polish.css?v=20261204-pro-anime" />
+  <link rel="stylesheet" href="/assets/app/studio-polish.css?v=20261204-anime-v3" />
   <link rel="stylesheet" href="/assets/shorts/launch.css">
   <script src="/assets/shorts/launch.js?v=cuts2"></script>
 <script defer src="/assets/shorts/lottie-canvas.js"></script><script defer src="/assets/shorts/motion-library.js"></script>
