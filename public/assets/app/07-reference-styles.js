@@ -16,6 +16,10 @@ function arRenderReferenceFrame(c,W,H,t,mainDuration,totalCuts,d,spec) {
   const caption=gCleanCaption((campaign.cutCaptions||[])[idx]||campaign.hook||'');
   c.save();
   c.fillStyle=r.background;c.fillRect(0,0,W,H);
+  if(AR_TRAVEL_MASK_LAYOUTS.has(r.layout)) {
+    arTravelMaskFrame(c,W,H,S,r,idx,p,totalCuts,caption,entry,d);
+    c.restore();return;
+  }
   if(r.layout==='prism-grid' || r.layout==='cross-horizon') {
     arGeometricCut(c,W,H,S,r.layout,idx,p,totalCuts);
     c.save();c.shadowColor='rgba(0,0,0,.9)';c.shadowBlur=W*.015;

@@ -14,6 +14,7 @@
 | `05-genre-engine.js` | 캔버스 준비, 장르 엔진 |
 | `06-design-kit.js` | 디자인 스타일 목록, 디자인 키트, 분류 |
 | `07-motion-styles.js` | 모션·인스타 감성 스타일 (`MOTION_ROWS`, `renderMotionFrame`) |
+| `07-travel-masks.js` | 여행 레퍼런스의 화면 전환과 제목 렌더 |
 | `07-reference-styles.js` | URL 분석 카탈로그 등록·선언형 스타일 렌더 |
 | `08-cut-editor.js` | 컷 편집(스티커·필터·그리기) |
 | `09-renderer.js` | 한 프레임 그리기(`renderHyperFramesComposition`), 재생 루프 |
