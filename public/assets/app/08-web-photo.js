@@ -124,8 +124,9 @@ function arOpenWebPhotoSearch(initialCut) {
       meta.className = 'wp-meta';
       const host = document.createElement('span');
       host.className = 'wp-host';
+      const datePart = photo.date ? `${photo.date} · ` : '';
       const dims = photo.width && photo.height ? ` · ${photo.width}×${photo.height}` : '';
-      host.textContent = `${photo.host || photo.license}${dims}`;
+      host.textContent = `${datePart}${photo.host || photo.license}${dims}`;
       const link = document.createElement('a');
       link.textContent = '원본 ↗';
       link.href = photo.sourceUrl || photo.fullUrl;
