@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="/assets/app/astryx-tokens.css?v=0.7.16">
   <link rel="stylesheet" href="/assets/design-system.css?v=1">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/assets/admin.css?v=admin-dashboard-6">
+  <link rel="stylesheet" href="/assets/admin.css?v=admin-dashboard-7">
 </head>
 <body>
   <main>
@@ -153,13 +153,15 @@
       </section>
 
       <section id="styleCollection" data-view="styleCollection" class="panel monitor-panel" aria-labelledby="styleCollectionHeading" hidden>
-        <h2 id="styleCollectionHeading">스타일 수집</h2>
-        <p id="styleCollectionStatus" class="muted">불러오는 중…</p>
-        <p class="muted">기본 내장 165종+ 디자인 외에, 수동 검토 또는 카카오 !분석으로 추가 등록된 참조 스타일입니다. 등록 후 7일 동안 신규에 표시됩니다.</p>
-        <details open>
-          <summary>등록된 참조 스타일 목록</summary>
-          <ul id="collectedStyleRows" class="monitor-list"></ul>
-        </details>
+        <div class="section-head">
+          <div>
+            <h2 id="styleCollectionHeading">스타일 수집 · 미리보기</h2>
+            <p id="styleCollectionStatus" class="muted">불러오는 중…</p>
+            <p class="muted">기본 내장 165종+ 디자인 외에, 수동 검토 또는 카카오 !분석으로 추가 등록된 참조 스타일입니다. 카드를 누르면 상세 스펙을 볼 수 있습니다.</p>
+          </div>
+        </div>
+        <div id="styleFilterTabs" class="filter-tabs" role="tablist" aria-label="스타일 카테고리 필터"></div>
+        <div id="collectedStyleRows" class="style-preview-grid"></div>
       </section>
 
       <section id="specialtyMembers" data-view="specialtyMembers" class="panel" hidden>
@@ -187,8 +189,17 @@
       </section>
     </section>
   </main>
+  <dialog id="stylePreviewModal" class="style-modal" aria-labelledby="styleModalTitle">
+    <div class="style-modal-inner">
+      <div class="style-modal-head">
+        <h3 id="styleModalTitle">스타일 상세</h3>
+        <button type="button" id="styleModalClose" class="mini-btn">닫기</button>
+      </div>
+      <div id="styleModalBody" class="style-modal-body"></div>
+    </div>
+  </dialog>
   <div id="adminToast" class="admin-toast" role="status" aria-live="polite" hidden></div>
   <script defer src="/assets/landing/industries.js"></script>
-  <script defer src="/assets/admin.js?v=admin-dashboard-6"></script>
+  <script defer src="/assets/admin.js?v=admin-dashboard-7"></script>
 </body>
 </html>

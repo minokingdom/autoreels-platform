@@ -318,21 +318,184 @@ function renderSharedTrends(snapshot) {
   }
 }
 
-function renderCollectedStyles(styles) {
-  const dateRank = style => Date.parse(style.addedAt || '') || 0;
-  const sorted = styles.slice().sort((a, b) => dateRank(b) - dateRank(a));
-  const now = Date.now();
-  const newCount = sorted.filter(style => dateRank(style) <= now && now - dateRank(style) < 7 * 86400000).length;
-  byId('styleCollectionStatus').textContent = '기본 내장 165종+ · 참조 스타일 ' + sorted.length + '개 등록 · 신규 ' + newCount + '개'
-    + (sorted.length && dateRank(sorted[0]) ? ' · 최근 등록 ' + dateTime(sorted[0].addedAt) : '');
+const STYLE_SAMPLE_PHOTOS = {
+  '브이로그': '/assets/topics/cafe/1.jpg',
+  '감성': '/assets/topics/interior/1.jpg',
+  '고급': '/assets/topics/beauty/1.jpg',
+  '타이포': '/assets/topics/shop/1.jpg',
+  '테크': '/assets/topics/auto/1.jpg',
+  '카드뉴스': '/assets/topics/restaurant/1.jpg',
+  '스포츠': '/assets/topics/fitness/1.jpg'
+};
+let allCollectedStyles = [];
+let activeStyleFilter = 'all';
+
+function buildStyleStageElement(style, isNew) {
+  const stage = el('div', 'style-stage');
+  stage.dataset.layout = style.layout || 'full';
+  stage.style.background = style.background || '#14171d';
+
+  const photo = document.createElement('img');
+  photo.className = 'style-stage-photo';
+  photo.loading = 'lazy';
+  photo.alt = '';
+  photo.src = STYLE_SAMPLE_PHOTOS[style.category] || '/assets/topics/cafe/1.jpg';
+  stage.append(photo);
+
+  const shade = el('div', 'style-stage-shade');
+  const alpha = Math.max(0.18, Math.min(0.75, Number(style.shade || 0.28) + 0.14));
+  shade.style.background = style.captionPosition === 'top'
+    ? `linear-gradient(180deg, rgba(0,0,0,${alpha}) 0%, rgba(0,0,0,0.08) 55%, rgba(0,0,0,0.22) 100%)`
+    : `linear-gradient(180deg, rgba(0,0,0,0.10) 0%, rgba(0,0,0,0.18) 45%, rgba(0,0,0,${alpha + 0.16}) 100%)`;
+  stage.append(shade);
+
+  if (/echo|repeat|type-|chevron|floating/i.test(style.layout || '')) {
+    const echo = el('div', 'style-stage-echo');
+    echo.style.color = style.accent || '#ffffff';
+    echo.append(el('span', '', style.name), el('span', '', style.name), el('span', '', style.name));
+    stage.append(echo);
+  }
+
+  const cap = el('div', 'style-stage-caption');
+  cap.dataset.pos = style.captionPosition || 'bottom';
+  const bar = el('span', 'style-stage-bar');
+  bar.style.background = style.accent || '#fde047';
+  const headline = el('span', 'style-stage-headline', style.name);
+  headline.style.color = style.foreground || '#ffffff';
+  if (/news-marker|highlight/i.test(style.layout || '')) {
+    headline.style.background = style.accent || '#fde047';
+    headline.style.color = '#111113';
+    headline.style.padding = '2px 7px';
+    headline.style.borderRadius = '4px';
+    headline.style.textShadow = 'none';
+  }
+  cap.append(bar, headline);
+  stage.append(cap);
+
+  if (isNew) stage.append(el('span', 'style-stage-new', 'NEW'));
+  if (style.category) stage.append(el('span', 'style-stage-cat', style.category));
+  return stage;
+}
+
+function openStylePreviewModal(style, isNew) {
+  const modal = byId('stylePreviewModal');
+  const title = byId('styleModalTitle');
+  const body = byId('styleModalBody');
+  if (!modal || !body) return;
+  if (title) title.textContent = style.name || '스타일 상세';
+  body.replaceChildren();
+  body.append(buildStyleStageElement(style, isNew));
+
+  const specs = el('div', 'style-modal-specs');
+  specs.append(el('p', '', style.summary || '참조 스타일 설명이 없습니다.'));
+  const dl = el('dl', 'style-modal-dl');
+  const rows = [
+    ['카테고리', style.category || '–'],
+    ['레이아웃', style.layout || 'full'],
+    ['자막 위치', style.captionPosition || 'bottom'],
+    ['텍스트 모션', style.textMotion || '–'],
+    ['카메라 / 전환', `${style.camera || 'still'} · ${style.transition || 'cut'}`],
+    ['폰트', style.font || '–'],
+    ['배경 / 글자 / 강조', `${style.background || '–'} · ${style.foreground || '–'} · ${style.accent || '–'}`],
+    ['등록일', dateTime(style.addedAt)]
+  ];
+  for (const [k, v] of rows) {
+    dl.append(el('dt', '', k), el('dd', '', v));
+  }
+  specs.append(dl);
+  const openBtn = el('a', 'primary', '스튜디오에서 보기 ↗');
+  openBtn.href = '/studio';
+  specs.append(openBtn);
+  body.append(specs);
+  modal.showModal();
+}
+
+function renderStyleCardsGrid() {
   const list = byId('collectedStyleRows');
+  if (!list) return;
+  const now = Date.now();
+  const isNewStyle = s => {
+    const t = Date.parse(s.addedAt || '') || 0;
+    return t > 0 && t <= now && now - t < 7 * 86400000;
+  };
+  const filtered = allCollectedStyles.filter(s => {
+    if (activeStyleFilter === 'all') return true;
+    if (activeStyleFilter === 'new') return isNewStyle(s);
+    return s.category === activeStyleFilter;
+  });
   list.replaceChildren();
-  for (const style of sorted) {
-    const row = document.createElement('li');
-    row.textContent = style.name + ' · ' + style.category + ' · ' + dateTime(style.addedAt);
-    list.append(row);
+  if (!filtered.length) {
+    list.append(el('p', 'muted', '이 카테고리에 등록된 스타일이 없습니다.'));
+    return;
+  }
+  for (const style of filtered) {
+    const isNew = isNewStyle(style);
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'style-card';
+    card.append(buildStyleStageElement(style, isNew));
+
+    const info = el('div', 'style-card-info');
+    info.append(el('div', 'style-card-title', style.name || style.id));
+    const meta = el('div', 'style-card-meta');
+    const swatches = el('span', 'style-swatches');
+    for (const hex of [style.background, style.foreground, style.accent]) {
+      const dot = document.createElement('i');
+      dot.style.background = hex || '#333';
+      dot.title = hex || '';
+      swatches.append(dot);
+    }
+    const addedMs = Date.parse(style.addedAt || '');
+    const addedShort = Number.isFinite(addedMs) ? kstMonthDay.format(new Date(addedMs)) : '';
+    meta.append(swatches, el('span', '', addedShort));
+    const tags = el('div', 'style-card-tags');
+    tags.append(
+      el('span', '', style.layout || 'full'),
+      el('span', '', style.captionPosition || 'bottom'),
+      el('span', '', style.textMotion || 'fade')
+    );
+    info.append(meta, tags);
+    card.append(info);
+    card.addEventListener('click', () => openStylePreviewModal(style, isNew));
+    list.append(card);
   }
 }
+
+function renderCollectedStyles(styles) {
+  const dateRank = style => Date.parse(style.addedAt || '') || 0;
+  allCollectedStyles = styles.slice().sort((a, b) => dateRank(b) - dateRank(a));
+  const now = Date.now();
+  const newCount = allCollectedStyles.filter(style => dateRank(style) <= now && now - dateRank(style) < 7 * 86400000).length;
+  byId('styleCollectionStatus').textContent = '기본 내장 165종+ · 참조 스타일 ' + allCollectedStyles.length + '개 등록 · 신규 ' + newCount + '개'
+    + (allCollectedStyles.length && dateRank(allCollectedStyles[0]) ? ' · 최근 등록 ' + dateTime(allCollectedStyles[0].addedAt) : '');
+
+  const tabs = byId('styleFilterTabs');
+  if (tabs) {
+    const cats = [...new Set(allCollectedStyles.map(s => s.category).filter(Boolean))];
+    const chips = [
+      { key: 'all', label: `전체 (${allCollectedStyles.length})` },
+      { key: 'new', label: `신규 (${newCount})` },
+      ...cats.map(c => ({ key: c, label: `${c} (${allCollectedStyles.filter(s => s.category === c).length})` }))
+    ];
+    tabs.replaceChildren();
+    for (const c of chips) {
+      const b = el('button', 'filter-chip' + (activeStyleFilter === c.key ? ' is-active' : ''), c.label);
+      b.type = 'button';
+      b.addEventListener('click', () => {
+        activeStyleFilter = c.key;
+        tabs.querySelectorAll('.filter-chip').forEach(x => x.classList.remove('is-active'));
+        b.classList.add('is-active');
+        renderStyleCardsGrid();
+      });
+      tabs.append(b);
+    }
+  }
+  renderStyleCardsGrid();
+}
+byId('styleModalClose')?.addEventListener('click', () => byId('stylePreviewModal')?.close());
+byId('stylePreviewModal')?.addEventListener('click', e => {
+  if (e.target === byId('stylePreviewModal')) byId('stylePreviewModal')?.close();
+});
 
 async function readPublishedFile(path) {
   const response = await fetch(path, { cache: 'no-store', signal: AbortSignal.timeout(6000) });
