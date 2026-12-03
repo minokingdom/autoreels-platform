@@ -29,6 +29,8 @@ jobs:
         run: |
           for f in api/*.js; do node -e "require('./$f')" || { echo "FAILED: $f"; exit 1; }; done
           echo "api modules ok"
+      - name: Admin dashboard insights (Rust wasm == JS)
+        run: node tests/admin-insights.cjs
       - name: Install Playwright
         run: |
           npm i --no-save playwright@1.48.2 @electric-sql/pglite@0.3.14

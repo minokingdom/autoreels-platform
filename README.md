@@ -57,6 +57,7 @@
 - `lib/server/` — DB, 세션, 요금제·사용량, 결제, SNS 공통 모듈
 - `lib/fish-voices.js`, `lib/korean-numbers.js` — 성우 목록, 숫자의 한국어 읽기 변환
 - `rust-engine/` → `public/autoreels_core.wasm` — 라이선스 검증 Wasm 코어
+- `rust-admin-insights/` → `lib/server/admin-insights.wasm` — 관리자 대시보드 집계(가입 추이·업종·만료 임박). 고친 뒤 `npm run build:admin-wasm`으로 다시 만들어 .wasm도 함께 커밋, 검사는 `node tests/admin-insights.cjs`
 - `server.js` — 로컬 실행용 Node.js 서버
 - `ffmpeg-compositor.js`, `hyperframes-renderer.js` — 서버 쪽 영상 합성·렌더링 모듈
 - `instagram-api.js`, `multi-sns-publisher.js` — 초기 인스타그램 / 멀티 SNS 발행 모듈

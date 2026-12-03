@@ -1,0 +1,19 @@
+[package]
+name = "autoreels-admin-insights"
+version = "1.0.0"
+edition = "2021"
+description = "오토릴스메이커 관리자 대시보드 집계 (Node 서버가 WebAssembly로 불러 씀)"
+publish = false
+
+# 상위 폴더의 다른 Cargo 작업공간에 묶이지 않도록 단독 작업공간으로 둡니다.
+[workspace]
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

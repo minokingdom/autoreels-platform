@@ -8,6 +8,7 @@
     "astryx": "node node_modules/@astryxdesign/cli/clients/cli/bin/astryx.mjs",
     "design:tokens": "node scripts/build-studio-tokens.mjs",
     "start": "node scripts/build-app.mjs && node server.js",
+    "build:admin-wasm": "node scripts/build-admin-wasm.mjs",
     "build:landing-css": "npx -y tailwindcss@3.4.17 -c tailwind.landing.config.cjs -i public/assets/landing/tailwind.input.css -o public/assets/landing/landing.css --minify"
   },
   "keywords": [
