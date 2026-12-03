@@ -735,6 +735,12 @@ async function handler(req, res) {
     res.setHeader('Cache-Control', 'no-store');
     return res.status(200).json(out);
   }
+  if (req.method === 'GET' && req.query?.viralSafe === '1') {
+    const { fetchSafeViralIssues } = require('../lib/server/viral-cardnews');
+    const out = await fetchSafeViralIssues();
+    res.setHeader('Cache-Control', 'public, s-maxage=1800, stale-while-revalidate=3600');
+    return res.status(200).json(out);
+  }
   if (req.method === 'GET' && req.query?.webPhoto === '1') {
     const quota = await consume(req, 'trends', 1);
     if (!quota.ok) return res.status(quota.status).json(quota.body);

@@ -682,3 +682,255 @@ html.ar-style-preview-embed #reelCanvas {
   display: block !important;
   margin: 0 !important;
 }
+
+/* ============================================================================
+ * 인스타 카드뉴스 — 바이럴 이슈 · 해외 번역 자동화 (MVP)
+ * ============================================================================ */
+.ar-cn-mode-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 11px;
+  background: #0f1014;
+  border: 1px solid var(--border);
+}
+.ar-cn-mode-tab {
+  min-height: 36px !important;
+  height: 36px !important;
+  padding: 0 10px !important;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #a1a1aa;
+  font-size: 12px !important;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: background .14s ease, color .14s ease, border-color .14s ease;
+}
+.ar-cn-mode-tab:hover { color: #ededed; }
+.ar-cn-mode-tab.is-active {
+  background: #232631;
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.14);
+}
+.ar-cn-mode-new {
+  font-style: normal;
+  font-size: 9.5px;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: #ef4444;
+  color: #fff;
+  line-height: 1.3;
+}
+.ar-cn-viral-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 11px 13px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, rgba(249, 115, 22, 0.12) 0%, rgba(56, 189, 248, 0.08) 100%);
+  border: 1px solid rgba(249, 115, 22, 0.28);
+  font-size: 12px;
+  color: #cbd5e1;
+  line-height: 1.45;
+}
+.ar-cn-viral-banner strong { color: #fed7aa; font-size: 12.5px; }
+.ar-cn-viral-banner b { color: #ffffff; }
+.ar-cn-viral-trends {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-height: 126px;
+  overflow-y: auto;
+  padding: 2px 0;
+}
+.ar-cn-viral-chip {
+  min-height: 30px !important;
+  height: auto !important;
+  padding: 4px 9px !important;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  color: #e4e4e7;
+  font-size: 11.5px !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .14s ease, background .14s ease;
+}
+.ar-cn-viral-chip:hover {
+  border-color: rgba(251, 146, 60, 0.55);
+  background: rgba(251, 146, 60, 0.12);
+}
+.ar-cn-viral-chip em {
+  font-style: normal;
+  font-size: 10px;
+  font-weight: 700;
+  color: #fdba74;
+  background: rgba(251, 146, 60, 0.15);
+  padding: 1px 5px;
+  border-radius: 5px;
+  flex-shrink: 0;
+}
+.ar-cn-viral-dropzone {
+  border: 1.5px dashed rgba(255, 255, 255, 0.18);
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.025);
+  transition: border-color .15s ease, background .15s ease;
+}
+.ar-cn-viral-dropzone.is-drag {
+  border-color: #38bdf8;
+  background: rgba(56, 189, 248, 0.09);
+}
+.ar-cn-viral-drop-trigger {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 15px 12px;
+  text-align: center;
+  cursor: pointer;
+}
+.ar-cn-viral-shot-preview {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 10px;
+}
+.ar-cn-viral-shot-preview img {
+  width: 58px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  flex-shrink: 0;
+  background: #09090b;
+}
+.ar-cn-viral-shot-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  font-size: 11.5px;
+  color: #a1a1aa;
+}
+.ar-cn-viral-shot-meta strong {
+  color: #ededed;
+  font-size: 12.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ar-cn-viral-shot-clear {
+  align-self: flex-start;
+  margin-top: 2px;
+  min-height: 24px !important;
+  height: 24px !important;
+  padding: 0 8px !important;
+  border-radius: 6px;
+  background: rgba(239, 68, 68, 0.15);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  color: #fca5a5;
+  font-size: 11px !important;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ar-cn-viral-tone {
+  min-height: 30px !important;
+  height: 30px !important;
+  padding: 0 10px !important;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #cbd5e1;
+  font-size: 11.5px !important;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ar-cn-viral-tone.is-active {
+  background: #ea580c;
+  border-color: #fb923c;
+  color: #ffffff;
+}
+.ar-cn-viral-autoimg {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border);
+  cursor: pointer;
+}
+.ar-cn-viral-autoimg input {
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  accent-color: #f97316;
+  flex-shrink: 0;
+}
+.ar-cn-viral-autoimg span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ar-cn-viral-autoimg strong { font-size: 12.5px; color: #ededed; }
+.ar-cn-viral-autoimg small { font-size: 11px; color: #94a3b8; }
+.ar-cn-viral-progress {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.7);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  display: grid;
+  gap: 6px;
+}
+.ar-cn-viral-bar {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+.ar-cn-viral-bar i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #f97316, #38bdf8);
+  border-radius: 999px;
+  transition: width .25s ease;
+}
+.ar-cn-viral-safety {
+  padding: 11px 13px;
+  border-radius: 10px;
+  border: 1px solid rgba(34, 197, 94, 0.35);
+  background: rgba(34, 197, 94, 0.08);
+  font-size: 12px;
+  color: #d4d4d8;
+  display: grid;
+  gap: 5px;
+  line-height: 1.45;
+}
+.ar-cn-viral-safety strong { color: #86efac; font-size: 12.5px; }
+.ar-cn-viral-safety[data-level="caution"] {
+  border-color: rgba(245, 158, 11, 0.45);
+  background: rgba(245, 158, 11, 0.09);
+}
+.ar-cn-viral-safety[data-level="caution"] strong { color: #fcd34d; }
+.ar-cn-viral-safety[data-level="risk"] {
+  border-color: rgba(239, 68, 68, 0.55);
+  background: rgba(239, 68, 68, 0.12);
+}
+.ar-cn-viral-safety[data-level="risk"] strong { color: #fca5a5; }
+.ar-cn-viral-summary {
+  padding-top: 5px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  color: #a1a1aa;
+  font-size: 11.5px;
+}

@@ -741,7 +741,7 @@ async function generateSingleKieSceneImage(apiKey, promptText, idx, aspectRatio 
   try {
     const created = await fetch('https://api.kie.ai/api/v1/jobs/createTask', {
       method: 'POST', headers, signal: AbortSignal.timeout(10000),
-      body: JSON.stringify({ model: 'z-image', input: { prompt: safePrompt, aspect_ratio: aspectRatio === '1:1' ? '1:1' : '9:16', nsfw_checker: true } })
+      body: JSON.stringify({ model: 'z-image', input: { prompt: safePrompt, aspect_ratio: aspectRatio === '1:1' ? '1:1' : (aspectRatio === '4:5' || aspectRatio === '3:4') ? '3:4' : '9:16', nsfw_checker: true } })
     });
     const task = await created.json();
     if (!created.ok || Number(task.code) !== 200 || !task.data?.taskId) return fail(mapCode(task.code || created.status));
@@ -1325,6 +1325,7 @@ async function handler(req, res) {
   if (body.mode === 'anime-prompts') return require('../lib/server/shorts-suite').handleAnimePrompts(body, res, { parseJsonLoose, readKieStream });
   if (body.mode === 'multilang-pack') return require('../lib/server/shorts-suite').handleMultilangPack(body, res, { parseJsonLoose, readKieStream });
   if (body.mode === 'cardnews') return handleCardNews(body, res);
+  if (body.mode === 'viral-cardnews') return require('../lib/server/viral-cardnews').handleViralCardNews(body, res, { generateStudioJson, HUMAN_TONE_RULES });
   if (body.mode === 'cardnews-edit') return handleCardNewsEdit(body, res);
   if (['meme-radar', 'meme-visuals', 'meme-mashup', 'foreign-remake', 'meme-url-import'].includes(body.mode)) return require('../lib/meme-remake-engine.cjs').handleMemeRemakeRequest(body, res);
   if (body.mode === 'reference-style') return require('../lib/reference-analysis.cjs').handleReferenceAnalysis(body, res);

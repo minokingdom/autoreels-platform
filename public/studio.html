@@ -45,7 +45,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preload" as="script" href="/assets/shorts/sns-transport.js" />
-  <link rel="preload" as="script" href="/assets/app/app.js?v=20261204-style-preview-2" />
+  <link rel="preload" as="script" href="/assets/app/app.js?v=20261204-viral-cardnews" />
   <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <!-- 장식·캔버스 전용 폰트(34종)는 첫 화면 렌더링을 막지 않도록 비동기 로드 -->
   <link rel="stylesheet" href="https://hangeul.pstatic.net/hangeul_static/css/maru-buri.css" media="print" onload="this.media='all'" />
@@ -425,7 +425,7 @@
         </button>
         <button type="button" id="openCardNewsBtn" onclick="arOpenCardNewsModal()" class="service-tool service-wide">
           <svg class="service-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="14" height="15" rx="2"/><path d="M7 6V4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-3"/></svg>
-          <span><strong>인스타 카드뉴스</strong><small>여러 장 슬라이드 만들기</small></span>
+          <span><strong>인스타 카드뉴스</strong><small>매장 카드뉴스 · 해외·실시간 바이럴 이슈 번역 자동 생성</small></span>
         </button>
         <button type="button" id="openShoppingShortsBtn" onclick="if (typeof arOpenShoppingShorts === 'function') arOpenShoppingShorts()" class="service-tool service-wide">
           <svg class="service-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/><path d="M3 4h2.5l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.8a1.5 1.5 0 0 0 1.4-1.1L21 8H6.2"/></svg>
@@ -2294,8 +2294,14 @@
 
           <!-- 단계별 패널 본문 -->
           <div id="arCnSheetBody">
-            <!-- 1단계: 주제·장수 확인 → AI 생성 -->
+            <!-- 1단계: 주제·장수 확인 → AI 생성 (일반 카드뉴스 + 바이럴 이슈·해외 번역 자동화) -->
             <div id="arCnTab_ai" class="studio-panel p-4 sm:p-6 space-y-4">
+              <div class="ar-cn-mode-switch" role="tablist" aria-label="카드뉴스 제작 모드">
+                <button type="button" id="arCnModeBtnStandard" role="tab" aria-selected="true" onclick="arCnSwitchMode('standard')" class="ar-cn-mode-tab is-active">🏪 일반 · 매장 카드뉴스</button>
+                <button type="button" id="arCnModeBtnViral" role="tab" aria-selected="false" onclick="arCnSwitchMode('viral')" class="ar-cn-mode-tab">🔥 바이럴 이슈 · 해외 번역 <em class="ar-cn-mode-new">NEW</em></button>
+              </div>
+
+              <div id="arCnStandardWrap" class="space-y-4">
               <div id="arCnBlueprintNote" class="studio-step-guide text-[12.5px] text-[#ededed]">
                 📋 구성 확인: <strong>표지 1장 + 핵심 본문 5장 + 마무리 1장 = 총 7장</strong> (위 <strong>장수</strong>에서 5~10장을 먼저 고르세요)
               </div>
@@ -2335,6 +2341,94 @@
                   </div>
                 </div>
               </div>
+              </div>
+
+              <!-- 바이럴 이슈 · 해외 게시물 번역 카드뉴스 자동화 패널 -->
+              <div id="arCnViralWrap" class="hidden space-y-3.5">
+                <div class="ar-cn-viral-banner">
+                  <strong>인스타 조회수·저장 폭발용 바이럴 카드뉴스 자동화</strong>
+                  <span>해외/국내 게시물 캡처(Ctrl+V)나 오늘의 안전 이슈를 넣으면 <b>한국어 재창조 + 저작권 안전 새 이미지(Kie z-image · 장당 ~5원)</b> + 업로드 본문·고정 댓글까지 한 번에 완성합니다.</span>
+                </div>
+
+                <!-- 1. 오늘의 안전 바이럴 이슈 (정치·사건사고 자동 제외) -->
+                <div class="space-y-1.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-[12px] font-semibold text-[#ededed]">🔥 오늘의 안전 이슈 <small class="text-[#85858b] font-normal">(정치·사건사고 자동 제외 · 클릭 시 입력)</small></span>
+                    <button type="button" id="arCnViralTrendRefresh" onclick="arCnLoadViralTrends(true)" class="text-[11px] text-[#93c5fd] hover:underline cursor-pointer shrink-0">↻ 새로고침</button>
+                  </div>
+                  <div id="arCnViralTrendRow" class="ar-cn-viral-trends">
+                    <span class="text-[11.5px] text-[#71717a]">안전 이슈 불러오는 중…</span>
+                  </div>
+                </div>
+
+                <!-- 2. 해외/국내 게시물 캡처 업로드 또는 Ctrl+V 붙여넣기 -->
+                <div class="space-y-1.5">
+                  <label class="block text-[12px] font-semibold text-[#ededed]">📸 해외·국내 게시물 캡처 올리기 <small class="text-[#85858b] font-normal">(선택 · 화면에서 Ctrl+V 바로 붙여넣기 가능)</small></label>
+                  <div id="arCnViralDropZone" class="ar-cn-viral-dropzone">
+                    <label class="ar-cn-viral-drop-trigger">
+                      <input id="arCnViralShotInput" type="file" accept="image/*" class="hidden" onchange="arCnHandleViralShotFile(event)" />
+                      <span class="text-[13px] font-semibold text-[#ededed]">🖼️ 캡처 이미지 선택 또는 Ctrl+V 붙여넣기</span>
+                      <span class="text-[11px] text-[#85858b]">영어·일본어 인스타/레딧/뉴스 캡처를 올려도 내용만 읽어 한국어 새 카드로 재창조해요</span>
+                    </label>
+                    <div id="arCnViralShotPreview" class="hidden ar-cn-viral-shot-preview">
+                      <img id="arCnViralShotImg" alt="업로드된 참고 캡처" />
+                      <div class="ar-cn-viral-shot-meta">
+                        <strong id="arCnViralShotName">캡처 이미지 준비됨</strong>
+                        <span>원본 사진은 그대로 쓰지 않고, 내용만 분석해 새 이미지로 재창조합니다.</span>
+                        <button type="button" onclick="arCnClearViralShot()" class="ar-cn-viral-shot-clear">× 캡처 지우기</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 3. 이슈 제목 / 링크 / 원문 입력 -->
+                <div class="space-y-1.5">
+                  <label for="arCnViralInput" class="block text-[12px] font-semibold text-[#ededed]">🔗 이슈 한 줄 · 뉴스/게시물 링크 · 외국어 원문</label>
+                  <textarea id="arCnViralInput" rows="2" placeholder="예: 일본 편의점에서 한국인만 꼭 사온다는 의외의 품목 (또는 뉴스·게시물 URL / 외국어 본문 붙여넣기)" class="studio-input w-full p-2.5 text-[12.5px] resize-y"></textarea>
+                </div>
+
+                <!-- 4. 톤 선택 + 새 이미지 자동 생성 옵션 -->
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <div class="flex items-center gap-1.5 flex-wrap" role="group" aria-label="바이럴 톤 선택">
+                    <button type="button" data-viral-tone="viral_issue" onclick="arCnSetViralTone('viral_issue')" class="ar-cn-viral-tone is-active">🔥 화제·반전 이슈</button>
+                    <button type="button" data-viral-tone="global_meme" onclick="arCnSetViralTone('global_meme')" class="ar-cn-viral-tone">🌍 해외 밈·트렌드 번역</button>
+                    <button type="button" data-viral-tone="life_tip" onclick="arCnSetViralTone('life_tip')" class="ar-cn-viral-tone">💡 생활·건강 팩트체크</button>
+                  </div>
+                </div>
+
+                <label class="ar-cn-viral-autoimg">
+                  <input type="checkbox" id="arCnViralAutoImg" checked />
+                  <span>
+                    <strong>저작권 안전 새 이미지 자동 생성</strong>
+                    <small id="arCnViralCostHint">Kie z-image · 장당 약 5원 (7장 예상 약 35원 · 원본 복제 0%)</small>
+                  </span>
+                </label>
+
+                <!-- 5. 메인 생성 버튼 + 진행 바 -->
+                <div class="flex items-center gap-2">
+                  <button type="button" id="arCnViralGenBtn" onclick="arCnGenerateViral()" class="btn-primary flex-1 h-11 text-[13.5px] font-bold cursor-pointer">⚡ 바이럴 7장 카드뉴스 자동 생성</button>
+                  <button type="button" id="arCnViralStopBtn" onclick="arCnStopViralImages()" class="hidden btn-secondary h-11 px-3.5 text-[12px] text-[#fca5a5] border-[#ef4444]/40 cursor-pointer shrink-0">중지</button>
+                </div>
+
+                <div id="arCnViralProgressWrap" class="hidden ar-cn-viral-progress">
+                  <div class="flex items-center justify-between gap-2 text-[11.5px]">
+                    <span id="arCnViralProgressText" class="text-[#ededed] font-semibold">준비 중…</span>
+                    <span id="arCnViralProgressPct" class="font-mono text-[#93c5fd]">0%</span>
+                  </div>
+                  <div class="ar-cn-viral-bar"><i id="arCnViralProgressFill" style="width:0%"></i></div>
+                </div>
+
+                <!-- 6. 안전성 진단 + 요약 결과 + 새 이미지 재생성 버튼 -->
+                <div id="arCnViralSafetyBanner" class="hidden ar-cn-viral-safety" data-level="safe">
+                  <div class="flex items-center justify-between gap-2 flex-wrap">
+                    <strong id="arCnViralSafetyBadge">🟢 저작권·계정 안전</strong>
+                    <button type="button" id="arCnViralRegenImgsBtn" onclick="arCnRegenerateViralImages()" class="btn-secondary h-7 px-2.5 text-[11px] text-[#93c5fd] border-[#60a5fa]/40 cursor-pointer">🎨 새 이미지만 다시 생성</button>
+                  </div>
+                  <p id="arCnViralSafetyReason"></p>
+                  <p id="arCnViralSourceSummary" class="ar-cn-viral-summary"></p>
+                </div>
+              </div>
+
               <div class="ar-cn-panel-nav flex justify-end pt-2 border-t border-[var(--border)]">
                 <button type="button" onclick="arCnOpenSheet('theme')" class="btn-secondary h-9 px-4 text-[12.5px] cursor-pointer">다음: 테마 64종 고르기 →</button>
               </div>
@@ -2523,6 +2617,21 @@
                 <div class="flex items-center justify-between gap-2">
                   <span class="text-[12.5px] font-semibold text-[#ededed]">🔍 자동 디자인 검수</span>
                   <button type="button" onclick="arRunCardNewsCritic()" class="btn-secondary h-7 px-2.5 text-[11px] cursor-pointer">지금 검수</button>
+                </div>
+              </div>
+              <!-- 바이럴 카드뉴스 업로드용 인스타 본문 · 해시태그 · 고정 댓글 -->
+              <div id="arCnViralCopyCard" class="hidden rounded-[12px] bg-white/[0.03] border border-[#38bdf8]/30 p-3.5 space-y-2.5">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <span class="text-[12.5px] font-bold text-[#bae6fd]">📋 인스타 업로드용 본문 · 고정 댓글</span>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="arCnCopyViralText('caption')" class="btn-secondary h-7 px-2.5 text-[11px] text-[#bae6fd] border-[#38bdf8]/40 cursor-pointer">본문+해시태그 복사</button>
+                    <button type="button" onclick="arCnCopyViralText('comment')" class="btn-secondary h-7 px-2.5 text-[11px] cursor-pointer">고정 댓글 복사</button>
+                  </div>
+                </div>
+                <textarea id="arCnViralCaptionOut" rows="4" class="studio-input w-full p-2 text-[12px] resize-y" placeholder="인스타 게시물 본문과 해시태그가 여기에 채워집니다"></textarea>
+                <div>
+                  <label class="block text-[11px] text-[#a1a1a6] mb-1">댓글 유도용 첫 댓글 (고정 댓글)</label>
+                  <input id="arCnViralCommentOut" type="text" class="studio-input w-full h-8 px-2.5 text-[12px]" placeholder="예: 여러분 생각은 어떠신가요? 댓글로 남겨주세요!" />
                 </div>
               </div>
               <p class="text-[12.5px] text-[#a1a1a6]">인스타그램 고화질 표준(1080×1350 / 1080×1080) <strong>PNG · PDF · PPT</strong>로 바로 저장하거나, 만든 카드뉴스 전체를 음악 릴스 영상으로 넘길 수 있어요.</p>
@@ -3569,7 +3678,7 @@
       document.body.className = '';
       document.body.innerHTML = '<div class="bar"><span>모바일 화면 (390×844)</span><a href="/studio">PC 버전으로</a></div><div class="frame"><iframe src="/studio?v=' + Date.now() + '" title="오토릴스메이커 모바일 스튜디오"></iframe></div>';
     } else {
-      document.write('<script src="/assets/shorts/sns-transport.js"><\/script><script src="/assets/app/app.js?v=20261204-style-preview-2"><\/script>');
+      document.write('<script src="/assets/shorts/sns-transport.js"><\/script><script src="/assets/app/app.js?v=20261204-viral-cardnews"><\/script>');
     }
   </script>
   <!--
@@ -3579,7 +3688,7 @@
     - 원래 클래스는 그대로 두었으니, 이 블록만 지우면 이전 모양으로 돌아갑니다.
   -->
   <link rel="stylesheet" href="/assets/app/readability.css" id="ar-readability" />
-  <link rel="stylesheet" href="/assets/app/studio-polish.css?v=20261204-style-preview-2" />
+  <link rel="stylesheet" href="/assets/app/studio-polish.css?v=20261204-viral-cardnews" />
   <link rel="stylesheet" href="/assets/shorts/launch.css">
   <script src="/assets/shorts/launch.js?v=cuts2"></script>
 <script defer src="/assets/shorts/lottie-canvas.js"></script><script defer src="/assets/shorts/motion-library.js"></script>
