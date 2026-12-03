@@ -16,6 +16,14 @@ function arRenderReferenceFrame(c,W,H,t,mainDuration,totalCuts,d,spec) {
   const caption=gCleanCaption((campaign.cutCaptions||[])[idx]||campaign.hook||'');
   c.save();
   c.fillStyle=r.background;c.fillRect(0,0,W,H);
+  if(r.layout==='prism-grid' || r.layout==='cross-horizon') {
+    arGeometricCut(c,W,H,S,r.layout,idx,p,totalCuts);
+    c.save();c.shadowColor='rgba(0,0,0,.9)';c.shadowBlur=W*.015;
+    arReferenceCaption(c,caption,W,H,H*.74,H*.15,r,entry);
+    c.restore();
+    inSign(c,d,W/2,H*.94,r.foreground,'center',W*.03);
+    c.restore();return;
+  }
   if(r.layout==='photo-disc' || r.layout==='booth-print'){
     const booth=r.layout==='booth-print';
     if(booth)arBoothPrint(c,W,H,S,idx,p,totalCuts);
@@ -107,6 +115,60 @@ function arRenderReferenceFrame(c,W,H,t,mainDuration,totalCuts,d,spec) {
 function arReferenceFanScene(S,cut) {
   const cuts=Math.max(1,S.cuts||1),target=Math.max(0,Math.min(cuts-1,cut));
   return {...S,cutIdx:target,idx:Math.min(Math.max(0,S.n-1),Math.floor(target*Math.max(1,S.n)/cuts))};
+}
+// 원본의 가로 마스크를 세로 화면 좌표로 다시 그립니다. 바탕 사진은 전환 내내 가장자리까지 남습니다.
+function arGeometricCut(c,W,H,S,layout,idx,p,count) {
+  const current=arReferenceFanScene(S,idx);
+  const previous=arReferenceFanScene(S,idx>0?idx-1:Math.min(1,count-1));
+  const settle=mClamp((p-.70)/.30);
+  const scale=1+.025*settle;
+  if(p>=.70) {
+    mPhoto(c,current,0,0,0,W,H,scale);
+    return;
+  }
+  mPhoto(c,previous,0,0,0,W,H,idx===0?1.12:1.025);
+  if(layout==='prism-grid') {
+    if(idx%2===0) {
+      // 작은 사진 네 장의 크롭이 각각 확대되다가 화면 전체의 같은 좌표에 합쳐집니다.
+      for(let n=0;n<4;n++) {
+        const col=n%2,row=Math.floor(n/2);
+        const q=arReferenceFanEase((p-n*.055)/.50);
+        if(q===0)continue;
+        const x=col*W/2,y=row*H/2;
+        c.save();c.beginPath();
+        const h=H*.5*q;
+        c.rect(x,row===0?y+H*.5-h:y,W*.5,h);
+        c.clip();
+        mPhoto(c,current,0,x*(1-q),y*(1-q),W*(.5+.5*q),H*(.5+.5*q),1);
+        c.restore();
+      }
+    } else {
+      // 마름모 열을 하나의 경로로 잘라 서로 만나는 모서리에 이중 경계가 생기지 않게 합니다.
+      c.save();c.beginPath();
+      for(let n=0;n<5;n++) {
+        const q=arReferenceFanEase((p-n*.036)/.53);
+        const x=W*(.26+.12*n),y=H*(.17+.165*n);
+        const radius=(W+H)*.55*q;
+        c.moveTo(x,y-radius);c.lineTo(x+radius,y);c.lineTo(x,y+radius);
+        c.lineTo(x-radius,y);c.closePath();
+      }
+      c.clip();mPhoto(c,current,0,0,0,W,H,1.12-.12*arReferenceFanEase(p/.65));c.restore();
+    }
+    return;
+  }
+  // 위·아래 사진 면이 반대쪽에서 진입합니다. 각 면의 시차는 중앙의 두 사선이 만날 때 사라집니다.
+  const flip=idx%2===0?1:-1;
+  for(const side of [-1,1]) {
+    const q=arReferenceFanEase((p-(side===1?.06:0))/.62);
+    if(q===0)continue;
+    const center=H*(.5+side*(.76-.85*q));
+    const tilt=flip*W*(.34-.18*q);
+    const edge=side===-1?-H:H*2;
+    c.save();c.beginPath();c.moveTo(0,edge);c.lineTo(W,edge);
+    c.lineTo(W,center+tilt);c.lineTo(0,center-tilt);c.closePath();c.clip();
+    mPhoto(c,current,0,0,0,W,H,1+.27*(1-q),side*.18*(1-q),0);
+    c.restore();
+  }
 }
 function makeCanvas(W,H) {const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.min(2048,Math.round(W)));canvas.height=Math.max(1,Math.min(2048,Math.round(H)));return canvas;}
 // 사진 콜라주 → 사선 선명 마스크 → 겹침 → 초점 표시. 원본 인물/문구는 포함하지 않습니다.
