@@ -293,3 +293,53 @@ body.ar-cut-editing .ar-play-feedback { display: none !important; }
     gap: 8px;
   }
 }
+
+/* 7단계 최신 실사진 검색 모달 정렬·안내·출처 스타일 */
+#webPhotoDialog .web-photo-top-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+#webPhotoDialog .web-photo-sort-wrap {
+  width: 108px;
+  flex: 0 0 108px;
+}
+#webPhotoDialog .web-photo-notice {
+  margin: 8px 0 2px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  color: #a1a1aa;
+  font-size: 11px;
+  line-height: 1.45;
+  word-break: keep-all;
+}
+#webPhotoResults article {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+#webPhotoResults .wp-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11px;
+  color: #a1a1aa;
+}
+#webPhotoResults .wp-host {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#webPhotoResults .wp-title {
+  margin-top: 4px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 1.35;
+}

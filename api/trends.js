@@ -607,6 +607,20 @@ async function handler(req, res) {
     return require('../lib/brand-references.cjs').handle(req,res,{getPool:getTrendPool,resolveSubject,consume});
   }
   if (req.method === 'GET' && req.query?.igCover !== undefined) return sendInstagramCover(req.query.igCover,res,req.query.slide);
+  if (req.method === 'GET' && req.query?.photoProxy) {
+    return require('../lib/server/web-photo-search').proxyWebPhoto(req, res, req.query.photoProxy);
+  }
+  if (req.method === 'GET' && req.query?.webPhoto === '1') {
+    const quota = await consume(req, 'trends', 1);
+    if (!quota.ok) return res.status(quota.status).json(quota.body);
+    const { searchWebPhotos } = require('../lib/server/web-photo-search');
+    const out = await searchWebPhotos({
+      query: req.query.q || '',
+      sort: req.query.sort === 'sim' ? 'sim' : 'date'
+    });
+    res.setHeader('Cache-Control', 'public, max-age=180, s-maxage=300');
+    return res.status(200).json(out);
+  }
   const postsOnly = req.query?.media==='posts';
   if (req.method === 'GET' && req.query?.collection === 'instagram') {
     const scope=String(req.query.industry || 'all');
