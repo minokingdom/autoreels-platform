@@ -1627,8 +1627,9 @@ POST https://graph.facebook.com/v19.0/${d.igUsername.replace('@', '')}/media
         if (typeof renderInlineQuickEditBar === 'function') renderInlineQuickEditBar();
         if (typeof arJumpToCutCard === 'function') {
           arJumpToCutCard('photo', cutIdx);
-        } else if (typeof seekToTime === 'function' && typeof getCutStart === 'function') {
-          seekToTime(getCutStart(cutIdx) + 0.1);
+        }
+        if (typeof seekToTime === 'function' && typeof getCutStart === 'function') {
+          seekToTime(getCutStart(cutIdx) + 0.12);
         } else if (window.__timelines?.main) {
           window.__timelines.main.seek(window.__timelines.main.currentTime);
         }
@@ -1660,7 +1661,7 @@ POST https://graph.facebook.com/v19.0/${d.igUsername.replace('@', '')}/media
       let applied = false;
       await arWithPhotoImport(input, async () => {
         const img = await arImportPhoto(file);
-        if (jobs[cutIdx] !== job || (source && !source.current())) { arReleasePhoto(img); return; }
+        if (jobs[cutIdx] !== job || (source && typeof source.current === 'function' && !source.current())) { arReleasePhoto(img); return; }
         img._label = source ? `${cutIdx + 1}. ${source.title}` : `${cutIdx + 1}. ${cutIdx + 1}컷 내 사진`;
         if (source) img._sceneTitle = source.title;
         applyObj(img);

@@ -777,9 +777,19 @@ async function handleSceneImages(body, res) {
   const geminiKey = String(body.adminGeminiKey || process.env.GEMINI_API_KEY || '').trim();
   const kieKey = String(process.env.KIE_API_KEY || '').trim();
   if (body.mode === 'scene-image') {
-    if (!kieKey) return res.status(200).json({ ok: false, error: 'missing_kie_key', image: null });
     const rawImagePrompt = String(body.imagePrompt || body.prompt || '').trim();
     if (!rawImagePrompt) return res.status(200).json({ ok: false, error: 'missing_prompt', image: null });
+    if (body.styleMode === 'illustration') {
+      const { generateHighQualityIllustration } = require('../lib/server/shorts-suite');
+      const out = await generateHighQualityIllustration({
+        prompt: rawImagePrompt,
+        aspectRatio: body.aspectRatio || '9:16',
+        referenceImageDataUrl: String(body.referenceImageDataUrl || '').trim(),
+        index: Number(body.index) || 0
+      });
+      return res.status(200).json(out);
+    }
+    if (!kieKey) return res.status(200).json({ ok: false, error: 'missing_kie_key', image: null });
     const safeImagePrompt = body.skipTranslation
       ? rawImagePrompt
       : await translateSingleKoreanImagePrompt(rawImagePrompt, geminiKey, String(body.industry || ''));

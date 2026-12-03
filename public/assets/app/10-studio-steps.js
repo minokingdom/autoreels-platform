@@ -3383,7 +3383,7 @@
         const ext = mime.includes('png') ? 'png' : mime.includes('webp') ? 'webp' : 'jpg';
         const file = new File([blob], `shop_cut_${cutIdx + 1}.${ext}`, { type: mime });
         if (typeof arReplaceCutMediaFile === 'function') {
-          return await arReplaceCutMediaFile(cutIdx, file, null, { title: title || `상품 ${cutIdx + 1}컷` });
+          return await arReplaceCutMediaFile(cutIdx, file, null, { title: title || `상품 ${cutIdx + 1}컷`, current: () => true });
         }
         return false;
       }
@@ -3395,9 +3395,30 @@
         const ext = mime.includes('jpeg') || mime.includes('jpg') ? 'jpg' : mime.includes('webp') ? 'webp' : 'png';
         const file = new File([blob], `anime_cut_${cutIdx + 1}.${ext}`, { type: mime });
         if (typeof arReplaceCutMediaFile === 'function') {
-          return await arReplaceCutMediaFile(cutIdx, file, null, { title: title || `애니 ${cutIdx + 1}컷` });
+          return await arReplaceCutMediaFile(cutIdx, file, null, { title: title || `애니 ${cutIdx + 1}컷`, current: () => true });
         }
         return false;
+      }
+
+      async function arCompactRefDataUrl(dataUrl) {
+        if (!dataUrl || !dataUrl.startsWith('data:image/')) return '';
+        return await new Promise((resolve) => {
+          const img = new Image();
+          img.onload = () => {
+            try {
+              const maxSide = 448;
+              const scale = Math.min(1, maxSide / Math.max(img.width || 1, img.height || 1));
+              const w = Math.max(64, Math.round(img.width * scale));
+              const h = Math.max(64, Math.round(img.height * scale));
+              const c = document.createElement('canvas');
+              c.width = w; c.height = h;
+              c.getContext('2d').drawImage(img, 0, 0, w, h);
+              resolve(c.toDataURL('image/jpeg', 0.8));
+            } catch (_) { resolve(''); }
+          };
+          img.onerror = () => resolve('');
+          img.src = dataUrl;
+        });
       }
 
       // 2. 쿠팡 · 쇼핑몰 링크 붙여넣기 → 상품명/가격/실사진 컷 자동 채우기
@@ -3515,7 +3536,7 @@
           const cap = String(caps[idx] || `${idx + 1}컷`).replace(/</g, '&lt;');
           return `
             <div class="ar-anime-cut-card">
-              <div class="ar-anime-cut-thumb" id="arAnimeThumb_${idx}">
+              <div class="ar-anime-cut-thumb cursor-pointer" id="arAnimeThumb_${idx}" onclick="if (typeof seekToTime === 'function' && typeof getCutStart === 'function') seekToTime(getCutStart(${idx}) + 0.12)" title="누르면 미리보기에서 ${idx + 1}컷 바로 보기">
                 ${imgUrl ? `<img src="${imgUrl}" alt="${idx + 1}컷 일러스트" />` : `<span>${idx + 1}컷 대기</span>`}
               </div>
               <div class="text-[10.5px] text-[#e2e8f0] truncate">${idx + 1}. ${cap}</div>
@@ -3612,20 +3633,29 @@
         }
       };
 
-      window.arRegenerateSingleAnimeCut = async function arRegenerateSingleAnimeCut(idx) {
+      window.arRegenerateSingleAnimeCut = async function arRegenerateSingleAnimeCut(idx, refDataUrlOverride) {
         const data = window.__arAnimeState?.data;
         if (!data || !Array.isArray(data.sceneImagePrompts) || !data.sceneImagePrompts[idx]) return false;
         if (typeof arRequireAiAccess === 'function' && !arRequireAiAccess()) return false;
         const thumb = document.getElementById(`arAnimeThumb_${idx}`);
-        if (thumb) thumb.innerHTML = '<span style="color:#c4b5fd">그리는 중…</span>';
+        if (thumb) thumb.innerHTML = '<span style="color:#c4b5fd">고화질 그리는 중…</span>';
         try {
+          let refData = refDataUrlOverride || '';
+          if (!refData && idx > 0 && window.__arAnimeState.generated[0]) {
+            if (!window.__arAnimeState.refThumb) {
+              window.__arAnimeState.refThumb = await arCompactRefDataUrl(window.__arAnimeState.generated[0]);
+            }
+            refData = window.__arAnimeState.refThumb || '';
+          }
           const resp = await fetch('/api/generate-script', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               mode: 'scene-image',
+              styleMode: 'illustration',
               index: idx,
               imagePrompt: data.sceneImagePrompts[idx],
+              referenceImageDataUrl: idx > 0 ? refData : '',
               skipTranslation: true,
               aspectRatio: '9:16',
               industry: typeof IND !== 'undefined' ? IND.key : 'other'
@@ -3637,6 +3667,9 @@
             throw new Error(json?.error || '이미지 생성 실패');
           }
           window.__arAnimeState.generated[idx] = imgDataUrl;
+          if (idx === 0) {
+            window.__arAnimeState.refThumb = await arCompactRefDataUrl(imgDataUrl);
+          }
           await arApplyDataUrlToCut(idx, imgDataUrl, `${data.topic} ${idx + 1}컷`);
           renderAnimeCutGrid();
           return true;
@@ -3656,21 +3689,31 @@
         const btn = document.getElementById('arAnimeGenAllBtn');
         const st = document.getElementById('arAnimeStatus');
         const total = data.sceneImagePrompts.length;
-        if (btn) { btn.disabled = true; btn.textContent = `캐릭터 일러스트 생성 중 (0/${total})…`; }
+        if (btn) { btn.disabled = true; btn.textContent = `고화질 캐릭터 일러스트 생성 중 (0/${total})…`; }
         let done = 0;
         let success = 0;
         try {
-          // 2장씩 병렬 생성해 속도와 안정성 모두 확보
-          for (let i = 0; i < total; i += 2) {
+          // 1컷 주인공 기준 일러스트를 먼저 고화질로 생성해 캐릭터 외형을 고정한 뒤, 나머지 컷을 2장씩 병렬 생성
+          if (st) st.textContent = `1컷 주인공 캐릭터 기준 일러스트를 고화질로 그리고 있어요… (0/${total})`;
+          const firstOk = await window.arRegenerateSingleAnimeCut(0);
+          done = 1;
+          if (firstOk) success++;
+          if (btn) btn.textContent = `고화질 캐릭터 일러스트 생성 중 (${done}/${total})…`;
+          const refThumb = window.__arAnimeState.refThumb || '';
+
+          for (let i = 1; i < total; i += 2) {
             const batch = [i];
             if (i + 1 < total) batch.push(i + 1);
-            if (st) st.textContent = `동일 캐릭터 화풍으로 ${batch.map((n) => n + 1).join(', ')}컷 일러스트를 그리고 있어요… (${done}/${total})`;
-            const res = await Promise.all(batch.map((idx) => window.arRegenerateSingleAnimeCut(idx)));
+            if (st) st.textContent = `1컷 캐릭터 화풍을 그대로 유지해 ${batch.map((n) => n + 1).join(', ')}컷을 그리고 있어요… (${done}/${total})`;
+            const res = await Promise.all(batch.map((idx) => window.arRegenerateSingleAnimeCut(idx, refThumb)));
             res.forEach((ok) => { done++; if (ok) success++; });
-            if (btn) btn.textContent = `캐릭터 일러스트 생성 중 (${done}/${total})…`;
+            if (btn) btn.textContent = `고화질 캐릭터 일러스트 생성 중 (${done}/${total})…`;
           }
-          if (st) st.textContent = `완료! ${success}/${total}컷 캐릭터 일러스트가 자동 배치됐습니다. 빠진 컷은 개별 버튼으로 다시 그릴 수 있어요.`;
-          if (typeof arToast === 'function') arToast(`애니메이션 일러스트 ${success}장 배치 완료!`, true);
+          if (success > 0 && typeof seekToTime === 'function' && typeof getCutStart === 'function') {
+            seekToTime(getCutStart(0) + 0.12);
+          }
+          if (st) st.textContent = `완료! ${success}/${total}컷 고화질 캐릭터 일러스트가 미리보기와 각 컷에 바로 적용됐습니다. 썸네일을 누르면 해당 컷을 바로 볼 수 있어요.`;
+          if (typeof arToast === 'function') arToast(`고화질 캐릭터 일러스트 ${success}장 미리보기 적용 완료!`, true);
         } finally {
           if (btn) { btn.disabled = false; btn.textContent = '🎨 2. 전체 컷 캐릭터 일러스트 한 번에 생성'; }
         }
