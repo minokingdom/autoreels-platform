@@ -134,8 +134,13 @@ function renderSignupChart(signups = []) {
     col.append(bar);
     cols.append(col);
     attachTip(box, col, [`${m}월 ${d}일 (${wd})`, `가입 ${fmt(row.count)}명`]);
+    // 날짜는 7일 간격만 표시, 막대 가운데 기준으로 배치하고 마지막 '오늘'은 오른쪽 끝에 맞춤 (카드 밖으로 넘치지 않게)
     const fromEnd = signups.length - 1 - index;
-    xRow.append(el('span', 'x-label', fromEnd % 7 === 0 ? (fromEnd === 0 ? '오늘' : `${m}.${d}`) : ''));
+    if (fromEnd % 7 === 0) {
+      const label = el('span', fromEnd === 0 ? 'x-label is-end' : 'x-label', fromEnd === 0 ? '오늘' : `${m}.${d}`);
+      if (fromEnd) label.style.left = ((index + 0.5) / signups.length) * 100 + '%';
+      xRow.append(label);
+    }
   });
   area.append(cols);
   plot.append(axis, area);
