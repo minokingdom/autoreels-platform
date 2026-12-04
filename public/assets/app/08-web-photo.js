@@ -1,5 +1,6 @@
 // 최신 인터넷 실사진 검색 (네이버 공식 이미지 API / 구글 Serper / 위키미디어 폴백 + 안전 프록시)
 const arWebPhotoCache = new Map();
+const arLowResolutionPhotos = new Set();
 
 function arSmartPhotoSeed(rawTopic, rawProduct) {
   const product = String(rawProduct || '').replace(/\s+/g, ' ').trim();
@@ -242,15 +243,14 @@ function arOpenWebPhotoSearch(initialCut, suggestedQuery = '') {
         }
       }
       if (controller.signal.aborted) return;
-      const items = Array.isArray(data.items) ? data.items : [];
+      const items = (data.items || []).filter(photo=>
+        arWebPhotoHasResolution(photo.width, photo.height) && !arLowResolutionPhotos.has(photo.fullUrl));
       renderItems(items);
       if (items.length) {
         const tag = data.providerLabel ? `${data.providerLabel} · ` : '';
         status.textContent = `${tag}${items.length}장 · 선택한 컷 번호 순서로 사진을 고르세요.`;
-      } else if (!data.configuredWebSearch) {
-        status.textContent = `"${term}" 검색 결과가 없어요. 영어 모델명(예: Genesis GV90)으로 검색하거나, 서버에 네이버 검색 API 키를 등록하면 한국 최신 인터넷 사진이 바로 나옵니다.`;
       } else {
-        status.textContent = `"${term}" 검색 결과가 없어요. 다른 키워드나 정확도순으로 바꿔 보세요.`;
+        status.textContent = `"${term}"에서 짧은 변이 720px 이상인 사진을 찾지 못했어요. 다른 검색어를 입력해 주세요.`;
       }
     } catch (error) {
       if (request===controller && dialog.open && (!controller.signal.aborted || controller.signal.reason==='timeout')) {
@@ -262,6 +262,7 @@ function arOpenWebPhotoSearch(initialCut, suggestedQuery = '') {
   }
 
   async function preparePhoto(photo, cutIdx, signal) {
+    let tooSmall=false;
     for (const url of new Set([photo.fullUrl, photo.thumbUrl].filter(Boolean))) {
       if (signal.aborted) throw new Error();
       const download=new AbortController();
@@ -276,15 +277,30 @@ function arOpenWebPhotoSearch(initialCut, suggestedQuery = '') {
         const blob=await response.blob();
         if (!blob.size || !/^image\/(?:jpeg|jpg|png|webp|gif|avif)$/i.test(blob.type)) continue;
         const mediaObj=await arImportPhoto(new File([blob],'web-photo.'+blob.type.slice(6),{type:blob.type}));
+        if (!arWebPhotoHasResolution(mediaObj.naturalWidth,mediaObj.naturalHeight)) {
+          arReleasePhoto(mediaObj);
+          tooSmall=true;
+          continue;
+        }
         mediaObj._label=(cutIdx+1)+'. '+photo.title;
         mediaObj._sceneTitle=photo.title;
-        return {cutIdx,mediaObj,thumbnail:url!==photo.fullUrl};
+        return {cutIdx,mediaObj};
       } catch (_) {
         // 원본을 읽을 수 없으면 검색에 표시된 미리보기로 다시 시도한다.
       } finally {
         clearTimeout(timer);
         signal.removeEventListener('abort',cancel);
       }
+    }
+    if (tooSmall && !signal.aborted) {
+      arLowResolutionPhotos.add(photo.fullUrl);
+      selected.set(cutIdx,null);
+      visiblePhotos=visiblePhotos.filter(entry=>{
+        if(entry.photo.fullUrl!==photo.fullUrl) return true;
+        entry.choose.closest('article').remove();
+        return false;
+      });
+      throw Error((cutIdx+1)+'컷 사진은 해상도가 낮아 제외했어요. 다른 사진을 골라 주세요.');
     }
     throw Error((cutIdx+1)+'컷 사진을 불러오지 못했어요. 사진을 다시 고르거나 재시도해 주세요.');
   }
@@ -307,8 +323,7 @@ function arOpenWebPhotoSearch(initialCut, suggestedQuery = '') {
       committed=true;
       arApplyCutMediaBatch(prepared);
       dialog.close();
-      const small=prepared.filter(item=>item.thumbnail).map(item=>item.cutIdx+1);
-      arToast(prepared.length+'개 컷의 사진을 교체했어요.'+(small.length?' '+small.join('·')+'컷은 미리보기 크기예요.':''),true);
+      arToast(prepared.length+'개 컷의 사진을 교체했어요.',true);
     } catch(error) {
       if (!controller.signal.aborted) status.textContent=error.message || '사진을 교체하지 못했어요.';
     } finally {
