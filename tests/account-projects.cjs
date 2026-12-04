@@ -51,7 +51,9 @@ function load(file,deps={},env={},extra={}){const module={exports:{}};vm.runInNe
  assert.equal((await usage.consume({userId:901},'ai',25)).body.error,'quota_exceeded');
  assert.equal((await usage.consume({userId:901},'ai',24)).used,30);
  const newTrial = {id:902,created_at:trialStart};
+ await pg.query("UPDATE ar_usage SET exports=3 WHERE subject='u:902' AND period='2026-10'");
  free = await usage.usageFor(newTrial,'free');
+ assert.equal(free.exports,0);
  assert.equal(free.aiScripts,5);assert.equal(free.ttsChars,100);
  receipt = await usage.consume({userId:902},'tts',20,{requirePro:true});
  assert.equal(receipt.used,120);
