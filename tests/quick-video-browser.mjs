@@ -134,7 +134,7 @@ try {
   await frame.locator('#lineFields textarea').fill('자막');
   await frame.locator('#captionStyle').selectOption('outline');
   await frame.locator('#play').click();
-  assert.equal(await frame.locator('video').evaluate(el => el.muted && el.playbackRate === 1.25),true);
+  assert.equal(await frame.locator('#sourceVideo').evaluate(el => el.muted && el.playbackRate === 1.25),true);
   await frame.locator('#save').click();
   try { await frame.locator('#download').waitFor({timeout:20000}); }
   catch (err) { throw Error((await frame.locator('#status').textContent()) + ' ' + errors.join(', '),{cause:err}); }
@@ -271,8 +271,18 @@ try {
   await frame.locator('#file').setInputFiles(two);
   await openSettings();
   await frame.locator('#highlightEditor').waitFor();
+  const returnToTimeline = async () => {
+    const close = frame.locator('#mixHideTools');
+    if (await close.isVisible()) await close.click();
+  };
+  const runCutTool = async id => {
+    if (!await frame.locator(id).isVisible()) await frame.locator('#mixSettings').click();
+    await frame.locator(id).click();
+    await returnToTimeline();
+  };
+  await returnToTimeline();
   await frame.locator('#trackCursor').fill('3');
-  await frame.locator('#trackSplit').click();
+  await runCutTool('#trackSplit');
   assert.equal(await frame.locator('#trackClips button').count(),2);
   await frame.locator('#trackUndo').click();
   await frame.locator('#trackRedo').click();
@@ -296,6 +306,7 @@ try {
     throw Error('컷 경계 미리보기 누락');
   });
   assert.ok(await frame.locator('#overlay').evaluate(hasPush));
+  await frame.locator('#mixSettings').click();
   await frame.locator('#save').click();
   await frame.locator('#download').waitFor({timeout:20000});
   const transitionFrames=await frame.locator('#download').evaluate(async a=>{
@@ -314,16 +325,17 @@ try {
   assert.ok(transitionFrames>=2,'MP4 슬라이드 전환 프레임 '+transitionFrames);
   console.log('모바일 편집기 컷 경계 선택과 저장한 MP4에서 휩 슬라이드 확인',transitionFrames);
   assert.equal(await frame.locator('#trackClips button').count(),2);
-  await frame.locator('#trackLeft').click();
+  await returnToTimeline();
+  await runCutTool('#trackLeft');
   const readCuts=()=>frame.locator('#work').evaluate(()=>sequenceTakes(session).map(t=>[t.start,t.end]));
   assert.deepEqual(await readCuts(),[[3,6],[0,3]]);
   await frame.locator('#trackUndo').click();
   assert.deepEqual(await readCuts(),[[0,3],[3,6]]);
-  await frame.locator('#trackDelete').click();
+  await runCutTool('#trackDelete');
   assert.deepEqual(await readCuts(),[[0,3]]);
   await frame.locator('#trackUndo').click();
   assert.deepEqual(await readCuts(),[[0,3],[3,6]]);
-  await frame.locator('#trackDelete').click();
+  await runCutTool('#trackDelete');
   await frame.locator('#trackCursor').fill('0.5');
   await frame.locator('[data-track=effect]').click();
   await frame.getByRole('button',{name:'폴라로이드 · 골든 플래시 효과 추가',exact:true}).click();
@@ -353,6 +365,7 @@ try {
     }
     throw Error('골든 플래시 미리보기 색상 불일치');
   });
+  await frame.locator('#mixSettings').click();
   await frame.locator('#save').click();
   await frame.locator('#download').waitFor({timeout:18000});
   const peak=await frame.locator('#download').evaluate(async a=>{

@@ -117,6 +117,7 @@ try{
  await page.evaluate(()=>{openDealerAuthModal();AR_SERVER.mode=true;});await page.locator('#arForgotPassword').click();await page.waitForTimeout(50);
  assert.equal(await page.locator('#arPhoneVerification').isVisible(),true);assert.equal(await page.locator('#authSubmitBtn').textContent(),'인증하고 비밀번호 재설정');
  await page.evaluate(()=>closeDealerAuthModal());
+ await page.waitForFunction(()=>!history.state?.arNav?.ov);
  const profile = {id:'1', phone:null, industry:'clinic', specialty:'치과', name:'테스트', title:'', branch:'', promo:''};
  const aiRequests = [];
  await page.route('**/api/account?action=*', async route => {
@@ -135,7 +136,12 @@ try{
   aiRequests.push(body);
   return route.fulfill({json:{ok:true,topics:[{title:body.specialty + ' 확인 주제',why:'업종 맞춤',prompt:body.specialty + ' 첫 방문 안내'}]}});
  });
- await page.reload({waitUntil:'domcontentloaded'});
+ async function reloadTopicWorkspace() {
+  await page.reload({waitUntil:'domcontentloaded'});
+  await page.locator('#startAutoReels').click();
+  await page.locator('#studioPanel_topic').waitFor();
+ }
+ await reloadTopicWorkspace();
  await page.getByText('치과 확인 주제',{exact:true}).waitFor();
  await page.locator('#headerSettingsBtn').click();
  const settings = page.locator('#studioSettingsModal');
@@ -150,7 +156,7 @@ try{
  await page.getByText('교정 전문 치과 확인 주제',{exact:true}).waitFor();
  assert.deepEqual(aiRequests.at(-1).trends,['교정 전문 치과 첫 방문']);
  await page.setViewportSize({width:390,height:844});
- await page.reload({waitUntil:'domcontentloaded'});
+ await reloadTopicWorkspace();
  await page.getByText('교정 전문 치과 확인 주제',{exact:true}).waitFor();
  await page.locator('#arQuickBar [data-qb="settings"]').click();
  await settings.locator('#settingsBusinessDetails summary').click();
@@ -176,7 +182,7 @@ try{
  assert.equal(profile.industry,'personal');
  assert.equal(profile.specialty,'야구선수');
  assert.equal(await page.locator('#studioPanel_topic [data-business-product]').isVisible(),false);
- await page.reload({waitUntil:'domcontentloaded'});
+ await reloadTopicWorkspace();
  await page.getByText('경기 전 몸 풀기',{exact:true}).waitFor();
  assert.equal(await page.locator('#topicProfileBtn').count(),0);
  await page.locator('#arQuickBar [data-qb="settings"]').click();
@@ -220,19 +226,23 @@ try{
  await page.goto(`http://127.0.0.1:${srv.address().port}/admin?kakao=denied`);
  await page.getByText('운영 권한이 등록된 카카오 계정으로 로그인해 주세요.',{exact:true}).waitFor();
  await page.getByRole('link',{name:'카카오 로그인'}).click();
- await page.getByText('치과 검진 안내',{exact:true}).waitFor();
- await page.getByText('참조 스타일 1개 등록 · 신규 1개',{exact:false}).waitFor();
+ const adminMenu = page.getByRole('navigation',{name:'운영 메뉴'});
+ await adminMenu.getByRole('link',{name:'새벽 키워드'}).click();
+ await page.getByText('태국식 메뉴 추천',{exact:true}).waitFor();
  assert.match(await page.locator('#specialtyRunStatus').textContent(),/3개 시도, 1개 수집, 1개 결과 없음, 1개 실패/);
  assert.match(await page.locator('#sharedTrendStatus').textContent(),/1\/10개 업종 갱신/);
+ await adminMenu.getByRole('link',{name:'회원 관리'}).click();
  await page.locator('#memberRows summary').click();
- assert.equal(await page.getByText('무상 이용 중',{exact:true}).isVisible(),true);
+ await page.locator('#memberRows .plan-status').filter({hasText:/^무상 PRO$/}).waitFor();
  await page.locator('#memberSearch').fill('없음');
  await page.getByRole('button',{name:'검색',exact:true}).click();
  await page.getByText('검색 결과가 없습니다.').waitFor();
- await page.getByText('공통 업종 키워드 보기',{exact:true}).click();
- assert.equal(await page.getByText('태국식 메뉴 추천',{exact:true}).isVisible(),true);
- await page.getByText('등록된 스타일 보기',{exact:true}).click();
- assert.equal(await page.getByText('검증용 포토 프레임 · 감성',{exact:false}).isVisible(),true);
+ await adminMenu.getByRole('link',{name:'스타일 수집'}).click();
+ await page.locator('#styleCollectionStatus').filter({hasText:'사용 중 1개 · 제외됨 0개 · 신규 1개'}).waitFor();
+ await page.getByRole('button',{name:'감성 (1)',exact:true}).click();
+ await page.locator('#collectedStyleRows').getByRole('button',{name:/검증용 포토 프레임/}).waitFor();
+ await adminMenu.getByRole('link',{name:/세부 업종/}).click();
+ await page.getByText('치과 검진 안내',{exact:true}).waitFor();
  await page.getByLabel('대분류',{exact:true}).selectOption('restaurant');
  await page.getByText('이 페이지에 표시할 세부 업종이 없습니다.',{exact:true}).waitFor();
  await page.reload();
