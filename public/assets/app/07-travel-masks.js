@@ -31,33 +31,15 @@ function arTravelMaskFrame(c,W,H,S,r,idx,p,count,titleText) {
         const cuts=[idx,idx+1,idx+2,idx+3,idx+2,idx+1,idx];
         const cut=cuts[Math.min(cuts.length-1,Math.floor(p/.54*cuts.length))];
         rect(0,H*(1-open)/2,W,H*open,()=>photo(cut%count));
-      } else if(idx>0 && p<.46) {
-        // 2컷 이후에도 셔터·와이프·조리개 변주가 리듬감 있게 이어집니다.
-        const q=ease(p/.46);
-        const phase=idx%4;
-        if(phase===1) {
-          const w=W*(.04+.96*q);
-          rect((W-w)/2,0,w,H,current);
-        } else if(phase===2) {
-          const h=H*(.05+.95*q);
-          rect(0,(H-h)/2,W,h,current);
-        } else if(phase===3) {
-          const edge=W*q;
-          rect(0,0,edge,H,current);
-          if(q<1){c.fillStyle='rgba(255,255,255,'+(.45*(1-q))+')';c.fillRect(edge-2,0,4,H);}
-        } else {
-          circle(W*.5,H*.48,Math.hypot(W,H)*.65*q,current);
-        }
       } else current();
       if(idx===0 && titleText){overlay(.12*ease((p-.48)/.22));arReferenceCaption(c,titleText,W,H,H*.35,H*.30,{...r,captionSize:.115},ease((p-.50)/.20));}
       break;
     }
     case 'spectrum-slices': {
       if(idx>0) {
-        // 후반부 컷마다 X자 창 · 3단 가로 슬라이드 · 사선 컬러 플래시를 번갈아 리듬감을 유지합니다.
-        const phase=idx%3;
-        const q=ease(p/.60);
-        if(phase===1) {
+        // 원본 후반에는 단색 사진이 접히는 X자 창과 넓은 가로 면으로 이어집니다.
+        const q=ease(p/.62);
+        if(idx%2) {
           mask(()=>{
             quad(0,0,W*q,0,W*.5*q,H*.5,0,H*q);
             quad(W,H,W*(1-q),H,W*(1-.5*q),H*.5,W,H*(1-q));
@@ -66,22 +48,10 @@ function arTravelMaskFrame(c,W,H,S,r,idx,p,count,titleText) {
             const width=W*ease((p-.24)/.45);
             rect((W-width)/2,0,width,H,current);
           }
-        } else if(phase===2) {
-          const dir=(Math.floor(idx/3)%2)?-1:1;
-          for(let n=0;n<3;n++) {
-            const slide=ease((p-n*.065)/.47),x=(1-slide)*W*(n%2?dir:-dir);
-            rect(x,n*H/3,W,H/3+.5,current);
-          }
         } else {
-          const colors=['#338eef','#5cdb73','#f8ba33','#e66c52'];
-          const slant=W*.32,width=(W+slant)/colors.length;
-          for(let n=0;n<colors.length;n++) {
-            const sq=ease((p-.04*n)/.50),x=n*width-slant;
-            if(!sq)continue;
-            mask(()=>quad(x+slant,0,x+slant+width*sq+1,0,x+width*sq+1,H,x,H),()=>{
-              current();c.fillStyle=colors[(n+idx)%colors.length];
-              c.globalAlpha*=.38*(1-ease((p-.28)/.38));c.fillRect(0,0,W,H);
-            });
+          for(let n=0;n<3;n++) {
+            const slide=ease((p-n*.065)/.47),x=(1-slide)*W*(n%2?1:-1);
+            rect(x,n*H/3,W,H/3+.5,current);
           }
         }
         break;
@@ -101,142 +71,88 @@ function arTravelMaskFrame(c,W,H,S,r,idx,p,count,titleText) {
       break;
     }
     case 'pivot-fan': {
-      const spread=ease(p/.74),radius=Math.hypot(W,H);
-      const blades=[4,3,6,4][idx%4];
-      const dir=idx%2?-1:1;
-      const pivots=[[.45,.48],[.55,.42],[.48,.56],[.50,.48]][idx%4];
-      const cx=W*pivots[0],cy=H*pivots[1];
-      for(let n=0;n<blades;n++) {
-        const step=Math.PI*2/blades;
-        const angle=step*n-.65+(idx*.35);
+      const spread=ease(p/.78),radius=Math.hypot(W,H);
+      for(let n=0;n<4;n++) {
+        const angle=Math.PI*n/2-.65;
         if(!spread)continue;
-        mask(()=>{c.moveTo(cx,cy);c.arc(cx,cy,radius,angle,angle+step*spread+.004);c.closePath();},()=>{
-          c.translate(W/2,H/2);c.rotate(dir*(1-spread)*.34);c.scale(1+.58*(1-spread),1+.58*(1-spread));c.translate(-W/2,-H/2);current();
+        mask(()=>{c.moveTo(W*.45,H*.48);c.arc(W*.45,H*.48,radius,angle,angle+Math.PI*.5*spread+.002);c.closePath();},()=>{
+          c.translate(W/2,H/2);c.rotate((1-spread)*.38);c.scale(1+.7*(1-spread),1+.7*(1-spread));c.translate(-W/2,-H/2);current();
         });
       }
       break;
     }
     case 'mirror-chevron': {
       current();
-      const remaining=1-ease((p-.14)/.56);
+      const remaining=1-ease((p-.18)/.58);
       if(!remaining)break;
-      const phase=idx%3;
-      if(phase===0) {
-        for(const side of [-1,1]){
-          const edge=side===-1?0:W,x=edge-side*remaining*W*.57;
-          mask(()=>{c.moveTo(edge,0);c.lineTo(x,H*.5);c.lineTo(edge,H);c.closePath();},()=>{
-            c.translate(W,0);c.scale(-1,1);photo(prev,0,0,W,H,1.12);
-          });
-        }
-      } else if(phase===1) {
-        for(const side of [-1,1]){
-          const edge=side===-1?0:H,y=edge-side*remaining*H*.57;
-          mask(()=>{c.moveTo(0,edge);c.lineTo(W*.5,y);c.lineTo(W,edge);c.closePath();},()=>{
-            c.translate(0,H);c.scale(1,-1);photo(prev,0,0,W,H,1.12);
-          });
-        }
-      } else {
-        const edge=W*remaining*1.15;
-        mask(()=>{quad(0,0,edge,0,edge-W*.35,H,0,H);},()=>photo(prev,0,0,W,H,1.10));
+      for(const side of [-1,1]){
+        const edge=side===-1?0:W,x=edge-side*remaining*W*.57;
+        mask(()=>{c.moveTo(edge,0);c.lineTo(x,H*.5);c.lineTo(edge,H);c.closePath();},()=>{
+          c.translate(W,0);c.scale(-1,1);photo(prev,0,0,W,H,1.12);
+        });
       }
       break;
     }
     case 'orbit-strip': {
-      const dir=(idx%4<2)?1:-1;
       if(idx%2){
-        const open=ease((p-.12)/.54);
+        const open=ease((p-.12)/.56);
         overlay(.82*(1-open));
-        const x=W*(.50+dir*.64*open),radius=W*.19;
+        // 직전의 둥근 창 하나를 바깥으로 밀어내며 가운데 세로 면이 펼쳐집니다.
+        const x=W*(.50+.64*open),radius=W*.19;
         circle(x,H*.5,radius,()=>photo(prev,x-radius,H*.5-radius,radius*2,radius*2));
-        if(open>0) {
-          if(idx%4===3) rect(0,H*(1-open)/2,W,H*open,current);
-          else rect(W*(1-open)/2,0,W*open,H,current);
-        }
+        if(open>0)rect(W*(1-open)/2,0,W*open,H,current);
         break;
       }
-      const expand=ease((p-.46)/.34),radius=W*.19;
+      const expand=ease((p-.48)/.34),radius=W*.19;
       overlay(.87*(1-expand));
       for(let n=-2;n<=2;n++) {
         if(n===0)continue;
-        const x=W*(.5+n*.34+dir*(1-ease(p/.42))*.92);
+        const x=W*(.5+n*.34+(1-ease(p/.42))*.92);
         circle(x,H*.5,radius,()=>photo(Math.max(0,Math.min(count-1,idx+n)),x-radius,H*.5-radius,radius*2,radius*2));
       }
-      const x=W*(.5+dir*(1-ease(p/.42))*.92),rad=radius+Math.hypot(W,H)*.53*expand;
+      const x=W*(.5+(1-ease(p/.42))*.92),rad=radius+Math.hypot(W,H)*.53*expand;
       circle(x,H*.5,rad,current);
       break;
     }
     case 'five-lenses': {
       if(idx%3!==0){
-        const q=ease(p/.64);
+        const q=ease(p/.68);
         if(idx%3===1) {
-          const horiz=(Math.floor(idx/3)%2)===1;
-          const mid=horiz?W*(.42+.58*q):W*(.19+.81*q);
+          // 원본의 가운데 직사각형 사진 뒤에 좌우 도시 풍경이 이어지는 구간입니다.
+          const mid=W*(.19+.81*q);
           if(q<1)overlay(.18*(1-q));
-          const h=horiz?H*(.22+.78*q):H*(.46+.54*q);
+          const h=H*(.46+.54*q);
           rect((W-mid)/2,(H-h)/2,mid,h,()=>photo(idx,(W-mid)/2,(H-h)/2,mid,h,1.03));
         } else {
           current();
-          const flash=.45*(1-ease(p/.24));if(flash>0){c.fillStyle='rgba(255,255,255,'+flash+')';c.fillRect(0,0,W,H);}
+          const flash=.5*(1-ease(p/.23));if(flash>0){c.fillStyle='rgba(255,255,255,'+flash+')';c.fillRect(0,0,W,H);}
         }
         break;
       }
       const open=ease((p-.38)/.40);
       overlay(.87*(1-open));
       [[.23,.27],[.77,.27],[.23,.63],[.77,.63],[.5,.45]].forEach(([x,y],n)=>{
-        const radius=W*.18*ease((p-.035*((n+idx)%5))/.18);
+        const radius=W*.18*ease((p-.035*n)/.18);
         if(radius>0)circle(x*W,y*H,radius,()=>photo((idx+n)%count,x*W-radius,y*H-radius,2*radius,2*radius));
       });
       if(open>0)rect(W*(1-open)/2,0,W*open,H,current);
       break;
     }
     case 'focus-stack': {
-      const open=ease((p-.26)/.46);
+      const open=ease((p-.28)/.48);
       if(open===1){current();break;}
-      const dir=idx%3; // 0: 아래서 위로, 1: 왼쪽에서, 2: 오른쪽에서
       c.save();c.filter='blur('+Math.max(.1,W*.015*(1-open))+'px)';photo(prev,-W*.06,-H*.06,W*1.12,H*1.12);c.restore();
       for(let n=0;n<3;n++) {
         const enter=ease((p-.055*n)/.23);
         if(!enter)continue;
         const w=W*(.52+.48*open),h=H*(.39+.61*open);
-        const sx=dir===1?-W*.18*(1-enter):dir===2?W*.18*(1-enter):0;
-        const sy=dir===0?H*.12*(1-enter):0;
-        const x=(W-w)/2+W*(n-1)*.13*(1-open)+sx,y=(H-h)/2+H*(n-1)*.08*(1-open)+sy;
-        c.save();c.globalAlpha*=enter;
-        if(open<1 && n<2){
-          c.translate(x+w/2,y+h/2);c.rotate((n===0?-1:1)*(idx%2?1:-1)*.045*(1-open));c.translate(-(x+w/2),-(y+h/2));
-        }
-        photo(n===2?idx:prev,x,y,w,h);c.restore();
+        const x=(W-w)/2+W*(n-1)*.13*(1-open),y=(H-h)/2+H*(n-1)*.08*(1-open)+H*.11*(1-enter);
+        c.save();c.globalAlpha*=enter;photo(n===2?idx:prev,x,y,w,h);c.restore();
       }
       break;
     }
     case 'contact-title': {
-      if(idx>0) {
-        // 2컷 이후에도 컨택트 필름 감성의 3분할 슬라이드 · 프린트 확장 · 4분할 그리드가 교차로 이어집니다.
-        if(p>=.56){current();break;}
-        const q=ease(p/.56);
-        const phase=idx%3;
-        if(phase===1) {
-          for(let n=0;n<3;n++) {
-            const sq=ease((p-n*.05)/.42),x=(1-sq)*W*(n%2?-1:1);
-            rect(x,n*H/3,W,H/3+.5,current);
-          }
-        } else if(phase===2) {
-          const w=W*(.48+.52*q),h=H*(.42+.58*q);
-          overlay(.45*(1-q));
-          rect((W-w)/2,(H-h)/2,w,h,current);
-        } else {
-          for(let n=0;n<4;n++) {
-            const sq=ease((p-n*.055)/.38);
-            if(!sq)continue;
-            const col=n%2,row=Math.floor(n/2);
-            rect(col*W/2,row*H/2,W/2+.5,H/2+.5,()=>{
-              c.save();c.globalAlpha*=sq;current();c.restore();
-            });
-          }
-        }
-        break;
-      }
-      if(p>=.9){current();break;}
+      if(idx>0 || p>=.9){current();break;}
       const expand=ease((p-.6)/.30);
       c.fillStyle=r.background;c.fillRect(0,0,W,H);
       const letters=Array.from(titleText.replace(/\s+/g,'')).slice(0,6);
@@ -263,18 +179,10 @@ function arTravelMaskFrame(c,W,H,S,r,idx,p,count,titleText) {
         ink.globalCompositeOperation='source-in';mPhoto(ink,scene(idx),0,0,0,W,H,1.15);ink.restore();
         c.drawImage(matte,0,0,W,H);
       }
-      const q=ease((p-(idx===0?.45:0))/(idx===0?.35:.52));
-      if(idx>0 && idx%2===0) {
-        // 짝수 후속 컷은 세로 4기둥 상하 교차 슬라이드로 변주
-        for(let n=0;n<4;n++) {
-          const w=W/4,y=(n%2===0?-1:1)*H*(1-q);
-          rect(n*w,y,w+.5,H,current);
-        }
-      } else {
-        for(let n=0;n<4;n++) {
-          const h=H/4,x=(n%2===0?-1:1)*W*(1-q);
-          rect(x,n*h,W,h+.5,current);
-        }
+      const q=ease((p-(idx===0?.45:0))/(idx===0?.35:.55));
+      for(let n=0;n<4;n++) {
+        const h=H/4,x=(n%2===0?-1:1)*W*(1-q);
+        rect(x,n*h,W,h+.5,current);
       }
       break;
     }

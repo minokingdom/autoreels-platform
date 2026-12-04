@@ -95,32 +95,11 @@ function arRenderReferenceFrame(c,W,H,t,mainDuration,totalCuts,d,spec) {
   const x=inset,y=r.layout==='full'?0:H*.08,pw=W-2*inset,ph=r.layout==='full'?H:paperCaption?H*.64:H*.75;
   if(r.layout==='polaroid') { c.fillStyle='#fffdf7';c.fillRect(x-W*.025,y-W*.025,pw+W*.05,paperCaption?H*.88-y+W*.025:ph+W*.09); }
   c.save();c.beginPath();c.rect(x,y,pw,ph);c.clip();
-  // 컷마다 단조롭지 않게 카메라 확대·전환 리듬을 자연스럽게 교차 (mPhoto의 자동 컷별 카메라 변주와 조화)
-  const cutTransDur = Math.min(0.36, dur * 0.25);
   let zoom=1.02+(r.camera==='zoom-out'?(1-p)*r.zoom:r.camera==='zoom-in'?p*r.zoom:0);
   const shift=r.camera==='pan-left'?-1:r.camera==='pan-right'?1:0;
   if(shift) { zoom+=r.zoom;c.translate(shift*(p-.5)*W*r.zoom*.5,0); }
-  if(idx>0 && local<cutTransDur) {
-    const q=mEase(local/cutTransDur);
-    const transPhase=idx%3;
-    if(r.transition==='fade' || transPhase===0) {
-      inPhotoFade(c,S,idx,local,x,y,pw,ph,zoom,1);
-    } else if(transPhase===1) {
-      // 부드러운 수평 슬라이드 와이프
-      mPhoto(c,S,-1,x,y,pw,ph,zoom);
-      c.save();c.beginPath();c.rect(x,y,pw*q,ph);c.clip();
-      mPhoto(c,S,0,x,y,pw,ph,zoom);
-      c.restore();
-    } else {
-      // 중앙 셔터 오픈
-      mPhoto(c,S,-1,x,y,pw,ph,zoom);
-      const rw=pw*q,rh=ph*(.35+.65*q);
-      c.save();c.beginPath();c.rect(x+(pw-rw)/2,y+(ph-rh)/2,rw,rh);c.clip();
-      mPhoto(c,S,0,x,y,pw,ph,zoom);
-      c.restore();
-    }
-  } else if(r.transition==='fade') inPhotoFade(c,S,idx,local,x,y,pw,ph,zoom,1);
-  else mPhoto(c,S,0,x,y,pw,ph,zoom);
+  // 모든 기본 참조 스타일도 컷마다 장르별 세련된 전환효과(inPhotoFade, warm=0)를 사용
+  inPhotoFade(c,S,idx,local,x,y,pw,ph,zoom,0);
   c.restore();
   c.fillStyle=`rgba(0,0,0,${r.shade})`;c.fillRect(x,y,pw,ph);
   if(r.grain) inGrain(c,W,H,t,r.grain);

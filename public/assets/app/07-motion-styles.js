@@ -652,47 +652,16 @@
         default: return null;
       }
     }
-    // 자동 컷별 카메라 리듬 시퀀스 (같은 움직임이 연달아 나오지 않도록 줌·패닝·틸트·회전 줌을 자연스럽게 교차)
-    const AR_AUTO_CAM_SEQ = [0, 1, 2, 3, 4, 5, 7, 6, 11, 12];
-    function arAutoCamIndex(cut) {
-      const seed = (typeof campaign !== 'undefined' && campaign && Number.isFinite(Number(campaign.motionSeed)))
-        ? Math.abs(Math.floor(Number(campaign.motionSeed)))
-        : 0;
-      const styleSalt = (typeof campaign !== 'undefined' && campaign && campaign.designStyle)
-        ? String(campaign.designStyle).split('').reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) % 97, 0)
-        : 0;
-      const idx = (cut + (seed + styleSalt) % AR_AUTO_CAM_SEQ.length) % AR_AUTO_CAM_SEQ.length;
-      return AR_AUTO_CAM_SEQ[idx];
-    }
-    function arCutCamMove(S, k, w, h, img) {
+    function arCutCamMove(S, k, w, h) {
       if (!S || !S.cuts || typeof campaign === 'undefined' || !campaign || campaign.isPhotoCollageMode) return null;
       const cut = Math.max(0, Math.min(S.cuts - 1, (S.cutIdx || 0) + k));
+      const cam = campaign.scenePlan && campaign.scenePlan[cut] ? campaign.scenePlan[cut].customCam : undefined;
+      if (!Number.isInteger(cam) || cam < 0) return null;
       // 컷 편집기 '사진 > 카메라'에서 따로 고른 움직임이 있으면 그쪽을 우선
       const ov = typeof getCutElementOverride === 'function' ? getCutElementOverride(cut) : null;
       if (ov && ov.photo && ov.photo.cam && ov.photo.cam !== 'auto') return null;
-
-      const customCam = campaign.scenePlan && campaign.scenePlan[cut] ? campaign.scenePlan[cut].customCam : undefined;
-      const isExplicit = Number.isInteger(customCam) && customCam >= 0;
-      // 자체 움직임이 있는 동영상 클립이나 아주 작은 타일 썸네일에는 자동 카메라를 덧씌우지 않음
-      if (!isExplicit) {
-        if (img && img._isVideo) return null;
-        if (w < 170 && h < 170) return null;
-        if (S.cuts <= 1) return null;
-      }
-
       const p = k < 0 ? 1 : k > 0 ? 0 : (Number.isFinite(S.p) ? S.p : 0);
-      const moveId = isExplicit ? (customCam % 14) : arAutoCamIndex(cut);
-      const pose = arCamMovePose(moveId, p, h / Math.max(1, w));
-      if (!pose || isExplicit) return pose;
-
-      // 자동 변주는 스타일 본연의 톤을 해치지 않게 0.72 강도로 부드럽게 적용하되 검은 여백 방지 최소 확대 보장
-      const amp = 0.72;
-      const x = pose.x * amp;
-      const y = pose.y * amp;
-      const r = pose.r * amp;
-      const baseZ = 1 + (pose.z - 1) * amp;
-      const minSafeZ = 1 + 2 * Math.max(Math.abs(x), Math.abs(y)) + Math.abs(r) * 1.65 + 0.02;
-      return { z: Math.max(baseZ, minSafeZ), x, y, r };
+      return arCamMovePose(cam % 14, p, h / Math.max(1, w));
     }
 
     function mPhoto(c, S, k, x, y, w, h, scale = 1.06, px = 0, py = 0) {
@@ -705,7 +674,7 @@
         c.fillRect(x, y, w, h);
         return;
       }
-      const move = arCutCamMove(S, k, w, h, img);
+      const move = arCutCamMove(S, k, w, h);
       c.save();
       c.beginPath();
       c.rect(x, y, w, h);
@@ -816,6 +785,9 @@
       { id: 21, label: '🏛 아치 창문오픈' },
       { id: 22, label: '✂️ 상하 스플릿' },
       { id: 23, label: '📸 소프트 조리개' },
+      { id: 24, label: '💨 휩 팬 블러' },
+      { id: 25, label: '🌀 줌 스루 블러' },
+      { id: 26, label: '🎞 3분할 슬라이드' },
       { id: 7,  label: '🃏 카드 안착' },
       { id: 8,  label: '💎 다이아몬드' },
       { id: 9,  label: '🧩 4분할 타일' },
@@ -839,33 +811,33 @@
       window.AR_CAMERA_MOTION_MODES = AR_CAMERA_MOTION_MODES;
     }
 
-    // 자동 스타일 풀에는 눈을 찌르거나 번쩍이지 않는 정제된 시네마/에디토리얼 연출 + 한 방향으로 천천히 미끄러지는 잔잔한 카메라 무브
-    const AR_CLEAN_POOL = [0, 1, 2, 3, 4, 5, 6, 10, 11, 12, 15, 16, 18, 21, 22, 23];
+    // 자동 전환 풀: 촌스러운 바운스·카드뒤집기·체커보드는 제외하고, 요즘 릴스/시네마 감성의 세련된 전환 6종씩을 장르별로 다채롭게 순환
+    const AR_CLEAN_POOL = [24, 25, 26, 3, 4, 5, 6, 10, 11, 15, 16, 17, 18, 21, 22, 23, 2, 1];
     const AR_GENTLE_CAMS = ['zoomIn', 'zoomOut', 'panX', 'panY', 'diag'];
     const AR_STYLE_PHOTO_ANIM = {
-      art:       [1, 10, 'panY'],
-      film:      [15, 11, 'zoomOut'],
-      editorial: [16, 21, 'panX'],
-      kinetic:   [3, 22, 'zoomIn'],
-      broadcast: [4, 5, 'zoomIn'],
-      game:      [2, 18, 'zoomIn'],
-      note:      [16, 5, 'panY'],
-      food:      [21, 10, 'zoomIn'],
-      lifestyle: [10, 1, 'diag'],
-      business:  [23, 6, 'panX']
+      art:       { modes: [10, 21, 16, 25, 1, 6],   cam: 'panY' },
+      film:      { modes: [15, 11, 25, 10, 16, 23], cam: 'zoomOut' },
+      editorial: { modes: [16, 21, 6, 24, 10, 23],  cam: 'panX' },
+      kinetic:   { modes: [24, 3, 22, 26, 25, 2],   cam: 'zoomIn' },
+      broadcast: { modes: [24, 3, 26, 11, 4, 22],   cam: 'zoomIn' },
+      game:      { modes: [24, 25, 2, 26, 18, 3],   cam: 'zoomIn' },
+      note:      { modes: [16, 5, 26, 17, 4, 10],   cam: 'panY' },
+      food:      { modes: [21, 10, 24, 16, 25, 6],  cam: 'zoomIn' },
+      lifestyle: { modes: [25, 10, 24, 16, 21, 5],  cam: 'diag' },
+      business:  { modes: [23, 6, 24, 3, 11, 26],   cam: 'panX' }
     };
     const AR_CAT_PHOTO_ANIM = {
-      '감성': [10, 21, 'diag'],
-      '고급': [21, 6, 'zoomOut'],
-      '브이로그': [4, 5, 'panX'],
-      '타이포': [3, 22, 'zoomIn'],
-      '손글씨': [16, 10, 'panY'],
-      '뉴스·방송': [4, 11, 'zoomIn'],
-      '카드뉴스': [5, 16, 'panX'],
-      '비포·애프터': [22, 2, 'panX'],
-      '재미': [18, 1, 'zoomIn'],
-      '테크': [2, 23, 'zoomOut'],
-      '럭셔리': [23, 6, 'zoomOut']
+      '감성':     { modes: [10, 21, 16, 25, 1, 6],   cam: 'diag' },
+      '고급':     { modes: [23, 6, 10, 16, 21, 11],  cam: 'zoomOut' },
+      '브이로그':  { modes: [24, 5, 25, 15, 26, 4],   cam: 'panX' },
+      '타이포':    { modes: [3, 24, 22, 26, 2, 18],   cam: 'zoomIn' },
+      '손글씨':    { modes: [16, 10, 5, 21, 17, 25],  cam: 'panY' },
+      '뉴스·방송': { modes: [24, 3, 11, 26, 4, 22],   cam: 'zoomIn' },
+      '카드뉴스':  { modes: [16, 5, 26, 17, 4, 6],    cam: 'panX' },
+      '비포·애프터': { modes: [22, 3, 24, 2, 6, 26],   cam: 'panX' },
+      '재미':     { modes: [24, 25, 26, 18, 1, 22],  cam: 'zoomIn' },
+      '테크':     { modes: [2, 23, 24, 25, 3, 26],   cam: 'zoomOut' },
+      '럭셔리':    { modes: [23, 6, 21, 10, 16, 11],  cam: 'zoomOut' }
     };
     function arResolvePhotoMotionSpec(cutIdx) {
       const ds = typeof getActiveDesign === 'function' ? getActiveDesign() : null;
@@ -875,17 +847,31 @@
       const id = (ds && ds.id) ? String(ds.id) : '';
       let h = 0;
       for (let i = 0; i < id.length; i++) h = ((h * 33) ^ id.charCodeAt(i)) >>> 0;
-      const base = (ds && ds.s100Genre && AR_STYLE_PHOTO_ANIM[ds.s100Genre])
+      const preset = (ds && ds.s100Genre && AR_STYLE_PHOTO_ANIM[ds.s100Genre])
         || (ds && ds.cat && AR_CAT_PHOTO_ANIM[ds.cat])
-        || [AR_CLEAN_POOL[h % AR_CLEAN_POOL.length], AR_CLEAN_POOL[(h + 5) % AR_CLEAN_POOL.length], AR_GENTLE_CAMS[h % AR_GENTLE_CAMS.length]];
-      // 세 번째 컷마다 장르에 맞는 전환을 한 번 쓰고, 나머지 컷은 부드럽게 잇는다.
-      let mode = cutIdx % 3 === 2 ? base[Math.floor(cutIdx / 3) % 2] : -1;
-      let camMode = base[2];
+        || {
+          modes: [
+            AR_CLEAN_POOL[h % AR_CLEAN_POOL.length],
+            AR_CLEAN_POOL[(h + 3) % AR_CLEAN_POOL.length],
+            AR_CLEAN_POOL[(h + 7) % AR_CLEAN_POOL.length],
+            AR_CLEAN_POOL[(h + 10) % AR_CLEAN_POOL.length],
+            AR_CLEAN_POOL[(h + 13) % AR_CLEAN_POOL.length],
+            AR_CLEAN_POOL[(h + 16) % AR_CLEAN_POOL.length]
+          ],
+          cam: AR_GENTLE_CAMS[h % AR_GENTLE_CAMS.length]
+        };
+      const modes = preset.modes;
+      const seedOffset = (typeof campaign !== 'undefined' && campaign && Number.isFinite(Number(campaign.motionSeed)))
+        ? Math.abs(Math.floor(Number(campaign.motionSeed)))
+        : 0;
+      // 1컷(idx=0)은 바로 선명하게 시작하고, 2컷부터는 매 컷 장르에 맞는 세련된 전환효과 6종을 겹치지 않게 다채롭게 순환
+      let mode = cutIdx <= 0 ? -1 : modes[(cutIdx - 1 + seedOffset) % modes.length];
+      let camMode = preset.cam;
       const ov = typeof getCutElementOverride === 'function' ? getCutElementOverride(cutIdx) : null;
       if (ov && ov.photo) {
         if (ov.photo.entrance !== undefined && ov.photo.entrance !== null && ov.photo.entrance !== '' && ov.photo.entrance !== 'auto') {
           const parsed = Number(ov.photo.entrance);
-          if (!Number.isNaN(parsed) && parsed >= -1 && parsed <= 23) mode = parsed;
+          if (!Number.isNaN(parsed) && parsed >= -1 && parsed <= 26) mode = parsed;
         }
         if (ov.photo.cam && ov.photo.cam !== 'auto') camMode = ov.photo.cam;
       }
@@ -942,9 +928,9 @@
       const drawCur = (z, dx, dy) => mPhoto(c, S, 0, x, y, w, h, z, dx, dy);
       const drawPrev = (ox = x, oy = y, zAdd = 0) => mPhoto(c, S, -1, ox, oy, w, h, prevPose.z + zAdd, prevPose.px, prevPose.py);
 
-      // local은 균등 컷 기준의 가상 시간이다. 전환 길이는 실제 컷의 1/4 이내로 맞춘다.
+      // local은 균등 컷 기준의 가상 시간이다. 전환 길이는 실제 컷의 28% 이내(약 0.56초)로 또렷하고 경쾌하게 맞춘다.
       const seconds = getCutLengths()[cutIdx] || cutSpan;
-      const transitionSpan = cutSpan * Math.min(0.25, 0.48 / seconds);
+      const transitionSpan = cutSpan * Math.min(0.28, 0.56 / seconds);
       const rawP = mClamp(local / transitionSpan);
       const p = easeQuint(rawP);
       const rem = 1 - p;
@@ -1205,6 +1191,42 @@
           c.closePath(); c.clip();
           drawCur(steadyZoom + rem * 0.05, steadyPx, steadyPy);
           c.restore();
+        } else if (mode === 24) {
+          // 24) 휩 팬 모션 블러 스윕 (요즘 릴스 스타일의 경쾌한 가로 스윕)
+          const blurPx = Math.sin(rawP * Math.PI) * 9;
+          c.save();
+          if (blurPx > 0.4 && 'filter' in c) c.filter = `blur(${blurPx.toFixed(1)}px)`;
+          if (hasPrev) drawPrev(x - Math.round(w * p) * dir, y, 0.03 * p);
+          mPhoto(c, S, 0, x + Math.round(w * rem) * dir, y, w, h, steadyZoom + 0.03 * rem, steadyPx, steadyPy);
+          c.restore();
+        } else if (mode === 25) {
+          // 25) 시네마 줌 스루 블러 (이전 컷이 부드럽게 다가오며 새 컷으로 자연스럽게 관통)
+          const blurOut = p * 7;
+          const blurIn = rem * 6;
+          if (hasPrev) {
+            c.save();
+            c.globalAlpha = Math.max(0, 1 - p * 1.15);
+            if (blurOut > 0.4 && 'filter' in c) c.filter = `blur(${blurOut.toFixed(1)}px)`;
+            drawPrev(x, y, p * 0.24);
+            c.restore();
+          }
+          c.save();
+          c.globalAlpha = easeCubic(rawP * 1.35);
+          if (blurIn > 0.4 && 'filter' in c) c.filter = `blur(${blurIn.toFixed(1)}px)`;
+          drawCur(steadyZoom + rem * 0.14, steadyPx, steadyPy);
+          c.restore();
+        } else if (mode === 26) {
+          // 26) 3분할 에디토리얼 필름 슬라이드 (3단 가로 띠가 교차 슬라이드로 안착)
+          if (hasPrev) drawPrev();
+          const bands = 3, bh = Math.ceil(h / bands);
+          for (let i = 0; i < bands; i++) {
+            const bp2 = easeQuint(mClamp((rawP - i * 0.06) / 0.80));
+            if (bp2 <= 0.005) continue;
+            const shiftX = Math.round(w * (1 - bp2)) * (i % 2 === 0 ? dir : -dir);
+            c.save(); c.beginPath(); c.rect(x, y + i * bh, w, bh + 1); c.clip();
+            mPhoto(c, S, 0, x + shiftX, y, w, h, steadyZoom, steadyPx, steadyPy);
+            c.restore();
+          }
         } else {
           // 0) 클린 줌 안착 (눈부신 플래시 제거, 차분한 크로스 페이드 + 안착)
           if (hasPrev) drawPrev();
