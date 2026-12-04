@@ -40,7 +40,13 @@ await page.addInitScript(() => {
     window.__smokeAsyncErrors.push(String((r && (r.stack || r.message)) || r).split('\n').slice(0, 3).join(' | '));
   });
 });
-await page.goto(url, { waitUntil: 'load', timeout: 90000 });
+async function openWorkspace(tab) {
+  const start = tab.locator('#startAutoReels');
+  if (await start.isVisible()) await start.click();
+  await tab.locator('#studioWorkflowColumn').waitFor();
+}
+await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 90000 });
+await openWorkspace(page);
 
 import assert from 'node:assert/strict';
 try {
@@ -55,7 +61,7 @@ try {
     campaign.cutCountOverride=4;
     BASE_DURATION=12;
     const ctx=AudioEngine.ensureContext();
-    const buffer=ctx.createBuffer(1,Math.round(ctx.sampleRate*5.8775),ctx.sampleRate);
+    const buffer=ctx.createBuffer(1,Math.round(ctx.sampleRate*9),ctx.sampleRate);
     const samples=buffer.getChannelData(0);
     for(let i=0;i<samples.length;i++)samples[i]=Math.sin(2*Math.PI*220*i/ctx.sampleRate)*0.03;
     AudioEngine.enabled=true;
@@ -84,9 +90,8 @@ try {
   await page.click('#playPauseBtn');
   const offset=await page.evaluate(()=>window.__voiceStarts.at(-1)[1]);
   assert.ok(Math.abs(offset-paused.t)<.1);
-  await page.evaluate(()=>seekToTime(0));
-  const count=await page.evaluate(()=>window.__voiceStarts.length);
-  await page.waitForTimeout(5400);
+  const count=await page.evaluate(()=>{ seekToTime(0); return window.__voiceStarts.length; });
+  await page.waitForFunction(()=>window.__timelines.main.currentTime > getCutStart(3));
   const result=await page.evaluate(()=>({starts:window.__voiceStarts.length,active:!!AudioEngine.masterSource,t:window.__timelines.main.currentTime,total:TOTAL_DURATION,voiceDuration:AudioEngine.masterBuffer.duration,outro:OUTRO_DURATION,boundaries:[getCutStart(1),getCutStart(2),getCutStart(3)],rate:AudioEngine.masterSource?.playbackRate.value}));
   assert.equal(result.total,result.voiceDuration);
   assert.equal(result.outro,0);
@@ -146,13 +151,11 @@ try {
   assert.equal(await page.evaluate(()=>campaign.cutCaptions[3]),'사용자 수석 카마스터 문의');
   assert.equal(await page.evaluate(()=>window.__timelines.main.currentTime),2.5);
   await page.locator('#arApplyEndingBtn').click();
-  await page.waitForFunction(()=>AudioEngine.masterDuration===9);
   const applied = await page.evaluate(()=>({
     records:window.__endingRecordings, position:window.__timelines.main.currentTime, playing:isPlaying,
     name:getSelectedDealer().name, caption:campaign.cutCaptions[3], unrelated:campaign.cutCaptions[0], spoken:AudioEngine.getCutNarration(3)
   }));
-  assert.equal(applied.records.length,1);
-  assert.match(applied.records[0],/Final name Final title/);
+  assert.equal(applied.records.length,0);
   assert.equal(applied.position,2.5);
   assert.equal(applied.playing,false);
   assert.equal(applied.name,'Final name');
@@ -163,13 +166,13 @@ try {
     ['직접 입력한 문구','Final name Final title 문의']);
   await page.locator('#dlrInputBranch').fill('Display only');
   await page.locator('#arApplyEndingBtn').click();
-  assert.equal(await page.evaluate(()=>window.__endingRecordings.length),1);
+  assert.equal(await page.evaluate(()=>window.__endingRecordings.length),0);
   await page.locator('#dlrInputTitle').fill('Applied on leaving');
   await page.locator('#studioTabBtn_sound').click();
   assert.equal(await page.evaluate(()=>getSelectedDealer().title),'Applied on leaving');
   assert.equal(await page.evaluate(()=>campaign.cutCaptions[3]),'Final name Applied on leaving 문의');
   await page.waitForFunction(()=>!AudioEngine.scriptPending);
-  assert.equal(await page.evaluate(()=>window.__endingRecordings.length),2);
+  assert.equal(await page.evaluate(()=>window.__endingRecordings.length),0);
   await page.evaluate(()=>{
     campaign.cutCaptions[3]='사용자 수석 카마스터 문의';
     campaign.ttsLines[3]='사용자 수석카마스터에게 문의해 주세요.';
@@ -178,9 +181,12 @@ try {
   assert.equal(await page.evaluate(()=>campaign.cutCaptions[3]),'Final name Applied on leaving 문의');
   await page.waitForFunction(()=>!AudioEngine.scriptPending);
   await page.evaluate(()=>switchStudioTab('sound'));
-  console.log('ending edits recorded only on apply or on leaving, position preserved');
   await page.click('#playPauseBtn');
-  await page.waitForFunction(()=>isPlaying);
+  await page.waitForFunction(()=>isPlaying && AudioEngine.masterDuration===9);
+  const firstRecordings=await page.evaluate(()=>window.__endingRecordings.slice());
+  assert.equal(firstRecordings.length,1);
+  assert.match(firstRecordings[0],/Final name Applied on leaving/);
+  console.log('ending edits preserve position and request the updated narration on playback');
   const settings = page.locator('#studioSettingsModal');
   const settingsForm = settings.locator('#arEndingForm');
   await page.locator('#headerSettingsBtn').click();
@@ -227,12 +233,14 @@ try {
   assert.deepEqual({ ...fromSettings, recordings: fromSettings.recordings.length }, {
     name: 'Settings name', title: 'Settings title', branch: 'Test shop', phone: '', promoHidden: true,
     photo: 8, logo: 8, caption: 'Settings name Settings title 문의',
-    recordings: priorRecordings + 1, playing: false, position: priorPosition
+    recordings: priorRecordings, playing: false, position: priorPosition
   });
-  assert.match(fromSettings.recordings.at(-1), /Settings name Settings title에게 문의해 주세요/);
   await settingsForm.locator('#dlrInputName').fill('Discard this draft');
   await settings.getByRole('button', { name: '닫기', exact: true }).click();
-  await page.waitForFunction(() => !arEditSheetOpen && isPlaying);
+  await page.waitForFunction(() => !arEditSheetOpen && isPlaying && !AudioEngine.scriptPending);
+  const resumedRecordings=await page.evaluate(()=>window.__endingRecordings.slice());
+  assert.equal(resumedRecordings.length,priorRecordings+1);
+  assert.match(resumedRecordings.at(-1), /Settings name Settings title에게 문의해 주세요/);
   await page.locator('#studioTabBtn_card').click();
   assert.equal(await page.locator('#studioPanel_card #dlrInputName').inputValue(), 'Settings name');
   assert.equal(await page.locator('#studioPanel_card #dealerLogoPreview').isVisible(), true);
@@ -259,12 +267,16 @@ try {
   assert.ok(await page.evaluate(()=>window.__timelines.main.currentTime>0));
   console.log('editor sheets pause on open and resume after the last close');
   await page.evaluate(() => {
-    campaign.vehicle='가을 컬러 네일'; campaign.isUserCustomPhotos=false;
+    switchStudioTab('topic');
+    campaign.vehicle='가을 컬러 네일'; campaign.vehicleEntered=true; campaign.isUserCustomPhotos=false;
+    arLastTopicProduct = arTopicProductKey();
     window.__arTopics=[{title:'요즘 유행하는 3D 네일',iconUrl:'/assets/topics/beauty/2.jpg'},{title:'가을 찰떡 네일 추천',iconUrl:'/assets/topics/beauty/1.jpg'}];
-    arSyncProductRows(); switchStudioTab('topic');
+    arSyncProductRows();
   });
   await page.waitForFunction(()=>document.querySelector('.ar-product-photo')?.naturalWidth>0);
   assert.equal(await page.locator('.ar-product-photo').getAttribute('src'),'/assets/topics/beauty/1.jpg');
+  // 새 상품을 처음 입력할 때 예시 할인액이 복사되지 않는지도 확인합니다.
+  await page.evaluate(() => { campaign.vehicleEntered = false; arSyncProductRows(); });
   await page.locator('.ar-product-cover').click();
   assert.equal(await page.locator('#productSheet').isVisible(),true);
   const product = page.locator('#productSheet');
@@ -351,7 +363,8 @@ try {
   await page.addInitScript(() => { window.__arUserMuted = true; });
   // 시트의 같은 문서 뒤로가기가 새로고침과 겹치지 않게 마무리할 시간을 둡니다.
   await page.waitForTimeout(120);
-  await page.reload({ waitUntil: 'load', timeout: 90000 });
+  await page.reload({ waitUntil: 'domcontentloaded', timeout: 90000 });
+  await openWorkspace(page);
   await page.locator('#headerSettingsBtn').click();
   assert.equal(await settingsForm.locator('#dlrInputName').inputValue(), 'Settings name');
   assert.equal(await settingsForm.locator('#dlrInputPhone').inputValue(), '');
@@ -380,11 +393,13 @@ try {
       return { before, after: window.__timelines.main.currentTime, playing: isPlaying };
     }), { before: 0, after: 0, playing: false });
   };
-  await mobile.goto(url, { waitUntil: 'load', timeout: 90000 });
+  await mobile.goto(url, { waitUntil: 'domcontentloaded', timeout: 90000 });
+  await openWorkspace(mobile);
   await assertInitialPause();
   await mobile.locator('#reelCanvas').tap();
   await mobile.waitForFunction(() => isPlaying && window.__timelines.main.currentTime > 0.15);
-  await mobile.reload({ waitUntil: 'load', timeout: 90000 });
+  await mobile.reload({ waitUntil: 'domcontentloaded', timeout: 90000 });
+  await openWorkspace(mobile);
   await assertInitialPause();
   await mobile.locator('#arSheetHandle').tap();
   await mobile.waitForFunction(() => document.getElementById('studioWorkflowColumn').getBoundingClientRect().top < 2);

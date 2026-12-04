@@ -122,7 +122,7 @@ try {
   await (await chooser).setFiles({name:'test.webm',mimeType:'video/webm',buffer:await fs.readFile(fixture)});
   await openSettings();
   await frame.locator('#quickControls').waitFor({timeout:15000});
-  await frame.getByRole('heading', {name:'타임라인',exact:true}).waitFor();
+  await frame.locator('#quickControls').getByText('영상 편집',{exact:true}).waitFor();
   assert.equal(await frame.locator('#trimEnd').inputValue(),'1');
   assert.equal(await frame.locator('#guideForm').isVisible(),false);
   await frame.locator('#useManual').click();
@@ -142,9 +142,10 @@ try {
   const resolution = await frame.locator('#download').evaluate(async el => {
     const out = document.createElement('video'); out.src = el.href;
     await new Promise((resolve,reject) => { out.onloadedmetadata = resolve; out.onerror = reject; });
-    return [out.videoWidth,out.videoHeight];
+    return {size:[out.videoWidth,out.videoHeight],duration:out.duration};
   });
-  assert.deepEqual(resolution,[1080,1920]);
+  assert.deepEqual(resolution.size,[1080,1920]);
+  assert.ok(Math.abs(resolution.duration - .64) < .05, '0.64초 편집 구간의 MP4 길이: ' + resolution.duration);
   await frame.getByText('스튜디오로 돌아가기').click();
   await page.locator('dialog.ar-video-editor').waitFor({state:'detached'});
   assert.deepEqual(await before(),original);

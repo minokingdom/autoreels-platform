@@ -122,7 +122,7 @@ async function startMontage(s,file) {
   s.previewTouched=false;s.trackAnalysisEdits=true;
   updateAnalysisStatus(s,0);
   try {
-    const {buildMontage} = await import('./montage.mjs?v=wave1');
+    const {buildMontage} = await import('./montage.mjs?v=analysis-js');
     s.plan = await buildMontage(file,video.duration,s.controller.signal,pct => {
       if (session === s) {byId('montageProgress').value=pct;updateAnalysisStatus(s,pct);}
     },s.sourceLevels);

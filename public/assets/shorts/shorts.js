@@ -170,8 +170,7 @@ function quickMusicGain(clip,t) {
   if (typeof session !== 'undefined' && session?.muteMusic) return 0;
   return .25-.16*peakEnvelope(clip,t);
 }
-function drawQuickScene(ctx,source,clip) {
-  const t=source.currentTime;
+function drawQuickScene(ctx,source,clip,t) {
   const take=clip.montage?.find(r => t>=r.start-.01 && t<=r.end+.02);
   const zoom=1;
   const transition=take?.transition;
@@ -196,12 +195,12 @@ function drawQuickScene(ctx,source,clip) {
   }
   drawQuickFrame(ctx,source,zoom);
 }
-function paintClip(ctx, source, text, clip=session.clip, outputTime=0) {
+function paintClip(ctx, source, text, clip=session.clip, outputTime=0, sourceTime=source.currentTime) {
   const w = ctx.canvas.width, h = ctx.canvas.height;
   if (quickEdit) {
     if (clip.cutPhoto) drawQuickFrame(ctx,clip.cutPhoto,1);
-    else drawQuickScene(ctx,source,clip);
-    const strength=peakEnvelope(clip,source.currentTime);
+    else drawQuickScene(ctx,source,clip,sourceTime);
+    const strength=peakEnvelope(clip,sourceTime);
     if (strength>0) {
       const shade=ctx.createRadialGradient(w/2,h/2,w*.18,w/2,h/2,Math.hypot(w,h)/2);
       shade.addColorStop(0,'transparent');
@@ -221,16 +220,16 @@ function paintClip(ctx, source, text, clip=session.clip, outputTime=0) {
     if(typeof window.arPaintShortsStickers==='function')window.arPaintShortsStickers(ctx,session,outputTime);
     paintShortsCutTitles(ctx,clip,activeTxt,cue,outputTime); return;
   }
-  const scale = Math.max(w/source.videoWidth,h/source.videoHeight);
+  const sourceWidth = source.videoWidth || source.width, sourceHeight = source.videoHeight || source.height;
+  const scale = Math.max(w/sourceWidth,h/sourceHeight);
   const sw = w/scale, sh = h/scale;
-  ctx.drawImage(source,(source.videoWidth-sw)/2,(source.videoHeight-sh)/2,sw,sh,0,0,w,h);
+  ctx.drawImage(source,(sourceWidth-sw)/2,(sourceHeight-sh)/2,sw,sh,0,0,w,h);
   drawTitles(ctx,session.clip,text);
 }
 save.addEventListener('click',() => exportShortClip(false));
 async function exportShortClip(forPublish, options = {}) {
   const s = session, clip = s?.clip; if (!clip || s.exporting || s.adding) return;
   const mime = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4'].find(t => window.MediaRecorder?.isTypeSupported(t));
-  if (!mime || !HTMLCanvasElement.prototype.captureStream) {detail(s,'이 브라우저는 MP4 저장을 지원하지 않아요.'); return;}
   stopJoinedPreview(s); video.pause(); byId('fields').disabled = true; s.exporting = true; save.disabled = true; download.hidden = true;
   byId('quickControls').disabled = true; byId('joinFiles').disabled=true;
   statusLine.textContent = options.handoff ? '테마를 입힐 영상을 만드는 중…' : '선택 구간을 MP4로 만드는 중…'; let musicNode, context, track, recorder, stream, raf, timeout;
@@ -238,17 +237,15 @@ async function exportShortClip(forPublish, options = {}) {
   let rejectRender;
   const failure = new Promise((_,reject) => {rejectRender = reject;});
   failure.catch(() => {});
-  s.stopExport = () => rejectRender(Error('저장이 중단됐어요.'));
+  const rendering = new AbortController();
+  s.stopExport = () => { const error = Error('저장이 중단됐어요.'); rendering.abort(error); rejectRender(error); };
   const visibility = () => {if(document.hidden) s.stopExport();};
   document.addEventListener('visibilitychange',visibility);
-  try {
-    context = new AudioContext(); const resume = context.resume();
-    // 스튜디오로 넘기는 중간 파일은 내려받을 수 없고 이용 횟수도 차감하지 않는다. 최종 저장은 스튜디오에서 확인한다.
-    if (!options.handoff) await arCheckShortsAccess(s.controller.signal);
+  async function recordPlayback(ranges, resume) {
+    if (!mime || !HTMLCanvasElement.prototype.captureStream) throw Error('이 브라우저는 MP4 저장을 지원하지 않아요.');
     await Promise.race([failure,new Promise((resolve,reject) => {
       source.onloadeddata = resolve; source.onerror = () => reject(Error('영상을 열 수 없어요.')); source.src = sequenceTakes(s)[0].url;
     })]); await resume;
-    const ranges = sequenceTakes(s);
     let takeIndex = 0, outputOffset=0;
     const firstStart = ranges[0].start;
     await Promise.race([failure,positionJoinedTake(source,ranges[0],s.controller.signal)]);
@@ -286,8 +283,33 @@ async function exportShortClip(forPublish, options = {}) {
       } catch (error) { rejectRender(error); }
     };
     timeout = setTimeout(s.stopExport,(sequenceDuration(ranges)+30)*1000);
-    recorder.start(300); await source.play(); musicNode?.sound.start(); scheduleSounds(s,context,dest,0); draw();
-    const blob = await Promise.race([done,failure]);
+    const started = new Promise(resolve => recorder.addEventListener('start',resolve,{once:true}));
+    recorder.start(300);
+    paintClip(ctx,source,activeCaption(ranges[0].owner,firstStart),ranges[0].owner);
+    stream.getVideoTracks()[0].requestFrame?.();
+    await Promise.race([started,done,failure]);
+    await source.play(); musicNode?.sound.start(); scheduleSounds(s,context,dest,0); draw();
+    return Promise.race([done,failure]);
+  }
+  try {
+    context = new AudioContext(); const resume = context.resume();
+    if (!options.handoff) await arCheckShortsAccess(s.controller.signal);
+    const ranges = sequenceTakes(s);
+    let blob;
+    try {
+      const {renderTimedShorts} = await import('./timed-export.mjs?v=1');
+      blob = await renderTimedShorts(s,ranges,rendering.signal, percent => {
+        statusLine.textContent = `선택 구간을 MP4로 만드는 중 · ${percent}%`;
+      });
+    } catch (error) {
+      rendering.signal.throwIfAborted();
+      console.warn('프레임 단위 내보내기 대신 기기의 녹화 기능을 사용합니다.',error);
+    }
+    rendering.signal.throwIfAborted();
+    if (!blob) {
+      statusLine.textContent = '기기의 녹화 기능으로 선택 구간을 저장하는 중…';
+      blob = await recordPlayback(ranges,resume);
+    }
     if(session !== s || blob.size < 1000) throw Error('완성된 영상을 확인하지 못했어요.');
     if (forPublish) { await arValidateShortsExport(blob); return blob; }
     await confirmExport(s,clip,blob);

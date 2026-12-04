@@ -1,4 +1,4 @@
-import {mediaEvent,sampleMotion} from '../remix/analysis.mjs';
+import {mediaEvent,sampleMotion} from '../remix/analysis.js';
 
 // 잘라낸 구간을 건너뛴 뒤에도 앞 장면의 마지막 프레임으로 전환을 그린다.
 async function prepareTransitions(file,segments,signal) {
