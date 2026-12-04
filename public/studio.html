@@ -45,7 +45,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preload" as="script" href="/assets/shorts/sns-transport.js" />
-  <link rel="preload" as="script" href="/assets/app/app.js?v=20261204-dynamic-motion" />
+  <link rel="preload" as="script" href="/assets/app/app.js?v=20261204-email-login" />
   <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <!-- 장식·캔버스 전용 폰트(34종)는 첫 화면 렌더링을 막지 않도록 비동기 로드 -->
   <link rel="stylesheet" href="https://hangeul.pstatic.net/hangeul_static/css/maru-buri.css" media="print" onload="this.media='all'" />
@@ -2967,6 +2967,23 @@
         <p class="text-[12px] text-[#a1a1a6] text-center">로그인하면 <button id="arKakaoTerms" type="button" class="underline">이용약관</button>과 <button id="arKakaoPrivacy" type="button" class="underline">개인정보 처리방침</button>에 동의합니다.</p>
       </div>
 
+      <template id="arEmailFormTemplate">
+        <form class="px-3 pb-3 space-y-2">
+          <label class="block text-[13px]">이메일 주소
+            <input name="email" type="email" autocomplete="email" required maxlength="254" class="studio-input w-full h-10 px-3" />
+          </label>
+          <button type="submit" name="send" class="btn-secondary min-h-10 px-3">인증번호 받기</button>
+          <label class="hidden block text-[13px]" data-code-field>이메일 인증번호 6자리
+            <input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" class="studio-input w-full h-10 px-3" disabled />
+          </label>
+          <button type="submit" name="confirmCode" class="hidden btn-primary min-h-10 px-3">인증하고 계속하기</button>
+          <p role="status" class="text-[12px] text-[#a1a1a6]"></p>
+        </form>
+      </template>
+      <details id="arEmailLogin" class="hidden studio-sub fold">
+        <summary class="p-3 text-[13px] font-medium cursor-pointer">이메일로 시작하기</summary>
+        <p class="px-3 pb-2 text-[12px] text-[#a1a1a6]">처음이면 계정이 만들어집니다. 기존 회원은 원래 방식으로 로그인한 뒤 내 계정에서 이메일을 연결해 주세요.</p>
+      </details>
       <details id="arPhoneLoginOptions" class="studio-sub fold" open>
         <summary class="p-3 text-[13px] font-medium cursor-pointer">휴대폰 번호로 로그인 · 가입</summary>
         <form id="arPhoneAuthForm" class="px-3 pb-3 space-y-3">
@@ -3108,6 +3125,10 @@
 
       <!-- 회원 서버 모드: 내 구독 상태 -->
       <div id="billingAccountBox" class="hidden studio-sub p-3.5 space-y-2 text-[12px]"></div>
+      <p id="arLinkedEmail" class="hidden text-[13px]"></p>
+      <details id="arEmailLink" class="hidden studio-sub fold">
+        <summary class="p-3 text-[13px] font-medium cursor-pointer">로그인 이메일 연결하기</summary>
+      </details>
       <details id="arPasswordSecurity" class="hidden studio-sub p-3 space-y-2">
         <summary>계정 보안 · 비밀번호 변경</summary>
         <label for="arSecurityCurrent">현재 비밀번호</label>
@@ -3682,7 +3703,7 @@
       document.body.className = '';
       document.body.innerHTML = '<div class="bar"><span>모바일 화면 (390×844)</span><a href="/studio">PC 버전으로</a></div><div class="frame"><iframe src="/studio?v=' + Date.now() + '" title="오토릴스메이커 모바일 스튜디오"></iframe></div>';
     } else {
-      document.write('<script src="/assets/shorts/sns-transport.js"><\/script><script src="/assets/app/app.js?v=20261204-dynamic-motion"><\/script>');
+      document.write('<script src="/assets/shorts/sns-transport.js"><\/script><script src="/assets/app/app.js?v=20261204-email-login"><\/script>');
     }
   </script>
   <!--

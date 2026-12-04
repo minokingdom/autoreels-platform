@@ -37,6 +37,10 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Verify Astryx design tokens
         run: npm run design:tokens -- --check
+      - name: Email login and account linking
+        run: |
+          node tests/email-login.cjs
+          node tests/email-login-browser.mjs
       - name: Narration follows voice timing
         run: |
           node tests/narration-continuity.mjs

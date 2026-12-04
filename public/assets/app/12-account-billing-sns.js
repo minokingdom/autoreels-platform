@@ -147,6 +147,7 @@
     function arSyncAuthMethods(resetDisclosure = false) {
       const production = arIsProductionHost();
       const available = AR_SERVER.cfg?.kakaoLogin ?? production;
+      document.getElementById('arEmailLogin').classList.toggle('hidden', !AR_SERVER.cfg?.emailLogin);
       const kakao = document.getElementById('arKakaoLoginArea');
       const phone = document.getElementById('arPhoneLoginOptions');
       const wasHidden = kakao.classList.contains('hidden');
@@ -589,7 +590,7 @@
         AudioEngine.loadVoiceList();
       }
       if (window.__timelines && window.__timelines.main) window.__timelines.main.seek(window.__timelines.main.currentTime);
-      if (typeof arMaybePromptKakaoProfile === 'function') setTimeout(() => arMaybePromptKakaoProfile(u), 600);
+      if (!u.loginEmail && typeof arMaybePromptKakaoProfile === 'function') setTimeout(() => arMaybePromptKakaoProfile(u), 600);
     }
 
     // 로그인 안 한 방문자: 시연용 카마스터들도 모두 체험판(워터마크)으로
@@ -726,6 +727,10 @@
       if (err) err.classList.add('hidden');
       const box = document.getElementById('billingAccountBox');
       const me = AR_SERVER.me;
+      const linkedEmail=document.getElementById('arLinkedEmail');
+      linkedEmail.textContent=me?.user?.loginEmail ? '로그인 이메일 · '+me.user.loginEmail : '';
+      linkedEmail.classList.toggle('hidden',!linkedEmail.textContent);
+      document.getElementById('arEmailLink').classList.toggle('hidden',!me?.user || !AR_SERVER.cfg?.emailLogin || !!me.user.loginEmail);
       document.getElementById('arPasswordSecurity').classList.toggle('hidden', !me?.user?.phone);
       box.classList.remove('hidden');
       if (!me) {
@@ -745,7 +750,7 @@
         const remainingTts = trialActive ? Math.max(0, u.ttsLimit - u.ttsChars) : 0;
         box.innerHTML = `
           <div class="flex items-center justify-between gap-2">
-            <div><div class="text-[#85858b]">내 계정</div><div class="text-[13px] text-[#ededed] font-medium">${me.user.name} · ${me.user.phone || '카카오 계정'}</div></div>
+            <div><div class="text-[#85858b]">내 계정</div><div class="text-[13px] text-[#ededed] font-medium">${me.user.name} · ${me.user.phone || (me.user.loginEmail ? '이메일 계정' : '카카오 계정')}</div></div>
             <button type="button" onclick="arLogout()" class="btn-secondary h-7 px-2.5 text-[11px]">로그아웃</button>
           </div>
           ${AR_SERVER.cfg && AR_SERVER.cfg.kakaoLogin ? '<form method="post" action="/api/account?action=kakao-link"><button type="submit" class="btn-secondary h-8 px-3 text-[12px]">카카오 계정 연결하기</button></form>' : ''}
@@ -1887,6 +1892,52 @@ async function arSaveProject(asNew) {
     await arProjectRefresh();arPanelNotice('arProjectNotice','저장했습니다. 다른 기기에서도 내 프로젝트에서 불러올 수 있습니다.');
   });
 }
+function arBindEmailForm(panelId, purpose) {
+  const panel=document.getElementById(panelId);
+  panel.append(document.getElementById('arEmailFormTemplate').content.cloneNode(true));
+  const form=panel.querySelector('form');
+  const {email,code,send,confirmCode}=form.elements;
+  const status=form.querySelector('[role=status]');
+  let challenge=null, busy=false;
+  function showCode(show) {
+    form.querySelector('[data-code-field]').classList.toggle('hidden',!show);
+    confirmCode.classList.toggle('hidden',!show);
+    code.disabled=!show;
+    code.value='';
+    send.textContent=show ? '인증번호 다시 받기' : '인증번호 받기';
+  }
+  email.addEventListener('input',()=>{challenge=null;showCode(false);status.textContent='';});
+  code.addEventListener('keydown',event=>{
+    if(event.key==='Enter'){event.preventDefault();form.requestSubmit(confirmCode);}
+  });
+  form.addEventListener('submit',async event=>{
+    event.preventDefault();
+    if(busy)return;
+    const confirming=event.submitter===confirmCode;
+    if(confirming && (!challenge || !/^\d{6}$/.test(code.value))) {
+      status.textContent='이메일로 받은 인증번호 6자리를 입력해 주세요.';
+      return;
+    }
+    busy=true; email.readOnly=true; send.disabled=true; confirmCode.disabled=true;
+    try {
+      const payload={email:email.value.trim(),purpose};
+      if(confirming) {
+        const me=await arProjectCall('email-confirm',{...payload,challengeId:challenge,code:code.value,industry:IND.key});
+        challenge=null;showCode(false);form.reset();status.textContent='';panel.open=false;
+        arApplyMe(me);
+        if(purpose==='link') arServerPrepareBillingModal(); else closeDealerAuthModal();
+        arToast(purpose==='link'?'이메일을 기존 계정에 연결했습니다.':'이메일로 로그인했습니다.',true);
+      } else {
+        const sent=await arProjectCall('email-code',payload);
+        challenge=sent.challengeId;showCode(true);code.focus();
+        status.textContent='인증번호를 보냈습니다. 5분 안에 입력해 주세요.';
+      }
+    } catch(err) { status.textContent=err.message; }
+    finally {busy=false;email.readOnly=false;send.disabled=false;confirmCode.disabled=false;}
+  });
+}
+arBindEmailForm('arEmailLogin','login');
+arBindEmailForm('arEmailLink','link');
 async function arSendPhoneCode() {
   const btn = document.getElementById('arSendCode');
   const input = document.getElementById('authPhoneInput');

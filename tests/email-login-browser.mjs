@@ -1,0 +1,53 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { chromium } from 'playwright';
+
+const browser=await chromium.launch();
+try {
+  for (const [width,purpose] of [[390,'login'],[1280,'link']]) {
+    const page=await browser.newPage({viewport:{width,height:844}});
+    const payload={ok:true,user:{id:'42',name:'테스트',title:'',branch:'',email:'',specialty:'',promo:'',phone:null,industry:'auto'},subscription:null,usage:{},entitlement:{tier:'free',pro:false}};
+    let loggedIn=purpose==='link';
+    const requests=[];
+    await page.route('**/*',async route=>{
+      const url=new URL(route.request().url());
+      if(url.host!=='studio.test')return route.abort();
+      if(url.pathname==='/api/account'){
+        const action=url.searchParams.get('action');
+        if(action==='config')return route.fulfill({json:{ok:true,serverMode:true,emailLogin:true,kakaoLogin:true,sns:{}}});
+        if(action==='me')return route.fulfill({json:loggedIn?payload:{ok:false,guest:true}});
+        if(['email-code','email-confirm'].includes(action)){
+          const body=route.request().postDataJSON();
+          requests.push({action,...body});
+          if(action==='email-code')return route.fulfill({json:{ok:true,challengeId:'fixture'}});
+          payload.user.loginEmail=body.email;
+          loggedIn=true;
+          return route.fulfill({json:payload});
+        }
+      }
+      const file=path.join(process.cwd(),'public',url.pathname==='/studio'?'studio.html':url.pathname);
+      return fs.existsSync(file)&&fs.statSync(file).isFile()?route.fulfill({path:file}):route.fulfill({status:404,body:''});
+    });
+    await page.goto('https://studio.test/studio');
+    await page.waitForFunction(()=>window.AR_SERVER?.cfg?.emailLogin);
+    if(loggedIn)await page.waitForFunction(()=>window.AR_SERVER?.me?.user);
+    await page.evaluate(link=>{
+      if(link) arOpenAccount(); else openDealerAuthModal();
+    },loggedIn);
+    const form=page.locator(loggedIn?'#arEmailLink':'#arEmailLogin');
+    await form.locator('summary').click();
+    await form.getByLabel('이메일 주소').fill('owner@example.test');
+    await form.getByRole('button',{name:'인증번호 받기'}).click();
+    await form.getByLabel('이메일 인증번호 6자리').fill('123456');
+    await form.getByLabel('이메일 인증번호 6자리').press('Enter');
+    await page.waitForFunction(()=>window.AR_SERVER?.me?.user?.loginEmail==='owner@example.test');
+    assert.deepEqual(requests.map(r=>[r.action,r.purpose]),[['email-code',purpose],['email-confirm',purpose]]);
+    assert.equal(requests[1].challengeId,'fixture');
+    assert.equal(requests[1].code,'123456');
+    assert.equal(await form.locator('[role=status]').textContent(),'');
+    if(purpose==='link')assert.match(await page.locator('#arLinkedEmail').innerText(),/owner@example.test/);
+    await page.close();
+    console.log(width+'px email '+purpose+' passed');
+  }
+} finally {await browser.close();}

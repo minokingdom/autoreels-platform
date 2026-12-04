@@ -16,6 +16,7 @@ const { normalizeSpecialty } = require('../lib/business-specialty.cjs');
 const { readSpecialtyTrends, readAdminSpecialties } = require('../lib/server/specialty-trends');
 const adminSession = require('../lib/server/admin-session');
 const kakao = require('../lib/server/kakao-login');
+const emailLogin = require('../lib/server/email-login');
 
 const INDUSTRY_KEYS = ['auto', 'restaurant', 'cafe', 'beauty', 'realestate', 'academy', 'clinic', 'fitness', 'shop', 'interior', 'personal'];
 
@@ -58,7 +59,7 @@ async function currentUser(req) {
 }
 
 function publicUser(u) {
-  return { id: String(u.id), phone: u.phone, name: u.name, title: u.title, branch: u.branch, email: u.email, industry: u.industry, specialty: u.specialty || '', promo: u.promo };
+  return { id: String(u.id), phone: u.phone, name: u.name, title: u.title, branch: u.branch, email: u.email, loginEmail: u.login_email || null, industry: u.industry, specialty: u.specialty || '', promo: u.promo };
 }
 
 function profileSpecialty(value, fallback = '') {
@@ -95,6 +96,7 @@ module.exports = async function handler(req, res) {
       sns: ready.sns,
       snsScheduling: await scheduler.available().catch(() => false),
       phoneVerification: security.smsReady(),
+      emailLogin: ready.serverMode && emailLogin.configured(),
       kakaoLogin: ready.serverMode && kakao.configured(),
       freeTrial: { days: FREE_TRIAL_DAYS, aiLimit: free.aiScripts, ttsLimit: free.ttsChars },
       plans: publicPlans()
@@ -184,6 +186,18 @@ module.exports = async function handler(req, res) {
     }
     if (action === 'kakao-callback' && req.method === 'GET') {
       return await kakao.complete(req, res, await currentUser(req));
+    }
+    if (['email-code','email-confirm'].includes(action) && req.method==='POST') {
+      const b=await readBody(req), email=emailLogin.address(b.email);
+      if (!email || !['login','link'].includes(b.purpose)) return send(res,400,{ok:false,message:'이메일 주소와 요청을 확인해 주세요.'});
+      const user=await currentUser(req);
+      if (b.purpose==='link' && !user) return send(res,401,{ok:false,message:'기존 계정으로 먼저 로그인해 주세요.'});
+      if (b.purpose==='login' && user) return send(res,409,{ok:false,message:'로그인 중입니다. 내 계정에서 이메일을 연결해 주세요.'});
+      const linkId=user?.id ?? null;
+      if (action==='email-code') return send(res,200,{ok:true,...await emailLogin.requestCode(req,email,linkId)});
+      const account=await emailLogin.confirm(email,linkId,b,INDUSTRY_KEYS.includes(b.industry)?b.industry:'auto');
+      setSession(req,res,account);
+      return send(res,200,await mePayload(account));
     }
     if (['phone-code', 'password-reset'].includes(action) && req.method === 'POST') {
       const b = await readBody(req);
@@ -287,6 +301,7 @@ module.exports = async function handler(req, res) {
       const specialty = profileSpecialty(b.specialty, currentSpecialty);
       let nextPhone = user.phone;
       if (!user.phone && b.phone !== undefined && String(b.phone).trim() !== '') {
+        if (user.login_email && !user.password_hash) return send(res,400,{ok:false,error:'phone_verification_required',message:'로그인용 휴대폰 번호는 별도 인증이 필요합니다.'});
         const parsedPhone = normPhone(b.phone);
         if (!parsedPhone) return send(res, 400, { ok: false, error: 'invalid_phone', message: '휴대폰 번호를 정확히 입력해 주세요.' });
         nextPhone = parsedPhone;
