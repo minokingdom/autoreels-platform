@@ -1934,6 +1934,11 @@ function arBindEmailForm(panelId, purpose) {
   panel.append(document.getElementById('arEmailFormTemplate').content.cloneNode(true));
   const form=panel.querySelector('form');
   const {email,code,send,confirmCode}=form.elements;
+  if (purpose==='contact') {
+    email.placeholder='이메일 주소';
+    code.placeholder='숫자 6자리';
+    confirmCode.textContent='인증하기';
+  }
   const status=form.querySelector('[role=status]');
   let challenge=null, busy=false;
   function showCode(show) {
@@ -1941,7 +1946,7 @@ function arBindEmailForm(panelId, purpose) {
     confirmCode.classList.toggle('hidden',!show);
     code.disabled=!show;
     code.value='';
-    send.textContent=show ? '인증번호 다시 받기' : '인증번호 받기';
+    send.textContent=show ? (purpose==='contact' ? '다시 받기' : '인증번호 다시 받기') : '인증번호 받기';
   }
   email.addEventListener('input',()=>{challenge=null;showCode(false);status.textContent='';});
   code.addEventListener('keydown',event=>{
@@ -2850,20 +2855,11 @@ async function arRestoreLastProject(){
     const saveBtn = document.getElementById('arKpSaveBtn');
     if (!modal || !form || !nameEl || !phoneEl || !indEl) return;
 
-    if (!indEl.options.length && typeof AR_INDUSTRIES === 'object') {
-      Object.values(AR_INDUSTRIES).forEach((ind) => {
-        if (!ind?.key) return;
-        const opt = document.createElement('option');
-        opt.value = ind.key;
-        opt.textContent = ind.name || ind.key;
-        indEl.appendChild(opt);
-      });
-    }
     nameEl.value = needsName ? '' : String(u.name || '');
     arShowRegistrationEmail(u);
     phoneEl.required = true;
     phoneEl.value = u.contactPhone || u.phone || '';
-    if (u.industry && [...indEl.options].some((o) => o.value === u.industry)) indEl.value = u.industry;
+    indEl.value = u.specialty || (!['auto', 'personal'].includes(u.industry) && AR_INDUSTRIES[u.industry]?.name) || '';
     if (branchEl) branchEl.value = String(u.branch || '');
     if (noticeEl) { noticeEl.textContent = ''; noticeEl.classList.add('hidden'); }
 
@@ -2886,9 +2882,14 @@ async function arRestoreLastProject(){
         if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = '저장 중…'; }
         if (noticeEl) noticeEl.classList.add('hidden');
         try {
+          const specialty = indEl.value.trim();
+          const currentUser = AR_SERVER.me?.user;
+          const category = Object.values(AR_INDUSTRIES).find(ind =>
+            ind.name === specialty || ind.name.split('·').some(part => part.trim() === specialty));
           const payload = {
             name: nameVal,
-            industry: indEl.value || undefined,
+            industry: category?.key || (specialty && specialty === currentUser?.specialty ? currentUser.industry : 'personal'),
+            specialty,
             branch: String(branchEl?.value || '').trim()
           };
           payload.contactPhone = phoneDigits;

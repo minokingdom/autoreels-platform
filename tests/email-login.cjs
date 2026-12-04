@@ -72,6 +72,16 @@ function load(file,deps={},env={},extra={}){const module={exports:{}};vm.runInNe
  assert.equal(completed.body.user.registrationRequired,false);
  assert.equal(completed.body.user.contactPhone,'010-1234-5678');
  assert.equal(completed.body.user.phone,null);
+ assert.equal(completed.body.user.industry,'cafe');
+ const contactDetails={name:details.name,contactPhone:'01012345678'};
+ const custom=await emailApi('finish-registration',{...contactDetails,specialty:'꽃집'},newCookie);
+ assert.equal(custom.body.user.specialty,'꽃집');
+ assert.equal(custom.body.user.industry,'personal');
+ const skipped=await emailApi('finish-registration',{...contactDetails,specialty:'',branch:''},newCookie);
+ assert.equal(skipped.body.user.registrationRequired,false);
+ assert.equal(skipped.body.user.specialty,'');
+ assert.equal(skipped.body.user.branch,'');
+ assert.equal(skipped.body.user.industry,'personal');
  assert.equal(completed.body.user.verifiedEmail,fresh.email);
  assert.equal((await emailApi('profile',{phone:'01011112222'},newCookie)).body.error,'phone_verification_required');
  const locked={email:'locked@example.test',purpose:'login'};

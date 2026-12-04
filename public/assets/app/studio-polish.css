@@ -1050,3 +1050,60 @@ html.ar-style-preview-embed #reelCanvas {
   margin-left: auto;
 }
 #webPhotoResults .wp-source-link:hover { color: #ffffff; text-decoration: underline; }
+
+#arKakaoProfileModal, #arKakaoProfileModal * { box-sizing: border-box; }
+#arKakaoProfileModal .ar-modal-card {
+  min-width: 0;
+  max-width: min(100%, 440px);
+}
+#arKpEmailVerification {
+  padding-bottom: 16px;
+  border-bottom: 1px solid #35373d;
+}
+#arKpEmailVerification h4 {
+  margin: 0 0 8px;
+  color: #e9ebef;
+  font-size: 13px;
+  font-weight: 650;
+}
+#arKpEmailVerification form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 8px;
+  padding: 0;
+}
+#arKpEmailVerification form > * {
+  min-width: 0;
+  margin: 0;
+}
+#arKpEmailVerification label > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+#arKpEmailVerification input,
+#arKpEmailVerification button {
+  height: 44px;
+  border-radius: 10px;
+}
+#arKpEmailVerification input { display: block; width: 100%; min-width: 0; margin: 0; }
+#arKpEmailVerification button {
+  padding: 0 12px;
+  border: 1px solid transparent;
+  background: #a7caff;
+  color: #14253d;
+  font-size: 13px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+#arKpEmailVerification button:disabled { opacity: .65; }
+#arKpEmailVerification [role="status"] { grid-column: 1 / -1; }
+#arKpEmailVerification [role="status"]:empty { display: none; }
+#arKpVerifiedEmail:not(.hidden) {
+  color: #a6deca;
+  overflow-wrap: anywhere;
+}

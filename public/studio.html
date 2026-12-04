@@ -47,7 +47,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preload" as="script" href="/assets/shorts/sns-transport.js" />
-  <link rel="preload" as="script" href="/assets/app/app.js?v=20261205-login-entry" />
+  <link rel="preload" as="script" href="/assets/app/app.js?v=20261205-signup-fields" />
   <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <!-- 장식·캔버스 전용 폰트(34종)는 첫 화면 렌더링을 막지 않도록 비동기 로드 -->
   <link rel="stylesheet" href="https://hangeul.pstatic.net/hangeul_static/css/maru-buri.css" media="print" onload="this.media='all'" />
@@ -2986,7 +2986,7 @@
 
       <template id="arEmailFormTemplate">
         <form class="px-3 pb-3 space-y-2">
-          <label class="block text-[13px]">이메일 주소
+          <label class="block text-[13px]"><span>이메일 주소</span>
             <input name="email" type="email" autocomplete="email" required maxlength="254" class="studio-input w-full h-10 px-3" />
           </label>
           <button type="submit" name="send" class="btn-secondary min-h-10 px-3">인증번호 받기</button>
@@ -3103,8 +3103,8 @@
         <a href="/" class="ar-modal-x" aria-label="처음으로">×</a>
       </div>
       <p id="arKpVerifiedEmail" class="hidden text-[13px]"></p>
-      <section id="arKpEmailVerification" class="hidden studio-sub">
-        <h4 class="p-3 text-[13px] font-semibold">이메일 인증</h4>
+      <section id="arKpEmailVerification" class="hidden">
+        <h4>이메일 인증</h4>
       </section>
       <form id="arKakaoProfileForm" class="space-y-3 text-[13px]">
         <div>
@@ -3116,8 +3116,8 @@
           <input id="arKpPhone" type="tel" maxlength="20" placeholder="010-0000-0000" class="studio-input w-full h-10 px-3 text-[15px]" />
         </div>
         <div>
-          <label for="arKpIndustry" class="block text-[12px] text-[#a1a1a6] mb-1">업종</label>
-          <select id="arKpIndustry" class="studio-input w-full h-10 px-2 text-[14px]"></select>
+          <label for="arKpIndustry" class="block text-[12px] text-[#a1a1a6] mb-1">업종 (선택)</label>
+          <input id="arKpIndustry" type="text" maxlength="36" placeholder="예: 꽃집, 카페" class="studio-input w-full h-10 px-3 text-[14px]" />
         </div>
         <div>
           <label for="arKpBranch" class="block text-[12px] text-[#a1a1a6] mb-1">매장 · 상호명 <span class="text-[#6e6e73]">(선택)</span></label>
@@ -3723,7 +3723,7 @@
       document.body.className = '';
       document.body.innerHTML = '<div class="bar"><span>모바일 화면 (390×844)</span><a href="/studio">PC 버전으로</a></div><div class="frame"><iframe src="/studio?v=' + Date.now() + '" title="오토릴스메이커 모바일 스튜디오"></iframe></div>';
     } else {
-      document.write('<script src="/assets/shorts/sns-transport.js"><\/script><script src="/assets/app/app.js?v=20261205-login-entry"><\/script>');
+      document.write('<script src="/assets/shorts/sns-transport.js"><\/script><script src="/assets/app/app.js?v=20261205-signup-fields"><\/script>');
     }
   </script>
   <!--
@@ -3733,7 +3733,7 @@
     - 원래 클래스는 그대로 두었으니, 이 블록만 지우면 이전 모양으로 돌아갑니다.
   -->
   <link rel="stylesheet" href="/assets/app/readability.css" id="ar-readability" />
-  <link rel="stylesheet" href="/assets/app/studio-polish.css?v=20261205-policy-3" />
+  <link rel="stylesheet" href="/assets/app/studio-polish.css?v=20261205-signup-fields" />
   <link rel="stylesheet" href="/assets/shorts/launch.css">
   <script src="/assets/shorts/launch.js?v=cuts2"></script>
 <script defer src="/assets/shorts/lottie-canvas.js"></script><script defer src="/assets/shorts/motion-library.js"></script>

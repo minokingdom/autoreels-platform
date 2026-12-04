@@ -284,11 +284,14 @@ module.exports = async function handler(req, res) {
       const b = await readBody(req);
       const name = cut(b.name,40), phone = normPhone(b.contactPhone);
       if (!(user.login_email || user.verified_contact_email)) return send(res,400,{ok:false,error:'email_required',message:'먼저 이메일을 인증해 주세요.'});
-      if (!name || name === '사용자' || !/^01[016789]-\d{3,4}-\d{4}$/.test(phone) || !INDUSTRY_KEYS.includes(b.industry)) {
-        return send(res,400,{ok:false,message:'이름, 휴대폰 번호와 업종을 확인해 주세요.'});
+      if (!name || name === '사용자' || !/^01[016789]-\d{3,4}-\d{4}$/.test(phone)) {
+        return send(res,400,{ok:false,message:'이름과 휴대폰 번호를 확인해 주세요.'});
       }
-      const r = await db.query('UPDATE ar_users SET name=$2,contact_phone=$3,industry=$4,branch=$5,registration_pending=false,updated_at=now() WHERE id=$1 RETURNING *',
-        [user.id,name,phone,b.industry,cut(b.branch,80)]);
+      if (b.industry && !INDUSTRY_KEYS.includes(b.industry)) return send(res,400,{ok:false,message:'업종 정보를 확인해 주세요.'});
+      const industry = b.industry || 'personal';
+      const specialty = profileSpecialty(b.specialty, industry === user.industry ? user.specialty || '' : '');
+      const r = await db.query('UPDATE ar_users SET name=$2,contact_phone=$3,industry=$4,branch=$5,specialty=$6,registration_pending=false,updated_at=now() WHERE id=$1 RETURNING *',
+        [user.id,name,phone,industry,cut(b.branch ?? user.branch,80),specialty]);
       return send(res,200,await mePayload(r.rows[0]));
     }
     if (action === 'remix-source' && req.method === 'POST') {
