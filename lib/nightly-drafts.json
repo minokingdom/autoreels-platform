@@ -1,7 +1,145 @@
 {
-  "briefing": null,
+  "briefing": {
+    "badge": "오늘의 브리핑",
+    "cat": "쇼츠 포맷",
+    "color": "#203750",
+    "cuts": [
+      {
+        "line": "12월 4일 주요 뉴스",
+        "mediaType": "타이포그래피",
+        "role": "도입",
+        "sourceTag": "오늘의 브리핑"
+      },
+      {
+        "line": "[2보] 전국 법원장 \"재판 독립 침해하는 부당한 탄핵 반대\" 공동입장",
+        "mediaType": "타이포그래피",
+        "role": "소식 1",
+        "sourceTag": "연합뉴스"
+      },
+      {
+        "line": "세종시 중학교 흉기살인 피의자는 35세 김건학…경찰, 신상공개",
+        "mediaType": "타이포그래피",
+        "role": "소식 2",
+        "sourceTag": "SBS"
+      },
+      {
+        "line": "'최민희 딸 결혼 화환 요구' 발언 이진숙, 위증 혐의 조사 거부",
+        "mediaType": "타이포그래피",
+        "role": "소식 3",
+        "sourceTag": "SBS"
+      },
+      {
+        "line": "교육부, 범죄 가해자 피해자 근무 학교 접근금지 방안 추진",
+        "mediaType": "타이포그래피",
+        "role": "소식 4",
+        "sourceTag": "SBS"
+      },
+      {
+        "line": "기사별 출처는 설명에서 확인하세요.",
+        "mediaType": "타이포그래피",
+        "role": "마무리",
+        "sourceTag": "오늘의 브리핑"
+      }
+    ],
+    "factNote": "연합뉴스 · https://www.yna.co.kr/view/AKR20261204164300004\nSBS · https://news.sbs.co.kr/news/endPage.do?news_id=N1008878405\nSBS · https://news.sbs.co.kr/news/endPage.do?news_id=N1008878432\nSBS · https://news.sbs.co.kr/news/endPage.do?news_id=N1008878374",
+    "factoryType": "briefing",
+    "genre": "뉴스 브리핑",
+    "id": "briefing_2026-12-04",
+    "previewSheet": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 312 360\" font-family=\"sans-serif\"><g transform=\"translate(0 0)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">도입</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">12월 4일 주요</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">뉴스</text><text x=\"7\" y=\"160\" font-size=\"7\">오늘의 브리핑</text></g></g><g transform=\"translate(104 0)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">소식 1</text><text x=\"7\" y=\"57\" font-size=\"10\" font-weight=\"700\">[2보] 전국</text><text x=\"7\" y=\"71\" font-size=\"10\" font-weight=\"700\">법원장 \"재판</text><text x=\"7\" y=\"85\" font-size=\"10\" font-weight=\"700\">독립 침해하는</text><text x=\"7\" y=\"99\" font-size=\"10\" font-weight=\"700\">부당한 탄핵</text><text x=\"7\" y=\"113\" font-size=\"10\" font-weight=\"700\">반대\" 공동입장</text><text x=\"7\" y=\"160\" font-size=\"7\">연합뉴스</text></g></g><g transform=\"translate(208 0)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">소식 2</text><text x=\"7\" y=\"57\" font-size=\"10\" font-weight=\"700\">세종시 중학교</text><text x=\"7\" y=\"71\" font-size=\"10\" font-weight=\"700\">흉기살인 피의자는</text><text x=\"7\" y=\"85\" font-size=\"10\" font-weight=\"700\">35세</text><text x=\"7\" y=\"99\" font-size=\"10\" font-weight=\"700\">김건학…경찰,</text><text x=\"7\" y=\"113\" font-size=\"10\" font-weight=\"700\">신상공개</text><text x=\"7\" y=\"160\" font-size=\"7\">SBS</text></g></g><g transform=\"translate(0 180)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">소식 3</text><text x=\"7\" y=\"64\" font-size=\"10\" font-weight=\"700\">'최민희 딸 결혼</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">화환 요구' 발언</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">이진숙, 위증</text><text x=\"7\" y=\"106\" font-size=\"10\" font-weight=\"700\">혐의 조사 거부</text><text x=\"7\" y=\"160\" font-size=\"7\">SBS</text></g></g><g transform=\"translate(104 180)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">소식 4</text><text x=\"7\" y=\"57\" font-size=\"10\" font-weight=\"700\">교육부, 범죄</text><text x=\"7\" y=\"71\" font-size=\"10\" font-weight=\"700\">가해자 피해자</text><text x=\"7\" y=\"85\" font-size=\"10\" font-weight=\"700\">근무 학교</text><text x=\"7\" y=\"99\" font-size=\"10\" font-weight=\"700\">접근금지 방안</text><text x=\"7\" y=\"113\" font-size=\"10\" font-weight=\"700\">추진</text><text x=\"7\" y=\"160\" font-size=\"7\">SBS</text></g></g><g transform=\"translate(208 180)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">마무리</text><text x=\"7\" y=\"71\" font-size=\"10\" font-weight=\"700\">기사별 출처는</text><text x=\"7\" y=\"85\" font-size=\"10\" font-weight=\"700\">설명에서</text><text x=\"7\" y=\"99\" font-size=\"10\" font-weight=\"700\">확인하세요.</text><text x=\"7\" y=\"160\" font-size=\"7\">오늘의 브리핑</text></g></g></svg>",
+    "sourceTag": "연합뉴스",
+    "sourceUrl": "https://www.yna.co.kr/view/AKR20261204164300004",
+    "sources": [
+      {
+        "headline": "[2보] 전국 법원장 \"재판 독립 침해하는 부당한 탄핵 반대\" 공동입장",
+        "name": "연합뉴스",
+        "url": "https://www.yna.co.kr/view/AKR20261204164300004"
+      },
+      {
+        "headline": "세종시 중학교 흉기살인 피의자는 35세 김건학…경찰, 신상공개",
+        "name": "SBS",
+        "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008878405"
+      },
+      {
+        "headline": "'최민희 딸 결혼 화환 요구' 발언 이진숙, 위증 혐의 조사 거부",
+        "name": "SBS",
+        "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008878432"
+      },
+      {
+        "headline": "교육부, 범죄 가해자 피해자 근무 학교 접근금지 방안 추진",
+        "name": "SBS",
+        "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008878374"
+      }
+    ],
+    "title": "12월 4일 주요 뉴스",
+    "why": "오늘 보도된 기사 제목을 한눈에 살펴보세요.",
+    "year": "2026-12-04"
+  },
   "date": "2026-12-04",
   "quotes": [
+    {
+      "badge": "최근 게시",
+      "cat": "명대사",
+      "color": "#433954",
+      "cuts": [
+        {
+          "line": "당신도 이름이 프란체스카야?",
+          "mediaType": "타이포그래피",
+          "role": "대사",
+          "sourceTag": "MBCdrama"
+        },
+        {
+          "line": "심혜진을 만난 한수아",
+          "mediaType": "타이포그래피",
+          "role": "장면",
+          "sourceTag": "MBCdrama"
+        }
+      ],
+      "factNote": "MBCdrama · https://www.youtube.com/watch?v=Fl11FKxDLLI",
+      "factoryType": "quote",
+      "genre": "드라마",
+      "id": "quote_Fl11FKxDLLI",
+      "previewSheet": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 104 360\" font-family=\"sans-serif\"><g transform=\"translate(0 0)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#433954\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">대사</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">당신도 이름이</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">프란체스카야?</text><text x=\"7\" y=\"160\" font-size=\"7\">MBCdrama</text></g></g><g transform=\"translate(0 180)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#433954\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">장면</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">심혜진을 만난</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">한수아</text><text x=\"7\" y=\"160\" font-size=\"7\">MBCdrama</text></g></g></svg>",
+      "publishedAt": "2026-12-04T01:00:37+00:00",
+      "quote": "당신도 이름이 프란체스카야?",
+      "scenePlayerId": "",
+      "sourceTag": "MBCdrama",
+      "sourceUrl": "https://www.youtube.com/watch?v=Fl11FKxDLLI",
+      "title": "당신도 이름이 프란체스카야?",
+      "why": "심혜진을 만난 한수아",
+      "work": "옆자리, 프란체스카"
+    },
+    {
+      "badge": "최근 게시",
+      "cat": "명대사",
+      "color": "#433954",
+      "cuts": [
+        {
+          "line": "내가 아니라고 했잖아!",
+          "mediaType": "타이포그래피",
+          "role": "대사",
+          "sourceTag": "MBCdrama"
+        },
+        {
+          "line": "김현진에게 입을 맞추는 한수아",
+          "mediaType": "타이포그래피",
+          "role": "장면",
+          "sourceTag": "MBCdrama"
+        }
+      ],
+      "factNote": "MBCdrama · https://www.youtube.com/watch?v=js_7ESBheME",
+      "factoryType": "quote",
+      "genre": "드라마",
+      "id": "quote_js_7ESBheME",
+      "previewSheet": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 104 360\" font-family=\"sans-serif\"><g transform=\"translate(0 0)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#433954\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">대사</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">내가 아니라고</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">했잖아!</text><text x=\"7\" y=\"160\" font-size=\"7\">MBCdrama</text></g></g><g transform=\"translate(0 180)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#433954\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">장면</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">김현진에게 입을</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">맞추는 한수아</text><text x=\"7\" y=\"160\" font-size=\"7\">MBCdrama</text></g></g></svg>",
+      "publishedAt": "2026-12-04T01:00:28+00:00",
+      "quote": "내가 아니라고 했잖아!",
+      "scenePlayerId": "",
+      "sourceTag": "MBCdrama",
+      "sourceUrl": "https://www.youtube.com/watch?v=js_7ESBheME",
+      "title": "내가 아니라고 했잖아!",
+      "why": "김현진에게 입을 맞추는 한수아",
+      "work": "옆자리, 프란체스카"
+    },
     {
       "badge": "최근 게시",
       "cat": "명대사",
@@ -193,64 +331,6 @@
       "title": "오늘은 대표 찬스 써요",
       "why": "회식을 가는 정민아에게 카드를 내미는 강경헌",
       "work": "엄마가 미쳤어요"
-    },
-    {
-      "badge": "최근 게시",
-      "cat": "명대사",
-      "color": "#433954",
-      "cuts": [
-        {
-          "line": "얼마나 잘 살고 있는지",
-          "mediaType": "타이포그래피",
-          "role": "대사",
-          "sourceTag": "MBCdrama"
-        }
-      ],
-      "factNote": "MBCdrama · https://www.youtube.com/watch?v=-I8Tta3btDQ",
-      "factoryType": "quote",
-      "genre": "드라마",
-      "id": "quote_-I8Tta3btDQ",
-      "previewSheet": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 104 360\" font-family=\"sans-serif\"><g transform=\"translate(0 0)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#433954\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">대사</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">얼마나 잘 살고</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">있는지</text><text x=\"7\" y=\"160\" font-size=\"7\">MBCdrama</text></g></g></svg>",
-      "publishedAt": "2026-12-02T11:21:11+00:00",
-      "quote": "얼마나 잘 살고 있는지",
-      "scenePlayerId": "",
-      "sourceTag": "MBCdrama",
-      "sourceUrl": "https://www.youtube.com/watch?v=-I8Tta3btDQ",
-      "title": "얼마나 잘 살고 있는지",
-      "why": "",
-      "work": "가족관계증명서"
-    },
-    {
-      "badge": "최근 게시",
-      "cat": "명대사",
-      "color": "#433954",
-      "cuts": [
-        {
-          "line": "이혼해 줘요",
-          "mediaType": "타이포그래피",
-          "role": "대사",
-          "sourceTag": "MBCdrama"
-        },
-        {
-          "line": "엄효섭과 대화하기 싫은 최수린",
-          "mediaType": "타이포그래피",
-          "role": "장면",
-          "sourceTag": "MBCdrama"
-        }
-      ],
-      "factNote": "MBCdrama · https://www.youtube.com/watch?v=lit3EnHpVj8",
-      "factoryType": "quote",
-      "genre": "드라마",
-      "id": "quote_lit3EnHpVj8",
-      "previewSheet": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 104 360\" font-family=\"sans-serif\"><g transform=\"translate(0 0)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#433954\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">대사</text><text x=\"7\" y=\"85\" font-size=\"10\" font-weight=\"700\">이혼해 줘요</text><text x=\"7\" y=\"160\" font-size=\"7\">MBCdrama</text></g></g><g transform=\"translate(0 180)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#433954\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">장면</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">엄효섭과 대화하기</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">싫은 최수린</text><text x=\"7\" y=\"160\" font-size=\"7\">MBCdrama</text></g></g></svg>",
-      "publishedAt": "2026-12-02T10:57:22+00:00",
-      "quote": "이혼해 줘요",
-      "scenePlayerId": "",
-      "sourceTag": "MBCdrama",
-      "sourceUrl": "https://www.youtube.com/watch?v=lit3EnHpVj8",
-      "title": "이혼해 줘요",
-      "why": "엄효섭과 대화하기 싫은 최수린",
-      "work": "가족관계증명서"
     }
   ]
 }

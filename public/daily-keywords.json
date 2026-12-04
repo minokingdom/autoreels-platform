@@ -1,8 +1,132 @@
 {
   "source": "https://trends.google.com/trending/rss?geo=KR",
-  "collectedAt": "2026-12-04T02:13:24.977160+09:00",
-  "items": [],
-  "issues": [],
+  "collectedAt": "2026-12-04T18:55:42.835803+09:00",
+  "items": [
+    {
+      "term": "주사",
+      "startedAt": "2026-12-04T00:40:00-08:00",
+      "traffic": "1000+"
+    },
+    {
+      "term": "김병만",
+      "startedAt": "2026-12-04T00:20:00-08:00",
+      "traffic": "200+"
+    },
+    {
+      "term": "사이드카",
+      "startedAt": "2026-12-04T00:10:00-08:00",
+      "traffic": "1000+"
+    },
+    {
+      "term": "김용현",
+      "startedAt": "2026-12-03T23:50:00-08:00",
+      "traffic": "200+"
+    },
+    {
+      "term": "황하나",
+      "startedAt": "2026-12-03T23:50:00-08:00",
+      "traffic": "100+"
+    },
+    {
+      "term": "조희대 탄핵",
+      "startedAt": "2026-12-03T23:40:00-08:00",
+      "traffic": "5000+"
+    },
+    {
+      "term": "001440",
+      "startedAt": "2026-12-03T23:40:00-08:00",
+      "traffic": "200+"
+    },
+    {
+      "term": "욕망의 덫",
+      "startedAt": "2026-12-03T23:20:00-08:00",
+      "traffic": "500+"
+    },
+    {
+      "term": "lg그룹",
+      "startedAt": "2026-12-03T23:10:00-08:00",
+      "traffic": "200+"
+    },
+    {
+      "term": "경기도교육청",
+      "startedAt": "2026-12-03T23:10:00-08:00",
+      "traffic": "100+"
+    }
+  ],
+  "issues": [
+    {
+      "term": "전국 법원장",
+      "day": "2026-12-04",
+      "kind": "보도",
+      "publisher": "연합뉴스",
+      "url": "https://www.yna.co.kr/view/AKR20261204164300004",
+      "publishedAt": "2026-12-04T18:41:32+09:00",
+      "headline": "[2보] 전국 법원장 \"재판 독립 침해하는 부당한 탄핵 반대\" 공동입장"
+    },
+    {
+      "term": "세종시 중학교 흉기살인",
+      "day": "2026-12-04",
+      "kind": "보도",
+      "publisher": "SBS",
+      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008878405",
+      "publishedAt": "2026-12-04T18:36:00+09:00",
+      "headline": "세종시 중학교 흉기살인 피의자는 35세 김건학…경찰, 신상공개"
+    },
+    {
+      "term": "발언 이진숙",
+      "day": "2026-12-04",
+      "kind": "보도",
+      "publisher": "SBS",
+      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008878432",
+      "publishedAt": "2026-12-04T18:32:00+09:00",
+      "headline": "'최민희 딸 결혼 화환 요구' 발언 이진숙, 위증 혐의 조사 거부"
+    },
+    {
+      "term": "교육부",
+      "day": "2026-12-04",
+      "kind": "보도",
+      "publisher": "SBS",
+      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008878374",
+      "publishedAt": "2026-12-04T17:35:00+09:00",
+      "headline": "교육부, 범죄 가해자 피해자 근무 학교 접근금지 방안 추진"
+    },
+    {
+      "term": "김건희 징역 2년 구형",
+      "day": "2026-12-04",
+      "kind": "보도",
+      "publisher": "SBS",
+      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008878360",
+      "publishedAt": "2026-12-04T17:32:00+09:00",
+      "headline": "'통일교인 국힘 입당' 김건희 징역 2년 구형…1월 22일 1심 선고"
+    },
+    {
+      "term": "1심 내년 2월",
+      "day": "2026-12-04",
+      "kind": "보도",
+      "publisher": "SBS",
+      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008878358",
+      "publishedAt": "2026-12-04T17:28:00+09:00",
+      "headline": "'삼부토건 주가조작' 1심 내년 2월 선고…회장에 징역 10년 구형"
+    },
+    {
+      "term": "전국 법원장들 회동",
+      "day": "2026-12-04",
+      "kind": "보도",
+      "publisher": "SBS",
+      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008878134",
+      "publishedAt": "2026-12-04T17:08:00+09:00",
+      "headline": "전국 법원장들 회동…조희대 \"법원 중심 잃으면 법치 흔들려\""
+    },
+    {
+      "term": "2심서 징역",
+      "day": "2026-12-04",
+      "kind": "보도",
+      "publisher": "SBS",
+      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008878133",
+      "publishedAt": "2026-12-04T17:07:00+09:00",
+      "headline": "'평양 무인기' 2심서 징역 30년→23년 감형"
+    }
+  ],
   "previousIssues": [
     {
       "term": "AI 부정행위 논란",

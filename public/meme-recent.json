@@ -1,6 +1,51 @@
 {
   "quotes": [
     {
+      "id": "Fl11FKxDLLI",
+      "work": "옆자리, 프란체스카",
+      "quote": "당신도 이름이 프란체스카야?",
+      "genre": "드라마",
+      "publisher": "MBCdrama",
+      "publishedAt": "2026-12-04T01:00:37+00:00",
+      "context": "심혜진을 만난 한수아"
+    },
+    {
+      "id": "js_7ESBheME",
+      "work": "옆자리, 프란체스카",
+      "quote": "내가 아니라고 했잖아!",
+      "genre": "드라마",
+      "publisher": "MBCdrama",
+      "publishedAt": "2026-12-04T01:00:28+00:00",
+      "context": "김현진에게 입을 맞추는 한수아"
+    },
+    {
+      "id": "vegyUZ8-oCk",
+      "work": "옆자리, 프란체스카",
+      "quote": "지금 안되는데...",
+      "genre": "드라마",
+      "publisher": "MBCdrama",
+      "publishedAt": "2026-12-04T01:00:23+00:00",
+      "context": "피구 하다 피에 홀린 한수아"
+    },
+    {
+      "id": "GlitI13YBC4",
+      "work": "옆자리, 프란체스카",
+      "quote": "반장!",
+      "genre": "드라마",
+      "publisher": "MBCdrama",
+      "publishedAt": "2026-12-04T01:00:14+00:00",
+      "context": "김현진을 만나기 위해 꾸미고 나온 한수아"
+    },
+    {
+      "id": "Cya1R67Cu-Y",
+      "work": "옆자리, 프란체스카",
+      "quote": "왜 이러는 거야?",
+      "genre": "드라마",
+      "publisher": "MBCdrama",
+      "publishedAt": "2026-12-04T01:00:10+00:00",
+      "context": "이승규에게 고민 상담 받는 한수아"
+    },
+    {
       "id": "WHA6cBzwRzM",
       "work": "사운드:트랙",
       "quote": "마지막까지 완벽히 모셔야죠",
@@ -426,54 +471,17 @@
       "publisher": "MBCdrama",
       "publishedAt": "2026-12-01T11:24:25+00:00",
       "context": ""
-    },
-    {
-      "id": "JY_Fy9LPz70",
-      "work": "가족관계증명서",
-      "quote": "지니 자유롭게 해주려고",
-      "genre": "드라마",
-      "publisher": "MBCdrama",
-      "publishedAt": "2026-12-01T11:10:21+00:00",
-      "context": "윤지원 차에 태워서 과속하는 한고은"
-    },
-    {
-      "id": "PwAxFyfcYMc",
-      "work": "가족관계증명서",
-      "quote": "사람을 이렇게 짓밟아도 돼?",
-      "genre": "드라마",
-      "publisher": "MBCdrama",
-      "publishedAt": "2026-12-01T10:53:38+00:00",
-      "context": "최수린 머리채 잡는 한고은"
-    },
-    {
-      "id": "TJWf1yqS6Ng",
-      "work": "가족관계증명서",
-      "quote": "임지후!",
-      "genre": "드라마",
-      "publisher": "MBCdrama",
-      "publishedAt": "2026-12-01T10:43:03+00:00",
-      "context": "성이언의 얼굴을 친 엄효섭"
-    },
-    {
-      "id": "wTY9HACsGvU",
-      "work": "가족관계증명서",
-      "quote": "수면제를 탄 거예요!",
-      "genre": "드라마",
-      "publisher": "MBCdrama",
-      "publishedAt": "2026-12-01T10:33:02+00:00",
-      "context": "최수린을 배신한 윤지원"
-    },
-    {
-      "id": "im83rIyYNHc",
-      "work": "가족관계증명서",
-      "quote": "도희보다 더 나빠",
-      "genre": "드라마",
-      "publisher": "MBCdrama",
-      "publishedAt": "2026-12-01T10:22:55+00:00",
-      "context": "윤지원에게 일침을 가하는 임지은"
     }
   ],
   "clips": [
+    {
+      "id": "JPEwnUcSkdR92NrxiU",
+      "title": "Awkward Amanda Seyfried GIF",
+      "publisher": "stinkyzaba",
+      "publishedAt": "2026-12-03T01:42:01Z",
+      "url": "https://media.giphy.com/media/JPEwnUcSkdR92NrxiU/giphy.mp4",
+      "hasOriginalAudio": false
+    },
     {
       "id": "E0b5PeAsf00YxO0v7F",
       "title": "GIF by Utah Jazz",
