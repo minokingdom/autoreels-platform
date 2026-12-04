@@ -102,6 +102,7 @@ try {
   const original = await before();
   const fixture = new URL('./fixtures/remix-caption.webm',import.meta.url);
   const editorButton = page.getByRole('button', {name:/^영상 편집기/});
+  await page.locator('#studioServices summary').filter({hasText:'추가 제작 도구'}).click();
   await editorButton.click();
   const frame = page.frameLocator('dialog.ar-video-editor iframe');
   await frame.getByRole('heading', {name:'영상 편집기',exact:true}).waitFor();

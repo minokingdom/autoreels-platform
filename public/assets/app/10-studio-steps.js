@@ -970,7 +970,7 @@
       AudioEngine.stopTts();
       // 녹음이 끝나면 처음부터 배경음악과 함께 재생
       Promise.resolve(AudioEngine.scriptPending || AudioEngine.prefetchTtsBuffers(true)).then(() => {
-        if (arPreviewPausedForEdit || arPendingPreviewPlay || document.getElementById('studioPanel_publish').classList.contains('hidden')) return;
+        if (AudioEngine.ttsVoice === 'off' || arPreviewPausedForEdit || arPendingPreviewPlay || document.getElementById('studioPanel_publish').classList.contains('hidden')) return;
         triggerFullAudioPreview();
         arSetFinalPreviewStatus(AudioEngine.masterBuffer
           ? '완성본 재생 중 — 고른 배경음악과 성우 목소리가 함께 들어갑니다.'
@@ -997,10 +997,9 @@
           storySyncDraftPhotoSlots(d);
         } catch (_) {}
       }
-      if (storyDraft() && key === 'publish' && !silentReview && !storyValidApproval() && !AudioEngine.masterBuffer) {
-        if(storyState().voiceSelection?.pending) { arToast('성우 음성을 준비하고 있어요.'); return; }
-        key = 'script';
-        if (typeof arToast === 'function') arToast('발행 전에 [2 대본]에서 음성을 먼저 확인해 주세요.');
+      if (key === 'publish' && storyState().voiceSelection?.pending) {
+        arToast('선택한 성우 음성을 적용하고 있어요. 잠시 후 다시 눌러 주세요.');
+        return;
       }
       if (key === 'script' && document.body.classList.contains('ar-cut-editing')) closeCutEditor();
       if (key === 'script' && !storyDraft() && storySupported() && !window.__arScriptGenerating && campaign.ttsLines?.some(Boolean)) storyBegin();
@@ -2797,8 +2796,8 @@
             exclude: excludeRaw,
             vehicle: includeProduct ? campaign.vehicle : '',
             vehicleLocked,
-            discountNum: includeProduct ? campaign.discountNum : 0,
-            discount: includeProduct ? campaign.discount : '',
+            discountNum: vehicleLocked ? campaign.discountNum : 0,
+            discount: vehicleLocked ? campaign.discount : '',
             // 아직 바꾸지 않은 예시 매장 정보는 빼고 보냄 (자동차는 그대로)
             dealerIndustry: arDealerCopyIndustry(d),
             dealerName: card.name,
@@ -3836,12 +3835,16 @@
             if (!resp.ok || !json?.ok || !imgDataUrl) {
               throw new Error(json?.error || '이미지 생성 실패');
             }
+            const applied = await arApplyDataUrlToCut(idx, imgDataUrl, `${data.topic || '일러스트'} ${idx + 1}컷`);
+            if (!applied) {
+              if (thumb) thumb.textContent = '이미지 적용 실패';
+              return false;
+            }
             window.__arAnimeState.generated[idx] = imgDataUrl;
             if (json?.image?.engine) window.__arAnimeState.lastEngine = json.image.engine;
             if (idx === 0) {
               window.__arAnimeState.refThumb = await arCompactRefDataUrl(imgDataUrl);
             }
-            await arApplyDataUrlToCut(idx, imgDataUrl, `${data.topic || '일러스트'} ${idx + 1}컷`);
             renderAnimeCutGrid();
             return true;
           } catch (err) {

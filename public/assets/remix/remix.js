@@ -1,6 +1,6 @@
 import {setupBrandFinder} from './brand-finder.js';
 import {analyzeReference,mediaEvent} from './analysis.js';
-import {linkedFile,analyzeOnPhone,rewriteOnPhone} from './on-phone.js';
+import {linkedFile,analyzeOnPhone,rewriteOnPhone} from './on-phone.js?v=caption-reading-2';
 
 import {nativeYouTube} from './native-reference.js';
 if(nativeYouTube){

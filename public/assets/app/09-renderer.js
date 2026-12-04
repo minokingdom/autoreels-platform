@@ -4849,6 +4849,8 @@
       }
       const slides = arCollageBuildSlides(_arCollageState.photos, _arCollageState.layout);
       document.getElementById('arCollageSlideNav').hidden = slides.length < 2 || Boolean(arCollageEditingCut);
+      const saveImage = document.getElementById('arCollageSaveImageBtn');
+      if (saveImage) saveImage.disabled = !slides.length;
       if (!slides.length) {
         if (metaEl) metaEl.textContent = '0컷 · 0.0초';
         if (pillsEl) pillsEl.innerHTML = '';
@@ -4902,7 +4904,7 @@
         Object.assign(_arCollageState, source, {slotEdits: {...source.slotEdits}});
       }
       modal.querySelectorAll('[data-collage-batch]').forEach(el => el.classList.toggle('hidden', Boolean(arCollageEditingCut)));
-      document.getElementById('arCollageApplyBtn').textContent = arCollageEditingCut ? '이 컷에 적용 →' : '콜라주 완성 · 컷 편집 →';
+      document.getElementById('arCollageApplyBtn').textContent = arCollageEditingCut ? '이 컷에 적용' : '컷 편집으로';
       _arCollageState.activeSlot = -1;
       modal.classList.remove('hidden');
       arCollageBindCanvasPointer();
@@ -5035,6 +5037,28 @@
       arCollageRefreshUI();
     }
 
+    async function arSaveCollageImage() {
+      const { photos, layout, bg, previewIdx } = _arCollageState;
+      const slide = arCollageBuildSlides(photos, layout)[previewIdx];
+      if (!slide) return;
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 1080;
+        canvas.height = 1920;
+        arCollageRenderSlide(canvas, slide, bg, previewIdx);
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+        if (!blob) throw new Error('PNG 인코딩 실패');
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = `콜라주_${String(previewIdx + 1).padStart(2, '0')}.png`;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+      } catch (_) {
+        arToast('이미지를 저장하지 못했어요. 다시 시도해 주세요.');
+      }
+    }
+    document.getElementById('arCollageSaveImageBtn')?.addEventListener('click', arSaveCollageImage);
+
     async function arApplyPhotoCollageToStudio() {
       if (!_arCollageState.photos.length) {
         if (typeof arToast === 'function') arToast('먼저 콜라주에 넣을 사진을 1장 이상 골라 주세요.');
@@ -5132,7 +5156,7 @@
       } catch (e) {
         if (typeof arToast === 'function') arToast('콜라주를 만들지 못했어요. 다른 사진으로 다시 시도해 주세요.');
       } finally {
-        if (btn) { btn.disabled = false; btn.textContent = '콜라주 완성 · 컷 편집 →'; }
+        if (btn) { btn.disabled = false; btn.textContent = arCollageEditingCut ? '이 컷에 적용' : '컷 편집으로'; }
       }
     }
 
@@ -8681,27 +8705,25 @@
             accountName: _arCnState.handle || ''
           })
         });
-        let slides = null;
-        if (resp.ok) {
-          const data = await resp.json();
-          if (data && Array.isArray(data.slides) && data.slides.length >= 3) {
-            const tpl = arCnGetTemplate(_arCnState.templateId);
-            slides = data.slides.map((s, idx) => {
-              const prev = _arCnState.slides[idx];
-              return {
-                role: s.role || 'point',
-                kicker: s.kicker || '',
-                title: s.title || '',
-                body: s.body || '',
-                highlight: s.highlight || '',
-                bgImg: (prev && prev.isUserPhoto) ? prev.bgImg : null,
-                isUserPhoto: Boolean(prev && prev.isUserPhoto),
-                photoLayout: (prev && prev.userLayoutLocked) ? prev.photoLayout : (idx === 0 ? (tpl.coverLayout || 'photo_top') : (tpl.bodyLayout || 'photo_top'))
-              };
-            });
-          }
+        const data = await resp.json().catch(() => null);
+        if (!resp.ok || data?.fallback || !Array.isArray(data?.slides) || data.slides.length < 3) {
+          throw new Error('카드뉴스 생성 실패');
         }
-        _arCnState.slides = slides || arCnDefaultSlides(_arCnState.targetCount, topic || sourceText.slice(0, 24));
+        const tpl = arCnGetTemplate(_arCnState.templateId);
+        const slides = data.slides.map((s, idx) => {
+          const prev = _arCnState.slides[idx];
+          return {
+            role: s.role || 'point',
+            kicker: s.kicker || '',
+            title: s.title || '',
+            body: s.body || '',
+            highlight: s.highlight || '',
+            bgImg: (prev && prev.isUserPhoto) ? prev.bgImg : null,
+            isUserPhoto: Boolean(prev && prev.isUserPhoto),
+            photoLayout: (prev && prev.userLayoutLocked) ? prev.photoLayout : (idx === 0 ? (tpl.coverLayout || 'photo_top') : (tpl.bodyLayout || 'photo_top'))
+          };
+        });
+        _arCnState.slides = slides;
         _arCnState.hasAiGenerated = true;
         _arCnState.activeIdx = 0;
         _arCnState.sheetTab = 'theme';
@@ -8709,13 +8731,7 @@
         arCnRefreshUI(false);
         if (typeof arToast === 'function') arToast(`${_arCnState.slides.length}장 카드뉴스가 완성됐어요! 아래에서 테마 20종과 폰트를 골라 보세요.`, true);
       } catch (_) {
-        _arCnState.slides = arCnDefaultSlides(_arCnState.targetCount, topic || sourceText.slice(0, 24));
-        _arCnState.hasAiGenerated = true;
-        _arCnState.activeIdx = 0;
-        _arCnState.sheetTab = 'theme';
-        arCnPopulateSamplePhotos(false);
-        arCnRefreshUI(false);
-        if (typeof arToast === 'function') arToast(`${_arCnState.slides.length}장 기본 템플릿을 채웠어요! 아래에서 테마·글자를 다듬어 보세요.`, true);
+        if (typeof arToast === 'function') arToast('원고를 만들지 못했어요. 잠시 후 다시 시도해 주세요.', false, btn);
       } finally {
         if (btn) { btn.disabled = false; btn.textContent = `✨ ${_arCnState.targetCount}장 만들기`; }
       }

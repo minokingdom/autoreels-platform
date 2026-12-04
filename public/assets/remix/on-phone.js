@@ -85,7 +85,14 @@ async function screenText(file,scenes,signal,update) {
       if(reader){
         text=await reader.postMessage(canvas.toDataURL('image/jpeg',.87).split(',')[1]);
       }else{
-        const {data}=await worker.recognize(canvas);
+        let {data}=await worker.recognize(canvas);
+        // 흩어진 글자로 인식한 자막은 한 덩어리로 다시 읽어 더 확실한 결과를 채택합니다.
+        if(data.text.trim() && data.confidence<80){
+          await worker.setParameters({tessedit_pageseg_mode:'6'});
+          const block=await worker.recognize(canvas);
+          await worker.setParameters({tessedit_pageseg_mode:'11'});
+          if(block.data.text.trim() && block.data.confidence>data.confidence)data=block.data;
+        }
         if(data.confidence>=48)text=data.text;
       }
       signal.throwIfAborted();

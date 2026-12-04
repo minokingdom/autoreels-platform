@@ -36,7 +36,7 @@ try{
   assert.match(await page.locator('#linkMessage').innerText(),/휴대폰/);
   release();
   await page.locator('#sourceTopic').waitFor({timeout:45000});
-  assert.match(await page.locator('#sourceLines').textContent(),/김치찌개/);
+  assert.match(await page.locator('#sourceLines').textContent(),/오늘 점심은 김치찌개/);
   assert.ok(await bar.isHidden());assert.match(await page.locator('#linkMessage').innerText(),/분석 완료/);
   await page.locator('#adaptChange').fill('김치찌개를 비빔밥으로 바꿔줘');
   await page.locator('#adapt').tap();

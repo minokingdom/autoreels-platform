@@ -47,7 +47,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preload" as="script" href="/assets/shorts/sns-transport.js" />
-  <link rel="preload" as="script" href="/assets/app/app.js?v=20261205-signup-fields" />
+  <link rel="preload" as="script" href="/assets/app/app.js?v=20261205-service-flow" />
   <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <!-- 장식·캔버스 전용 폰트(34종)는 첫 화면 렌더링을 막지 않도록 비동기 로드 -->
   <link rel="stylesheet" href="https://hangeul.pstatic.net/hangeul_static/css/maru-buri.css" media="print" onload="this.media='all'" />
@@ -76,7 +76,7 @@
   <link rel="stylesheet" href="/assets/app/astryx-tokens.css?v=0.7.16" />
   <link rel="stylesheet" href="/assets/design-system.css?v=1" />
   <link rel="stylesheet" href="/assets/cut-panel.css?v=responsive-editor" />
-  <link rel="stylesheet" href="/assets/app/app.css?v=cut-panel-fit-1" />
+  <link rel="stylesheet" href="/assets/app/app.css?v=20261205-collage-actions" />
   <link rel="stylesheet" href="/assets/app/splash.css?v=restore-2500" />
   <script>
     // 랜딩(첫 방문자의 /)으로 열릴 때는 스플래시를 그리지 않음 — 12-account-billing-sns.js 의 shouldShowLandingOnBoot 와 같은 판단
@@ -2873,7 +2873,7 @@
         <button type="button" id="editExportedVideo" class="btn-secondary w-full h-10 px-4 text-[13px]">영상 편집기에서 열기</button>
         <button type="button" onclick="saveRecordedVideoToDisk()" class="btn-primary w-full h-10 px-4 text-[13px] font-medium cursor-pointer flex items-center justify-center gap-1.5">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-          MP4 영상 다운로드 (PC · 스마트폰)
+          <span id="exportDownloadLabel">영상 다운로드</span>
         </button>
         <button type="button" onclick="openRecordedVideoInNewTab()" class="btn-secondary w-full h-9 px-4 text-[12px] cursor-pointer flex items-center justify-center gap-1.5">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
@@ -3691,7 +3691,8 @@
           <!-- 하단 고정 액션 바 -->
           <div class="ar-cl-footer flex items-center justify-between gap-2 px-3.5 lg:px-0 py-2.5 lg:pt-3 border-t border-white/10 bg-[#111114] lg:bg-transparent shrink-0">
             <button type="button" onclick="arClosePhotoCollageModal()" class="btn-secondary h-9 px-3.5 text-[12.5px] cursor-pointer">취소</button>
-            <button type="button" id="arCollageApplyBtn" onclick="arApplyPhotoCollageToStudio()" class="btn-primary h-9 px-5 text-[13px] font-semibold cursor-pointer">콜라주 완성 · 컷 편집 →</button>
+            <button type="button" id="arCollageSaveImageBtn" class="btn-secondary h-9 px-3.5 text-[12.5px] cursor-pointer">이미지 저장</button>
+            <button type="button" id="arCollageApplyBtn" onclick="arApplyPhotoCollageToStudio()" class="btn-primary h-9 px-5 text-[13px] font-semibold cursor-pointer">컷 편집으로</button>
           </div>
         </div>
       </div>
@@ -3738,7 +3739,7 @@
       document.body.className = '';
       document.body.innerHTML = '<div class="bar"><span>모바일 화면 (390×844)</span><a href="/studio">PC 버전으로</a></div><div class="frame"><iframe src="/studio?v=' + Date.now() + '" title="오토릴스메이커 모바일 스튜디오"></iframe></div>';
     } else {
-      document.write('<script src="/assets/shorts/sns-transport.js"><\/script><script src="/assets/app/app.js?v=20261205-portone-easypay"><\/script>');
+      document.write('<script src="/assets/shorts/sns-transport.js"><\/script><script src="/assets/app/app.js?v=20261205-service-flow"><\/script>');
     }
   </script>
   <!--

@@ -979,6 +979,8 @@
         window.lastRecordedVideoBlob = pending.blob;
         window.lastRecordedVideoUrl = URL.createObjectURL(pending.blob);
         window.lastRecordedMime = pending.blob.type;
+        document.getElementById('exportDownloadLabel').textContent =
+          pending.blob.type.includes('mp4') ? 'MP4 영상 다운로드' : 'WebM 영상 다운로드';
         window.lastRecordedFilename = arRecordedFilename(pending.blob, pending.seconds);
         arPendingExport = null;
         const player = document.getElementById('exportedVideoPlayer');

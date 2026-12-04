@@ -34,14 +34,14 @@ try {
     const menu=page.getByRole('navigation',{name:'제작 메뉴',exact:true});
     await menu.waitFor();
     assert.equal(await page.locator('.studio-topbar .studio-brand-name').innerText(),'AutoReelsMaker');
-    const geometry=await menu.evaluate(el=>{
-      const [hero,video,collage,cards,meme,quotes,shorts,remix]=Array.from(el.querySelectorAll('button,a'),node=>node.getBoundingClientRect());
-      return hero.width>video.width && video.top===collage.top && cards.top>video.top && meme.top>cards.top && meme.top===quotes.top && shorts.width===hero.width && remix.width===hero.width;
-    });
-    assert.ok(geometry,'service cards follow the approved two-column layout');
+    const extra=menu.locator('#studioExtraTools');
+    const revealTools=async()=>{
+      if(!await extra.evaluate(el=>el.open)) await extra.locator('summary').click();
+    };
+    await revealTools();
     for(const photo of await menu.locator('.service-photos img').all()) await photo.evaluate(image=>image.decode());
-    const names=await menu.locator('strong').allTextContents();
-    assert.deepEqual(names,['오토릴스 만들기','영상 편집기','사진 콜라주','인스타 카드뉴스','밈 쇼츠 만들기','영화·드라마 명대사','내 영상으로 쇼츠','참고 쇼츠·릴스 재구성']);
+    const names=(await menu.locator('strong:visible').allInnerTexts()).map(s=>s.trim());
+    assert.deepEqual(names,['오토릴스 만들기','인스타 카드뉴스','애니메이션 정보 쇼츠 PRO','쇼핑 · 제휴 쇼츠','영상 편집기','사진 콜라주','내 영상으로 쇼츠','참고 쇼츠·릴스 재구성']);
     if(width===390 && process.env.SERVICES_CAPTURE){
       await page.locator('#arSplashIntro').waitFor({state:'hidden'});
       await menu.getByRole('button',{name:/오토릴스 만들기/}).click({trial:true});
@@ -73,7 +73,7 @@ try {
     await inspector.getByRole('button',{name:'전환',exact:true}).click();
     await inspector.getByRole('button',{name:'자막',exact:true}).click();
     if(width===390){
-      const split=await inspector.evaluate(el=>({sheet:el.getBoundingClientRect().top,canvas:document.getElementById('reelCanvas').getBoundingClientRect().bottom,half:innerHeight/2}));
+      const split=await inspector.evaluate(el=>({sheet:el.closest('#studioWorkflowColumn').getBoundingClientRect().top,canvas:document.getElementById('reelCanvas').getBoundingClientRect().bottom,half:innerHeight/2}));
       assert.ok(Math.abs(split.sheet-split.half)<2 && split.canvas<=split.sheet+1,JSON.stringify(split));
       await page.waitForFunction(()=>history.state?.arNav?.ov>0);
       await page.goBack();
@@ -82,15 +82,18 @@ try {
     }
     await page.reload({waitUntil:'domcontentloaded'});
     await menu.waitFor();
+    await revealTools();
     await menu.getByRole('button',{name:/영상 편집기/}).click();
     await page.frameLocator('dialog.ar-video-editor iframe').locator('#file').waitFor({state:'attached'});
     console.log(width+'px · 제작 메뉴, 오토릴스 주제, 컷 편집·전환·글꼴 46종, 영상 편집기 확인');
     await page.frameLocator('dialog.ar-video-editor iframe').locator('[data-studio-back]').click();
-    await menu.getByRole('button',{name:/밈 쇼츠 만들기/}).click();
-    await page.locator('#arMemeShortsBox').waitFor();
+    await revealTools();
+    await menu.getByRole('button',{name:/쇼핑 · 제휴 쇼츠/}).click();
+    await page.locator('#arShoppingShortsBox').waitFor();
     await page.locator('#showStudioServices').click();
     await menu.waitFor();
     for(const [label,path] of [['내 영상으로 쇼츠','/assets/shorts/index.html'],['참고 쇼츠·릴스 재구성','/assets/remix/index.html']]){
+      await revealTools();
       await menu.getByRole('link',{name:new RegExp(label)}).click();
       await page.waitForURL(u=>u.pathname===path);
       await page.locator('[data-studio-back]').click();

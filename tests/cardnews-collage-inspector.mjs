@@ -41,6 +41,19 @@ try {
   const workflow = await page.locator('#arCnWorkflowColumn').boundingBox();
   assert.ok(Math.abs(workflow.y - mobile.height / 2) <= 1, '카드뉴스 작성 시트는 화면 중앙에서 시작해야 합니다.');
   await page.locator('#arCnTopicInput').fill('주말 시장 안내');
+  // 생성 실패 또는 기본 템플릿 응답으로 기존 카드가 덮이지 않아야 합니다.
+  for (const response of [
+    {status:503,json:{ok:false}},
+    {json:{ok:true,fallback:true,slides:Array(7).fill({title:'기본 카드'})}}
+  ]) {
+    const original=await page.evaluate(()=>JSON.stringify(_arCnState.slides));
+    await page.route('**/api/generate-script', route=>route.fulfill(response), {times:1});
+    await page.locator('#arCnGenBtn').click();
+    await page.waitForFunction(()=>!document.querySelector('#arCnGenBtn').disabled);
+    assert.equal(await page.evaluate(()=>JSON.stringify(_arCnState.slides)),original);
+    assert.equal(await page.locator('[data-cn-dock="ai"]').getAttribute('aria-selected'),'true');
+    assert.match(await page.locator('#arToast').textContent(), /다시 시도/);
+  }
   await checkUpperWork('#arCnPreviewCanvas',.8);
   await screenshot('cardnews-creation-mobile');
   await page.locator('#arCnSlideNavRow').getByRole('button',{name:'다음 장'}).click();
@@ -107,7 +120,10 @@ try {
   await page.evaluate(()=>closeCutEditor());
   await page.locator('#showStudioServices').click();
   await page.setViewportSize(mobile);
+  await page.locator('#studioServices summary').filter({hasText:'추가 제작 도구'}).click();
   await page.locator('#openPhotoCollageBtn').click();
+  const saveCollage = page.locator('#arCollageSaveImageBtn');
+  assert.equal(await saveCollage.isDisabled(),true);
   assert.equal(await page.locator('#arCollageSlideNav').isVisible(),false);
   const emptySheet = await page.locator('#arCollageSheet').boundingBox();
   assert.ok(emptySheet && Math.abs(emptySheet.y - mobile.height / 2) <= 1);
@@ -132,6 +148,12 @@ try {
   await page.getByRole('button',{name:'다음 컷'}).click();
   assert.notEqual(await canvasPixels(),withSlotSelection);
   assert.match(await page.locator('#arCollageSlideMeta').textContent(),/^2\/2컷/);
+  const nextImage = page.waitForEvent('download');
+  await saveCollage.click();
+  const saved = await nextImage;
+  assert.equal(saved.suggestedFilename(),'콜라주_02.png');
+  const savedBytes = fs.readFileSync(await saved.path());
+  assert.deepEqual([savedBytes.readUInt32BE(16),savedBytes.readUInt32BE(20)],[1080,1920]);
   await page.setViewportSize(desktop);
   await page.locator('#arCollageApplyBtn').click();
   await reel.waitFor();

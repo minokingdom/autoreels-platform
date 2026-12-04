@@ -1019,7 +1019,7 @@ async function handleCardNews(body, res) {
   const accountName = String(body.accountName || '').trim();
   const fallback = buildFallbackCardNews(topic || sourceText.slice(0, 28), slideCount, accountName);
   if (!topic && !sourceText) {
-    return res.status(200).json({ ok: true, provider: '기본 템플릿', slides: fallback });
+    return res.status(200).json({ ok: true, provider: '기본 템플릿', fallback: true, slides: fallback });
   }
   const sysPrompt = `당신은 대한민국 인스타그램·쓰레드 저장률 상위 1% 카드뉴스(캐러셀) 전문 에디터입니다.
 주제${sourceText ? '와 제공된 원고/자료' : ''}에 맞춰 정확히 ${slideCount}장의 인스타그램 카드뉴스 원고를 작성하고 JSON으로만 출력하세요.
@@ -1072,7 +1072,7 @@ ${designGuide ? `\n[브랜드 디자인·톤앤매너 가이드]\n${designGuide}
   };
 
   const { result: slides, provider } = await generateStudioJson(body, sysPrompt, userMsg, normalizeSlides);
-  return res.status(200).json({ ok: true, provider, slides: slides || fallback });
+  return res.status(200).json({ ok: true, provider, fallback: !slides, slides: slides || fallback });
 }
 
 async function generateStudioJson(body, sysPrompt, userMsg, normalize, shots = []) {
@@ -1420,10 +1420,8 @@ async function handler(req, res) {
   const vehicleLocked = isAutoReq && productLocked;
   const currentVehicle = enteredVehicle || (isAutoReq ? '2026 쏘렌토 하이브리드' : String(body.topic?.title || prompt || body.industryInfo?.product || '').slice(0, 36));
   const requestedDiscountNum = Number(body.discountNum);
-  const currentDiscountNum = productLocked
-    ? (Number.isFinite(requestedDiscountNum) && requestedDiscountNum > 0 ? requestedDiscountNum : 0)
-    : (requestedDiscountNum || (isAutoReq ? 480 : 0));
-  const currentDiscount = productLocked ? String(body.discount ?? '') : (body.discount || (isAutoReq ? '월 46만원대 · 3일 즉시출고' : ''));
+  const currentDiscountNum = Number.isFinite(requestedDiscountNum) && requestedDiscountNum > 0 ? requestedDiscountNum : 0;
+  const currentDiscount = String(body.discount ?? '');
   // 이름 없는 자동차 문의 문구에는 담당자로만 안내합니다.
   const dealerName = (body.dealerName !== '사용자' && body.dealerName) || (isAutoReq ? '담당자' : '');
   const dealerTitle = body.dealerTitle || '';
@@ -1602,7 +1600,9 @@ JSON 스키마:
     const storeLabel = isOther ? (dealerName || '') : [dealerName, dealerTitle].filter(Boolean).join(' ');
     // 가게 이름이 없을 때 부를 말: 업종 장소(병원·매장·학원 등)
     const placeWord = `저희 ${String((body.industryInfo && body.industryInfo.place) || '가게').slice(0, 10)}`;
-    const storyRule = topic ? `
+    const storyRule = topic?.origin === 'custom'
+      ? '\n[직접 입력한 주제] 사용자가 요청한 목적과 순서를 따르세요. 방법을 알려 주는 영상은 마지막 행동과 그 결과로 마무리하세요. 매장 방문이나 수업·체험 등은 입력에서 요청하거나 실제 제공한다고 밝힌 경우에만 언급하세요.'
+      : topic ? `
 
 [오늘의 주제로 이야기 잇기 — 가장 중요]
 오늘의 주제는 "${topicTitle}"(${topicWhy})입니다. 대본은 하나의 이야기로 이어져야 합니다:
@@ -1625,7 +1625,7 @@ JSON 스키마:
 마지막에 '윤리 의식이 필요합니다', '대책이 시급합니다'처럼 책임 주체와 행동이 없는 결론을 쓰지 마세요. 컷을 이어 읽었을 때 같은 말을 반복하면 그 컷을 장면·이유·실천 중 빠진 내용으로 고치세요.
 세 대본의 순서는 ${angles.map(a => a.guide).join(' / ')}입니다. {"variants":[...]} JSON으로만 출력하세요. 각 대본에 vehicle(키워드), hook, cutCaptions와 ttsLines(각각 정확히 ${cutCount}개), discount(""), bullets([])를 포함하세요. 각 컷의 자막과 성우 문장은 같은 의미, 한 호흡으로 쓰세요.${excludeRule}` : '';
     const targetSeconds = Math.max(6, Math.min(90, Number(body.targetSeconds) || 12));
-    const durationRule = '\n전체 내레이션은 자연스럽게 이어지는 하나의 대본입니다. 목표 ' + targetSeconds + '초에 맞춰 전체 분량을 조절하고 ttsLines에 순서대로 나누세요. 긴 대본에는 구체적인 설명을 보태고 같은 문장 반복이나 확인되지 않은 사실은 피하세요.';
+    const durationRule = '\n전체 내레이션은 자연스럽게 이어지는 하나의 대본입니다. 목표 ' + targetSeconds + '초에 맞춰 전체 분량을 조절하고 ttsLines에 순서대로 나누세요. 같은 컷의 자막은 성우가 말하는 행동과 결과를 짧게 요약하세요. 자막이나 성우 한쪽에만 새로운 상품·서비스·행동을 넣지 마세요. 긴 대본에는 구체적인 설명을 보태고 같은 문장 반복이나 확인되지 않은 사실은 피하세요.';
     const systemWithAngles = durationRule + (topicOnly ? issueBrief : isPersonal ? systemInstruction + anglesRule : `${systemInstruction}${anglesRule}${storyRule}${HUMAN_TONE_RULES}${specialtyRule}${enteredProductRule}`);
 
     const speaker = [dealerBranch, dealerName, dealerTitle].filter(Boolean).join(' ');
