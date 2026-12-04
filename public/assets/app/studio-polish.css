@@ -970,3 +970,83 @@ html.ar-style-preview-embed #reelCanvas {
   color: #a1a1aa;
   font-size: 11.5px;
 }
+
+/* ============================================================================
+ * 발행 단계 성우 선택 토글 + 실사진 검색 출처·해상도 배지 & 참고 안내
+ * ============================================================================ */
+.ar-pub-novoice-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 12px;
+  color: #d4d4d8;
+  cursor: pointer;
+}
+.ar-pub-novoice-row input {
+  width: 15px;
+  height: 15px;
+  accent-color: #38bdf8;
+  flex-shrink: 0;
+}
+#webPhotoDialog .web-photo-notice {
+  margin: 0;
+  padding: 8px 11px;
+  border-radius: 8px;
+  background: rgba(245, 158, 11, 0.1);
+  border: 1px solid rgba(245, 158, 11, 0.28);
+  color: #fde68a;
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+#webPhotoResults .wp-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 8px;
+  flex-wrap: wrap;
+}
+#webPhotoResults .wp-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+#webPhotoResults .wp-domain {
+  display: inline-block;
+  max-width: 128px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #d4d4d8;
+  font-size: 10.5px;
+  font-weight: 500;
+}
+#webPhotoResults .wp-res {
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.24);
+  color: #bae6fd;
+  font-size: 10px;
+  font-family: ui-monospace, monospace;
+  white-space: nowrap;
+}
+#webPhotoResults .wp-source-link {
+  font-size: 10.5px;
+  color: #a1a1aa;
+  text-decoration: none;
+  white-space: nowrap;
+  margin-left: auto;
+}
+#webPhotoResults .wp-source-link:hover { color: #ffffff; text-decoration: underline; }

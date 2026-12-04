@@ -825,16 +825,30 @@
           const audioContext = AudioEngine.ensureContext();
           await audioContext.resume();
           const effectsReady = AudioEngine.prepareSceneSfx();
-          if (AudioEngine.ttsVoice !== 'off' && arVoiceAllowed() && (!arActiveMemeDialogue() || campaign.cutCaptions.some(line => String(line || '').trim()))) {
+          let skipVoiceForExport = AudioEngine.ttsVoice === 'off';
+          if (!skipVoiceForExport && arVoiceAllowed() && (!arActiveMemeDialogue() || campaign.cutCaptions.some(line => String(line || '').trim()))) {
             if (text) text.textContent = '성우 음성 준비 중…';
             let timeout;
+            let ttsErr = null;
             try {
               const ready = AudioEngine.prefetchTtsBuffers(true);
-              await Promise.race([ready, new Promise((_, reject) => { timeout = setTimeout(() => reject(new Error('성우 음성이 아직 준비되지 않았습니다. 잠시 후 다시 시도해 주세요.')), 45000); })]);
+              await Promise.race([ready, new Promise((_, reject) => { timeout = setTimeout(() => reject(new Error('성우 음성이 아직 준비되지 않았습니다.')), 45000); })]);
+            } catch (e) {
+              ttsErr = e;
             } finally { clearTimeout(timeout); }
-            if (!AudioEngine.masterBuffer || (AudioEngine.masterWantKey && AudioEngine.masterKey !== AudioEngine.masterWantKey)) throw new Error('성우 음성을 만들지 못했습니다. 음성을 다시 준비한 뒤 저장해 주세요.');
+            const missingVoice = Boolean(ttsErr) || !AudioEngine.masterBuffer || (AudioEngine.masterWantKey && AudioEngine.masterKey !== AudioEngine.masterWantKey);
+            if (missingVoice) {
+              const goWithoutVoice = window.confirm('성우 음성을 준비하지 못했습니다.\n성우 없이 배경음악(BGM)·자막만으로 바로 영상을 만들까요?\n\n(확인: BGM·자막만으로 만들기 · 취소: 다시 시도)');
+              if (goWithoutVoice) {
+                skipVoiceForExport = true;
+                AudioEngine.stopTts();
+                if (typeof arToast === 'function') arToast('성우 없이 배경음악(BGM)·자막만으로 영상을 만듭니다.', true);
+              } else {
+                throw new Error(ttsErr?.message || '성우 음성을 만들지 못했습니다. 음성을 다시 준비하거나 [성우 없이 만들기]를 선택해 주세요.');
+              }
+            }
           }
-          refitDurationToNarration();
+          if (!skipVoiceForExport) refitDurationToNarration();
           await effectsReady;
           if (typeof window.__arPinnedCut === 'number' && window.__arPinnedCut >= 0) window.__arPinnedCut = -1;
           canvas.width = 1080; canvas.height = 1920;
@@ -874,7 +888,7 @@
           const bitrate = isMobileExport ? 8000000 : 12000000;
           recorder = new MediaRecorder(new MediaStream(tracks), { mimeType, videoBitsPerSecond: bitrate });
           const cleanMime = recorder.mimeType.includes('mp4') ? 'video/mp4' : 'video/webm';
-          const fullVoice = AudioEngine.ttsVoice !== 'off' && !AudioEngine.shouldUseCutSyncedPlayback() ? AudioEngine.masterBuffer : null;
+          const fullVoice = !skipVoiceForExport && AudioEngine.ttsVoice !== 'off' && !AudioEngine.shouldUseCutSyncedPlayback() ? AudioEngine.masterBuffer : null;
           const seconds = Math.max(0.1, Number(TOTAL_DURATION) || 12, fullVoice?.duration || 0), chunks = [];
           const recorded = await new Promise((resolve, reject) => {
             let stopped = false;
@@ -900,7 +914,7 @@
             if (firstClip?._isVideo) syncCutVideos(0, 0);
             AudioEngine.handleSceneSfx(0);
             AudioEngine.lastTimelineT = 0;
-            if (AudioEngine.ttsVoice !== 'off') AudioEngine.playMasterAt(0);
+            if (!skipVoiceForExport && AudioEngine.ttsVoice !== 'off') AudioEngine.playMasterAt(0);
             const voiceSource = fullVoice ? AudioEngine.masterSource : null;
             if (fullVoice && !voiceSource) { fail('나레이션을 시작하지 못했습니다. 다시 저장해 주세요.'); return; }
             let voiceEnd = null;

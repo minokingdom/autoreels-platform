@@ -921,13 +921,48 @@
       const el = document.getElementById('finalPreviewStatus');
       if (el) el.textContent = text;
     }
+    let arPrevPublishVoice = '';
+    function arSyncPublishVoiceToggle() {
+      const cb = document.getElementById('arPublishVoiceOffToggle');
+      if (cb && typeof AudioEngine !== 'undefined') {
+        cb.checked = AudioEngine.ttsVoice === 'off';
+      }
+    }
+    function arTogglePublishVoiceOff(off) {
+      if (typeof AudioEngine === 'undefined') return;
+      const sel = document.getElementById('ttsVoiceSelect');
+      if (off) {
+        if (AudioEngine.ttsVoice && AudioEngine.ttsVoice !== 'off') arPrevPublishVoice = AudioEngine.ttsVoice;
+        AudioEngine.ttsVoice = 'off';
+        AudioEngine.stopTts();
+        if (sel) sel.value = 'off';
+        if (typeof onTtsVoiceChange === 'function') {
+          try { onTtsVoiceChange('off'); } catch (_) {}
+        }
+        arSetFinalPreviewStatus('성우 없이 배경음악(BGM)·자막만으로 제작합니다.');
+      } else {
+        const next = (arPrevPublishVoice && arPrevPublishVoice !== 'off')
+          ? arPrevPublishVoice
+          : (sel ? (Array.from(sel.options).find((o) => o.value && o.value !== 'off')?.value || 'off') : 'off');
+        AudioEngine.ttsVoice = next;
+        if (sel) sel.value = next;
+        if (typeof onTtsVoiceChange === 'function') {
+          try { onTtsVoiceChange(next); } catch (_) {}
+        }
+        arSetFinalPreviewStatus('성우 음성을 다시 켰습니다. [처음부터 다시 보기]나 [영상 만들기]를 눌러 주세요.');
+      }
+      arSyncPublishVoiceToggle();
+    }
+    window.arTogglePublishVoiceOff = arTogglePublishVoiceOff;
+
     // 발행 단계 진입: 완성본(배경음악 + 성우) 준비 후 처음부터 재생
     function arStartFinalPreview() {
       arFinalAudioUnlocked = true;
+      arSyncPublishVoiceToggle();
       if (window.innerWidth < 1024) scrollToMainMonitor();
       if (!AudioEngine.enabled) toggleAudioMaster(true);
       if (AudioEngine.ttsVoice === 'off') {
-        arSetFinalPreviewStatus('성우를 끈 상태라 배경음악만 들어갑니다. 처음부터 재생합니다.');
+        arSetFinalPreviewStatus('성우 없이 배경음악(BGM)·자막만으로 바로 저장·발행할 수 있습니다.');
         triggerFullAudioPreview();
         return;
       }

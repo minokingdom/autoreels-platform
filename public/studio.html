@@ -47,7 +47,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preload" as="script" href="/assets/shorts/sns-transport.js" />
-  <link rel="preload" as="script" href="/assets/app/app.js?v=20261205-pro-trial" />
+  <link rel="preload" as="script" href="/assets/app/app.js?v=20261205-policy-3" />
   <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <!-- 장식·캔버스 전용 폰트(34종)는 첫 화면 렌더링을 막지 않도록 비동기 로드 -->
   <link rel="stylesheet" href="https://hangeul.pstatic.net/hangeul_static/css/maru-buri.css" media="print" onload="this.media='all'" />
@@ -1480,7 +1480,7 @@
             <div><input id="webPhotoQuery" class="studio-input" type="search" maxlength="100" required placeholder="예: GV90, 쏘렌토 실내, 성수 카페, 필라테스"><button class="btn-primary" type="submit">검색</button></div>
           </form>
           <div id="webPhotoSuggestions"></div>
-          <p id="webPhotoNotice" class="web-photo-notice">출처와 저작권(상업적 이용 가능 여부)을 확인 후 사용해 주세요. 공식 보도자료·직접 촬영 사진 사용을 권장합니다.</p>
+          <p id="webPhotoNotice" class="web-photo-notice">웹 검색 사진은 참고용이며, 상업 게시 시 직접 촬영한 사진이나 AI 이미지 사용을 권장합니다.</p>
           <p id="webPhotoStatus" role="status"></p>
           <div id="webPhotoResults"></div>
           </div>
@@ -1992,6 +1992,10 @@
               <p id="finalPreviewStatus" class="text-[12px] text-[#a1a1a6] mt-0.5">고른 배경음악과 성우 목소리를 섞어 처음부터 보여 드려요.</p>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
+              <label class="ar-pub-novoice-row">
+                <input type="checkbox" id="arPublishVoiceOffToggle" onchange="if (typeof arTogglePublishVoiceOff === 'function') arTogglePublishVoiceOff(this.checked)" />
+                <span>성우 없이 BGM · 자막만으로 만들기</span>
+              </label>
               <button type="button" onclick="arReplayFinalPreview()" class="btn-secondary h-9 px-3 text-[12px] cursor-pointer">▶ 처음부터 다시 보기</button>
               <button id="exportVideoBtn" onclick="exportSynthesizedVideo()" class="btn-primary h-9 px-4 text-[12px] flex items-center justify-center gap-2 cursor-pointer">
                 <span id="exportBtnText">영상 만들기 · 12초</span>
@@ -3710,7 +3714,7 @@
       document.body.className = '';
       document.body.innerHTML = '<div class="bar"><span>모바일 화면 (390×844)</span><a href="/studio">PC 버전으로</a></div><div class="frame"><iframe src="/studio?v=' + Date.now() + '" title="오토릴스메이커 모바일 스튜디오"></iframe></div>';
     } else {
-      document.write('<script src="/assets/shorts/sns-transport.js"><\/script><script src="/assets/app/app.js?v=20261205-pro-trial"><\/script>');
+      document.write('<script src="/assets/shorts/sns-transport.js"><\/script><script src="/assets/app/app.js?v=20261205-policy-3"><\/script>');
     }
   </script>
   <!--
@@ -3720,7 +3724,7 @@
     - 원래 클래스는 그대로 두었으니, 이 블록만 지우면 이전 모양으로 돌아갑니다.
   -->
   <link rel="stylesheet" href="/assets/app/readability.css" id="ar-readability" />
-  <link rel="stylesheet" href="/assets/app/studio-polish.css?v=20261204-voice-bar" />
+  <link rel="stylesheet" href="/assets/app/studio-polish.css?v=20261205-policy-3" />
   <link rel="stylesheet" href="/assets/shorts/launch.css">
   <script src="/assets/shorts/launch.js?v=cuts2"></script>
 <script defer src="/assets/shorts/lottie-canvas.js"></script><script defer src="/assets/shorts/motion-library.js"></script>

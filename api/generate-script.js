@@ -62,32 +62,32 @@ const VALID_WIDGETS = [
   'MONTHLY_PAYMENT_HERO'
 ];
 
-// 한국 자동차 시장 주요 차종 사전 (프롬프트 내 차종 자동 감지 및 현실적인 제원 매핑)
+// 한국 자동차 시장 주요 차종 사전 (차종명 정규화 전용 — 입력에 없는 할인액·월납입금은 절대 지어내지 않음)
 const CAR_CATALOG = [
-  { keywords: ['그랜저', 'gn7'], vehicle: '2026 디 올 뉴 그랜저 하이브리드', discountNum: 450, discount: '월 49만원대 · 즉시출고' },
-  { keywords: ['쏘렌토', 'mq4'], vehicle: '2026 더 뉴 쏘렌토 하이브리드', discountNum: 480, discount: '월 46만원대 · 3일 즉시출고' },
-  { keywords: ['싼타페', '산타페', 'mx5'], vehicle: '2026 디 올 뉴 싼타페 하이브리드', discountNum: 420, discount: '월 44만원대 · 선점재고 출고' },
-  { keywords: ['카니발', 'ka4'], vehicle: '2026 더 뉴 카니발 하이브리드 9인승', discountNum: 390, discount: '월 52만원대 · 부가세 환급' },
-  { keywords: ['아반떼', 'cn7'], vehicle: '2026 더 뉴 아반떼 인스퍼레이션', discountNum: 240, discount: '월 28만원대 · 첫차 특별프로모션' },
-  { keywords: ['스포티지', 'nq5'], vehicle: '2026 더 뉴 스포티지 하이브리드', discountNum: 360, discount: '월 38만원대 · 당월 즉시배정' },
-  { keywords: ['투싼', 'nx4'], vehicle: '2026 더 뉴 투싼 하이브리드', discountNum: 350, discount: '월 37만원대 · 무보증 즉시출고' },
-  { keywords: ['팰리세이드', '펠리세이드', 'lx3'], vehicle: '2026 디 올 뉴 팰리세이드 캘리그라피', discountNum: 520, discount: '월 58만원대 · 선점물량 배정' },
-  { keywords: ['쏘나타', '소나타', 'dn8'], vehicle: '2026 쏘나타 디 엣지 하이브리드', discountNum: 380, discount: '월 39만원대 · 저금리 특판' },
-  { keywords: ['코나'], vehicle: '2026 디 올 뉴 코나 하이브리드', discountNum: 280, discount: '월 31만원대 · 즉시출고' },
-  { keywords: ['캐스퍼'], vehicle: '2026 캐스퍼 일렉트릭 인스퍼레이션', discountNum: 310, discount: '월 24만원대 · 보조금 추가지원' },
-  { keywords: ['레이'], vehicle: '2026 더 뉴 기아 레이 시그니처', discountNum: 190, discount: '월 22만원대 · 경차 혜택 풀적용' },
-  { keywords: ['k5'], vehicle: '2026 더 뉴 K5 하이브리드', discountNum: 370, discount: '월 38만원대 · 즉시출고 특판' },
-  { keywords: ['k8'], vehicle: '2026 더 뉴 K8 하이브리드 시그니처', discountNum: 460, discount: '월 48만원대 · 법인·개인 특판' },
-  { keywords: ['gv80'], vehicle: '제네시스 GV80 페이스리프트', discountNum: 650, discount: '월 79만원대 · 비용처리 특판' },
-  { keywords: ['gv70'], vehicle: '제네시스 더 뉴 GV70 스포츠', discountNum: 540, discount: '월 64만원대 · 선점재고 즉시출고' },
-  { keywords: ['g80'], vehicle: '제네시스 전동화/더 뉴 G80', discountNum: 680, discount: '월 72만원대 · 대표님 법인특판' },
-  { keywords: ['아이오닉', 'ioniq'], vehicle: '아이오닉 5 N / 더 뉴 아이오닉 5', discountNum: 750, discount: '월 41만원대 · 전기차 특별보조금' },
-  { keywords: ['ev6', 'ev9', 'ev3'], vehicle: '기아 EV 시리즈 특별 프로모션', discountNum: 690, discount: '월 39만원대 · 지자체 보조금 선점' },
-  { keywords: ['bmw', '520i', '5시리즈', '3시리즈', 'x5'], vehicle: 'BMW 520i M Sport 패키지', discountNum: 1150, discount: '월 59만원대 · 입항물량 즉시출고' },
-  { keywords: ['벤츠', 'e클래스', 'e200', 'e300', 'glc'], vehicle: '메르세데스-벤츠 E클래스 아방가르드', discountNum: 1280, discount: '월 64만원대 · 공식 프로모션' },
-  { keywords: ['아우디', 'a6', 'q5'], vehicle: '아우디 A6 45 TFSI 콰트로', discountNum: 1450, discount: '월 55만원대 · 파격 할인 특판' },
-  { keywords: ['테슬라', '모델y', '모델3'], vehicle: '테슬라 Model Y RWD 즉시배정', discountNum: 490, discount: '월 47만원대 · 보조금 확정 물량' },
-  { keywords: ['토레스'], vehicle: 'KGM 토레스 하이브리드 / EVX', discountNum: 340, discount: '월 35만원대 · 무보증 즉시출고' }
+  { keywords: ['그랜저', 'gn7'], vehicle: '2026 디 올 뉴 그랜저 하이브리드', discountNum: 0, discount: '' },
+  { keywords: ['쏘렌토', 'mq4'], vehicle: '2026 더 뉴 쏘렌토 하이브리드', discountNum: 0, discount: '' },
+  { keywords: ['싼타페', '산타페', 'mx5'], vehicle: '2026 디 올 뉴 싼타페 하이브리드', discountNum: 0, discount: '' },
+  { keywords: ['카니발', 'ka4'], vehicle: '2026 더 뉴 카니발 하이브리드 9인승', discountNum: 0, discount: '' },
+  { keywords: ['아반떼', 'cn7'], vehicle: '2026 더 뉴 아반떼 인스퍼레이션', discountNum: 0, discount: '' },
+  { keywords: ['스포티지', 'nq5'], vehicle: '2026 더 뉴 스포티지 하이브리드', discountNum: 0, discount: '' },
+  { keywords: ['투싼', 'nx4'], vehicle: '2026 더 뉴 투싼 하이브리드', discountNum: 0, discount: '' },
+  { keywords: ['팰리세이드', '펠리세이드', 'lx3'], vehicle: '2026 디 올 뉴 팰리세이드 캘리그라피', discountNum: 0, discount: '' },
+  { keywords: ['쏘나타', '소나타', 'dn8'], vehicle: '2026 쏘나타 디 엣지 하이브리드', discountNum: 0, discount: '' },
+  { keywords: ['코나'], vehicle: '2026 디 올 뉴 코나 하이브리드', discountNum: 0, discount: '' },
+  { keywords: ['캐스퍼'], vehicle: '2026 캐스퍼 일렉트릭 인스퍼레이션', discountNum: 0, discount: '' },
+  { keywords: ['레이'], vehicle: '2026 더 뉴 기아 레이 시그니처', discountNum: 0, discount: '' },
+  { keywords: ['k5'], vehicle: '2026 더 뉴 K5 하이브리드', discountNum: 0, discount: '' },
+  { keywords: ['k8'], vehicle: '2026 더 뉴 K8 하이브리드 시그니처', discountNum: 0, discount: '' },
+  { keywords: ['gv80'], vehicle: '제네시스 GV80 페이스리프트', discountNum: 0, discount: '' },
+  { keywords: ['gv70'], vehicle: '제네시스 더 뉴 GV70 스포츠', discountNum: 0, discount: '' },
+  { keywords: ['g80'], vehicle: '제네시스 더 뉴 G80', discountNum: 0, discount: '' },
+  { keywords: ['아이오닉', 'ioniq'], vehicle: '아이오닉 5 / 더 뉴 아이오닉 5', discountNum: 0, discount: '' },
+  { keywords: ['ev6', 'ev9', 'ev3'], vehicle: '기아 EV 시리즈', discountNum: 0, discount: '' },
+  { keywords: ['bmw', '520i', '5시리즈', '3시리즈', 'x5'], vehicle: 'BMW 520i M Sport', discountNum: 0, discount: '' },
+  { keywords: ['벤츠', 'e클래스', 'e200', 'e300', 'glc'], vehicle: '메르세데스-벤츠 E클래스', discountNum: 0, discount: '' },
+  { keywords: ['아우디', 'a6', 'q5'], vehicle: '아우디 A6 45 TFSI 콰트로', discountNum: 0, discount: '' },
+  { keywords: ['테슬라', '모델y', '모델3'], vehicle: '테슬라 Model Y RWD', discountNum: 0, discount: '' },
+  { keywords: ['토레스'], vehicle: 'KGM 토레스 하이브리드', discountNum: 0, discount: '' }
 ];
 
 function buildEnteredVehicleScene(vehicle, discountNum, discount) {
@@ -137,9 +137,9 @@ function parsePromptAndBuildSmartScene(prompt, fallbackVehicle, fallbackDiscount
       matchedCar = { vehicle: explicitVehicle, discountNum: 0, discount: '상담 시 조건 안내' };
     }
   }
-  const vehicle = matchedCar ? matchedCar.vehicle : (raw.length > 1 && raw.length <= 14 ? `${raw} 특별 프로모션` : fallbackVehicle);
-  const discountNum = matchedCar ? matchedCar.discountNum : fallbackDiscountNum;
-  const discount = matchedCar ? matchedCar.discount : fallbackDiscount;
+  const vehicle = matchedCar ? matchedCar.vehicle : (raw.length > 1 && raw.length <= 18 ? raw : fallbackVehicle);
+  const discountNum = Number(fallbackDiscountNum) > 0 ? Number(fallbackDiscountNum) : 0;
+  const discount = String(fallbackDiscount || '').trim();
 
   // 2. 연령대("20대", "30대", "40대", "50대", "60대")와 실제 차량 대수("1대", "2대", "3대")를 정확히 구분!
   const cleanedForStock = raw.replace(/[1-7]0\s*대\s*(여성|남성|고객|워킹맘|직장인|부부|신혼|대표|사장|첫차|분들)?/g, '');
@@ -166,33 +166,39 @@ function parsePromptAndBuildSmartScene(prompt, fallbackVehicle, fallbackDiscount
   ];
 
   const shortCarName = vehicle.replace(/^2026\s+/, '').replace(/^디 올 뉴\s+/, '').replace(/^더 뉴\s+/, '');
+  const who = [dealerName, dealerTitle].filter(Boolean).join(' ') || '담당 카마스터';
+  const offerLine = discountNum
+    ? `입력 조건 ${discountNum.toLocaleString()}만원 · ${discount || '상세 조건 상담'}`
+    : (discount || '트림·금융 방식별 총비용 비교 안내');
 
-  const hook = discountNum ? `${persona} 인기 1위! ${shortCarName} 특판` : `${shortCarName} 알아보고 계세요?`;
+  const hook = `${shortCarName}, 계약 전 꼭 볼 기준`;
   const cutCaptions = [
-    `${persona} 강력 추천 · ${shortCarName}`,
-    `인기 컬러 선점 물량 ${stockCount}대 대기 없이 즉시 배정`,
-    discountNum ? `최대 -${discountNum.toLocaleString()}만원 특판 혜택 · ${discount}` : discount,
-    `${dealerName} ${dealerTitle} 직통 출고`
+    `${shortCarName} 알아보고 계신가요?`,
+    `옵션보다 먼저 따져볼 실사용 기준`,
+    offerLine,
+    `${who} 1:1 맞춤 상담`
   ];
 
   const ttsLines = [
-    `${shortCarName}, 아직도 기다리세요?`,
-    `선점 물량 ${stockCount}대, 이번 주 바로 출고.`,
-    discountNum ? `최대 ${discountNum}만 원 할인 받으세요.` : '자세한 조건은 상담해 드릴게요.',
-    `계약하면 바로 출고해 드립니다.`
+    `${shortCarName} 고민 중이시라면 이 기준부터 살펴보세요.`,
+    `트림과 옵션은 실제 주행 패턴에 맞춰 고르는 게 가장 중요해요.`,
+    discountNum
+      ? `안내해 드린 ${discountNum}만 원 조건 기준으로 총비용을 차분히 비교해 드립니다.`
+      : `할부와 리스 총비용, 출고 일정까지 상황별로 비교해 드려요.`,
+    `궁금한 점은 부담 없이 물어보세요.`
   ];
 
   const kakaoChat = [
-    { role: 'customer', text: `팀장님! ${persona}인데 ${shortCarName} 지금 바로 출고 가능한가요?` },
-    { role: 'dealer', text: `네 고객님! 인기 화이트·블랙 선점 재고 ${stockCount}대 확보해 둬서 이번 주 즉시 출고됩니다` },
-    { role: 'customer', text: `우와 다행이네요! 이번 달 할인 혜택이랑 월 납입금은 어느 정도인가요?` },
-    { role: 'dealer', text: discountNum ? `최대 -${discountNum.toLocaleString()}만원 혜택 적용해서 ${discount}로 맞춰드렸습니다` : '현재 조건을 확인해 알려 드릴게요.' }
+    { role: 'customer', text: `안녕하세요, ${shortCarName} 알아보고 있는데 어떤 트림이 무난할까요?` },
+    { role: 'dealer', text: `안녕하세요. 평소 주행 거리와 탑승 인원에 맞춰 꼭 필요한 옵션만 정리해 드릴게요.` },
+    { role: 'customer', text: `할부랑 리스 중에 어떤 게 유리한지도 같이 볼 수 있나요?` },
+    { role: 'dealer', text: discountNum ? `네, ${discountNum.toLocaleString()}만원 조건 포함해 총비용 비교표로 정리해 드립니다.` : `네, 월 납입금과 총비용 차이를 한눈에 비교해 안내해 드릴게요.` }
   ];
 
   const bullets = [
-    `✔ ${persona} 맞춤 ${shortCarName} 선점 재고 ${stockCount}대 즉시출고`,
-    discountNum ? `✔ 최대 -${discountNum.toLocaleString()}만원 할인 + 최저금리 비교 설계` : '✔ 세부 모델과 견적 상담',
-    `✔ 견적부터 출고·사후 관리까지 한 사람이 책임 상담` // 지어낸 사은품(썬팅 등)은 넣지 않음
+    `✔ ${shortCarName} 주행 패턴별 추천 트림·옵션 정리`,
+    discountNum ? `✔ ${discountNum.toLocaleString()}만원 조건 기준 금융 비교 안내` : `✔ 할부·리스·렌트 총비용 및 출고 일정 비교`,
+    `✔ 상담부터 출고·인수 검수까지 한 사람이 끝까지 안내`
   ];
 
   return {
@@ -207,34 +213,56 @@ function parsePromptAndBuildSmartScene(prompt, fallbackVehicle, fallbackDiscount
     kakaoChat,
     bullets,
     ctaKeyword: '견적',
-    ctaBanner: `댓글에 [견적] 남기시면 ${shortCarName} 비밀 조건표 즉시 발송`,
+    ctaBanner: `댓글에 [견적] 남기시면 ${shortCarName} 맞춤 비교 안내를 보내드릴게요`,
     // 대본 3안 기본값을 만들 때만 쓰고 응답에서는 지웁니다.
     __ctx: { persona, shortCarName, stockCount, explicitVehicle }
   };
 }
 
-// 자동차 기본 대본 3안 (AI 호출 실패 시)
+// 자동차 기본 대본 3안 (AI 호출 실패 시 — 담백한 현장 카마스터 실전 상담 톤, 입력 없는 가격/할인 금지)
 function buildAutoFallbackVariants(base, dealerName, dealerTitle) {
-  const { persona, shortCarName, stockCount } = base.__ctx;
-  const n = base.discountNum;
-  if (!n) return buildOtherFallbackVariants(base, shortCarName, { cta: '견적', role: '담당자' }, base.discount);
-  const won = Number(n).toLocaleString();
-  const who = `${dealerName} ${dealerTitle}`;
-  const offer = `최대 -${won}만원 · ${base.discount}`;
+  const { shortCarName } = base.__ctx;
+  const n = Number(base.discountNum) || 0;
+  const who = [dealerName, dealerTitle].filter(Boolean).join(' ') || '담당 카마스터';
+  const offer = n > 0
+    ? `${n.toLocaleString()}만원 조건 · ${base.discount || '상세 조건 안내'}`
+    : (base.discount || '할부·리스 총비용과 출고 일정 비교');
+
   const benefit = pickOne([
-    { hook: base.hook, cap: base.cutCaptions, tts: base.ttsLines },
-    { hook: `${shortCarName}, 이번 달 조건 공개`, cap: [`${shortCarName} 이번 달 조건 공개`, `선점 물량 ${stockCount}대 즉시 배정`, offer, `${who} 직통 출고`], tts: ['이번 달 조건 공개합니다.', `선점 물량 ${stockCount}대 있어요.`, `최대 ${n}만 원 할인됩니다.`, '지금 바로 출고 가능해요.'] },
-    { hook: `${persona} 주목! ${shortCarName}`, cap: [`${persona} 주목`, `${shortCarName} 즉시 출고 가능`, offer, `${who} 책임 출고`], tts: [`${shortCarName} 찾으셨죠?`, '대기 없이 바로 나와요.', `최대 ${n}만 원 혜택이에요.`, '계약 즉시 챙겨드려요.'] }
+    {
+      hook: `${shortCarName}, 계약 전 체크 3가지`,
+      cap: [`${shortCarName}, 계약 전 체크`, '트림·옵션 실사용 기준 정리', offer, `${who} 1:1 상담`],
+      tts: [`${shortCarName} 계약 전에 꼭 볼 기준만 짚어드릴게요.`, '옵션은 실제 주행 패턴에 맞춰 골라야 후회가 없어요.', n > 0 ? `${n}만 원 조건 기준으로 총비용을 비교해 드립니다.` : '할부와 리스 총비용, 출고 일정을 함께 비교해 드려요.', '궁금한 점은 편하게 물어보세요.']
+    },
+    {
+      hook: `${shortCarName} 비교할 때 이 기준부터`,
+      cap: [`${shortCarName} 비교 기준`, '월 납입금보다 총비용 먼저 확인', offer, `${who} 맞춤 안내`],
+      tts: [`${shortCarName} 알아보실 때 월 납입금만 보면 헷갈리기 쉬워요.`, '총비용과 출고 시기를 같이 놓고 비교해야 정확합니다.', n > 0 ? `적용 가능한 ${n}만 원 조건까지 투명하게 정리해 드려요.` : '내 상황에 맞는 구매 방식을 차분히 정리해 드릴게요.', '부담 없이 문의해 주세요.']
+    }
   ]);
   const empathy = pickOne([
-    { hook: `${persona}, 아직 ${shortCarName} 고민 중이세요?`, cap: [`${shortCarName}, 출고 대기 때문에 망설이셨죠?`, `선점 물량 ${stockCount}대로 기다림 없이`, offer, `${who} 끝까지 책임 관리`], tts: ['출고 대기, 지치셨죠?', `선점 물량 ${stockCount}대 준비했어요.`, `최대 ${n}만 원 할인됩니다.`, '끝까지 책임지고 챙길게요.'] },
-    { hook: '견적만 받다 지치셨죠?', cap: ['견적만 몇 번째 받으셨나요?', `${shortCarName} 조건 한 번에 정리`, offer, `${who} 직통 상담`], tts: ['견적만 받다 지치셨죠?', '조건 한 번에 정리해 드려요.', `최대 ${n}만 원 할인돼요.`, '편하게 물어보세요.'] },
-    { hook: '월 납입금 부담되시죠?', cap: ['월 납입금 부담되시죠?', `${shortCarName} 맞춤 설계`, offer, `${who} 비교 견적`], tts: ['월 납입금 부담되시죠?', '맞춤으로 설계해 드려요.', `최대 ${n}만 원 할인까지.`, '비교 견적 받아 보세요.'] }
+    {
+      hook: `${shortCarName}, 트림 고르기 막막하시죠`,
+      cap: ['트림·옵션 고르기 막막하시죠', `${shortCarName} 실출고 기준 정리`, offer, `${who} 친절 상담`],
+      tts: [`${shortCarName} 옵션표만 보면 뭐가 필요한지 헷갈리시죠.`, '현장에서 손님들이 실제로 만족하는 조합 위주로 짚어드릴게요.', n > 0 ? `${n}만 원 조건 반영한 비교안도 함께 보실 수 있어요.` : '출고 대기 기간과 금융 조건까지 한 번에 확인해 보세요.', '편하게 질문 남겨 주세요.']
+    },
+    {
+      hook: '견적서마다 말이 달라 헷갈리시죠',
+      cap: ['견적서마다 달라 헷갈리셨죠', `${shortCarName} 기준 그대로 비교`, offer, `${who} 직통 상담`],
+      tts: ['여기저기 견적 받다 보면 조건이 달라 더 헷갈리시죠.', '숨은 항목 없이 같은 기준으로 깔끔하게 비교해 드립니다.', n > 0 ? `${n}만 원 조건 기준으로 실제 부담액을 확인해 보세요.` : '금리·총비용·출고 일정을 항목별로 안내해 드려요.', '궁금한 점 언제든 물어보세요.']
+    }
   ]);
   const trust = pickOne([
-    { hook: `${shortCarName}, 제대로 사고 싶다면`, cap: [`${shortCarName} 출고 전문 · ${who}`, '견적부터 출고까지 한 사람이 책임', offer, `${who} 직통 상담`], tts: [`${shortCarName}, 제대로 사고 싶다면.`, '견적부터 출고까지 제가 맡습니다.', `최대 ${n}만 원 혜택 챙겨드려요.`, '편하게 연락 주세요.'] },
-    { hook: '숨은 비용 없이 투명하게', cap: ['숨은 비용 없이 투명하게', `${shortCarName} 조건 그대로 공개`, offer, `${who} 책임 상담`], tts: ['숨은 비용 없이 알려드려요.', '조건 그대로 공개합니다.', `최대 ${n}만 원 혜택이에요.`, '믿고 연락 주세요.'] },
-    { hook: '출고 후에도 끝까지 챙깁니다', cap: [`${shortCarName} 출고 그 후까지`, '사후 관리도 직접 챙깁니다', offer, `${who} 평생 관리`], tts: ['출고 후에도 챙겨드려요.', '사후 관리도 제가 직접.', `최대 ${n}만 원 할인돼요.`, '오래 함께하겠습니다.'] }
+    {
+      hook: '출고부터 인수 검수까지 직접 챙겨요',
+      cap: [`${shortCarName} · ${who}`, '계약부터 신차 검수까지 직접 확인', offer, `${who} 책임 상담`],
+      tts: [`${shortCarName} 계약부터 인도까지 한 사람이 끝까지 챙깁니다.`, '도장·단차·전장 검수까지 직접 확인하고 안내해 드려요.', n > 0 ? `${n}만 원 조건과 금융 내역도 투명하게 설명드립니다.` : '모든 비용과 일정은 계약 전에 투명하게 공유해 드려요.', '편하게 연락 주세요.']
+    },
+    {
+      hook: `${shortCarName}, 거품 없이 솔직하게`,
+      cap: ['거품 없는 투명한 조건 안내', `${shortCarName} 상황별 맞춤 설계`, offer, `${who} 1:1 관리`],
+      tts: ['과장된 조건보다 실제로 유리한 선택지를 먼저 말씀드려요.', '가족 구성과 주행 습관에 맞춰 합리적인 트림을 제안합니다.', n > 0 ? `${n}만 원 조건 기준 견적도 정확히 비교해 드려요.` : '계약 이후 출고와 사후 관리까지 꾸준히 함께합니다.', '부담 없이 상담해 보세요.']
+    }
   ]);
   return [benefit, empathy, trust].map((p) => ({ ...base, hook: p.hook, cutCaptions: p.cap, ttsLines: p.tts }));
 }
@@ -1529,8 +1557,13 @@ ttsLines는 목표 시간에 맞춰 자연스럽게 읽히는 문장으로 쓰�
 [입력 상황]에 나온 가게·${I.product}을(를) 주인공으로 쓰세요. [지금 ${I.product}]이 입력 상황과 다르면 입력 상황을 따르세요.
 [화자] 정보에 없는 가게 이름·주소·가격은 지어내지 마세요.
 지어낸 고객 후기, 지어낸 숫자·통계, 효과를 보장하는 표현은 쓰지 마세요. 입력에 없는 가격은 만들지 마세요.${I.caution ? `\n반드시 지킬 것: ${I.caution}` : ''}${excludeRule}
-JSON 스키마: {"vehicle":"","discountNum":0,"discount":"","hook":"24자 이내","themeId":"royal","cutCaptions":${blankArr(cutCount, () => '')},"ttsLines":${blankArr(cutCount, () => '')},"kakaoChat":[{"role":"customer","text":""},{"role":"dealer","text":""},{"role":"customer","text":""},{"role":"dealer","text":""}],"bullets":["✔ ","✔ ","✔ "],"ctaKeyword":"${I.cta}"}` : `당신은 대한민국 자동차 카마스터 전문 숏폼 AI 영상 감독(Scene Director)입니다.
-카마스터가 입력한 상황(예: "30대 여성, 그랜저")에서 차종과 고객 특성을 정확히 반영하여 vehicle(차종명), discountNum(할인액), discount(월납입조건), themeId, scenePlan, cutCaptions(${cutCount}컷 자막, 정확히 ${cutCount}개), ttsLines(${cutCount}컷 성우 내레이션 대본, 정확히 ${cutCount}개), kakaoChat(4개 대화)을 JSON으로만 출력하세요.
+JSON 스키마: {"vehicle":"","discountNum":0,"discount":"","hook":"24자 이내","themeId":"royal","cutCaptions":${blankArr(cutCount, () => '')},"ttsLines":${blankArr(cutCount, () => '')},"kakaoChat":[{"role":"customer","text":""},{"role":"dealer","text":""},{"role":"customer","text":""},{"role":"dealer","text":""}],"bullets":["✔ ","✔ ","✔ "],"ctaKeyword":"${I.cta}"}` : `당신은 대한민국 현장에서 고객과 1:1로 차분하게 상담하는 자동차 카마스터 전문 숏폼 대본 작가입니다.
+[톤앤매너 필수 규칙 — 현장 카마스터 실전 상담 톤]
+- 전단지식 과장·자극 문구("폭탄할인", "비밀 조건표", "인기 1위", "지금 계약 안 하면 손해", "선착순 마감", "무조건 즉시출고", "전국 최저가")는 절대 쓰지 마세요.
+- 현장에서 손님에게 트림·옵션·출고 일정·총비용 기준을 솔직하고 담백하게 설명하는 신뢰감 있는 해요체로 쓰세요.
+- 가격·할인 금액·월 납입금·재고 대수 숫자는 [카마스터 입력 상황]이나 [직접 입력한 혜택]에 명시된 숫자만 사용하세요. 입력에 없는 할인액·월납입금·재고 수는 절대 지어내지 말고 discountNum은 0, discount는 "상담 시 맞춤 조건 안내"처럼 사실 범위로만 쓰세요.
+
+카마스터가 입력한 상황(예: "30대 여성, 그랜저")에서 차종과 고객 특성을 반영하여 vehicle(차종명), discountNum(입력된 할인액만, 없으면 0), discount(입력된 조건 또는 간단한 안내 문구), themeId, scenePlan, cutCaptions(${cutCount}컷 자막, 정확히 ${cutCount}개), ttsLines(${cutCount}컷 성우 내레이션 대본, 정확히 ${cutCount}개), kakaoChat(4개 대화)을 JSON으로만 출력하세요.
 ttsLines는 목표 시간에 맞춰 자연스럽게 읽히는 문장으로 쓰세요.
 "댓글에 견적" 안내는 영상 마지막 명함 화면에서 따로 나오므로 cutCaptions와 ttsLines에는 넣지 마세요.
 주의: "30대 여성"의 "30대"는 나이(연령대)이지 차량 30대가 아닙니다! 절대 혼동하지 마세요.${excludeRule}
@@ -1541,14 +1574,14 @@ ttsLines는 목표 시간에 맞춰 자연스럽게 읽히는 문장으로 쓰�
 JSON 스키마:
 {
   "vehicle": "감지된 차종 풀네임 (예: 2026 디 올 뉴 그랜저 하이브리드)",
-  "discountNum": 450,
-  "discount": "월 납입금 및 출고 조건",
-  "hook": "메인 후킹 카피 (24자 이내)",
+  "discountNum": 0,
+  "discount": "입력된 조건 또는 상담 시 맞춤 안내",
+  "hook": "담백하고 궁금증을 끄는 첫 문구 (24자 이내)",
   "themeId": "royal",
   "scenePlan": [
-    { "cut": 1, "widget": "BREAKING_NEWS", "pos": "center", "cam": 0 },
+    { "cut": 1, "widget": "MAGAZINE_COVER", "pos": "center", "cam": 0 },
     { "cut": 2, "widget": "KAKAO_CHAT_PAIR", "pos": "center", "cam": 1 },
-    { "cut": 3, "widget": "RECEIPT_QUOTE", "pos": "bottom", "cam": 2 },
+    { "cut": 3, "widget": "CHECKLIST_GLASS", "pos": "bottom", "cam": 2 },
     { "cut": 4, "widget": "COMMENT_DM_MAGNET", "pos": "bottom", "cam": 3 }
   ],
   "cutCaptions": ${blankArr(cutCount, (i) => `${i + 1}컷 자막`)},
@@ -1559,9 +1592,9 @@ JSON 스키마:
     { "role": "customer", "text": "고객 질문 2" },
     { "role": "dealer", "text": "카마스터 답변 2" }
   ],
-  "bullets": ["✔ 혜택 1", "✔ 혜택 2", "✔ 혜택 3"],
+  "bullets": ["✔ 체크포인트 1", "✔ 체크포인트 2", "✔ 체크포인트 3"],
   "ctaKeyword": "견적",
-  "ctaBanner": "하단 댓글 유도 문구"
+  "ctaBanner": "하단 댓글 안내 문구"
 }`;
     // 오늘의 주제로 만든 대본: 계기(수능 등) → 손님의 마음·필요 → 우리 가게·상품이 채워 줌 → 오세요, 한 이야기로 잇기
     const topicTitle = topic ? String(topic.title || '').slice(0, 30) : '';
@@ -1601,8 +1634,8 @@ JSON 스키마:
       : `[화자]: ${I?.role || ''} (가게 이름·주소는 아직 입력하지 않음 — 지어내지 말 것)${dealerPromo ? ` (고객 혜택: ${dealerPromo})` : ''}`;
     // 사장님이 상황을 직접 적었으면 화면의 예시 상품(업종 프리셋)은 넘기지 않음 — 짬뽕집 입력에 갈비탕이 섞이지 않게
     const userMessageBase = isPersonal ? `[역할]: ${JSON.stringify(specialty || '개인')}\n[입력 상황]: ${JSON.stringify(prompt || personalSubject)}` : isOther ? `[입력 상황]: "${prompt || `${currentVehicle} 소개`}"
-${speakerLine}${prompt ? '' : `\n[지금 ${I.product}]: ${currentVehicle} / ${body.discount || ''}`}` : `[카마스터 입력 상황]: "${prompt || `${currentVehicle} ${productLocked ? '소개' : '당월 특별 프로모션'}`}"
-[담당 카마스터]: ${dealerBranch} ${dealerName} ${dealerTitle}${dealerPromo ? ` (사은품: ${dealerPromo})` : ' (사은품·혜택은 입력하지 않음 — 지어내지 말 것)'}`;
+${speakerLine}${prompt ? '' : `\n[지금 ${I.product}]: ${currentVehicle} / ${body.discount || ''}`}` : `[카마스터 입력 상황]: "${prompt || `${currentVehicle} 실전 구매·출고 상담 안내`}"
+[담당 카마스터]: ${dealerBranch} ${dealerName} ${dealerTitle}${dealerPromo ? ` (직접 입력한 고객 혜택: ${dealerPromo})` : ' (할인·사은품은 입력하지 않음 — 숫자를 지어내지 말 것)'}`;
     const issueEvidence = verifiedIssue ? '[확인된 자료] ' + JSON.stringify({date:verifiedIssue.day, source:verifiedIssue.publisher, kind:verifiedIssue.kind, title:verifiedIssue.headline || verifiedIssue.term}) : '';
     const userMessage = [
       body.sourceScript ? '[새 길이에 맞춰 고칠 기존 대본] ' + JSON.stringify(String(body.sourceScript).slice(0, 1400)) : '',

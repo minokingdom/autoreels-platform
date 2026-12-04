@@ -195,17 +195,30 @@ function arOpenWebPhotoSearch(initialCut, suggestedQuery = '') {
 
       const meta = document.createElement('div');
       meta.className = 'wp-meta';
-      const host = document.createElement('span');
-      host.className = 'wp-host';
-      const datePart = photo.date ? `${photo.date} · ` : '';
-      const dims = photo.width && photo.height ? ` · ${photo.width}×${photo.height}` : '';
-      host.textContent = `${datePart}${photo.host || photo.license}${dims}`;
+      const badges = document.createElement('span');
+      badges.className = 'wp-badges';
+      let domain = String(photo.host || '').trim().replace(/^www\./i, '');
+      if (!domain && photo.sourceUrl) {
+        try { domain = new URL(photo.sourceUrl).hostname.replace(/^www\./i, ''); } catch (_) {}
+      }
+      const domainEl = document.createElement('span');
+      domainEl.className = 'wp-domain';
+      domainEl.textContent = domain || photo.license || '웹 출처';
+      domainEl.title = photo.date ? `${domain || photo.license || ''} (${photo.date})` : (domain || '');
+      badges.append(domainEl);
+      if (photo.width && photo.height) {
+        const resEl = document.createElement('span');
+        resEl.className = 'wp-res';
+        resEl.textContent = `${photo.width}×${photo.height}`;
+        badges.append(resEl);
+      }
       const link = document.createElement('a');
+      link.className = 'wp-source-link';
       link.textContent = '원본 ↗';
       link.href = photo.sourceUrl || photo.fullUrl;
       link.target = '_blank';
       link.rel = 'noopener noreferrer';
-      meta.append(host, link);
+      meta.append(badges, link);
 
       card.append(choose, meta);
       results.append(card);
