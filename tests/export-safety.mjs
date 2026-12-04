@@ -98,6 +98,21 @@ try {
   assert.equal(await page.evaluate(()=>window.__charges.length),0);
   assert.equal(await page.evaluate(()=>arExportBusy),false);
   await prepare();
+  // 브라우저가 녹화를 조기에 종료해도 일부 영상이 완성본으로 처리되지 않는다.
+  await page.evaluate(async () => {
+    window.MediaRecorder = class extends window.__originalRecorder {
+      start(...args) {
+        super.start(...args);
+        setTimeout(() => { if (this.state === 'recording') this.stop(); }, 900);
+      }
+    };
+    try { await exportSynthesizedVideo(); }
+    finally { window.MediaRecorder = window.__originalRecorder; }
+  });
+  assert.ok(await page.evaluate(() => window.__notices.some(message => message.includes('만 기록돼'))));
+  assert.equal(await page.evaluate(() => window.lastRecordedVideoBlob), null);
+  assert.equal(await page.evaluate(() => window.__charges.length), 0);
+  await prepare();
   // 예전 작업의 박자 설정이 남아 있어도 컷 길이와 화면 확대율이 달라지지 않아야 한다.
   const scales = await page.evaluate(async () => {
     const originalStyle = campaign.designStyle;
@@ -131,6 +146,8 @@ try {
     }
   });
   assert.ok(scales.length > 1 && scales.every(scale => scale === 2), '발행 중 비트 줌이 자동으로 적용됨');
+  const exportStatus = await page.evaluate(() => ({ ready: !!window.lastRecordedVideoBlob, notice: window.__notices.at(-1) }));
+  assert.ok(exportStatus.ready, exportStatus.notice || '완성 영상이 생성되지 않았습니다.');
   const result=await page.evaluate(async()=>{
     const b=window.lastRecordedVideoBlob;const v=document.createElement('video');v.src=window.lastRecordedVideoUrl;
     await new Promise((resolve,reject)=>{v.onloadedmetadata=resolve;v.onerror=reject});

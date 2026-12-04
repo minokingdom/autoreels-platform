@@ -722,7 +722,28 @@
     function arRecordedFilename(blob, seconds) {
       return `autoreelsmaker_dealer_${Math.round(seconds)}s.${String(blob.type).includes('mp4') ? 'mp4' : 'webm'}`;
     }
-    async function arValidateRecordedVideo(blob) {
+    function arCheckExportDuration(duration, seconds) {
+      const tolerance = Math.min(0.5, Math.max(0.08, seconds * 0.08));
+      if (!Number.isFinite(duration) || duration <= 0 || duration + tolerance < seconds) {
+        throw new Error(`전체 ${seconds.toFixed(1)}초 중 ${Number.isFinite(duration) ? duration.toFixed(1) : '0'}초만 기록돼 저장하지 않았습니다. 다시 만들어 주세요.`);
+      }
+    }
+
+    async function arCheckExportTracks(blob, seconds, expectAudio) {
+      const { Input, BlobSource, ALL_FORMATS } = await import('/assets/vendor/mediabunny-1.66.2/mediabunny.min.mjs');
+      const input = new Input({ formats: ALL_FORMATS, source: new BlobSource(blob) });
+      try {
+        const tracks = [await input.getPrimaryVideoTrack()];
+        if (expectAudio) tracks.push(await input.getPrimaryAudioTrack());
+        for (const track of tracks) {
+          if (!track) throw new Error('영상 또는 오디오 트랙이 빠져 저장하지 않았습니다. 다시 만들어 주세요.');
+          const duration = (await track.computeDuration()) - (await track.getFirstTimestamp());
+          arCheckExportDuration(duration, seconds);
+        }
+      } finally { input.dispose(); }
+    }
+
+    async function arValidateRecordedVideo(blob, seconds, expectAudio) {
       if (!blob || blob.size < 1000) throw new Error('영상 파일이 완성되지 않았습니다. 다시 만들어 주세요.');
       const url = URL.createObjectURL(blob);
       const video = document.createElement('video');
@@ -734,12 +755,14 @@
           video.src = url;
         });
         if (video.videoWidth !== 1080 || video.videoHeight !== 1920) throw new Error('영상 해상도를 확인하지 못했습니다. 다시 만들어 주세요.');
+        if (Number.isFinite(video.duration)) arCheckExportDuration(video.duration, seconds);
+        await arCheckExportTracks(blob, seconds, expectAudio);
       } finally { video.removeAttribute('src'); video.load(); URL.revokeObjectURL(url); }
     }
     // 실시간 녹화의 불규칙한 타임스탬프를 저장 전에 일정한 프레임 간격으로 맞춘다.
-    async function arFinalizeExportFrames(recorded, bitrate, text) {
-      if (typeof VideoEncoder === 'undefined' || typeof VideoDecoder === 'undefined') return recorded;
+    async function arFinalizeExportFrames(recorded, bitrate, text, remuxOnly = false) {
       const isMp4 = recorded.type.includes('mp4');
+      if (remuxOnly && !isMp4) return recorded;
       const { Input, BlobSource, ALL_FORMATS, Output, BufferTarget, Mp4OutputFormat, WebMOutputFormat, Conversion } =
         await import('/assets/vendor/mediabunny-1.66.2/mediabunny.min.mjs');
       const input = new Input({ formats: ALL_FORMATS, source: new BlobSource(recorded) });
@@ -749,7 +772,7 @@
         const target = new BufferTarget();
         const output = new Output({ format: isMp4 ? new Mp4OutputFormat() : new WebMOutputFormat(), target });
         const conversion = await Conversion.init({
-          input, output, video: { codec: video.codec, frameRate: arExportFps, bitrate, forceTranscode: true }
+          input, output, ...(remuxOnly ? {} : {video:{codec: video.codec, frameRate: arExportFps, bitrate, forceTranscode: true}})
         });
         if (!conversion.isValid || conversion.discardedTracks.length) return recorded;
         conversion.onProgress = progress => {
@@ -847,7 +870,7 @@
           recorder = new MediaRecorder(new MediaStream(tracks), { mimeType, videoBitsPerSecond: bitrate });
           const cleanMime = recorder.mimeType.includes('mp4') ? 'video/mp4' : 'video/webm';
           const fullVoice = AudioEngine.ttsVoice !== 'off' && !AudioEngine.shouldUseCutSyncedPlayback() ? AudioEngine.masterBuffer : null;
-          const seconds = Math.max(arActiveMemeDialogue() ? 0.1 : 4, Number(TOTAL_DURATION) || 12, fullVoice?.duration || 0), chunks = [];
+          const seconds = Math.max(0.1, Number(TOTAL_DURATION) || 12, fullVoice?.duration || 0), chunks = [];
           const recorded = await new Promise((resolve, reject) => {
             let stopped = false;
             const fail = message => {
@@ -898,15 +921,33 @@
           });
           isPlaying = false; AudioEngine.onPlayStateChange(false);
           clearInterval(progressTimer);
-          let blob;
-          try {
-            blob = await arFinalizeExportFrames(recorded, bitrate, text);
-          } catch {
-            // 프레임 변환을 지원하지 않는 기기는 원래 브라우저 녹화 파일로 저장한다.
-            blob = recorded;
+          const expectAudio = tracks.some(track => track.kind === 'audio');
+          await arCheckExportTracks(recorded, seconds, expectAudio);
+          let blob, fixedFrameRate = false;
+          if (typeof VideoEncoder !== 'undefined' && typeof VideoDecoder !== 'undefined') {
+            try {
+              const converted = await arFinalizeExportFrames(recorded, bitrate, text);
+              if (converted !== recorded) {
+                await arValidateRecordedVideo(converted, seconds, expectAudio);
+                blob = converted;
+                fixedFrameRate = true;
+              }
+            } catch { /* 변환본이 짧으면 원본 패킷으로 다시 구성한다. */ }
           }
-          await arValidateRecordedVideo(blob);
-          pending = { blob, seconds, fixedFrameRate: blob !== recorded, fingerprint, requestId: crypto.randomUUID() };
+          if (!blob) {
+            if (cleanMime === 'video/mp4') {
+              try {
+                const remuxed = await arFinalizeExportFrames(recorded, bitrate, text, true);
+                await arValidateRecordedVideo(remuxed, seconds, expectAudio);
+                blob = remuxed;
+              } catch { /* 원본도 플레이어가 전체 길이로 인식할 때만 사용한다. */ }
+            }
+            if (!blob) {
+              await arValidateRecordedVideo(recorded, seconds, expectAudio);
+              blob = recorded;
+            }
+          }
+          pending = { blob, seconds, fixedFrameRate, fingerprint, requestId: crypto.randomUUID() };
           arPendingExport = pending;
         }
         if (window.AR_SERVER && AR_SERVER.mode) {
@@ -966,7 +1007,9 @@
         conversion.onProgress = onProgress;
         await conversion.execute();
         if (!target.buffer?.byteLength || target.buffer.byteLength > arShareLimit) throw Error('공유 용량 초과');
-        return new Blob([target.buffer], { type: 'video/mp4' });
+        const copy = new Blob([target.buffer], { type: 'video/mp4' });
+        await arCheckExportTracks(copy, duration, Boolean(await input.getPrimaryAudioTrack()));
+        return copy;
       } finally { input.dispose(); }
     }
 
