@@ -652,16 +652,47 @@
         default: return null;
       }
     }
-    function arCutCamMove(S, k, w, h) {
+    // 자동 컷별 카메라 리듬 시퀀스 (같은 움직임이 연달아 나오지 않도록 줌·패닝·틸트·회전 줌을 자연스럽게 교차)
+    const AR_AUTO_CAM_SEQ = [0, 1, 2, 3, 4, 5, 7, 6, 11, 12];
+    function arAutoCamIndex(cut) {
+      const seed = (typeof campaign !== 'undefined' && campaign && Number.isFinite(Number(campaign.motionSeed)))
+        ? Math.abs(Math.floor(Number(campaign.motionSeed)))
+        : 0;
+      const styleSalt = (typeof campaign !== 'undefined' && campaign && campaign.designStyle)
+        ? String(campaign.designStyle).split('').reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) % 97, 0)
+        : 0;
+      const idx = (cut + (seed + styleSalt) % AR_AUTO_CAM_SEQ.length) % AR_AUTO_CAM_SEQ.length;
+      return AR_AUTO_CAM_SEQ[idx];
+    }
+    function arCutCamMove(S, k, w, h, img) {
       if (!S || !S.cuts || typeof campaign === 'undefined' || !campaign || campaign.isPhotoCollageMode) return null;
       const cut = Math.max(0, Math.min(S.cuts - 1, (S.cutIdx || 0) + k));
-      const cam = campaign.scenePlan && campaign.scenePlan[cut] ? campaign.scenePlan[cut].customCam : undefined;
-      if (!Number.isInteger(cam) || cam < 0) return null;
       // 컷 편집기 '사진 > 카메라'에서 따로 고른 움직임이 있으면 그쪽을 우선
       const ov = typeof getCutElementOverride === 'function' ? getCutElementOverride(cut) : null;
       if (ov && ov.photo && ov.photo.cam && ov.photo.cam !== 'auto') return null;
+
+      const customCam = campaign.scenePlan && campaign.scenePlan[cut] ? campaign.scenePlan[cut].customCam : undefined;
+      const isExplicit = Number.isInteger(customCam) && customCam >= 0;
+      // 자체 움직임이 있는 동영상 클립이나 아주 작은 타일 썸네일에는 자동 카메라를 덧씌우지 않음
+      if (!isExplicit) {
+        if (img && img._isVideo) return null;
+        if (w < 170 && h < 170) return null;
+        if (S.cuts <= 1) return null;
+      }
+
       const p = k < 0 ? 1 : k > 0 ? 0 : (Number.isFinite(S.p) ? S.p : 0);
-      return arCamMovePose(cam % 14, p, h / Math.max(1, w));
+      const moveId = isExplicit ? (customCam % 14) : arAutoCamIndex(cut);
+      const pose = arCamMovePose(moveId, p, h / Math.max(1, w));
+      if (!pose || isExplicit) return pose;
+
+      // 자동 변주는 스타일 본연의 톤을 해치지 않게 0.72 강도로 부드럽게 적용하되 검은 여백 방지 최소 확대 보장
+      const amp = 0.72;
+      const x = pose.x * amp;
+      const y = pose.y * amp;
+      const r = pose.r * amp;
+      const baseZ = 1 + (pose.z - 1) * amp;
+      const minSafeZ = 1 + 2 * Math.max(Math.abs(x), Math.abs(y)) + Math.abs(r) * 1.65 + 0.02;
+      return { z: Math.max(baseZ, minSafeZ), x, y, r };
     }
 
     function mPhoto(c, S, k, x, y, w, h, scale = 1.06, px = 0, py = 0) {
@@ -674,7 +705,7 @@
         c.fillRect(x, y, w, h);
         return;
       }
-      const move = arCutCamMove(S, k, w, h);
+      const move = arCutCamMove(S, k, w, h, img);
       c.save();
       c.beginPath();
       c.rect(x, y, w, h);

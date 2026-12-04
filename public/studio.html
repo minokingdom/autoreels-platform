@@ -45,7 +45,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preload" as="script" href="/assets/shorts/sns-transport.js" />
-  <link rel="preload" as="script" href="/assets/app/app.js?v=20261204-photo-resolution" />
+  <link rel="preload" as="script" href="/assets/app/app.js?v=20261204-dynamic-motion" />
   <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <!-- 장식·캔버스 전용 폰트(34종)는 첫 화면 렌더링을 막지 않도록 비동기 로드 -->
   <link rel="stylesheet" href="https://hangeul.pstatic.net/hangeul_static/css/maru-buri.css" media="print" onload="this.media='all'" />
@@ -3682,7 +3682,7 @@
       document.body.className = '';
       document.body.innerHTML = '<div class="bar"><span>모바일 화면 (390×844)</span><a href="/studio">PC 버전으로</a></div><div class="frame"><iframe src="/studio?v=' + Date.now() + '" title="오토릴스메이커 모바일 스튜디오"></iframe></div>';
     } else {
-      document.write('<script src="/assets/shorts/sns-transport.js"><\/script><script src="/assets/app/app.js?v=20261204-photo-resolution"><\/script>');
+      document.write('<script src="/assets/shorts/sns-transport.js"><\/script><script src="/assets/app/app.js?v=20261204-dynamic-motion"><\/script>');
     }
   </script>
   <!--
