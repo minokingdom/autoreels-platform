@@ -496,11 +496,21 @@
   function lerp(a, b, t) { return a + (b - a) * t; }
 
   // 컷별 화면 구도 (휴대폰 미리보기와 같은 움직임을 스크롤로)
+  // [시작 배율, x%, y%, 끝 배율, x%, y%] — 각 컷은 앞 컷이 끝난 자리에서 이어서 계속 다가감.
+  // (예전 마지막 컷은 1.12→1.05로 줄며 원점으로 돌아가 '되감기'처럼 보였음)
   var CUT_FRAMES = [
     [1.02, 0, 0, 1.08, 1, 0],
     [1.08, 1, 0, 1.12, -1, -1],
-    [1.12, -1, -1, 1.05, 0, 0]
+    [1.12, -1, -1, 1.17, -1.6, -1.4]
   ];
+  function cutFrame(ci) {
+    if (ci < CUT_FRAMES.length) return CUT_FRAMES[ci];
+    // 컷이 더 많으면 마지막 자리에서 조금씩 더 다가가기만 함 (처음 구도로 튀지 않게)
+    var last = CUT_FRAMES[CUT_FRAMES.length - 1];
+    var extra = ci - CUT_FRAMES.length;
+    var z = last[3] + 0.03 * extra;
+    return [z, last[4], last[5], z + 0.03, last[4], last[5]];
+  }
 
   function measure() {
     if (!phoneEl || !pinEl) return;
@@ -601,7 +611,7 @@
           fullSub.animate?.([{opacity:0}, {opacity:1}], {duration:180});
         }
       }
-      var f = CUT_FRAMES[ci % CUT_FRAMES.length];
+      var f = cutFrame(ci);
       if (fullImg && fullImg.naturalHeight && e3 > 0) {
         // 휴대폰에서 보이던 사진의 중심과 배율을 이어받아 같은 사진을 펼친다.
         var imageW = base.H * fullImg.naturalWidth / fullImg.naturalHeight;
