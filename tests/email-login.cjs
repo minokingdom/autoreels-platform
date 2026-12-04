@@ -17,10 +17,24 @@ function load(file,deps={},env={},extra={}){const module={exports:{}};vm.runInNe
  session.setSession(req,oldLogin,{id:1,session_version:1});
  const cookie=oldLogin.headers['Set-Cookie'].split(';')[0];
  let mailBody, rejectMail=false;
+ const relayKey='fixture-relay-key-'.repeat(3);
+ const signingKey=require('node:crypto').createHmac('sha256',relayKey).update('autoreels:email-delivery:v1').digest('hex');
  const mail=load('lib/server/email-login.js',{'./db':db,'./security':security,'@aws-sdk/client-sesv2':{
    SESv2Client:class {async send(command){if(rejectMail)throw new Error('simulated');mailBody=command.input.Content.Simple.Body.Text.Data;return {MessageId:'accepted'};}},
    SendEmailCommand:class {constructor(input){this.input=input;}}
- }},{...env,EMAIL_AUTH_ENABLED:'true',EMAIL_AUTH_FROM:'sender@example.test',EMAIL_AUTH_REGION:'ap-northeast-1'});
+ }},{...env,EMAIL_AUTH_ENABLED:'true',EMAIL_AUTH_FROM:'sender@example.test',EMAIL_AUTH_REGION:'ap-northeast-1',EMAIL_AUTH_DELIVERY_SIGNING_KEY:signingKey});
+ const relay=load('lib/server/email-login.js',{'./db':db,'./security':security},{...env,EMAIL_AUTH_USE_AWS_RELAY:'true',AUTOREELS_RELAY_KEY:relayKey},{
+   fetch:async (url,options)=>{
+     assert.equal(url,'https://autoreelsmaker.kr/_mail/otp');
+     const payload=JSON.parse(options.body), proof=options.headers['X-Autoreels-Mail-Signature'];
+     await assert.rejects(mail.acceptDelivery({...payload,email:'changed@example.test'},proof),{status:403});
+     await mail.acceptDelivery(payload,proof);
+     await assert.rejects(mail.acceptDelivery(payload,proof),{status:409});
+     return {ok:true,json:async()=>({ok:true})};
+   }
+ });
+ await relay.requestCode(req,'relay@example.test',null);
+ assert.match(mailBody,/\d{6}/);
  const mailAccount=load('api/account.js',{'../lib/server/db':db,'../lib/server/email-login':mail,
    '../lib/server/config':{readiness:()=>({serverMode:true})},'../lib/server/session':session,
    '../lib/server/billing':{getSubscription:async()=>null,publicSubscription:()=>null},'../lib/server/usage':{usageFor:async()=>({}),isActive:()=>false}},env);

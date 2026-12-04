@@ -85,6 +85,16 @@ module.exports = async function handler(req, res) {
   const action = String((req.query && req.query.action) || '').trim();
   const ready = readiness();
 
+  if (action === 'email-deliver') {
+    if (req.method !== 'POST') return send(res,405,{ok:false});
+    try {
+      await emailLogin.acceptDelivery(await readBody(req),req.headers['x-autoreels-mail-signature']);
+      return send(res,200,{ok:true});
+    } catch (err) {
+      return send(res,err.status || 503,{ok:false});
+    }
+  }
+
   // 설정 상태(키 값 아님)와 요금제 — 화면이 시연 모드/실서비스 모드를 고를 때 사용
   if (action === 'config') {
     const free = limits().free;
