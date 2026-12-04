@@ -3820,12 +3820,13 @@ function arBindMotionPanel(host,index,item) {
         const entModes = (typeof AR_PHOTO_ENTRANCE_MODES !== 'undefined') ? AR_PHOTO_ENTRANCE_MODES : [];
         const camModes = (typeof AR_CAMERA_MOTION_MODES !== 'undefined') ? AR_CAMERA_MOTION_MODES : [];
         bodyHtml = `
+          <ar-cut-photo-tools data-cut="${cutIdx}"></ar-cut-photo-tools>
           <div class="ar-el-row">
             <span class="ar-el-label">확대</span>
             <input type="range" min="0.8" max="2.4" step="0.05" value="${Number(ph.scale) || 1}"
                    oninput="updateCutElementOverride(${cutIdx}, 'photo', 'scale', this.value, false)" class="flex-1" />
             ${arCollageCanEditSlots(cutIdx) ? `<button type="button" onclick="closeInlineQuickEdit();arOpenPhotoCollageModal(${cutIdx});" class="ar-el-badge blue">🧩 칸별 사진 맞추기</button>` : ''}
-            <button type="button" onclick="openCutPhotoReplaceModal(${cutIdx})" class="ar-el-badge blue">📷 이 컷 사진 교체</button>
+            <button type="button" onclick="openCutPhotoReplaceModal(${cutIdx})" class="ar-el-badge blue">기본 장면 선택</button>
             <button type="button" onclick="resetCutElementOverride(${cutIdx}, 'photo')" class="ar-el-badge muted">↺</button>
           </div>
           ${entModes.length ? `
@@ -4394,13 +4395,7 @@ function arBindMotionPanel(host,index,item) {
             <span class="text-white font-semibold">📷 ${targetIdx + 1}컷 사진·영상 교체</span>
             <button type="button" onclick="closeCutPhotoReplaceModal()" class="px-2 py-0.5 rounded-full bg-white/10 hover:bg-white/20 text-[11px] text-white cursor-pointer">닫기 ✕</button>
           </div>
-          <!-- 버튼 하나: 누르면 휴대폰이 카메라로 찍을지 사진첩에서 고를지 물어봄 -->
-          <label class="flex items-center justify-center gap-2 h-12 rounded-[12px] bg-white text-[#09090b] text-[14px] font-semibold cursor-pointer transition">
-            📷 사진·영상 고르기 (카메라 · 사진첩)
-            <input type="file" accept="image/*,video/*" class="hidden"
-                   onchange="replaceCutMedia(${targetIdx}, event);closeCutPhotoReplaceModal();renderCutEditorPanel();if(typeof renderInlineQuickEditBar==='function')renderInlineQuickEditBar();" />
-          </label>
-          <button type="button" class="btn-secondary w-full" data-web-photo-search>실사진 검색</button>
+          <ar-cut-photo-tools data-cut="${targetIdx}"></ar-cut-photo-tools>
           ${hasCustomMedia ? `
             <button type="button" onclick="clearCutUploadedPhoto(${targetIdx})"
                     class="w-full py-1.5 px-2.5 rounded-[10px] border border-white/15 bg-white/[0.04] hover:bg-white/[0.08] text-[11px] text-[#f87171] font-medium transition">
@@ -4428,10 +4423,6 @@ function arBindMotionPanel(host,index,item) {
           ` : ''}
         </div>
       `;
-      modal.querySelector('[data-web-photo-search]').onclick = () => {
-        closeCutPhotoReplaceModal();
-        arOpenWebPhotoSearch(targetIdx);
-      };
       modal.classList.remove('hidden');
     }
 
@@ -4854,11 +4845,7 @@ function arBindMotionPanel(host,index,item) {
         const ph = ov.photo;
         inspectorHtml = `
           <div class="ar-el-row flex-wrap">
-            <!-- 버튼 하나: 누르면 휴대폰이 카메라 / 갤러리 중 고르게 해 줌 -->
-            <label class="ig-pill ig-pill-main cursor-pointer" style="display:inline-flex;align-items:center;">
-              📷 사진·영상 바꾸기
-              <input type="file" accept="image/*,video/*" class="hidden" onchange="replaceCutMedia(${cutIdx}, event);renderCutEditorPanel();if(typeof renderInlineQuickEditBar==='function')renderInlineQuickEditBar();" />
-            </label>
+            <ar-cut-photo-tools data-cut="${cutIdx}"></ar-cut-photo-tools>
             ${arCollageCanEditSlots(cutIdx) ? `<button type="button" onclick="closeCutEditor();arOpenPhotoCollageModal(${cutIdx});" class="ig-pill ig-pill-main">🧩 콜라주 칸별 맞추기</button>` : ''}
             <button type="button" onclick="resetCutElementOverride(${cutIdx}, 'photo')" class="ar-el-badge muted ml-auto">↺ 초기화</button>
           </div>

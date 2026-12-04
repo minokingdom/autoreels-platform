@@ -45,7 +45,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preload" as="script" href="/assets/shorts/sns-transport.js" />
-  <link rel="preload" as="script" href="/assets/app/app.js?v=20261204-photo-select" />
+  <link rel="preload" as="script" href="/assets/app/app.js?v=20261204-photo-batch" />
   <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <!-- 장식·캔버스 전용 폰트(34종)는 첫 화면 렌더링을 막지 않도록 비동기 로드 -->
   <link rel="stylesheet" href="https://hangeul.pstatic.net/hangeul_static/css/maru-buri.css" media="print" onload="this.media='all'" />
@@ -852,11 +852,12 @@
           <div id="photoStepTools" hidden>
             <p id="photoSlotSummary" class="studio-step-text"></p>
             <div class="photo-step-actions" role="group" aria-label="전체 컷 사진과 구도">
+              <button type="button" id="openLocalCutPhoto" class="btn-secondary">내 사진으로 변경</button>
               <button type="button" id="openWebPhotoSearch" class="btn-secondary">실사진 검색</button>
               <button type="button" id="openPhotoAnimeBtn" onclick="if (typeof arOpenPhotoAnimePanel === 'function') arOpenPhotoAnimePanel()" class="btn-secondary">🎨 캐릭터 일러스트 · PRO</button>
               <button type="button" id="regenTopicImgBtn" onclick="arRegenerateThemeImages()" class="btn-secondary">맞춤 이미지 생성</button>
               <button type="button" onclick="resetToAiPhotos()" class="btn-secondary">기본 사진 복원</button>
-              <button type="button" onclick="arApplySinglePhotoAllCuts()" class="btn-secondary" title="현재 사진 한 장을 모든 컷에 적용합니다">한 장으로 통일</button>
+              <button type="button" data-unify-cut-photo onclick="arApplySinglePhotoAllCuts()" class="btn-secondary" title="현재 사진 한 장을 모든 컷에 적용합니다">한 장으로 통일</button>
               <button type="button" onclick="randomizeCurrentDealerVariation()" class="btn-secondary">구도 섞기</button>
             </div>
             <p id="sceneImageNotice" role="status" class="hidden text-[12px] text-[#ededed] mt-2"></p>
@@ -1460,15 +1461,14 @@
           <div class="web-photo-body">
           <div class="web-photo-top-row">
             <div class="flex-1 min-w-0">
-              <label for="webPhotoCut">적용할 컷</label>
-              <select id="webPhotoCut" class="studio-input"></select>
+              <span id="webPhotoCutLabel">교체할 컷 · 복수 선택</span>
+              <div id="webPhotoCuts" role="group" aria-labelledby="webPhotoCutLabel"></div>
             </div>
             <div class="web-photo-sort-wrap">
-              <label for="webPhotoSort">정렬</label>
-              <select id="webPhotoSort" class="studio-input">
-                <option value="sim" selected>정확도순</option>
-                <option value="date">최신순</option>
-              </select>
+              <fieldset id="webPhotoSort"><legend>정렬</legend>
+                <label><input type="radio" name="webPhotoOrder" value="sim" checked>정확도순</label>
+                <label><input type="radio" name="webPhotoOrder" value="date">최신순</label>
+              </fieldset>
             </div>
           </div>
           <form id="webPhotoForm">
@@ -1479,6 +1479,10 @@
           <p id="webPhotoNotice" class="web-photo-notice">출처와 저작권(상업적 이용 가능 여부)을 확인 후 사용해 주세요. 공식 보도자료·직접 촬영 사진 사용을 권장합니다.</p>
           <p id="webPhotoStatus" role="status"></p>
           <div id="webPhotoResults"></div>
+          </div>
+          <div class="web-photo-footer">
+            <span id="webPhotoAssignments" role="status"></span>
+            <button type="button" id="webPhotoApply" class="btn-primary" disabled>사진 교체</button>
           </div>
         </dialog>
         <div id="studioPanel_photo" role="tabpanel" aria-labelledby="studioTabBtn_photo" class="studio-panel hidden p-5 sm:p-6 space-y-5">
@@ -3678,7 +3682,7 @@
       document.body.className = '';
       document.body.innerHTML = '<div class="bar"><span>모바일 화면 (390×844)</span><a href="/studio">PC 버전으로</a></div><div class="frame"><iframe src="/studio?v=' + Date.now() + '" title="오토릴스메이커 모바일 스튜디오"></iframe></div>';
     } else {
-      document.write('<script src="/assets/shorts/sns-transport.js"><\/script><script src="/assets/app/app.js?v=20261204-photo-select"><\/script>');
+      document.write('<script src="/assets/shorts/sns-transport.js"><\/script><script src="/assets/app/app.js?v=20261204-photo-batch"><\/script>');
     }
   </script>
   <!--
@@ -3688,7 +3692,7 @@
     - 원래 클래스는 그대로 두었으니, 이 블록만 지우면 이전 모양으로 돌아갑니다.
   -->
   <link rel="stylesheet" href="/assets/app/readability.css" id="ar-readability" />
-  <link rel="stylesheet" href="/assets/app/studio-polish.css?v=20261204-photo-select" />
+  <link rel="stylesheet" href="/assets/app/studio-polish.css?v=20261204-photo-batch" />
   <link rel="stylesheet" href="/assets/shorts/launch.css">
   <script src="/assets/shorts/launch.js?v=cuts2"></script>
 <script defer src="/assets/shorts/lottie-canvas.js"></script><script defer src="/assets/shorts/motion-library.js"></script>

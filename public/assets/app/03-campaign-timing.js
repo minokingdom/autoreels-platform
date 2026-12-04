@@ -588,13 +588,7 @@
                   ${camOpts}
                 </select>
               </label>
-              <label class="cut-upload" title="이 컷만 내 사진 또는 영상으로 교체">
-                📁 ${i + 1}컷 내 사진·영상으로 바꾸기
-                <input type="file" accept="image/*,video/*" class="hidden" onchange="replaceCutMedia(${i}, event)" />
-              </label>
-              <button type="button" onclick="arOpenWebPhotoSearch(${i})" class="cut-upload" title="${i + 1}컷만 실사진 검색해서 바꾸기">
-                🔍 ${i + 1}컷 실사진 검색
-              </button>
+              <ar-cut-photo-tools data-cut="${i}"></ar-cut-photo-tools>
             </div>
           </div>
         `;

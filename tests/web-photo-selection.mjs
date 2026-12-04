@@ -8,42 +8,64 @@ try {
   for (const width of [390,1280]) {
     const page = await browser.newPage({viewport:{width,height:844},hasTouch:width===390});
     const errors=[];
+    let failThird=false;
     page.on('pageerror',error=>errors.push(error.message));
     await page.route('**/*', async route=>{
       const u=new URL(route.request().url());
       if(u.host!=='studio.test') return route.abort();
       if(u.searchParams.has('webPhoto')){
         const title=u.searchParams.get('q');
-        const items=[{title,thumbUrl:'/photo.png',fullUrl:'/unavailable.jpg',sourceUrl:'/photo.png'}];
+        const items=[1,2,3].map(n=>({title:title+' '+n,thumbUrl:'/photo.png?'+n,fullUrl:'/unavailable.jpg?'+n,sourceUrl:'/photo.png'}));
         return route.fulfill({json:{ok:true,items}});
       }
       if(u.pathname==='/unavailable.jpg') return route.abort();
+      if(u.pathname==='/photo.png' && u.search==='?3' && failThird) return route.abort();
       if(u.pathname==='/photo.png') return route.fulfill({contentType:'image/png',body:Buffer.from(
         'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg==','base64')});
       const file=path.join(process.cwd(),'public',u.pathname==='/studio'?'studio.html':decodeURIComponent(u.pathname));
       return fs.existsSync(file)&&fs.statSync(file).isFile()?route.fulfill({path:file}):route.fulfill({status:404,body:''});
     });
     await page.goto('https://studio.test/studio',{waitUntil:'load'});
-    await page.evaluate(()=>switchStudioTab('photo'));
+    await page.evaluate(()=>{campaign.cutCountOverride=8; applyVideoDurations(); switchStudioTab('photo');});
     await page.locator('#openWebPhotoSearch').click();
     const query=page.locator('#webPhotoQuery');
     await query.fill('쏘렌토');
-    await page.getByRole('button',{name:'쏘렌토 · 선택한 컷에 적용'}).waitFor();
-    await query.fill('크루아상');
-    assert.equal(await page.getByRole('button',{name:'쏘렌토 · 선택한 컷에 적용'}).count(),0);
-    const pick=page.getByRole('button',{name:'크루아상 · 선택한 컷에 적용'});
-    await page.locator('#webPhotoCut').selectOption('1');
-    await pick.click();
+    await page.getByRole('button',{name:'쏘렌토 1 · 사진 선택'}).waitFor();
+    await query.fill('gv80 2026');
+    assert.equal(await page.getByRole('button',{name:'쏘렌토 1 · 사진 선택'}).count(),0);
+    const cuts=page.locator('#webPhotoCuts');
+    await cuts.getByRole('button',{name:'3컷',exact:true}).click();
+    await cuts.getByRole('button',{name:'8컷',exact:true}).click();
+    for (const n of [1,2,3]) await page.getByRole('button',{name:'gv80 2026 '+n+' · 사진 선택'}).click();
+    failThird=true;
+    await page.getByRole('button',{name:'3개 컷 교체'}).click();
+    await page.waitForFunction(()=>document.getElementById('webPhotoStatus').textContent.includes('8컷 사진을 불러오지 못했어요'));
+    assert.equal(await page.evaluate(()=>[0,2,7].some(i=>campaign.scenePlan[i]?.photoManual)),false);
+    failThird=false;
+    await page.getByRole('button',{name:'3개 컷 교체'}).click();
     await page.locator('#webPhotoDialog').waitFor({state:'hidden'});
-    assert.equal(await page.evaluate(()=>campaign.uploadedPhotos[campaign.scenePlan[1].photoIdx]._sceneTitle),'크루아상');
+    assert.deepEqual(await page.evaluate(()=>[0,2,7].map(i=>campaign.uploadedPhotos[campaign.scenePlan[i].photoIdx]._sceneTitle)),['gv80 2026 1','gv80 2026 2','gv80 2026 3']);
+    assert.equal(await page.evaluate(()=>Boolean(campaign.scenePlan[1].photoManual)),false);
+    const mainTools=await page.locator('#photoStepTools .photo-step-actions button').allTextContents();
+    assert.equal(mainTools.length,7);
     await page.evaluate(()=>openCutPhotoReplaceModal(0));
-    await page.locator('[data-web-photo-search]').click();
-    await query.fill('아이스커피');
-    await page.getByRole('button',{name:'아이스커피 · 선택한 컷에 적용'}).click();
-    await page.locator('#webPhotoDialog').waitFor({state:'hidden'});
-    assert.deepEqual(await page.evaluate(()=>campaign.scenePlan.slice(0,2).map(c=>campaign.uploadedPhotos[c.photoIdx]._sceneTitle)),['아이스커피','크루아상']);
+    const modal=page.locator('#cutPhotoReplaceModal ar-cut-photo-tools');
+    assert.deepEqual(await modal.locator('button').allTextContents(), mainTools);
+    await modal.getByRole('button',{name:'실사진 검색'}).click();
+    assert.equal(await query.inputValue(),'gv80 2026');
+    await page.locator('#webPhotoClose').click();
+    await page.evaluate(()=>openCutEditor(2,'photo'));
+    const inspector=page.locator('#cutEditorPanel ar-cut-photo-tools').first();
+    assert.deepEqual(await inspector.locator('button').allTextContents(),mainTools);
+    const [chooser]=await Promise.all([page.waitForEvent('filechooser'),
+      inspector.getByRole('button',{name:'내 사진으로 변경'}).click({timeout:6500})]);
+    await chooser.setFiles({name:'mine.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg==','base64')});
+    await page.waitForFunction(()=>campaign.uploadedPhotos[campaign.scenePlan[2].photoIdx]?._label==='3. 3컷 내 사진');
+    await page.reload();
+    await page.evaluate(()=>arOpenWebPhotoSearch(0));
+    assert.equal(await query.inputValue(),'gv80 2026');
     assert.deepEqual(errors,[]);
     await page.close();
-    console.log(width+'px 사진 재검색·원본 실패 시 선택·컷별 교체 통과');
+    console.log(width+'px 공통 사진 도구, 1·3·8컷 일괄 교체, 실패 후 재시도, 검색어 유지 통과');
   }
 } finally { await browser.close(); }

@@ -62,14 +62,15 @@ function arResolveTargetPhotoCut(initialCut, totalCuts) {
   return 0;
 }
 
-function arOpenWebPhotoSearch(initialCut) {
+function arOpenWebPhotoSearch(initialCut, suggestedQuery = '') {
   const dialog = document.getElementById('webPhotoDialog');
   if (!dialog || dialog.open) return;
   // 컷 편집 시트는 기존 제작 패널을 숨긴다. 검색창은 숨겨지는 패널 밖에서 연다.
   if (dialog.parentElement !== document.body) document.body.append(dialog);
 
-  const titleEl = document.getElementById('webPhotoTitle');
-  const cut = document.getElementById('webPhotoCut');
+  const cuts = document.getElementById('webPhotoCuts');
+  const confirm = document.getElementById('webPhotoApply');
+  const summary = document.getElementById('webPhotoAssignments');
   const sortEl = document.getElementById('webPhotoSort');
   const query = document.getElementById('webPhotoQuery');
   const results = document.getElementById('webPhotoResults');
@@ -77,6 +78,8 @@ function arOpenWebPhotoSearch(initialCut) {
   const suggestions = document.getElementById('webPhotoSuggestions');
   let request;
   let typingTimer;
+  let importJob;
+  let visiblePhotos = [];
 
   function nextRequest() {
     clearTimeout(typingTimer);
@@ -86,31 +89,56 @@ function arOpenWebPhotoSearch(initialCut) {
   }
 
   const totalCuts = getTargetCutCount();
-  cut.replaceChildren();
+  const chosenCut = arResolveTargetPhotoCut(initialCut, totalCuts);
+  const selected = new Map([[chosenCut,null]]);
+  const nextCut = () => [...selected.keys()].sort((a,b)=>a-b).find(i=>!selected.get(i));
+  cuts.replaceChildren();
   for (let i = 0; i < totalCuts; i++) {
-    // 자막의 이모지는 목록에서 빼고 글자만 보여 줌
-    const caption = String(campaign.cutCaptions?.[i] || '').replace(/[\p{Extended_Pictographic}️‍]/gu, '').replace(/\s+/g, ' ').trim();
-    cut.add(new Option((i + 1) + '컷' + (caption ? ' · ' + caption.slice(0, 34) : ''), String(i)));
+    const button=document.createElement('button');
+    button.type='button';
+    button.className='btn-secondary';
+    button.textContent=(i+1)+'컷';
+    button.title=campaign.cutCaptions?.[i] || button.textContent;
+    button.onclick=()=>{
+      if (selected.has(i)) selected.delete(i); else selected.set(i,null);
+      updateSelection();
+    };
+    cuts.append(button);
   }
-  const chosenCut = arResolveTargetPhotoCut(initialCut, cut.length);
-  cut.selectedIndex = chosenCut;
-  const syncDialogTitle = () => {
-    const idx = Number(cut.value) || 0;
-    if (titleEl) titleEl.textContent = `최신 실사진 검색 · ${idx + 1}컷`;
-  };
-  syncDialogTitle();
-  cut.onchange = () => {
-    syncDialogTitle();
-    if (results.querySelector('[aria-busy="true"]')) search();
-  };
+  function updateSelection() {
+    const next=nextCut();
+    const ready=[...selected.values()].filter(Boolean).length;
+    Array.from(cuts.children).forEach((button,i)=>{
+      button.setAttribute('aria-pressed',String(selected.has(i)));
+      button.textContent=(selected.get(i)?'✓ ':'')+(i+1)+'컷';
+      button.disabled=!!importJob;
+    });
+    for (const {photo,choose,action} of visiblePhotos) {
+      const assigned=[...selected].find(([,item])=>item?.fullUrl===photo.fullUrl);
+      choose.setAttribute('aria-pressed',String(!!assigned));
+      choose.disabled=!!importJob || (!assigned && next===undefined);
+      action.textContent=assigned ? (assigned[0]+1)+'컷 선택됨 · 해제' : next===undefined?'사진 선택':(next+1)+'컷에 선택';
+    }
+    summary.textContent=next!==undefined ? (next+1)+'컷에 넣을 사진을 고르세요' :
+      ready ? [...selected.keys()].sort((a,b)=>a-b).map(i=>i+1).join('·')+'컷 선택 완료' : '교체할 컷을 골라 주세요';
+    confirm.disabled=!!importJob || !ready || ready!==selected.size;
+    confirm.textContent=importJob?'사진 준비 중…':ready ? ready+'개 컷 교체':'사진 교체';
+  }
+  updateSelection();
   results.replaceChildren();
   suggestions.replaceChildren();
 
   const indKey = (typeof IND !== 'undefined' && IND?.key) ? IND.key : 'auto';
   const topic = document.getElementById('aiPromptInput')?.value || window.arTodayTopic?.title || '';
   const product = arHasEnteredVehicle() ? campaign.vehicle : '';
-  const seed = arSmartPhotoSeed(topic, product);
+  const storageKey='ar-web-photo-query:'+String(window.AR_SERVER?.me?.user?.id || 'guest')+':'+indKey;
+  let savedQuery=null;
+  try { savedQuery=localStorage.getItem(storageKey); } catch (_) {}
+  const seed = savedQuery ?? (suggestedQuery || arSmartPhotoSeed(topic, product));
   query.value = seed;
+  function rememberQuery() {
+    try { localStorage.setItem(storageKey,query.value); } catch (_) {}
+  }
 
   const chips = arQuickPhotoSuggestions(seed, indKey);
   for (const label of chips) {
@@ -120,6 +148,7 @@ function arOpenWebPhotoSearch(initialCut) {
     btn.textContent = label;
     btn.onclick = () => {
       query.value = label;
+      rememberQuery();
       search();
     };
     suggestions.append(btn);
@@ -127,12 +156,12 @@ function arOpenWebPhotoSearch(initialCut) {
 
   function renderItems(items) {
     results.replaceChildren();
+    visiblePhotos=[];
     for (const photo of items) {
       const card = document.createElement('article');
       const choose = document.createElement('button');
       choose.type = 'button';
-      choose.title = '선택한 컷에 적용';
-      choose.setAttribute('aria-label', `${photo.title} · 선택한 컷에 적용`);
+      choose.setAttribute('aria-label', `${photo.title} · 사진 선택`);
 
       const thumb = new Image();
       thumb.loading = 'lazy';
@@ -154,9 +183,14 @@ function arOpenWebPhotoSearch(initialCut) {
 
       const action = document.createElement('span');
       action.className = 'wp-apply';
-      action.textContent = '이 사진 적용';
       choose.append(thumb, title, action);
-      choose.onclick = () => apply(photo, choose, action);
+      visiblePhotos.push({photo,choose,action});
+      choose.onclick = () => {
+        const assigned=[...selected].find(([,item])=>item?.fullUrl===photo.fullUrl);
+        if (assigned) selected.set(assigned[0],null);
+        else if(nextCut()!==undefined) selected.set(nextCut(),photo);
+        updateSelection();
+      };
 
       const meta = document.createElement('div');
       meta.className = 'wp-meta';
@@ -175,12 +209,13 @@ function arOpenWebPhotoSearch(initialCut) {
       card.append(choose, meta);
       results.append(card);
     }
+    updateSelection();
   }
 
   async function search() {
     const controller = nextRequest();
     const term = String(query.value || '').replace(/\s+/g, ' ').trim();
-    const sort = sortEl?.value === 'date' ? 'date' : 'sim';
+    const sort = sortEl.querySelector('input:checked')?.value === 'date' ? 'date' : 'sim';
     results.replaceChildren();
     if (!term) {
       status.textContent = '찾을 사진의 검색어를 입력해 주세요. (예: GV90, 성수 카페, 필라테스)';
@@ -211,7 +246,7 @@ function arOpenWebPhotoSearch(initialCut) {
       renderItems(items);
       if (items.length) {
         const tag = data.providerLabel ? `${data.providerLabel} · ` : '';
-        status.textContent = `${tag}${items.length}장 찾았습니다. 사진을 누르면 선택한 컷에 바로 들어갑니다.`;
+        status.textContent = `${tag}${items.length}장 · 선택한 컷 번호 순서로 사진을 고르세요.`;
       } else if (!data.configuredWebSearch) {
         status.textContent = `"${term}" 검색 결과가 없어요. 영어 모델명(예: Genesis GV90)으로 검색하거나, 서버에 네이버 검색 API 키를 등록하면 한국 최신 인터넷 사진이 바로 나옵니다.`;
       } else {
@@ -226,58 +261,65 @@ function arOpenWebPhotoSearch(initialCut) {
     }
   }
 
-  async function apply(photo, choose, action) {
-    if (choose.getAttribute('aria-busy') === 'true') return;
-    const controller = nextRequest();
-    const index = Number(cut.value);
-    const context = arSceneImageContextKey();
-    const current = () => dialog.open && !controller.signal.aborted && Number(cut.value) === index && context === arSceneImageContextKey();
-    status.textContent = `${index + 1}컷에 사진을 불러오는 중…`;
-    choose.setAttribute('aria-busy','true');
-    action.textContent = '적용 중…';
-    try {
-      for (const url of new Set([photo.fullUrl, photo.thumbUrl].filter(Boolean))) {
-        if (!current()) return;
-        const download = new AbortController();
-        const cancel = () => download.abort();
-        controller.signal.addEventListener('abort', cancel, {once:true});
-        const timer = setTimeout(cancel, 10000);
-        let blob;
-        try {
-          const resp = await fetch(photo.needsProxy ? arPhotoProxyUrl(url) : url, {
-            signal:download.signal, credentials:photo.needsProxy ? 'same-origin' : 'omit'
-          });
-          if (resp.ok) blob = await resp.blob();
-        } catch (_) {
-          // 원본 연결이 끊겨도 다음 후보인 검색 미리보기 이미지를 시도한다.
-        } finally {
-          clearTimeout(timer);
-          controller.signal.removeEventListener('abort', cancel);
-        }
-        if (!current()) return;
-        if (!blob?.size || !/^image\/(?:jpeg|jpg|png|webp|gif|avif)$/i.test(blob.type)) continue;
-        const file = new File([blob], 'web-photo.' + blob.type.slice(6), {type:blob.type});
-        if (await arReplaceCutMediaFile(index, file, null, {title:photo.title, current})) {
-          dialog.close();
-          const message = url === photo.fullUrl ? '실사진을 적용했어요.' : '미리보기 크기의 사진을 적용했어요.';
-          if (typeof arToast === 'function') arToast(`${index + 1}컷에 ${message}`, true);
-          return;
-        }
+  async function preparePhoto(photo, cutIdx, signal) {
+    for (const url of new Set([photo.fullUrl, photo.thumbUrl].filter(Boolean))) {
+      if (signal.aborted) throw new Error();
+      const download=new AbortController();
+      const cancel=()=>download.abort();
+      signal.addEventListener('abort',cancel,{once:true});
+      const timer=setTimeout(cancel,10000);
+      try {
+        const response=await fetch(photo.needsProxy ? arPhotoProxyUrl(url) : url, {
+          signal:download.signal, credentials:photo.needsProxy ? 'same-origin' : 'omit'
+        });
+        if (!response.ok) continue;
+        const blob=await response.blob();
+        if (!blob.size || !/^image\/(?:jpeg|jpg|png|webp|gif|avif)$/i.test(blob.type)) continue;
+        const mediaObj=await arImportPhoto(new File([blob],'web-photo.'+blob.type.slice(6),{type:blob.type}));
+        mediaObj._label=(cutIdx+1)+'. '+photo.title;
+        mediaObj._sceneTitle=photo.title;
+        return {cutIdx,mediaObj,thumbnail:url!==photo.fullUrl};
+      } catch (_) {
+        // 원본을 읽을 수 없으면 검색에 표시된 미리보기로 다시 시도한다.
+      } finally {
+        clearTimeout(timer);
+        signal.removeEventListener('abort',cancel);
       }
-      if (current()) status.textContent = '이 사진을 불러오지 못했어요. 다른 사진을 골라 주세요.';
-    } catch (error) {
-      if (current()) {
-        status.textContent = error.name === 'TimeoutError'
-          ? '사진 다운로드가 지연되고 있어요. 다른 사진을 선택해 주세요.'
-          : (error.message || '사진을 적용하지 못했어요.');
-      }
-    } finally {
-      choose.removeAttribute('aria-busy');
-      action.textContent = '이 사진 적용';
     }
+    throw Error((cutIdx+1)+'컷 사진을 불러오지 못했어요. 사진을 다시 고르거나 재시도해 주세요.');
   }
 
+  confirm.onclick=async()=>{
+    if (confirm.disabled) return;
+    const controller=new AbortController();
+    importJob=controller;
+    const context=arSceneImageContextKey();
+    const prepared=[];
+    let committed=false;
+    updateSelection();
+    try {
+      for (const [cutIdx,photo] of [...selected].sort(([a],[b])=>a-b)) {
+        prepared.push(await preparePhoto(photo,cutIdx,controller.signal));
+        if (controller.signal.aborted || !dialog.open) return;
+      }
+      if(context!==arSceneImageContextKey()) throw Error('편집 중인 컷이 달라졌어요. 검색창을 다시 열어 주세요.');
+      // 모든 사진을 읽은 다음 컷에 함께 반영해 부분 교체를 방지한다.
+      committed=true;
+      arApplyCutMediaBatch(prepared);
+      dialog.close();
+      const small=prepared.filter(item=>item.thumbnail).map(item=>item.cutIdx+1);
+      arToast(prepared.length+'개 컷의 사진을 교체했어요.'+(small.length?' '+small.join('·')+'컷은 미리보기 크기예요.':''),true);
+    } catch(error) {
+      if (!controller.signal.aborted) status.textContent=error.message || '사진을 교체하지 못했어요.';
+    } finally {
+      if(!committed) prepared.forEach(({mediaObj})=>arReleasePhoto(mediaObj));
+      importJob=null;
+      if (!controller.signal.aborted && dialog.open) updateSelection();
+    }
+  };
+
   function scheduleSearch(event) {
+    rememberQuery();
     request?.abort();
     clearTimeout(typingTimer);
     results.replaceChildren();
@@ -294,6 +336,7 @@ function arOpenWebPhotoSearch(initialCut) {
   document.getElementById('webPhotoClose').onclick = () => dialog.close();
   dialog.onclose = () => {
     if (dialog.open) return;
+    importJob?.abort();
     clearTimeout(typingTimer);
     request?.abort();
     results.replaceChildren();
@@ -309,3 +352,46 @@ function arOpenWebPhotoSearch(initialCut) {
 }
 
 document.getElementById('openWebPhotoSearch')?.addEventListener('click', () => arOpenWebPhotoSearch());
+document.getElementById('openLocalCutPhoto')?.addEventListener('click', () =>
+  triggerCutPhotoReplace(arResolveTargetPhotoCut(undefined,getTargetCutCount()),'gallery'));
+
+// 제작 단계의 버튼 이름·순서·사용 가능 상태를 컷 카드와 길게 누른 편집창에서도 공유한다.
+customElements.define('ar-cut-photo-tools', class extends HTMLElement {
+  connectedCallback() {
+    const original=document.querySelector('#photoStepTools .photo-step-actions');
+    if (!original) return;
+    this.classList.add('photo-step-actions');
+    this.setAttribute('role','group');
+    this.setAttribute('aria-label','사진과 구도');
+    const cut=Number(this.dataset.cut);
+    const buttons=Array.from(original.children,source=>{
+      const button=document.createElement('button');
+      button.type='button';
+      button.onclick=()=>{
+        if(source.disabled) return;
+        if(source.id==='openLocalCutPhoto') { triggerCutPhotoReplace(cut,'gallery'); return; }
+        closeCutPhotoReplaceModal();
+        if(source.id==='openWebPhotoSearch') { arOpenWebPhotoSearch(cut); return; }
+        if(source.id==='openPhotoAnimeBtn') { closeCutEditor(); switchStudioTab('photo'); }
+        if(source.hasAttribute('data-unify-cut-photo')) {
+          const idx=campaign.scenePlan?.[cut]?.photoIdx ?? arDefaultCutPhotoIndex(cut,campaign.uploadedPhotos.length,getTargetCutCount());
+          arApplySinglePhotoAllCuts(idx);
+          return;
+        }
+        source.click();
+      };
+      return {source,button};
+    });
+    const sync=()=>buttons.forEach(({source,button})=>{
+      button.className=source.className;
+      button.disabled=source.disabled;
+      button.textContent=source.textContent;
+      button.title=source.title;
+    });
+    sync();
+    this.replaceChildren(...buttons.map(item=>item.button));
+    this.observer=new MutationObserver(sync);
+    this.observer.observe(original,{attributes:true,subtree:true,childList:true,characterData:true});
+  }
+  disconnectedCallback(){ this.observer?.disconnect(); }
+});

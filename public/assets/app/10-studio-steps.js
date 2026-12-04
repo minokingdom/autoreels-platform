@@ -3325,13 +3325,7 @@
       window.arSearchShopProductPhotos = function arSearchShopProductPhotos() {
         const q = String(window.__arShoppingMeta?.photoQuery || document.getElementById('arShopProductInput')?.value || '').trim();
         if (typeof arOpenWebPhotoSearch === 'function') {
-          arOpenWebPhotoSearch(0);
-          const inp = document.getElementById('webPhotoQuery');
-          const form = document.getElementById('webPhotoForm');
-          if (inp && q) {
-            inp.value = q;
-            form?.dispatchEvent(new Event('submit', { cancelable: true }));
-          }
+          arOpenWebPhotoSearch(0, q);
         }
       };
 

@@ -531,9 +531,20 @@ body.ar-cut-editing .ar-play-feedback { display: none !important; }
   gap: 8px;
 }
 #webPhotoDialog .web-photo-sort-wrap {
-  width: 124px;
-  flex: 0 0 124px;
+  width: 90px;
+  flex: 0 0 90px;
 }
+#webPhotoCuts { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
+#webPhotoSort { margin: 0; border: 0; padding: 0; font-size: 12px; }
+#webPhotoSort label { display: flex; align-items: center; gap: 5px; min-height: 28px; margin: 0; }
+#webPhotoCutLabel, #webPhotoAssignments { font-size: 13px; }
+#webPhotoCuts button { min-width: 42px; min-height: 36px; border-radius: 8px; }
+#webPhotoCuts button[aria-pressed="true"],
+#webPhotoResults button[aria-pressed="true"] { outline: 2px solid #85b8ff; outline-offset: -2px; background: #203654; }
+#webPhotoResults button[aria-pressed="true"] .wp-apply { color: #b6d6ff; }
+.web-photo-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; border-top: 1px solid var(--border); flex: none; }
+#webPhotoApply { min-height: 40px; padding: 6px 12px; white-space: nowrap; }
+#webPhotoApply:disabled { opacity: .55; }
 #webPhotoDialog .web-photo-notice {
   margin: 8px 0 2px;
   padding: 7px 10px;
@@ -580,6 +591,8 @@ body.ar-cut-editing .ar-play-feedback { display: none !important; }
   font-weight: 700;
 }
 #webPhotoResults img[hidden] { display: none; }
+ar-cut-photo-tools.photo-step-actions { width: 100%; grid-column: 1 / -1; }
+#cutPhotoReplaceModal.hidden { display: none !important; }
 
 /* 8단계 쇼핑·제휴 쇼츠 패널 스타일 */
 #arShoppingShortsBox .ar-shop-chip {
