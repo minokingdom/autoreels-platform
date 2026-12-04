@@ -35,12 +35,25 @@ function load(file,deps={},env={},extra={}){const module={exports:{}};vm.runInNe
  let free = await usage.usageFor(firstTrial,'free');
  assert.equal(free.aiScripts,6);assert.equal(free.ttsChars,1000);
  assert.equal(free.trial.endsAt,trialEnd.toISOString());assert.equal(free.trial.active,true);
+ assert.equal(free.exportLimit,null);
+ assert.equal((await usage.resolveSubject({userId:901})).trialPro,true);
+ const exportOptions={requestId:'trial-export-test-0001',signature:'download'};
+ const exported=await usage.consume({userId:901},'export',1,exportOptions);
+ assert.equal(exported.accounting.period,'trial');assert.equal(exported.cap,null);
+ assert.equal((await usage.consume({userId:901},'export',1,exportOptions)).used,1);
+ const post=await usage.consume({userId:901},'export',1,{requestId:'trial-publish-test-001',signature:'sns:test'});
+ assert.equal(post.used,2);
+ const trialAdmin=load('lib/server/admin-members.js',{'./db':db,'./usage':usage});
+ const memberUsage=async()=>(await trialAdmin.readMembers('901',1)).members[0].trialUsage;
+ assert.equal((await memberUsage()).videos,1);assert.equal((await memberUsage()).posts,1);
+ await usage.refundUsage({userId:901},'export',1,post);
+ assert.equal((await memberUsage()).posts,0);assert.equal((await memberUsage()).videos,1);
  assert.equal((await usage.consume({userId:901},'ai',25)).body.error,'quota_exceeded');
  assert.equal((await usage.consume({userId:901},'ai',24)).used,30);
  const newTrial = {id:902,created_at:trialStart};
  free = await usage.usageFor(newTrial,'free');
  assert.equal(free.aiScripts,5);assert.equal(free.ttsChars,100);
- receipt = await usage.consume({userId:902},'tts',20);
+ receipt = await usage.consume({userId:902},'tts',20,{requirePro:true});
  assert.equal(receipt.used,120);
  await usage.refundUsage({userId:902},'tts',20,receipt);
  assert.equal((await usage.usageFor(newTrial,'free')).ttsChars,100);
@@ -48,7 +61,7 @@ function load(file,deps={},env={},extra={}){const module={exports:{}};vm.runInNe
  assert.equal((await usage.consume({userId:902},'ai',1)).ok,true);
  clock++;
  assert.equal((await usage.usageFor(newTrial,'free')).trial.active,false);
- for(const kind of ['ai','tts']){
+ for(const kind of ['ai','tts','export']){
   const blocked = await usage.consume({userId:902},kind,1);
   assert.equal(blocked.status,403);assert.equal(blocked.body.error,'trial_expired');
  }
@@ -152,10 +165,12 @@ function load(file,deps={},env={},extra={}){const module={exports:{}};vm.runInNe
  const adminSession=load('lib/server/admin-session.js',{'./session':session},env);
  const adminMembers=load('lib/server/admin-members.js',{'./db':db,'./usage':usage,
    './comp-pro':load('lib/server/comp-pro.js',{'./config':{readiness:()=>({serverMode:true})}},{COMP_PRO_USER_IDS:'902'})});
- const account=load('api/account.js',{'../lib/server/db':db,'../lib/server/config':{readiness:()=>({serverMode:true})},'../lib/server/security':security,'../lib/server/projects':projects,'../lib/server/scheduler':{available:async()=>false},'../lib/server/session':session,'../lib/server/billing':{getSubscription:async()=>null,publicSubscription:()=>null},'../lib/server/plans':planRules,'../lib/server/usage':{usageFor:async()=>({}),isActive:()=>false},'../lib/business-specialty.cjs':specialtyRules,'../lib/server/specialty-trends':specialtyTrends,'../lib/server/admin-session':adminSession,'../lib/server/admin-members':adminMembers},env);
+ const account=load('api/account.js',{'../lib/server/db':db,'../lib/server/config':{readiness:()=>({serverMode:true})},'../lib/server/security':security,'../lib/server/projects':projects,'../lib/server/scheduler':{available:async()=>false},'../lib/server/session':session,'../lib/server/billing':{getSubscription:async()=>null,publicSubscription:()=>null},'../lib/server/plans':planRules,'../lib/server/usage':load('lib/server/usage.js',{'./db':db}),'../lib/business-specialty.cjs':specialtyRules,'../lib/server/specialty-trends':specialtyTrends,'../lib/server/admin-session':adminSession,'../lib/server/admin-members':adminMembers},env);
  const response=()=>({statusCode:200,headers:{},setHeader(k,v){this.headers[k]=v},status(s){this.statusCode=s;return this},json(b){this.body=b}});
  let reply=response();await account({headers:req.headers,query:{action:'signup'},method:'POST',body:{phone:'010-0000-0003',password:'strong-test-password',industry:'clinic',specialty:'  치과  ',challengeId:proof3.challengeId,code:sentCode}},reply);
  assert.equal(reply.statusCode,200);assert.ok(reply.headers['Set-Cookie']);
+ assert.equal(reply.body.entitlement.trialPro,true); assert.equal(reply.body.entitlement.pro,true);
+ assert.equal(reply.body.subscription,null); assert.equal(reply.body.usage.exportLimit,null);
  const cookie=reply.headers['Set-Cookie'].split(';')[0];
  assert.equal(reply.body.user.specialty,'치과');
  const member = async (action, body) => {

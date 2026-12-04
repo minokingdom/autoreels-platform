@@ -181,7 +181,7 @@
       const m = document.getElementById('dealerAuthModal');
       const generationNotice = document.getElementById('authGenerationNotice');
       generationNotice.classList.toggle('hidden', reason === '');
-      generationNotice.textContent = reason === 'welcome' ? '가입 후 14일 동안 무료로 AI를 체험할 수 있어요.' : 'AI 생성 기능을 쓰려면 로그인해 주세요.';
+      generationNotice.textContent = reason === 'welcome' ? '가입 후 14일 동안 프로 편집과 MP4 저장을 무료로 이용할 수 있어요.' : 'AI 생성 기능을 쓰려면 로그인해 주세요.';
       document.getElementById('arBrowseAsGuest').classList.toggle('hidden', reason !== 'welcome');
       switchAuthModalTab('login');
       arSyncAuthMethods(true);
@@ -566,7 +566,7 @@
     // 서버 회원 정보 → 스튜디오의 카마스터 프로필/라이선스에 반영
     function arApplyMe(me) {
       const newAccount = AR_SERVER.me?.user?.id !== me.user.id;
-      const planChanged = !newAccount && AR_SERVER.me?.entitlement?.tier !== me.entitlement?.tier;
+      const planChanged = !newAccount && (AR_SERVER.me?.entitlement?.tier !== me.entitlement?.tier || AR_SERVER.me?.entitlement?.trialPro !== me.entitlement?.trialPro);
       AR_SERVER.me = me;
       if (me.user.registrationRequired) {
         document.getElementById('dealerAuthModal').classList.add('hidden');
@@ -699,7 +699,7 @@
         }
         arPhoneChallenge=null;document.getElementById('authPasswordInput').value='';document.getElementById('arPhoneCode').value='';
         arApplyMe(r.body);
-        show(authModalTab === 'signup' ? '가입 완료! 무료 회원으로 바로 만들어 보세요.' : `${r.body.user.name}님 환영합니다!`, true);
+        show(authModalTab === 'signup' ? '가입 완료! 14일 프로 체험을 시작하세요.' : `${r.body.user.name}님 환영합니다!`, true);
         setTimeout(closeDealerAuthModal, 800);
       } finally {
         delete btn.dataset.submitting;
@@ -730,7 +730,7 @@
       if (!btn) return;
       const plan = BILLING_PLANS[selectedPlanKey];
       const sub = AR_SERVER.me && AR_SERVER.me.subscription;
-      const activeNow = AR_SERVER.me && AR_SERVER.me.entitlement && AR_SERVER.me.entitlement.pro;
+      const activeNow = AR_SERVER.me && AR_SERVER.me.entitlement && AR_SERVER.me.entitlement.pro && !AR_SERVER.me.entitlement.trialPro;
       if (!AR_SERVER.me) btn.textContent = '로그인하고 결제하기';
       else if (sub && sub.comp) btn.textContent = '무상 PRO 이용 중';
       else if (!AR_SERVER.cfg.billingReady) btn.textContent = '결제 오픈 준비 중입니다';
@@ -782,7 +782,7 @@
           <div class="flex items-center justify-between gap-2 pt-2 border-t border-[var(--border)]">
             <div>
               <div class="text-[#85858b]">구독</div>
-              <div class="text-[13px] text-[#ededed]">${s ? `${s.planName} · ${arStatusLabel(s.status)}${s.cancelAtPeriodEnd ? ' (해지 예약)' : ''}` : '무료 회원'}</div>
+              <div class="text-[13px] text-[#ededed]">${s ? `${s.planName} · ${arStatusLabel(s.status)}${s.cancelAtPeriodEnd ? ' (해지 예약)' : ''}` : trialActive ? '프로 체험 · 자동 결제 없음' : '무료 회원'}</div>
               ${s && s.currentPeriodEnd ? `<div class="text-[11px] text-[#85858b]">${s.cancelAtPeriodEnd ? '이용 종료일' : '다음 결제일'} ${fmt(s.currentPeriodEnd)}${s.cardLast4 ? ` · 카드 끝자리 ${s.cardLast4}` : ''}</div>` : ''}
             </div>
             ${s && !s.comp && ['active', 'past_due'].includes(s.status)
@@ -793,7 +793,7 @@
           </div>
           <div class="pt-2 border-t border-[var(--border)]">
             ${trial ? `
-              <div class="text-[13px] font-medium text-[#ededed]">14일 무료 AI 체험 · ${trialActive ? '이용 중' : '종료'}</div>
+              <div class="text-[13px] font-medium text-[#ededed]">14일 프로 체험 · ${trialActive ? '이용 중' : '종료'}</div>
               ${trialEnds ? `<div class="text-[11px] text-[#85858b]">종료 시각 ${trialEnds} (한국 시간)</div>` : ''}
               <div class="flex justify-between text-[11px] text-[#85858b] mt-1.5"><span>남은 AI 생성 한도</span><span class="font-mono">${remainingAi.toLocaleString('ko-KR')}회</span></div>
               <div class="flex justify-between text-[11px] text-[#85858b] mt-1"><span>남은 성우 글자 수</span><span class="font-mono">${remainingTts.toLocaleString('ko-KR')}자</span></div>

@@ -906,7 +906,7 @@
       return arHasGenerationAccount() && (!trial || arTrialIsActive(trial));
     }
     function arAiAccessNotice() {
-      return arHasGenerationAccount() ? '가입 후 14일 무료 AI 체험이 끝났어요.' : 'AI 대본을 만들려면 로그인해 주세요.';
+      return arHasGenerationAccount() ? '가입 후 14일 프로 체험이 끝났어요.' : 'AI 대본을 만들려면 로그인해 주세요.';
     }
     function arRequireAiAccess() {
       if (arCanUseAi()) return true;
@@ -1908,7 +1908,7 @@
       const authBtn = document.getElementById('settingsAuthActionBtn');
       const serverMe = window.AR_SERVER && AR_SERVER.mode ? AR_SERVER.me : null;
       if (accEl) {
-        const plan = serverMe?.subscription?.comp ? '무상 PRO' : serverMe?.entitlement?.pro ? 'PRO' : '무료 회원';
+        const plan = serverMe?.subscription?.comp ? '무상 PRO' : serverMe?.entitlement?.trialPro ? '프로 체험' : serverMe?.entitlement?.pro ? 'PRO' : '무료 회원';
         accEl.textContent = serverMe?.user ? `${serverMe.user.name || '회원'} · ${plan}` : '체험 중';
       }
       if (authBtn) authBtn.textContent = serverMe?.user ? '계정 · 요금제' : '로그인 · 가입';
@@ -2056,6 +2056,7 @@
           ? `PRO 무제한 (${ymdStr.slice(0, 4)}-${ymdStr.slice(4, 6)}-${ymdStr.slice(6, 8)})`
           : 'PRO 무제한 구독';
         if (comp) expEl.value = '무상 PRO · 만료 없음';
+        else if (window.AR_SERVER?.me?.entitlement?.trialPro) expEl.value = `프로 체험 · ${ymdStr.slice(0, 4)}-${ymdStr.slice(4, 6)}-${ymdStr.slice(6, 8)}까지`;
       }
 
       const hdrNameEl = document.getElementById('headerDealerNameText');
@@ -2070,7 +2071,7 @@
       if (badgeEl) {
         if (drmCode === 1) {
           badgeEl.className = 'tag-chip px-2.5 py-1 text-[12px] font-medium text-[#4cc38a]';
-          badgeEl.textContent = comp ? '무상 PRO (워터마크 제거)' : '정품 구독 인증됨 (워터마크 제거)';
+          badgeEl.textContent = comp ? '무상 PRO (워터마크 제거)' : window.AR_SERVER?.me?.entitlement?.trialPro ? '프로 체험 중 (워터마크 제거)' : '정품 구독 인증됨 (워터마크 제거)';
           if (hdrDotEl) hdrDotEl.style.background = '#4cc38a';
         } else if (drmCode === 3) {
           badgeEl.className = 'tag-chip px-2.5 py-1 text-[12px] font-medium text-[#e5484d]';
@@ -2993,7 +2994,7 @@
     function arSceneImageCount(total) {
       const me=window.AR_SERVER?.me;
       const tier=String(me?.entitlement?.tier || me?.subscription?.plan || '').toLowerCase();
-      const full=tier==='pro' || me?.subscription?.comp || me?.user?.role==='admin';
+      const full=tier==='pro' || me?.entitlement?.trialPro || me?.subscription?.comp || me?.user?.role==='admin';
       return Math.min(total, (arUseLocalSceneImages() || full) ? 10 : 4);
     }
     function arUpdatePhotoSlotSummary() {
@@ -3597,7 +3598,7 @@
       function arRequireProForAnime(statusEl) {
         if (typeof arRequireAiAccess === 'function' && !arRequireAiAccess()) return false;
         const tier = (typeof AR_SERVER !== 'undefined' && AR_SERVER?.me?.entitlement?.tier) || '';
-        if (tier !== 'pro') {
+        if (tier !== 'pro' && !window.AR_SERVER?.me?.entitlement?.trialPro) {
           const msg = '애니메이션 · 고화질 캐릭터 일러스트는 프로(Pro) 플랜 전용 기능입니다.';
           if (statusEl) statusEl.textContent = msg;
           if (typeof arToast === 'function') arToast(msg);

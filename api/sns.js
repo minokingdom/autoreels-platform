@@ -13,7 +13,7 @@ const db = require('../lib/server/db');
 const { readiness } = require('../lib/server/config');
 const { readSession, sameOrigin } = require('../lib/server/session');
 const { getSubscription } = require('../lib/server/billing');
-const { isActive, consume, refundUsage } = require('../lib/server/usage');
+const { isActive, trialFor, consume, refundUsage } = require('../lib/server/usage');
 const sns = require('../lib/server/sns');
 
 function send(res, status, body) {
@@ -152,7 +152,7 @@ module.exports = async function handler(req, res) {
     // 영상 올리기·발행은 구독 중인 회원만
     if (action === 'upload-token' || action === 'publish') {
       const sub = await getSubscription(user.id);
-      if (!isActive(sub)) return send(res, 402, { ok: false, error: 'pro_required', message: 'SNS 자동 발행은 PRO 구독 회원만 쓸 수 있습니다.' });
+      if (!isActive(sub) && !trialFor(user.created_at, new Date(), user.trial_until).active) return send(res, 402, { ok: false, error: 'pro_required', message: 'SNS 발행은 프로 체험 기간 또는 구독 중에 이용할 수 있습니다.' });
     }
     if (action === 'upload-token') {
       return send(res, 200, { ok: true, ...(await sns.uploadToken(user, b)) });

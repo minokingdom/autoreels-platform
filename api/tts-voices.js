@@ -238,7 +238,7 @@ module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'private, no-store');
   try {
     const subject = apiKey ? await resolveSubject(req) : null;
-    const locked = subject?.tier !== 'pro';
+    const locked = subject?.tier !== 'pro' && !subject?.trialPro;
     if (version < 4 && locked) return res.status(200).json({ ok: true, voices: googleVoices });
     const voices = PRO_FISH_VOICES.map((voice, index) => ({
       id: voice.id, title: voice.title, group: 'Pro', tier: 'pro',

@@ -75,12 +75,14 @@ async function mePayload(u) {
   const sub = await billing.getSubscription(u.id);
   const active = isActive(sub);
   const tier = active ? sub.plan : 'free';
+  const usage = await usageFor(u, tier, sub);
+  const trialPro = Boolean(usage.trial?.active);
   return {
     ok: true,
     user: publicUser(u),
     subscription: billing.publicSubscription(sub),
-    entitlement: { pro: active, tier, until: active ? sub.current_period_end : null },
-    usage: await usageFor(u, tier, sub)
+    entitlement: { pro: Boolean(active || trialPro), trialPro, tier, until: active ? sub.current_period_end : usage.trial?.endsAt || null },
+    usage
   };
 }
 
@@ -111,7 +113,7 @@ module.exports = async function handler(req, res) {
       phoneVerification: security.smsReady(),
       emailLogin: ready.serverMode && emailLogin.configured(),
       kakaoLogin: ready.serverMode && kakao.configured(),
-      freeTrial: { days: FREE_TRIAL_DAYS, aiLimit: free.aiScripts, ttsLimit: free.ttsChars },
+      freeTrial: { days: FREE_TRIAL_DAYS, proEditing: true, exportLimit: null, aiLimit: free.aiScripts, ttsLimit: free.ttsChars },
       plans: publicPlans()
     });
   }

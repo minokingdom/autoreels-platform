@@ -1312,7 +1312,7 @@ async function handler(req, res) {
   const isProAnimeReq = body.mode === 'anime-shorts' || body.mode === 'anime-prompts' || (body.mode === 'scene-image' && body.styleMode === 'illustration');
   if (isProAnimeReq) {
     const subject = await resolveSubject(req).catch(() => null);
-    if (!subject || subject.kind !== 'user' || subject.tier !== 'pro') {
+    if (!subject || subject.kind !== 'user' || (subject.tier !== 'pro' && !subject.trialPro)) {
       return res.status(403).json({
         ok: false,
         error: 'pro_only',

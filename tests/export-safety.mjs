@@ -45,7 +45,7 @@ await page.goto(url, { waitUntil: 'load', timeout: 90000 });
 import assert from 'node:assert/strict';
 try {
   await page.evaluate(() => {
-    isPlaying=false;AudioEngine.stopTts();arFinalAudioUnlocked=true;evaluateDealerDrmStatus=()=>1;
+    isPlaying=false;AudioEngine.stopTts();arFinalAudioUnlocked=true;window.__accountDrm=evaluateDealerDrmStatus;evaluateDealerDrmStatus=()=>1;
     window.__charges=[];window.__notices=[];arToast=m=>window.__notices.push(m);
     AR_SERVER.mode=true;arApi=async(action,body)=>{window.__charges.push({action,body});return {ok:true,body:{used:window.__charges.length,cap:20}}};
     arCardEmpty=()=>true;campaign.cutCountOverride=4;
@@ -226,7 +226,9 @@ try {
     await route.fulfill({json:{ok:true,model:'airy-tts-v1',clips_base64:[audioClip(4800,220),audioClip(9600,240),audioClip(14400,260),audioClip(19200,280)]}});
   });
   const airy = await page.evaluate(async()=>{
-    AR_SERVER.me={user:{id:'331'},entitlement:{pro:true,tier:'pro'},usage:{aiLimit:null}};
+    const until = new Date(Date.now() + 86400000).toISOString();
+    AR_SERVER.me={user:{id:'331'},entitlement:{pro:true,tier:'free',trialPro:true,until},usage:{aiLimit:30,trial:{active:true,endsAt:until}}};
+    evaluateDealerDrmStatus=window.__accountDrm;
     AudioEngine.ttsVoice='audit'; AudioEngine.ttsSpeed=1.2;
     const lines=['첫 컷','둘째 컷','셋째 컷','마지막 컷'];
     AudioEngine.masterWantKey=AudioEngine.scriptKeyFor(lines);
@@ -245,7 +247,7 @@ try {
   assert.equal(airy.provider,'airy');
   assert.equal(await page.locator('#audioEngineBadge, #ttsProviderBadge').count(), 0);
   assert.equal(airy.audioTracks,1);
-  assert.ok(airy.exportSize>1000);
+  assert.ok(airy.exportSize>1000, await page.evaluate(()=>window.__notices.at(-1)));
   await page.route('**/api/tts-voices?v=5',route=>route.fulfill({json:{ok:true,voices:[
     {id:'ko-KR-Chirp3-HD-Puck',title:'경쾌한 오프닝 · 남성',group:'Chirp 3 HD · 경쾌한 릴스',preferred:true},
     {id:'ko-KR-Wavenet-C',title:'또렷한 정보 전달 · 남성',group:'Google WaveNet'}
@@ -285,7 +287,7 @@ try {
   [0,.25,1,1.6,2].forEach((bound,index)=>assert.ok(Math.abs(google.bounds[index]-bound)<.003));
   assert.equal(google.provider,'google');
   assert.equal(google.selected,'ko-KR-Wavenet-C');
-  assert.ok(google.exportSize>1000);
+  assert.ok(google.exportSize>1000, await page.evaluate(()=>window.__notices.at(-1)));
   const chirp = await page.evaluate(async()=>{
     const select=document.getElementById('ttsVoiceSelect');
     AudioEngine.restoreVoice('ko-KR-Wavenet-C');
@@ -313,7 +315,7 @@ try {
   assert.equal(chirp.title,'경쾌한 오프닝 · 남성');
   assert.equal(chirp.group,'Chirp 3 HD · 경쾌한 릴스');
   assert.equal(chirp.provider,'chirp');
-  assert.ok(chirp.exportSize>1000);
+  assert.ok(chirp.exportSize>1000, await page.evaluate(()=>window.__notices.at(-1)));
   const legacyVoice=await page.evaluate(async()=>{
     const savedVoice='8cf5ee4cb0224c109852a206f185a05f';
     AudioEngine.restoreVoice(savedVoice);

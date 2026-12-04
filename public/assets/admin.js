@@ -242,7 +242,7 @@ function renderInsights(insights, stats) {
   byId('paidCount').textContent = fmt(paid);
   byId('paidSub').textContent = `프로 ${fmt(stats.pro)} · 베이직 ${fmt(stats.standard)}`;
   byId('paidRate').textContent = pct(paid, stats.total);
-  byId('trialSub').textContent = `3일 안에 종료 ${fmt(insights.trialsEndingCount)}명`;
+  byId('trialSub').textContent = `3일 안에 종료 ${fmt(insights.trialsEndingCount)}명 · 체험 누적 완성본 ${fmt(stats.trialVideos || 0)}편 · SNS 발행 접수 ${fmt(stats.trialPosts || 0)}회`;
   byId('todayCount').textContent = fmt(insights.newToday);
   byId('todaySub').textContent = `어제 ${fmt(insights.newYesterday)}명`;
   renderSignupChart(insights.signups);
@@ -987,10 +987,15 @@ function memberRow(member, openByDefault = false) {
     memberField(fields, '현재 등급 · 상태', planPicker(statusLabel));
     memberField(fields, '이용 만료일', sub.endsAt ? dateTime(sub.endsAt) : sub.complimentary ? '기한 없음' : '미정');
   } else {
-    memberField(fields, '현재 등급 · 상태', planPicker(member.trial?.active ? '무료 체험 중' : '무료'));
+    memberField(fields, '현재 등급 · 상태', planPicker(member.trial?.active ? '프로 체험 중' : '무료'));
   }
   if (member.trial?.endsAt) {
-    memberField(fields, '무료 AI 체험', (member.trial.active ? '이용 중 · ~ ' : '종료 · ') + dateTime(member.trial.endsAt));
+    memberField(fields, '프로 체험 기간', (member.trial.active ? '이용 중 · ~ ' : '종료 · ') + dateTime(member.trial.endsAt));
+  }
+  const usage = member.trialUsage;
+  if (usage) {
+    memberField(fields, '체험 중 생성', `AI 생성 ${fmt(usage.ai)}회 · 성우 ${fmt(usage.tts)}자`);
+    memberField(fields, '체험 중 내보내기', `완성본 ${fmt(usage.videos)}편 · SNS 발행 접수 ${fmt(usage.posts)}회`);
   }
   memberField(fields, '가입일', dateTime(member.joinedAt));
 
