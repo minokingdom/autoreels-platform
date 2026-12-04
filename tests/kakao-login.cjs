@@ -16,12 +16,13 @@ function response(){return {headers:{},statusCode:200,setHeader(k,v){this.header
   const admin=load('lib/server/admin-session.js',{'./session':session},env);
   const kakao=load('lib/server/kakao-login.js',{'./db':db,'./session':session,'./admin-session':admin},env,{fetch:async(url)=>{calls++;return {ok:true,json:async()=>url.includes('/token')?{access_token:'test_token'}:{id:providerId}};}});
   async function begin(user=null,query={}){const res=response();await kakao.begin({headers:{},query},res,user);const url=new URL(res.headers.Location);return {state:url.searchParams.get('state'),cookie:res.headers['Set-Cookie'][0].split(';')[0]};}
-  const first=await begin();
+  const first=await begin(null,{entry:'/studio',ind:'cafe'});
   let res=response();await kakao.complete({headers:{},query:{state:first.state,code:'test'}},res,null);assert.equal(calls,0);assert.match(res.headers.Location,/invalid/);
   res=response();await kakao.complete({headers:{cookie:first.cookie},query:{state:first.state,code:'test'}},res,null);assert.match(res.headers.Location,/success/);assert.equal(calls,2);
+  assert.equal(res.headers.Location,'/studio?kakao=success&ind=cafe');
   assert.equal((await pg.query('SELECT count(*)::int n FROM ar_users')).rows[0].n,1);assert.equal((await pg.query('SELECT phone FROM ar_users')).rows[0].phone,null);
   res=response();await kakao.complete({headers:{cookie:first.cookie},query:{state:first.state,code:'test'}},res,null);assert.match(res.headers.Location,/invalid/);assert.equal(calls,2);
-  const again=await begin();res=response();await kakao.complete({headers:{cookie:again.cookie},query:{state:again.state,code:'test'}},res,null);assert.match(res.headers.Location,/success/);assert.equal((await pg.query('SELECT count(*)::int n FROM ar_users')).rows[0].n,1);
+  const again=await begin(null,{entry:'/assets/shorts/index.html'});res=response();await kakao.complete({headers:{cookie:again.cookie},query:{state:again.state,code:'test'}},res,null);assert.equal(res.headers.Location,'/assets/shorts/index.html');assert.equal((await pg.query('SELECT count(*)::int n FROM ar_users')).rows[0].n,1);
   async function adminLogin() {
    const state=await begin(null,{from:'admin'}),out=response();
    await kakao.complete({headers:{cookie:state.cookie},query:{state:state.state,code:'test'}},out,null);

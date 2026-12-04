@@ -1,0 +1,41 @@
+# Include in the autoreelsmaker.kr HTTPS server before the general /assets/ location.
+location = /_studio_session {
+    internal;
+    proxy_pass https://autoreels-studio.vercel.app/api/account?action=studio-access;
+    proxy_method GET;
+    proxy_pass_request_body off;
+    proxy_set_header Content-Length "";
+    proxy_set_header Host autoreelsmaker.kr;
+    proxy_ssl_server_name on;
+    proxy_ssl_name autoreelsmaker.kr;
+    proxy_ssl_verify on;
+    proxy_ssl_trusted_certificate /etc/ssl/certs/ca-certificates.crt;
+    proxy_ssl_verify_depth 4;
+}
+
+location @studio_signin {
+    add_header Cache-Control "private, no-store" always;
+    if ($arg_kakao != "") { return 302 /login?kakao=$arg_kakao; }
+    return 302 /api/account?action=kakao-start&entry=$uri&ind=$arg_ind&plan=$arg_plan;
+}
+
+location = /login {
+    add_header Cache-Control "private, no-store" always;
+    try_files /studio.html =404;
+}
+
+location ~ ^/studio(?:/|\.html)?$ {
+    auth_request /_studio_session;
+    error_page 401 = @studio_signin;
+    add_header Cache-Control "private, no-store" always;
+    try_files /studio.html =404;
+}
+
+location ~ ^(?<studio_tool>/assets/(?:shorts|remix))/(?:index\.html)?$ {
+    auth_request /_studio_session;
+    error_page 401 = @studio_signin;
+    add_header Cache-Control "private, no-store" always;
+    add_header Cross-Origin-Opener-Policy same-origin always;
+    add_header Cross-Origin-Embedder-Policy require-corp always;
+    try_files $studio_tool/index.html =404;
+}

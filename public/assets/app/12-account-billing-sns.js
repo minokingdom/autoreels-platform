@@ -150,6 +150,8 @@
       document.getElementById('arEmailLogin').classList.toggle('hidden', !AR_SERVER.cfg?.emailLogin);
       const kakao = document.getElementById('arKakaoLoginArea');
       const phone = document.getElementById('arPhoneLoginOptions');
+      const smsPaused = AR_SERVER.cfg?.phoneVerification === false;
+      document.getElementById('arPhoneAuthTitle').textContent = smsPaused ? '기존 휴대폰 계정 로그인' : '휴대폰 번호로 로그인 · 가입';
       const wasHidden = kakao.classList.contains('hidden');
       kakao.classList.toggle('hidden', !available);
       if (resetDisclosure || !available || (wasHidden && !document.getElementById('authPhoneInput').value && authModalTab === 'login')) {
@@ -186,6 +188,10 @@
       if (m) m.classList.remove('hidden');
     }
     function closeDealerAuthModal() {
+      if (location.pathname === '/login') {
+        location.replace(AR_SERVER.me?.user ? '/studio' : '/');
+        return;
+      }
       const m = document.getElementById('dealerAuthModal');
       if (m) m.classList.add('hidden');
       document.getElementById('authPasswordInput').value = '';
@@ -208,6 +214,7 @@
       const off = 'h-8 rounded-[6px] text-[12px] font-normal text-[#85858b] hover:text-[#ededed] cursor-pointer';
       document.getElementById('authTabLogin').className = tab === 'login' ? on : off;
       document.getElementById('authTabSignup').className = tab === 'signup' ? on : off;
+      document.getElementById('authTabSignup').hidden = AR_SERVER.cfg?.phoneVerification === false;
       document.getElementById('authSignupFields').classList.toggle('hidden', tab !== 'signup');
       arAuthVerificationUI();
     }
@@ -557,6 +564,10 @@
       const newAccount = AR_SERVER.me?.user?.id !== me.user.id;
       const planChanged = !newAccount && AR_SERVER.me?.entitlement?.tier !== me.entitlement?.tier;
       AR_SERVER.me = me;
+      if (location.pathname === '/login') {
+        location.replace('/studio');
+        return;
+      }
       const u = me.user;
       arLoadAccountCustomStyles(u.id);
       const pro = Boolean(me.entitlement && me.entitlement.pro);
@@ -590,7 +601,7 @@
         AudioEngine.loadVoiceList();
       }
       if (window.__timelines && window.__timelines.main) window.__timelines.main.seek(window.__timelines.main.currentTime);
-      if (!u.loginEmail && typeof arMaybePromptKakaoProfile === 'function') setTimeout(() => arMaybePromptKakaoProfile(u), 600);
+      if (!u.loginEmail && AR_SERVER.cfg?.phoneVerification !== false && typeof arMaybePromptKakaoProfile === 'function') setTimeout(() => arMaybePromptKakaoProfile(u), 600);
     }
 
     // 로그인 안 한 방문자: 시연용 카마스터들도 모두 체험판(워터마크)으로
@@ -628,7 +639,9 @@
       else {
         arLockDemoDealers();
         const authModal = document.getElementById('dealerAuthModal');
-        if (!window.arToolReturn && !document.getElementById('viewPreview')?.classList.contains('ar-service-home') && me.body.guest && !callbackParams.has('plan') && authModal.classList.contains('hidden')) {
+        if (location.pathname === '/login') {
+          openDealerAuthModal();
+        } else if (!window.arToolReturn && !document.getElementById('viewPreview')?.classList.contains('ar-service-home') && me.body.guest && !callbackParams.has('plan') && authModal.classList.contains('hidden')) {
           openDealerAuthModal('welcome');
         }
       }
@@ -2792,7 +2805,7 @@ async function arRestoreLastProject(){
     if (!u || !u.id) return;
     try { if (sessionStorage.getItem('ar_profile_prompt_skip') === '1') return; } catch (_) {}
     const needsName = !String(u.name || '').trim() || String(u.name).trim() === '사용자';
-    const needsPhone = !String(u.phone || '').replace(/\D/g, '');
+    const needsPhone = AR_SERVER.cfg?.phoneVerification !== false && !String(u.phone || '').replace(/\D/g, '');
     if (!needsName && !needsPhone) return;
 
     const modal = document.getElementById('arKakaoProfileModal');

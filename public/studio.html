@@ -2,6 +2,8 @@
 <html lang="ko" class="dark">
 <head>
   <meta charset="UTF-8" />
+  <script>if (location.pathname === '/login') document.documentElement.classList.add('ar-login-page');</script>
+  <style>.ar-login-page body > :not(#dealerAuthModal):not(#arLegalModal):not(#arToast):not(#arLoginReturn){display:none!important}</style>
   <script>try { localStorage.setItem('ar_visited_studio', '1'); } catch (e) {}</script>
   <script>
     try {
@@ -45,7 +47,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preload" as="script" href="/assets/shorts/sns-transport.js" />
-  <link rel="preload" as="script" href="/assets/app/app.js?v=20261204-transitions-27" />
+  <link rel="preload" as="script" href="/assets/app/app.js?v=20261204-member-entry" />
   <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <!-- 장식·캔버스 전용 폰트(34종)는 첫 화면 렌더링을 막지 않도록 비동기 로드 -->
   <link rel="stylesheet" href="https://hangeul.pstatic.net/hangeul_static/css/maru-buri.css" media="print" onload="this.media='all'" />
@@ -97,6 +99,8 @@
   <link rel="stylesheet" href="/assets/app/service-home.css?v=title-width-1" />
 </head>
 <body class="antialiased px-4 py-6 md:px-8 md:py-8 pb-24 md:pb-12">
+  <div id="arLoginReturn" hidden><p>로그인 화면을 불러오는 중입니다.</p><a href="/login">다시 시도</a> · <a href="/">처음으로</a></div>
+  <script>if (location.pathname === '/login') document.getElementById('arLoginReturn').hidden = false;</script>
   <!-- 시작 스플래시 (코덱스 H 시안, 앱 색 톤): 페이지를 열자마자 보여 앱 로딩 시간을 가림. 준비되면 12-account-billing-sns.js 가 닫음. 누르면 바로 닫힘 -->
   <div id="arSplashIntro" onclick="if (window.dismissAutoReelsSplash) dismissAutoReelsSplash()" class="ar-play fixed inset-0 z-[100] flex items-center justify-center px-5 select-none transition-opacity duration-500 cursor-pointer" style="opacity:1;" role="status" aria-label="오토릴스메이커 시작 화면">
     <div class="sp-corner" aria-hidden="true"></div>
@@ -2981,11 +2985,11 @@
         </form>
       </template>
       <details id="arEmailLogin" class="hidden studio-sub fold">
-        <summary class="p-3 text-[13px] font-medium cursor-pointer">이메일로 시작하기</summary>
+        <summary class="p-3 text-[13px] font-medium cursor-pointer">이메일로 로그인 · 가입</summary>
         <p class="px-3 pb-2 text-[12px] text-[#a1a1a6]">처음이면 계정이 만들어집니다. 기존 회원은 원래 방식으로 로그인한 뒤 내 계정에서 이메일을 연결해 주세요.</p>
       </details>
       <details id="arPhoneLoginOptions" class="studio-sub fold" open>
-        <summary class="p-3 text-[13px] font-medium cursor-pointer">휴대폰 번호로 로그인 · 가입</summary>
+        <summary id="arPhoneAuthTitle" class="p-3 text-[13px] font-medium cursor-pointer">휴대폰 번호로 로그인 · 가입</summary>
         <form id="arPhoneAuthForm" class="px-3 pb-3 space-y-3">
       <div class="grid grid-cols-2 gap-1 p-1 rounded-[8px] bg-[#0f0f10] border border-[var(--border)]">
         <button id="authTabLogin" type="button" onclick="switchAuthModalTab('login')" class="h-8 rounded-[6px] text-[12px] font-medium bg-[#232325] text-[#ededed] cursor-pointer">
@@ -3703,7 +3707,7 @@
       document.body.className = '';
       document.body.innerHTML = '<div class="bar"><span>모바일 화면 (390×844)</span><a href="/studio">PC 버전으로</a></div><div class="frame"><iframe src="/studio?v=' + Date.now() + '" title="오토릴스메이커 모바일 스튜디오"></iframe></div>';
     } else {
-      document.write('<script src="/assets/shorts/sns-transport.js"><\/script><script src="/assets/app/app.js?v=20261204-transitions-27"><\/script>');
+      document.write('<script src="/assets/shorts/sns-transport.js"><\/script><script src="/assets/app/app.js?v=20261204-member-entry"><\/script>');
     }
   </script>
   <!--
