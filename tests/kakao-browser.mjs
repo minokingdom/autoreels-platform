@@ -42,9 +42,9 @@ try{
  assert.equal(await auth.locator('#arPhoneCode').isVisible(),false);
  await auth.getByLabel('휴대폰 번호',{exact:true}).fill('01012345678');
  await auth.getByRole('button',{name:'인증번호 받기'}).click();
- await auth.getByLabel('인증번호 6자리').waitFor();
+ await auth.getByLabel('인증번호 6자리',{exact:true}).waitFor();
  await auth.getByLabel('휴대폰 번호',{exact:true}).fill('01012345679');
- assert.equal(await auth.getByLabel('인증번호 6자리').isVisible(),false);
+ assert.equal(await auth.getByLabel('인증번호 6자리',{exact:true}).isVisible(),false);
  await auth.getByRole('button',{name:'닫기'}).click();
  await page.locator('#topicCards [data-topic-idx]').first().click();
  await page.locator('#authGenerationNotice').waitFor({state:'visible'});

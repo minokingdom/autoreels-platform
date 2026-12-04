@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <script>if (location.pathname === '/login') document.documentElement.classList.add('ar-login-page');</script>
-  <style>.ar-login-page body > :not(#dealerAuthModal):not(#arLegalModal):not(#arToast):not(#arLoginReturn){display:none!important}</style>
+  <style>.ar-login-page body > :not(#dealerAuthModal):not(#arKakaoProfileModal):not(#arLegalModal):not(#arToast):not(#arLoginReturn){display:none!important}</style>
   <script>try { localStorage.setItem('ar_visited_studio', '1'); } catch (e) {}</script>
   <script>
     try {
@@ -47,7 +47,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preload" as="script" href="/assets/shorts/sns-transport.js" />
-  <link rel="preload" as="script" href="/assets/app/app.js?v=20261204-member-entry" />
+  <link rel="preload" as="script" href="/assets/app/app.js?v=20261204-signup-contact" />
   <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <!-- 장식·캔버스 전용 폰트(34종)는 첫 화면 렌더링을 막지 않도록 비동기 로드 -->
   <link rel="stylesheet" href="https://hangeul.pstatic.net/hangeul_static/css/maru-buri.css" media="print" onload="this.media='all'" />
@@ -3084,10 +3084,10 @@
     <div class="studio-card w-full space-y-4 ar-modal-card" style="--mw:440px">
       <div class="ar-modal-head">
         <div>
-          <h3 id="arKakaoProfileTitle" class="text-[16px] font-semibold text-[#ededed]">기본 정보만 10초 입력해 주세요</h3>
+          <h3 id="arKakaoProfileTitle" class="text-[16px] font-semibold text-[#ededed]">회원가입 마무리</h3>
           <p class="mt-1 text-[12px] text-[#a1a1a6]">엔딩 명함과 고객 지원, 업종 맞춤 주제 추천에 사용됩니다.</p>
         </div>
-        <button type="button" id="arKakaoProfileSkipX" class="ar-modal-x" aria-label="나중에 하기">×</button>
+        <a href="/" class="ar-modal-x" aria-label="처음으로">×</a>
       </div>
       <form id="arKakaoProfileForm" class="space-y-3 text-[13px]">
         <div>
@@ -3108,8 +3108,7 @@
         </div>
         <p id="arKpNotice" class="hidden text-[12px] text-[#fca5a5]" role="status"></p>
         <div class="flex items-center gap-2 pt-1">
-          <button type="submit" id="arKpSaveBtn" class="btn-primary flex-1 h-10 text-[13px] font-semibold cursor-pointer">저장하고 시작하기</button>
-          <button type="button" id="arKpSkipBtn" class="btn-secondary h-10 px-3 text-[12px] cursor-pointer">나중에</button>
+          <button type="submit" id="arKpSaveBtn" class="btn-primary flex-1 h-10 text-[13px] font-semibold cursor-pointer">가입 완료</button>
         </div>
       </form>
     </div>
@@ -3707,7 +3706,7 @@
       document.body.className = '';
       document.body.innerHTML = '<div class="bar"><span>모바일 화면 (390×844)</span><a href="/studio">PC 버전으로</a></div><div class="frame"><iframe src="/studio?v=' + Date.now() + '" title="오토릴스메이커 모바일 스튜디오"></iframe></div>';
     } else {
-      document.write('<script src="/assets/shorts/sns-transport.js"><\/script><script src="/assets/app/app.js?v=20261204-member-entry"><\/script>');
+      document.write('<script src="/assets/shorts/sns-transport.js"><\/script><script src="/assets/app/app.js?v=20261204-signup-contact"><\/script>');
     }
   </script>
   <!--

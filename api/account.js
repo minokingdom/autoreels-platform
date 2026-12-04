@@ -58,8 +58,11 @@ async function currentUser(req) {
   return u;
 }
 
+function needsRegistration(u) {
+  return Boolean(u.registration_pending || !String(u.name || '').trim() || u.name === '사용자' || !(u.contact_phone || u.phone));
+}
 function publicUser(u) {
-  return { id: String(u.id), phone: u.phone, name: u.name, title: u.title, branch: u.branch, email: u.email, loginEmail: u.login_email || null, industry: u.industry, specialty: u.specialty || '', promo: u.promo };
+  return { id: String(u.id), phone: u.phone, contactPhone:u.contact_phone || u.phone || '', registrationRequired:needsRegistration(u), name: u.name, title: u.title, branch: u.branch, email: u.email, loginEmail: u.login_email || null, industry: u.industry, specialty: u.specialty || '', promo: u.promo };
 }
 
 function profileSpecialty(value, fallback = '') {
@@ -266,7 +269,7 @@ module.exports = async function handler(req, res) {
     const user = await currentUser(req);
     if (action === 'studio-access' && req.method === 'GET') {
       res.setHeader('Cache-Control', 'private, no-store');
-      res.status(user ? 204 : 401).end();
+      res.status(!user ? 401 : needsRegistration(user) ? 403 : 204).end();
       return;
     }
     if (!user) {
@@ -275,6 +278,16 @@ module.exports = async function handler(req, res) {
     }
 
     if (action === 'me') return send(res, 200, await mePayload(user));
+    if (action === 'finish-registration' && req.method === 'POST') {
+      const b = await readBody(req);
+      const name = cut(b.name,40), phone = normPhone(b.contactPhone);
+      if (!name || name === '사용자' || !/^01[016789]-\d{3,4}-\d{4}$/.test(phone) || !INDUSTRY_KEYS.includes(b.industry)) {
+        return send(res,400,{ok:false,message:'이름, 휴대폰 번호와 업종을 확인해 주세요.'});
+      }
+      const r = await db.query('UPDATE ar_users SET name=$2,contact_phone=$3,industry=$4,branch=$5,registration_pending=false,updated_at=now() WHERE id=$1 RETURNING *',
+        [user.id,name,phone,b.industry,cut(b.branch,80)]);
+      return send(res,200,await mePayload(r.rows[0]));
+    }
     if (action === 'remix-source' && req.method === 'POST') {
       const body = await readBody(req);
       return send(res,200,{ok:true,...await require('../lib/server/remix-source').sourceLink(body.url)});
