@@ -1008,7 +1008,10 @@
             storeId: prep.storeId,
             channelKey: prep.channelKey,
             billingKeyMethod: prep.billingKeyMethod,
+            issueId: prep.issueId || prep.trackId,
             issueName: prep.issueName,
+            displayAmount: prep.displayAmount || prep.amount,
+            currency: prep.currency || 'KRW',
             customer: prep.customer,
             redirectUrl: prep.redirectUrl
           });

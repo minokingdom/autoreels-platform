@@ -330,6 +330,10 @@ function load(file,deps={},env={},extra={}){const module={exports:{}};vm.runInNe
  assert.equal(p1Prep.storeId, 'store-test-001');
  assert.equal(p1Prep.channelKey, 'channel-key-kakao-001');
  assert.equal(p1Prep.billingKeyMethod, 'EASY_PAY');
+ assert.equal(p1Prep.issueId, p1Prep.trackId);
+ assert.equal(p1Prep.displayAmount, 29900);
+ assert.equal(p1Prep.currency, 'KRW');
+ assert.ok(p1Prep.customer.phoneNumber && p1Prep.customer.email);
  const p1Done = await p1Billing.completePortOne({ id: 2, name: '홍길동', phone: '010-0000-0002' }, { state: p1Prep.state, trackId: p1Prep.trackId, billingKey: 'bk-kakao-123' });
  assert.equal(p1Done.charged, true);
  assert.equal(p1Done.subscription.plan, 'standard');
