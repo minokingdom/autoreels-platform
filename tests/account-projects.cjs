@@ -290,6 +290,54 @@ function load(file,deps={},env={},extra={}){const module={exports:{}};vm.runInNe
  await sns.runScheduledAndPending();
  assert.equal((await pg.query("SELECT status FROM ar_publish_jobs WHERE provider='threads' AND request_key IS NULL")).rows[0].status,'processing');
  await scheduler.heartbeat();await pg.exec("UPDATE ar_worker_health SET last_success=now()-interval '3 minutes'");assert.equal(await scheduler.available(),false);
- console.log('account/projects/scheduler PostgreSQL tests ok: ownership, revisions, limits, OTP expiry/replay/attempts, session revocation, heartbeat, schedule dedup/cancel/worker');
+ // 포트원 V2 간편결제(카카오페이) 빌링키 발급 확인 → 첫 결제 → 환불 흐름 검증
+ const p1Env = {
+  DATABASE_URL: 'postgres://test',
+  AUTH_SECRET: env.AUTH_SECRET,
+  PORTONE_STORE_ID: 'store-test-001',
+  PORTONE_API_SECRET: 'secret-test-001',
+  PORTONE_CHANNEL_KAKAOPAY: 'channel-key-kakao-001',
+  PORTONE_PAYMENTS_ENABLED: 'true',
+  SITE_URL: 'https://autoreelsmaker.kr'
+ };
+ const p1Config = load('lib/server/config.js', {}, p1Env);
+ assert.equal(p1Config.readiness(p1Env).portoneReady, true);
+ assert.equal(p1Config.readiness(p1Env).billing, true);
+ const p1Calls = [];
+ const p1Fetch = async (url, opt = {}) => {
+  p1Calls.push({ method: opt.method || 'GET', url: String(url) });
+  if (String(url).includes('/billing-keys/')) {
+   return { ok: true, status: 200, json: async () => ({ status: 'ISSUED', customer: { id: '2' }, methods: [{ type: 'BillingKeyPaymentMethodEasyPay', provider: 'KAKAOPAY' }] }) };
+  }
+  if (String(url).includes('/billing-key')) {
+   return { ok: true, status: 200, json: async () => ({ payment: { pgTxId: 'pg-tx-kakaopay-1', paidAt: '2026-12-05T00:00:00Z' } }) };
+  }
+  if (String(url).includes('/cancel')) {
+   return { ok: true, status: 200, json: async () => ({ cancellation: { status: 'SUCCEEDED' } }) };
+  }
+  return { ok: false, status: 404, json: async () => ({ message: 'not found' }) };
+ };
+ const p1Client = load('lib/server/portone.js', { './config': p1Config }, p1Env, { fetch: p1Fetch });
+ const p1Billing = load('lib/server/billing.js', {
+  './db': db,
+  './config': p1Config,
+  './portone': p1Client,
+  './veyon': { createVeyon: () => { throw new Error('veyon should not be called'); }, VeyonError: class extends Error {} },
+  './plans': planRules,
+  './comp-pro': { hasCompProConfig: () => false, isCompPro: () => false, effectiveSubscription: (_, sub) => sub }
+ }, p1Env);
+ const p1Prep = await p1Billing.preparePortOne({ id: 2, name: '홍길동', phone: '010-0000-0002' }, 'standard', 'kakaopay');
+ assert.equal(p1Prep.storeId, 'store-test-001');
+ assert.equal(p1Prep.channelKey, 'channel-key-kakao-001');
+ assert.equal(p1Prep.billingKeyMethod, 'EASY_PAY');
+ const p1Done = await p1Billing.completePortOne({ id: 2, name: '홍길동', phone: '010-0000-0002' }, { state: p1Prep.state, trackId: p1Prep.trackId, billingKey: 'bk-kakao-123' });
+ assert.equal(p1Done.charged, true);
+ assert.equal(p1Done.subscription.plan, 'standard');
+ assert.equal(p1Done.subscription.cardIssuer, '카카오페이');
+ assert.equal((await pg.query('SELECT recurring_id FROM ar_subscriptions WHERE user_id = 2')).rows[0].recurring_id, 'portone:bk-kakao-123');
+ const p1Refund = await p1Billing.adminRefund(p1Done.result.trackId, '테스트 환불');
+ assert.equal(p1Refund.refunded, true);
+ assert.equal(p1Calls.some(c => c.url.includes('/cancel')), true);
+ console.log('account/projects/scheduler/portone PostgreSQL tests ok: ownership, revisions, limits, OTP expiry/replay/attempts, session revocation, heartbeat, schedule dedup/cancel/worker, portone billing/refund');
  }finally{await pg.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});

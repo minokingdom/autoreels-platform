@@ -7,7 +7,7 @@ const security = require('../lib/server/security');
 const projects = require('../lib/server/projects');
 const userStyles = require('../lib/server/user-styles');
 const scheduler = require('../lib/server/scheduler');
-const { readiness } = require('../lib/server/config');
+const { readiness, bankTransferConfig } = require('../lib/server/config');
 const { setSession, clearSession, readSession, hashPassword, checkPassword, sameOrigin } = require('../lib/server/session');
 const billing = require('../lib/server/billing');
 const { FREE_TRIAL_DAYS, limits, publicPlans } = require('../lib/server/plans');
@@ -104,11 +104,18 @@ module.exports = async function handler(req, res) {
   // 설정 상태(키 값 아님)와 요금제 — 화면이 시연 모드/실서비스 모드를 고를 때 사용
   if (action === 'config') {
     const free = limits().free;
+    const bank = typeof bankTransferConfig === 'function' ? bankTransferConfig() : { enabled: false };
     return send(res, 200, {
       ok: true,
       serverMode: ready.serverMode,
       billingReady: ready.billing,
       veyonEnv: ready.veyonEnv,
+      billingProviders: {
+        veyon: Boolean(ready.veyonReady),
+        portone: Boolean(ready.portoneReady),
+        channels: ready.portoneChannels || { card: false, kakaopay: false, tosspay: false, naverpay: false },
+        bankTransfer: bank.enabled ? { bank: bank.bank, account: bank.account, holder: bank.holder } : null
+      },
       sns: ready.sns,
       snsScheduling: await scheduler.available().catch(() => false),
       phoneVerification: security.smsReady(),
@@ -372,6 +379,18 @@ module.exports = async function handler(req, res) {
     if (action === 'card-complete' && req.method === 'POST') {
       const b = await readBody(req);
       const out = await billing.completeCard(user, b);
+      const me = await mePayload(user);
+      return send(res, out.charged || out.cardUpdated ? 200 : 402, { ...me, ok: Boolean(out.charged || out.cardUpdated), billing: out });
+    }
+
+    if (action === 'portone-ready' && req.method === 'POST') {
+      const b = await readBody(req);
+      return send(res, 200, { ok: true, ...(await billing.preparePortOne(user, String(b.plan || ''), String(b.method || 'kakaopay'))) });
+    }
+
+    if (action === 'portone-complete' && req.method === 'POST') {
+      const b = await readBody(req);
+      const out = await billing.completePortOne(user, b);
       const me = await mePayload(user);
       return send(res, out.charged || out.cardUpdated ? 200 : 402, { ...me, ok: Boolean(out.charged || out.cardUpdated), billing: out });
     }

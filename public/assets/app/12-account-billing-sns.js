@@ -371,7 +371,7 @@
       standard_29900: { name: '스탠다드 (제작 무제한 · 다운/게시 20회)', amount: 29900, expiryYmd: 20261231 },
       pro_59000:      { name: '프로 무제한 (제작·다운·게시 무제한)', amount: 59000, expiryYmd: 20261231 }
     };
-    const PAY_METHOD_LABELS = { kakaopay: '카카오페이', tosspay: '토스페이', card: '신용·법인카드' };
+    const PAY_METHOD_LABELS = { kakaopay: '카카오페이', tosspay: '토스페이', card: '신용·법인카드', bank: '계좌이체·세금계산서' };
     let selectedPlanKey = 'pro_59000';
     let selectedPayMethodKey = 'kakaopay';
     let resumeExportAfterPay = false;
@@ -419,10 +419,18 @@
         const el = document.getElementById(`payMethod_${k}`);
         if (!el) return;
         const on = k === selectedPayMethodKey;
-        el.className = `h-10 rounded-[8px] border text-[12px] cursor-pointer ${
+        el.className = `h-10 rounded-[8px] border text-[12px] cursor-pointer px-2 ${
           on ? 'border-[#ededed] bg-[#232325] font-medium text-[#ededed]' : 'border-[var(--border)] bg-[#141415] font-normal text-[#a1a1a6]'
         }`;
       });
+      if (window.AR_SERVER && AR_SERVER.mode) {
+        const isBank = selectedPayMethodKey === 'bank';
+        const cardNote = document.getElementById('billingCardNote');
+        const bankNote = document.getElementById('billingBankNote');
+        if (cardNote) cardNote.classList.toggle('hidden', isBank);
+        if (bankNote) bankNote.classList.toggle('hidden', !isBank);
+        arServerPayButtonLabel();
+      }
     }
 
     async function executeSubscriptionPayment() {
@@ -677,6 +685,7 @@
       }
       arSnsRender();
       arSnsHandleReturn();
+      if (me.ok) arHandlePortOneReturn();
     }
 
     async function arServerAuthSubmit() {
@@ -736,18 +745,38 @@
       }).catch(() => {});
     }
 
+    function arBillingProviderFor(methodKey) {
+      if (methodKey === 'bank') return 'bank';
+      const bp = (AR_SERVER.cfg && AR_SERVER.cfg.billingProviders) || {};
+      const ch = bp.channels || {};
+      if (bp.portone && ch[methodKey]) return 'portone';
+      if (methodKey === 'card' && (bp.veyon || (AR_SERVER.cfg && AR_SERVER.cfg.billingReady && !bp.portone))) return 'veyon';
+      return null;
+    }
+
+    function arFirstReadyPayMethod() {
+      for (const k of ['kakaopay', 'tosspay', 'card', 'bank']) {
+        if (arBillingProviderFor(k)) return k;
+      }
+      return 'bank';
+    }
+
     function arServerPayButtonLabel() {
       const btn = document.getElementById('executePayBtn');
       if (!btn) return;
       const plan = BILLING_PLANS[selectedPlanKey];
       const sub = AR_SERVER.me && AR_SERVER.me.subscription;
       const activeNow = AR_SERVER.me && AR_SERVER.me.entitlement && AR_SERVER.me.entitlement.pro && !AR_SERVER.me.entitlement.trialPro;
+      const provider = arBillingProviderFor(selectedPayMethodKey);
+      const label = PAY_METHOD_LABELS[selectedPayMethodKey] || '결제';
       if (!AR_SERVER.me) btn.textContent = '로그인하고 결제하기';
       else if (sub && sub.comp) btn.textContent = '무상 PRO 이용 중';
-      else if (!AR_SERVER.cfg.billingReady) btn.textContent = '결제 오픈 준비 중입니다';
-      else if (activeNow && sub) btn.textContent = sub.plan === (AR_PLAN_MAP[selectedPlanKey] || '') ? '카드 바꾸기' : '카드 등록하고 다음 결제일부터 요금제 바꾸기';
+      else if (provider === 'bank') btn.textContent = `계좌이체 · 세금계산서 안내 복사하기 (${plan.amount.toLocaleString()}원/월)`;
+      else if (!provider) btn.textContent = `${label} 심사 진행 중 · 계좌이체로 바로 이용 가능`;
+      else if (activeNow && sub) btn.textContent = sub.plan === (AR_PLAN_MAP[selectedPlanKey] || '') ? `${label}로 결제 수단 바꾸기` : `${label} 등록하고 다음 결제일부터 요금제 바꾸기`;
+      else if (provider === 'portone') btn.textContent = `${label}로 월 ${plan.amount.toLocaleString()}원 시작하기`;
       else btn.textContent = `카드 등록하고 ${plan.amount.toLocaleString()}원 결제하기`;
-      btn.disabled = Boolean(AR_SERVER.me) && (Boolean(sub && sub.comp) || !AR_SERVER.cfg.billingReady);
+      btn.disabled = Boolean(AR_SERVER.me) && (Boolean(sub && sub.comp) || !provider);
       btn.style.opacity = btn.disabled ? '0.55' : '';
     }
 
@@ -756,11 +785,30 @@
     }
 
     function arServerPrepareBillingModal() {
-      document.getElementById('billingPayMethodSection').classList.add('hidden');
-      document.getElementById('billingCardNote').classList.remove('hidden');
+      const methodSec = document.getElementById('billingPayMethodSection');
+      if (methodSec) methodSec.classList.remove('hidden');
       document.getElementById('billingLicenseBox').classList.add('hidden');
       const err = document.getElementById('billingErrorBox');
       if (err) err.classList.add('hidden');
+      const bp = (AR_SERVER.cfg && AR_SERVER.cfg.billingProviders) || {};
+      const bank = bp.bankTransfer;
+      const bankDetail = document.getElementById('billingBankDetail');
+      if (bankDetail) {
+        bankDetail.innerHTML = bank
+          ? `입금 계좌: <strong class="text-[#ededed]">${bank.bank} ${bank.account}</strong> (예금주: ${bank.holder})<br>입금자명에 <strong class="text-[#ededed]">가입 휴대폰 번호</strong>를 적어 주시면 확인 즉시 개통됩니다. 3·6·12개월 일시납 및 세금계산서 발행은 고객센터(010-5872-7179)로 요청해 주세요.`
+          : `사업자 세금계산서 발행 또는 1·3·6개월 계좌이체 이용은 고객센터(<strong class="text-[#ededed]">010-5872-7179</strong> · <strong class="text-[#ededed]">ektjtthsrk@gmail.com</strong>)로 가입 휴대폰 번호와 함께 문의해 주시면 확인 즉시 개통해 드립니다.`;
+      }
+      ['kakaopay', 'tosspay', 'card', 'bank'].forEach((k) => {
+        const el = document.getElementById(`payMethod_${k}`);
+        if (!el) return;
+        const ready = Boolean(arBillingProviderFor(k));
+        const base = PAY_METHOD_LABELS[k];
+        el.textContent = ready || k === 'bank' ? base : `${base} (심사 중)`;
+      });
+      if (!arBillingProviderFor(selectedPayMethodKey)) {
+        selectedPayMethodKey = arFirstReadyPayMethod();
+      }
+      selectPayMethod(selectedPayMethodKey);
       const box = document.getElementById('billingAccountBox');
       const me = AR_SERVER.me;
       const linkedEmail=document.getElementById('arLinkedEmail');
@@ -794,7 +842,7 @@
             <div>
               <div class="text-[#85858b]">구독</div>
               <div class="text-[13px] text-[#ededed]">${s ? `${s.planName} · ${arStatusLabel(s.status)}${s.cancelAtPeriodEnd ? ' (해지 예약)' : ''}` : trialActive ? '프로 체험 · 자동 결제 없음' : '무료 회원'}</div>
-              ${s && s.currentPeriodEnd ? `<div class="text-[11px] text-[#85858b]">${s.cancelAtPeriodEnd ? '이용 종료일' : '다음 결제일'} ${fmt(s.currentPeriodEnd)}${s.cardLast4 ? ` · 카드 끝자리 ${s.cardLast4}` : ''}</div>` : ''}
+              ${s && s.currentPeriodEnd ? `<div class="text-[11px] text-[#85858b]">${s.cancelAtPeriodEnd ? '이용 종료일' : '다음 결제일'} ${fmt(s.currentPeriodEnd)}${s.cardIssuer ? ` · ${s.cardIssuer}` : ''}${s.cardLast4 ? ` (${s.cardLast4})` : ''}</div>` : ''}
             </div>
             ${s && !s.comp && ['active', 'past_due'].includes(s.status)
               ? (s.cancelAtPeriodEnd
@@ -843,6 +891,78 @@
       });
     }
 
+    function arLoadPortOneSdk(src) {
+      const allowed = ['https://cdn.portone.io/v2/browser-sdk.js'];
+      if (window.PortOne && window.PortOne.requestIssueBillingKey) return Promise.resolve();
+      if (!allowed.includes(src)) return Promise.reject(new Error('간편결제 SDK 주소를 확인할 수 없습니다.'));
+      return new Promise((resolve, reject) => {
+        const sc = document.createElement('script');
+        sc.src = src;
+        sc.async = true;
+        sc.onload = () => (window.PortOne && window.PortOne.requestIssueBillingKey ? resolve() : reject(new Error('간편결제창을 불러오지 못했습니다.')));
+        sc.onerror = () => reject(new Error('간편결제창을 불러오지 못했습니다.'));
+        document.head.appendChild(sc);
+      });
+    }
+
+    async function arFinishPortOneBilling(state, trackId, billingKey, fail) {
+      const r = await arApi('portone-complete', { state, trackId, billingKey });
+      if (r.body && r.body.user) arApplyMe(r.body);
+      if (!r.ok) {
+        const b = r.body.billing || {};
+        throw new Error((b.result && b.result.message) || r.body.message || '결제가 승인되지 않았습니다.');
+      }
+      const detail = document.getElementById('billingReceiptDetail');
+      if (detail) {
+        detail.textContent = r.body.billing.cardUpdated
+          ? '결제 수단을 바꿨어요. 다음 결제일부터 새 수단으로 결제됩니다.'
+          : `${r.body.subscription.planName} · ${Number(r.body.subscription.amount).toLocaleString()}원 결제 완료 · 다음 결제일 ${new Date(r.body.subscription.currentPeriodEnd).toLocaleDateString('ko-KR')}`;
+      }
+      const successBox = document.getElementById('billingSuccessBox');
+      if (successBox) successBox.classList.remove('hidden');
+      arServerPrepareBillingModal();
+      arToast('결제가 완료됐어요. 워터마크가 사라졌습니다.', true);
+      if (resumeExportAfterPay) {
+        resumeExportAfterPay = false;
+        setTimeout(() => {
+          closeBillingCheckoutModal();
+          exportSynthesizedVideo();
+        }, 1200);
+      }
+    }
+
+    async function arHandlePortOneReturn() {
+      const params = new URLSearchParams(location.search);
+      if (params.get('portone_billing') !== '1') return;
+      const billingKey = params.get('billingKey') || '';
+      const code = params.get('code') || '';
+      const message = params.get('message') || '';
+      const trackIdFromUrl = params.get('trackId') || '';
+      ['portone_billing', 'plan', 'trackId', 'billingKey', 'code', 'message', 'pgCode', 'pgMessage'].forEach((k) => params.delete(k));
+      try {
+        history.replaceState(null, '', location.pathname + (params.toString() ? '?' + params : '') + location.hash);
+      } catch (e) {}
+      let pending = null;
+      try {
+        pending = JSON.parse(sessionStorage.getItem('ar_p1_pending') || 'null');
+        sessionStorage.removeItem('ar_p1_pending');
+      } catch (e) {}
+      if (code || !billingKey) {
+        arToast(message || '간편결제 등록이 취소되었어요.');
+        return;
+      }
+      if (!pending || !pending.state || (trackIdFromUrl && pending.trackId !== trackIdFromUrl)) {
+        arToast('결제 확인 정보가 만료됐어요. 요금제 창에서 다시 시도해 주세요.');
+        return;
+      }
+      try {
+        arToast('간편결제 승인 확인 중...', true);
+        await arFinishPortOneBilling(pending.state, pending.trackId, billingKey);
+      } catch (e) {
+        arToast(e.message || '결제 확인에 실패했습니다.');
+      }
+    }
+
     async function arServerPay() {
       const errBox = document.getElementById('billingErrorBox');
       const fail = (m) => {
@@ -854,11 +974,55 @@
         closeBillingCheckoutModal();
         return openDealerAuthModal();
       }
-      if (!AR_SERVER.cfg.billingReady) return fail('결제 오픈 준비 중입니다. 조금만 기다려 주세요.');
+      const provider = arBillingProviderFor(selectedPayMethodKey);
+      if (provider === 'bank') {
+        const plan = BILLING_PLANS[selectedPlanKey];
+        const bp = (AR_SERVER.cfg && AR_SERVER.cfg.billingProviders) || {};
+        const bank = bp.bankTransfer;
+        const phone = (AR_SERVER.me.user && (AR_SERVER.me.user.phone || AR_SERVER.me.user.loginEmail)) || '';
+        const copyText = bank
+          ? `[오토릴스메이커] ${bank.bank} ${bank.account} (${bank.holder}) / ${plan.name} ${plan.amount.toLocaleString()}원 / 입금자명: ${phone || '가입 휴대폰번호'}`
+          : `[오토릴스메이커 계좌이체·세금계산서 신청] 요금제: ${plan.name} (${plan.amount.toLocaleString()}원/월) / 계정: ${phone} / 고객센터: 010-5872-7179 (ektjtthsrk@gmail.com)`;
+        try {
+          await navigator.clipboard.writeText(copyText);
+          arToast(bank ? '입금 계좌 안내를 복사했어요.' : '계좌이체·세금계산서 문의 양식을 복사했어요. 문자나 이메일로 보내 주세요.', true);
+        } catch (e) {
+          arToast('고객센터(010-5872-7179 · ektjtthsrk@gmail.com)로 문의해 주세요.', true);
+        }
+        return;
+      }
+      if (!provider) return fail('선택한 결제 수단은 현재 가맹 심사 중입니다. 계좌이체 또는 다른 결제 수단을 이용해 주세요.');
       const btn = document.getElementById('executePayBtn');
       btn.disabled = true;
       btn.textContent = '안전 결제창 여는 중...';
       try {
+        if (provider === 'portone') {
+          const ready = await arApi('portone-ready', { plan: AR_PLAN_MAP[selectedPlanKey] || 'standard', method: selectedPayMethodKey });
+          if (!ready.ok) throw new Error(ready.body.message || '간편결제창을 준비하지 못했습니다.');
+          const prep = ready.body;
+          await arLoadPortOneSdk(prep.sdkUrl);
+          try {
+            sessionStorage.setItem('ar_p1_pending', JSON.stringify({ state: prep.state, trackId: prep.trackId, plan: AR_PLAN_MAP[selectedPlanKey] || 'standard' }));
+          } catch (e) {}
+          const resp = await window.PortOne.requestIssueBillingKey({
+            storeId: prep.storeId,
+            channelKey: prep.channelKey,
+            billingKeyMethod: prep.billingKeyMethod,
+            issueName: prep.issueName,
+            customer: prep.customer,
+            redirectUrl: prep.redirectUrl
+          });
+          if (!resp) return; // 모바일 리다이렉트 진행 중
+          if (resp.code != null) {
+            try { sessionStorage.removeItem('ar_p1_pending'); } catch (e) {}
+            throw new Error(resp.message || '결제 수단 등록을 취소했어요.');
+          }
+          if (!resp.billingKey) throw new Error('결제 수단 인증키를 받지 못했습니다.');
+          try { sessionStorage.removeItem('ar_p1_pending'); } catch (e) {}
+          btn.textContent = '결제 확인 중...';
+          await arFinishPortOneBilling(prep.state, prep.trackId, resp.billingKey, fail);
+          return;
+        }
         const ready = await arApi('card-ready', { plan: AR_PLAN_MAP[selectedPlanKey] || 'monthly' });
         if (!ready.ok) throw new Error(ready.body.message || '결제창을 준비하지 못했습니다.');
         const prep = ready.body;
