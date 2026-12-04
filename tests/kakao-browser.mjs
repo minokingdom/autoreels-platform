@@ -67,18 +67,18 @@ try{
  await page.locator('#arQuickBar [data-qb="settings"]').click();
  await settings.getByRole('button',{name:'계정 · 요금제'}).click();
  assert.equal(await page.locator('#arPasswordSecurity').isVisible(),false);
- await page.getByText('14일 무료 AI 체험 · 이용 중',{exact:true}).waitFor();
+ await page.getByText('14일 프로 체험 · 이용 중',{exact:true}).waitFor();
  assert.match(await page.locator('#billingAccountBox').textContent(),/남은 AI 생성 한도25회/);
  assert.match(await page.locator('#billingAccountBox').textContent(),/남은 성우 글자 수9,960자/);
  await page.evaluate(()=>{
   AR_SERVER.me.usage.trial.active=false;
   arServerPrepareBillingModal();
  });
- await page.getByText('14일 무료 AI 체험 · 종료',{exact:true}).waitFor();
+ await page.getByText('14일 프로 체험 · 종료',{exact:true}).waitFor();
  const beforeExpired = guestGenerationRequests.length;
  await page.evaluate(()=>generateStoryboardFromPrompt());
  assert.equal(guestGenerationRequests.length,beforeExpired);
- await page.getByText('가입 후 14일 무료 AI 체험이 끝났어요.',{exact:true}).waitFor();
+ await page.getByText('가입 후 14일 프로 체험이 끝났어요.',{exact:true}).waitFor();
  await page.evaluate(()=>{
   AR_SERVER.me.entitlement={pro:true,tier:'pro'};
   AR_SERVER.me.subscription={comp:true,plan:'pro',planName:'무상 PRO',status:'active'};
@@ -99,7 +99,8 @@ try{
   return route.fulfill({response:await route.fetch({url:`http://127.0.0.1:${srv.address().port}${url.pathname}${url.search}`})});
  });
  await oldAddress.goto('https://autoreels-studio.vercel.app/studio',{waitUntil:'domcontentloaded'});
- await oldAddress.locator('#headerSettingsBtn').click();
+ await oldAddress.locator('#startAutoReels').click();
+ await oldAddress.locator('#arQuickBar [data-qb="settings"]').click();
  await oldAddress.getByRole('button',{name:'로그인 · 가입'}).click();
  const pendingKakao=oldAddress.getByRole('link',{name:'카카오 로그인'});
  assert.equal(await pendingKakao.isVisible(),true);
