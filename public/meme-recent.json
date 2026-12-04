@@ -1,6 +1,197 @@
 {
   "quotes": [
     {
+      "id": "cVCzZ_8fK7c",
+      "work": "라이어",
+      "quote": "민준호의 계획이라고요",
+      "genre": "드라마",
+      "publisher": "MBCdrama",
+      "publishedAt": "2026-12-04T14:16:36+00:00",
+      "context": ""
+    },
+    {
+      "id": "wXOxfNI3Yjo",
+      "work": "라이어",
+      "quote": "아빠가 너무 부끄러워",
+      "genre": "드라마",
+      "publisher": "MBCdrama",
+      "publishedAt": "2026-12-04T13:47:16+00:00",
+      "context": "유연석"
+    },
+    {
+      "id": "1RY0intD02A",
+      "work": "라이어",
+      "quote": "그게 뭐가 중요해",
+      "genre": "드라마",
+      "publisher": "MBCdrama",
+      "publishedAt": "2026-12-04T13:37:50+00:00",
+      "context": "서로를 위로하는 옥자연X임성재"
+    },
+    {
+      "id": "rIjAjzjSXq8",
+      "work": "엄마가 미쳤어요",
+      "quote": "담이...",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-12-04T12:27:11+00:00",
+      "context": "정민아가 자신의 친딸임을 알게 된 강경헌!"
+    },
+    {
+      "id": "oAhvCK57Zi4",
+      "work": "엄마가 미쳤어요",
+      "quote": "정말 보람이 없다고요?!",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-12-04T12:23:52+00:00",
+      "context": "동하의 말에 발끈하는 정민아"
+    },
+    {
+      "id": "MAh0C8Wi5Y4",
+      "work": "엄마가 미쳤어요",
+      "quote": "분명 내가 모르는 일이...",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-12-04T12:22:17+00:00",
+      "context": "정민아를 대하는 강경헌의 바뀐 태도가 신경 쓰이는 김나은",
+      "scenePlayerId": "04CB16B2679610C72138A5C1ADC322DA7790"
+    },
+    {
+      "id": "lLc11Mm51Io",
+      "work": "엄마가 미쳤어요",
+      "quote": "오늘이 무슨 날인 줄 알아?",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-12-04T12:21:04+00:00",
+      "context": "술에 취해 집에 들어온 남성진",
+      "scenePlayerId": "9A810351458125D4590F1AA2F48D1E1F51CA"
+    },
+    {
+      "id": "G67YJ8CTiNM",
+      "work": "엄마가 미쳤어요",
+      "quote": "누명을 벗고 싶다?",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-12-04T12:14:57+00:00",
+      "context": "김영옥에게 김종훈을 도와달라고 하는 최유빈"
+    },
+    {
+      "id": "66rpnFEsEJ4",
+      "work": "엄마가 미쳤어요",
+      "quote": "이게 어떻게 된거냐면...",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-12-04T12:09:06+00:00",
+      "context": "김희정의 말을 듣지 않는 가족들"
+    },
+    {
+      "id": "4A19FA3as_M",
+      "work": "엄마가 미쳤어요",
+      "quote": "둘러댄 거 아닙니다",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-12-04T11:59:17+00:00",
+      "context": "김희정에게 진심을 전하는 공정환"
+    },
+    {
+      "id": "DLVi2UYpAIA",
+      "work": "엄마가 미쳤어요",
+      "quote": "제가 미미 씨를 좋아한다고요",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-12-04T11:57:15+00:00",
+      "context": "공정환의 충격 발언!"
+    },
+    {
+      "id": "vrkUdfC4LEA",
+      "work": "욕망의 덫",
+      "quote": "나도 당연히 이사장님을 도와야지",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-12-04T11:44:44+00:00",
+      "context": "설정환의 물음에 고민하는 전혜원"
+    },
+    {
+      "id": "Ho6bKhZpPaU",
+      "work": "욕망의 덫",
+      "quote": "날 끌어내리려고 하냐고!",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-12-04T11:42:01+00:00",
+      "context": "전혜원이 준비하는 일을 알게 된 장서희&주새벽"
+    },
+    {
+      "id": "PVVx0ypabk0",
+      "work": "욕망의 덫",
+      "quote": "남부럽지 않게 결혼시킬 거야",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-12-04T11:38:42+00:00",
+      "context": "서권순에게 강하게 나가는 손성윤"
+    },
+    {
+      "id": "pblPLR3iMIQ",
+      "work": "욕망의 덫",
+      "quote": "이사님은 알고 있구나?",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-12-04T11:32:40+00:00",
+      "context": "설정환&유태웅의 모습에 이해가 안 되는 주새벽"
+    },
+    {
+      "id": "455e-5nunp4",
+      "work": "가족관계증명서",
+      "quote": "나 없는 새 진짜 재밌는 짓 했더라?",
+      "genre": "드라마",
+      "publisher": "MBCdrama",
+      "publishedAt": "2026-12-04T11:01:44+00:00",
+      "context": ""
+    },
+    {
+      "id": "ll-WCe7Cyo8",
+      "work": "가족관계증명서",
+      "quote": "뭐라고요? 입양아?",
+      "genre": "드라마",
+      "publisher": "MBCdrama",
+      "publishedAt": "2026-12-04T10:52:32+00:00",
+      "context": "소식을 전해 듣고 웃는 박솔라"
+    },
+    {
+      "id": "-9UVji8PYMg",
+      "work": "가족관계증명서",
+      "quote": "한 번은 봐줘도 되잖아!",
+      "genre": "드라마",
+      "publisher": "MBCdrama",
+      "publishedAt": "2026-12-04T10:47:39+00:00",
+      "context": "박세영에게 소리치는 윤지원"
+    },
+    {
+      "id": "NtJZ_Ozu5fU",
+      "work": "가족관계증명서",
+      "quote": "혹시 실어증인가요?",
+      "genre": "드라마",
+      "publisher": "MBCdrama",
+      "publishedAt": "2026-12-04T10:37:17+00:00",
+      "context": "의사에게 묻는 박세영"
+    },
+    {
+      "id": "agqxaMy8sE0",
+      "work": "가족관계증명서",
+      "quote": "날 위해서 뭘 해주는데요?",
+      "genre": "드라마",
+      "publisher": "MBCdrama",
+      "publishedAt": "2026-12-04T10:32:15+00:00",
+      "context": "임지은에게 다그치는 윤희석"
+    },
+    {
+      "id": "02KNOYEq64I",
+      "work": "가족관계증명서",
+      "quote": "자세히 알아봐서 알려줘요",
+      "genre": "드라마",
+      "publisher": "MBCdrama",
+      "publishedAt": "2026-12-04T10:22:43+00:00",
+      "context": "박세영의 뒷조사를 하는 박솔라"
+    },
+    {
       "id": "Fl11FKxDLLI",
       "work": "옆자리, 프란체스카",
       "quote": "당신도 이름이 프란체스카야?",
@@ -276,204 +467,33 @@
       "publisher": "KBS Drama",
       "publishedAt": "2026-12-02T11:56:29+00:00",
       "context": "방에서 홀로 고통을 삼키는 김희정!"
-    },
-    {
-      "id": "asVxtXvqz6A",
-      "work": "엄마가 미쳤어요",
-      "quote": "엄마 진짜 미친 거야?",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-12-02T11:53:30+00:00",
-      "context": "김희정과 공정환의 사이를 의심하는 가족들",
-      "scenePlayerId": "143CB56A376D648435CF6AC265F0176E6ECC"
-    },
-    {
-      "id": "lLMBptdLWbw",
-      "work": "욕망의 덫",
-      "quote": "엄마가 한번 꼭 보고 싶은데",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-12-02T11:41:56+00:00",
-      "context": "전혜원과 만나고 싶은 박현정",
-      "scenePlayerId": "49A5F7F7E2E58E7A0124FA2B5052E29612D7"
-    },
-    {
-      "id": "X_HyZPWrhLc",
-      "work": "욕망의 덫",
-      "quote": "도대체 주 이사랑 어디까지 엮인 거야",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-12-02T11:39:08+00:00",
-      "context": "머리가 아픈 전혜원"
-    },
-    {
-      "id": "gRRZXHnOGx4",
-      "work": "욕망의 덫",
-      "quote": "손자며느리로 받아주시는 거죠?",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-12-02T11:35:33+00:00",
-      "context": "결혼 허락받으려는 박성규&손성윤"
-    },
-    {
-      "id": "0S3VvGKvKhk",
-      "work": "욕망의 덫",
-      "quote": "그만해! 강해라!",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-12-02T11:29:42+00:00",
-      "context": "달라진 박현정의 모습에 당황한 주새벽"
-    },
-    {
-      "id": "-I8Tta3btDQ",
-      "work": "가족관계증명서",
-      "quote": "얼마나 잘 살고 있는지",
-      "genre": "드라마",
-      "publisher": "MBCdrama",
-      "publishedAt": "2026-12-02T11:21:11+00:00",
-      "context": ""
-    },
-    {
-      "id": "lit3EnHpVj8",
-      "work": "가족관계증명서",
-      "quote": "이혼해 줘요",
-      "genre": "드라마",
-      "publisher": "MBCdrama",
-      "publishedAt": "2026-12-02T10:57:22+00:00",
-      "context": "엄효섭과 대화하기 싫은 최수린"
-    },
-    {
-      "id": "uB35QUXAWqc",
-      "work": "가족관계증명서",
-      "quote": "헤어지지 말자",
-      "genre": "드라마",
-      "publisher": "MBCdrama",
-      "publishedAt": "2026-12-02T10:42:52+00:00",
-      "context": "회포를 푸는 성이언X박세영"
-    },
-    {
-      "id": "EpMZ0Ab0jxE",
-      "work": "가족관계증명서",
-      "quote": "인연 끊자고 했잖아",
-      "genre": "드라마",
-      "publisher": "MBCdrama",
-      "publishedAt": "2026-12-02T10:37:06+00:00",
-      "context": "한고은 앞에서 눈물 흘리는 박세영"
-    },
-    {
-      "id": "SgHcmERyVfg",
-      "work": "가족관계증명서",
-      "quote": "지후 괴롭히지 마",
-      "genre": "드라마",
-      "publisher": "MBCdrama",
-      "publishedAt": "2026-12-02T10:27:29+00:00",
-      "context": "박세영과 터놓고 말하는 임지은"
-    },
-    {
-      "id": "VyeKjI8FKQE",
-      "work": "가족관계증명서",
-      "quote": "나 좀 도와줘요",
-      "genre": "드라마",
-      "publisher": "MBCdrama",
-      "publishedAt": "2026-12-02T10:22:44+00:00",
-      "context": "박영운에게 전화 건 윤지원"
-    },
-    {
-      "id": "7tnKfqwNlf0",
-      "work": "엄마가 미쳤어요",
-      "quote": "원장님하고 바람이 났다고?",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-12-01T13:20:47+00:00",
-      "context": "가족들 몰래 항암 치료를 시작한 김희정",
-      "scenePlayerId": "82A0EB843C2196E51654C6C8BCBD22996D1D"
-    },
-    {
-      "id": "THfqMXUFvTg",
-      "work": "엄마가 미쳤어요",
-      "quote": "혼자 삼키지 말고 다 얘기해 줘",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-12-01T13:17:56+00:00",
-      "context": "초성만 저장된 번호로 걸려온 전화?"
-    },
-    {
-      "id": "CcTIPVlrNgs",
-      "work": "엄마가 미쳤어요",
-      "quote": "직접 만든 옷 선물할게",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-12-01T13:11:31+00:00",
-      "context": "김희정에게 옷을 선물한 정민아의 약속",
-      "scenePlayerId": "0488CC1DAF8548CD9859AC5E673128FF000C"
-    },
-    {
-      "id": "TbiDR2C3YDA",
-      "work": "엄마가 미쳤어요",
-      "quote": "이대로 주긴 아쉬운데...",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-12-01T13:00:09+00:00",
-      "context": "정민아가 관심 가진 원피스를 구매한 배지완",
-      "scenePlayerId": "0362B73DE540BE86A1470D34F50A46D6D52C"
-    },
-    {
-      "id": "QpiB2T3JlFE",
-      "work": "엄마가 미쳤어요",
-      "quote": "나 창업주 손녀예요",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-12-01T12:50:32+00:00",
-      "context": "자신의 정체를 밝힌 최유빈을 믿지 않는 김종훈"
-    },
-    {
-      "id": "5tcFbsNnfZs",
-      "work": "엄마가 미쳤어요",
-      "quote": "안 좋은 기억이 있다면 잊어줘요",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-12-01T12:47:10+00:00",
-      "context": "강경헌이 정민아를 부른 진짜 이유는?"
-    },
-    {
-      "id": "bR2PvNHEoZA",
-      "work": "욕망의 덫",
-      "quote": "내 딸을 바꿔치기해?",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-12-01T12:06:31+00:00",
-      "context": "윤해영"
-    },
-    {
-      "id": "azQWX3mkdp0",
-      "work": "욕망의 덫",
-      "quote": "그 아이가 주 이사!?",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-12-01T12:00:21+00:00",
-      "context": "장서희 정체를 알아챈 윤해영",
-      "scenePlayerId": "8E3D0770372D04F1FC20BB16F34AC9175D92"
-    },
-    {
-      "id": "SnrU6mRW3gg",
-      "work": "욕망의 덫",
-      "quote": "내 자식이면 데려와야지",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-12-01T11:50:46+00:00",
-      "context": "유태웅에게 질문하는 윤해영"
-    },
-    {
-      "id": "ic3o8wvupHQ",
-      "work": "가족관계증명서",
-      "quote": "내가 인연 끊자고 했지",
-      "genre": "드라마",
-      "publisher": "MBCdrama",
-      "publishedAt": "2026-12-01T11:24:25+00:00",
-      "context": ""
     }
   ],
   "clips": [
+    {
+      "id": "SR2QREcLcbWaairC6b",
+      "title": "GIF by GIPHY Studios",
+      "publisher": "GIPHY Studios",
+      "publishedAt": "2026-12-04T16:27:25Z",
+      "url": "https://media.giphy.com/media/SR2QREcLcbWaairC6b/giphy.mp4",
+      "hasOriginalAudio": false
+    },
+    {
+      "id": "zLXvrAy4mjAs8sXZOU",
+      "title": "GIF by Utah Jazz",
+      "publisher": "Utah Jazz",
+      "publishedAt": "2026-12-04T05:44:57Z",
+      "url": "https://media.giphy.com/media/zLXvrAy4mjAs8sXZOU/giphy.mp4",
+      "hasOriginalAudio": false
+    },
+    {
+      "id": "Uagdl3LufWiFLjUuN6",
+      "title": "Over It I Give Up GIF by First We Feast",
+      "publisher": "First We Feast",
+      "publishedAt": "2026-12-03T21:11:04Z",
+      "url": "https://media.giphy.com/media/Uagdl3LufWiFLjUuN6/giphy.mp4",
+      "hasOriginalAudio": false
+    },
     {
       "id": "JPEwnUcSkdR92NrxiU",
       "title": "Awkward Amanda Seyfried GIF",
@@ -528,14 +548,6 @@
       "publisher": "Utah Jazz",
       "publishedAt": "2026-11-28T04:44:43Z",
       "url": "https://media.giphy.com/media/ZoX7V7JwUi29AdAeJy/giphy.mp4",
-      "hasOriginalAudio": false
-    },
-    {
-      "id": "CJLJ1na8rciax1AGmo",
-      "title": "Awkward Amanda Seyfried GIF",
-      "publisher": "stinkyzaba",
-      "publishedAt": "2026-11-27T20:38:07Z",
-      "url": "https://media.giphy.com/media/CJLJ1na8rciax1AGmo/giphy.mp4",
       "hasOriginalAudio": false
     }
   ]

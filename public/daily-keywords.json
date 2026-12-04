@@ -1,59 +1,79 @@
 {
   "source": "https://trends.google.com/trending/rss?geo=KR",
-  "collectedAt": "2026-12-04T18:55:42.835803+09:00",
+  "collectedAt": "2026-12-05T07:26:58.671657+09:00",
   "items": [
     {
-      "term": "주사",
-      "startedAt": "2026-12-04T00:40:00-08:00",
-      "traffic": "1000+"
-    },
-    {
-      "term": "김병만",
-      "startedAt": "2026-12-04T00:20:00-08:00",
-      "traffic": "200+"
-    },
-    {
-      "term": "사이드카",
-      "startedAt": "2026-12-04T00:10:00-08:00",
-      "traffic": "1000+"
-    },
-    {
-      "term": "김용현",
-      "startedAt": "2026-12-03T23:50:00-08:00",
-      "traffic": "200+"
-    },
-    {
-      "term": "황하나",
-      "startedAt": "2026-12-03T23:50:00-08:00",
-      "traffic": "100+"
-    },
-    {
-      "term": "조희대 탄핵",
-      "startedAt": "2026-12-03T23:40:00-08:00",
-      "traffic": "5000+"
-    },
-    {
-      "term": "001440",
-      "startedAt": "2026-12-03T23:40:00-08:00",
-      "traffic": "200+"
-    },
-    {
-      "term": "욕망의 덫",
-      "startedAt": "2026-12-03T23:20:00-08:00",
+      "term": "天气",
+      "startedAt": "2026-12-04T13:20:00-08:00",
       "traffic": "500+"
     },
     {
-      "term": "lg그룹",
-      "startedAt": "2026-12-03T23:10:00-08:00",
+      "term": "드라마",
+      "startedAt": "2026-12-04T13:10:00-08:00",
+      "traffic": "5000+"
+    },
+    {
+      "term": "셰필드 유나이티드 대 웨스트 햄",
+      "startedAt": "2026-12-04T12:50:00-08:00",
       "traffic": "200+"
     },
     {
-      "term": "경기도교육청",
-      "startedAt": "2026-12-03T23:10:00-08:00",
+      "term": "계엄",
+      "startedAt": "2026-12-04T12:50:00-08:00",
+      "traffic": "500+"
+    },
+    {
+      "term": "현대건설",
+      "startedAt": "2026-12-04T12:50:00-08:00",
       "traffic": "100+"
+    },
+    {
+      "term": "폐암",
+      "startedAt": "2026-12-04T12:20:00-08:00",
+      "traffic": "500+"
+    },
+    {
+      "term": "테니스",
+      "startedAt": "2026-12-04T12:20:00-08:00",
+      "traffic": "100+"
+    },
+    {
+      "term": "코인판",
+      "startedAt": "2026-12-04T12:20:00-08:00",
+      "traffic": "100+"
+    },
+    {
+      "term": "psg",
+      "startedAt": "2026-12-04T12:10:00-08:00",
+      "traffic": "100+"
+    },
+    {
+      "term": "김주애",
+      "startedAt": "2026-12-04T12:00:00-08:00",
+      "traffic": "200+"
     }
   ],
   "issues": [
+    {
+      "term": "충북 진천 돈사서",
+      "day": "2026-12-05",
+      "kind": "보도",
+      "publisher": "SBS",
+      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008878743",
+      "publishedAt": "2026-12-05T07:15:00+09:00",
+      "headline": "충북 진천 돈사서 화재…돼지 2천여 마리 폐사"
+    },
+    {
+      "term": "구속영장 기각",
+      "day": "2026-12-05",
+      "kind": "보도",
+      "publisher": "연합뉴스",
+      "url": "https://www.yna.co.kr/view/AKR20261204178652004",
+      "publishedAt": "2026-12-05T00:21:33+09:00",
+      "headline": "'선거용품 입찰비리' 구속영장 기각…선관위특검 수사 난항(종합)"
+    }
+  ],
+  "previousIssues": [
     {
       "term": "전국 법원장",
       "day": "2026-12-04",
@@ -125,62 +145,6 @@
       "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008878133",
       "publishedAt": "2026-12-04T17:07:00+09:00",
       "headline": "'평양 무인기' 2심서 징역 30년→23년 감형"
-    }
-  ],
-  "previousIssues": [
-    {
-      "term": "AI 부정행위 논란",
-      "day": "2026-12-03",
-      "kind": "보도",
-      "publisher": "연합뉴스",
-      "url": "https://www.yna.co.kr/view/AKR20261203163800004",
-      "publishedAt": "2026-12-03T16:38:55+09:00",
-      "headline": "한양대 'AI커닝' 수험생 부정행위도 미숙…범행동기는 논술사업?"
-    },
-    {
-      "term": "흉기난동 희생자 유족",
-      "day": "2026-12-03",
-      "kind": "보도",
-      "publisher": "연합뉴스",
-      "url": "https://www.yna.co.kr/view/AKR20261203186251063",
-      "publishedAt": "2026-12-03T19:23:04+09:00",
-      "headline": "흉기난동 희생자 유족 \"직원들, 위험성 알고 미리 송곳·날카로운 물건 치워\"(종합)"
-    },
-    {
-      "term": "경찰",
-      "day": "2026-12-03",
-      "kind": "보도",
-      "publisher": "SBS",
-      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008876781",
-      "publishedAt": "2026-12-03T18:22:00+09:00",
-      "headline": "경찰, '갑질 의혹' DL그룹 회장 수사 속도…내일 고발인 조사"
-    },
-    {
-      "term": "성남 제빵공장 화재로",
-      "day": "2026-12-03",
-      "kind": "보도",
-      "publisher": "SBS",
-      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008876616",
-      "publishedAt": "2026-12-03T17:35:00+09:00",
-      "headline": "성남 제빵공장 화재로 근로자 330여 명 대피"
-    },
-    {
-      "term": "내년",
-      "day": "2026-12-03",
-      "kind": "보도",
-      "publisher": "SBS",
-      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008876507",
-      "publishedAt": "2026-12-03T16:22:00+09:00",
-      "headline": "내년 12∼26세 여성 HPV 무료 접종…질병청 예산 1조 5천억 원"
-    },
-    {
-      "term": "내년 노인 일자리",
-      "day": "2026-12-03",
-      "kind": "보도",
-      "publisher": "SBS",
-      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008876506",
-      "publishedAt": "2026-12-03T16:19:00+09:00",
-      "headline": "내년 노인 일자리 '역대 최대' 130만 개…예산 4천여억 원↑"
     }
   ]
 }
