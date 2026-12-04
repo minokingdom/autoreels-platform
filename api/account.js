@@ -59,10 +59,10 @@ async function currentUser(req) {
 }
 
 function needsRegistration(u) {
-  return Boolean(u.registration_pending || !String(u.name || '').trim() || u.name === '사용자' || !(u.contact_phone || u.phone));
+  return Boolean(u.registration_pending || !String(u.name || '').trim() || u.name === '사용자' || !(u.contact_phone || u.phone) || !(u.login_email || u.verified_contact_email));
 }
 function publicUser(u) {
-  return { id: String(u.id), phone: u.phone, contactPhone:u.contact_phone || u.phone || '', registrationRequired:needsRegistration(u), name: u.name, title: u.title, branch: u.branch, email: u.email, loginEmail: u.login_email || null, industry: u.industry, specialty: u.specialty || '', promo: u.promo };
+  return { id: String(u.id), phone: u.phone, contactPhone:u.contact_phone || u.phone || '', verifiedEmail:u.login_email || u.verified_contact_email || '', registrationRequired:needsRegistration(u), name: u.name, title: u.title, branch: u.branch, email: u.email, loginEmail: u.login_email || null, industry: u.industry, specialty: u.specialty || '', promo: u.promo };
 }
 
 function profileSpecialty(value, fallback = '') {
@@ -202,12 +202,12 @@ module.exports = async function handler(req, res) {
     }
     if (['email-code','email-confirm'].includes(action) && req.method==='POST') {
       const b=await readBody(req), email=emailLogin.address(b.email);
-      if (!email || !['login','link'].includes(b.purpose)) return send(res,400,{ok:false,message:'이메일 주소와 요청을 확인해 주세요.'});
+      if (!email || !['login','link','contact'].includes(b.purpose)) return send(res,400,{ok:false,message:'이메일 주소와 요청을 확인해 주세요.'});
       const user=await currentUser(req);
-      if (b.purpose==='link' && !user) return send(res,401,{ok:false,message:'기존 계정으로 먼저 로그인해 주세요.'});
+      if (b.purpose!=='login' && !user) return send(res,401,{ok:false,message:'기존 계정으로 먼저 로그인해 주세요.'});
       if (b.purpose==='login' && user) return send(res,409,{ok:false,message:'로그인 중입니다. 내 계정에서 이메일을 연결해 주세요.'});
       const linkId=user?.id ?? null;
-      if (action==='email-code') return send(res,200,{ok:true,...await emailLogin.requestCode(req,email,linkId)});
+      if (action==='email-code') return send(res,200,{ok:true,...await emailLogin.requestCode(req,email,linkId,b.purpose==='contact')});
       const account=await emailLogin.confirm(email,linkId,b,INDUSTRY_KEYS.includes(b.industry)?b.industry:'auto');
       setSession(req,res,account);
       return send(res,200,await mePayload(account));
@@ -281,6 +281,7 @@ module.exports = async function handler(req, res) {
     if (action === 'finish-registration' && req.method === 'POST') {
       const b = await readBody(req);
       const name = cut(b.name,40), phone = normPhone(b.contactPhone);
+      if (!(user.login_email || user.verified_contact_email)) return send(res,400,{ok:false,error:'email_required',message:'먼저 이메일을 인증해 주세요.'});
       if (!name || name === '사용자' || !/^01[016789]-\d{3,4}-\d{4}$/.test(phone) || !INDUSTRY_KEYS.includes(b.industry)) {
         return send(res,400,{ok:false,message:'이름, 휴대폰 번호와 업종을 확인해 주세요.'});
       }

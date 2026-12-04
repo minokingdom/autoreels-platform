@@ -72,6 +72,7 @@ function load(file,deps={},env={},extra={}){const module={exports:{}};vm.runInNe
  assert.equal(completed.body.user.registrationRequired,false);
  assert.equal(completed.body.user.contactPhone,'010-1234-5678');
  assert.equal(completed.body.user.phone,null);
+ assert.equal(completed.body.user.verifiedEmail,fresh.email);
  assert.equal((await emailApi('profile',{phone:'01011112222'},newCookie)).body.error,'phone_verification_required');
  const locked={email:'locked@example.test',purpose:'login'};
  const lock=await emailApi('email-code',locked);
@@ -82,6 +83,16 @@ function load(file,deps={},env={},extra={}){const module={exports:{}};vm.runInNe
  const competing=response();
  session.setSession(req,competing,{id:2,session_version:1});
  const otherCookie=competing.headers['Set-Cookie'].split(';')[0];
+ const missing=await emailApi('finish-registration',{...details,contactPhone:'01088889999',email:'unverified@example.test'},otherCookie);
+ assert.equal(missing.body.error,'email_required');
+ const contact={email:'contact@example.test',purpose:'contact'};
+ assert.equal((await emailApi('email-code',contact)).statusCode,401);
+ const sentContact=await emailApi('email-code',contact,otherCookie);
+ const contactProof={...contact,challengeId:sentContact.body.challengeId,code:mailBody.match(/\d{6}/)[0]};
+ assert.equal((await emailApi('email-confirm',{...contactProof,purpose:'link'},otherCookie)).statusCode,400);
+ const verifiedContact=await emailApi('email-confirm',contactProof,otherCookie);
+ assert.equal(verifiedContact.body.user.verifiedEmail,contact.email);
+ assert.equal(verifiedContact.body.user.loginEmail,null);
  const conflict=await emailApi('email-code',body,otherCookie);
  const claim={...body,challengeId:conflict.body.challengeId,code:mailBody.match(/\d{6}/)[0]};
  assert.equal((await emailApi('email-confirm',claim,otherCookie)).statusCode,409);

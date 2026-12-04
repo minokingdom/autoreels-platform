@@ -10,20 +10,24 @@ function response(){return {headers:{},statusCode:200,setHeader(k,v){this.header
   const schema=fs.readFileSync(path.join(root,'lib/server/db.js'),'utf8').match(/const SCHEMA = `([\s\S]*?)`;/)[1];await pg.exec(schema);await pg.exec(schema);
   const wrap=c=>({query:(q,p=[])=>c.query(q,p)});const db={...wrap(pg),tx:fn=>pg.transaction(c=>fn(wrap(c)))};
   let calls=0,providerId='3456789';
+  const kakaoAccount={email:'member@example.test',is_email_valid:true,is_email_verified:false};
   const session={parseCookies:req=>Object.fromEntries((req.headers.cookie||'').split(';').filter(Boolean).map(x=>x.trim().split('='))),hashPassword:()=> 'hashed-random-password',setSession:(req,res,u)=>res.setHeader('Set-Cookie',`test_session=${u.id}`)};
   const env={KAKAO_REST_API_KEY:'test_key',KAKAO_CLIENT_SECRET:'test_secret',KAKAO_ADMIN_KEY:'test_admin',KAKAO_APP_ID:'123',KAKAO_LOGIN_ENABLED:'true'};
   env.AUTH_SECRET='test-secret-'.repeat(4);
   const admin=load('lib/server/admin-session.js',{'./session':session},env);
-  const kakao=load('lib/server/kakao-login.js',{'./db':db,'./session':session,'./admin-session':admin},env,{fetch:async(url)=>{calls++;return {ok:true,json:async()=>url.includes('/token')?{access_token:'test_token'}:{id:providerId}};}});
+  const kakao=load('lib/server/kakao-login.js',{'./db':db,'./session':session,'./admin-session':admin},env,{fetch:async(url)=>{calls++;return {ok:true,json:async()=>url.includes('/token')?{access_token:'test_token'}:{id:providerId,kakao_account:kakaoAccount}};}});
   async function begin(user=null,query={}){const res=response();await kakao.begin({headers:{},query},res,user);const url=new URL(res.headers.Location);return {state:url.searchParams.get('state'),cookie:res.headers['Set-Cookie'][0].split(';')[0]};}
   const first=await begin(null,{entry:'/studio',ind:'cafe'});
   let res=response();await kakao.complete({headers:{},query:{state:first.state,code:'test'}},res,null);assert.equal(calls,0);assert.match(res.headers.Location,/invalid/);
   res=response();await kakao.complete({headers:{cookie:first.cookie},query:{state:first.state,code:'test'}},res,null);assert.match(res.headers.Location,/success/);assert.equal(calls,2);
   assert.equal(res.headers.Location,'/studio?kakao=success&ind=cafe');
+  assert.equal((await pg.query('SELECT verified_contact_email FROM ar_users')).rows[0].verified_contact_email,null);
+  kakaoAccount.is_email_verified=true;
   assert.equal((await pg.query('SELECT count(*)::int n FROM ar_users')).rows[0].n,1);assert.equal((await pg.query('SELECT phone FROM ar_users')).rows[0].phone,null);
   res=response();await kakao.complete({headers:{cookie:first.cookie},query:{state:first.state,code:'test'}},res,null);assert.match(res.headers.Location,/invalid/);assert.equal(calls,2);
   const again=await begin(null,{entry:'/assets/shorts/index.html'});res=response();await kakao.complete({headers:{cookie:again.cookie},query:{state:again.state,code:'test'}},res,null);assert.equal(res.headers.Location,'/assets/shorts/index.html');assert.equal((await pg.query('SELECT count(*)::int n FROM ar_users')).rows[0].n,1);
   async function adminLogin() {
+   assert.equal((await pg.query('SELECT verified_contact_email FROM ar_users WHERE id=1')).rows[0].verified_contact_email,kakaoAccount.email);
    const state=await begin(null,{from:'admin'}),out=response();
    await kakao.complete({headers:{cookie:state.cookie},query:{state:state.state,code:'test'}},out,null);
    return out;

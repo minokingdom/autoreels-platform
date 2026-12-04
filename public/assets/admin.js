@@ -917,7 +917,8 @@ function memberRow(member, openByDefault = false) {
   };
   const fields = document.createElement('dl');
   fields.className = 'member-fields';
-  memberField(fields, '아이디 (로그인)', `#${member.id} · ${member.email || (member.hasKakao ? '카카오 로그인' : '휴대폰 로그인')}`);
+  memberField(fields, '아이디 (로그인)', member.loginId);
+  memberField(fields, '인증된 이메일', member.verifiedEmail || '미인증');
 
   if (member.phone) {
     const phoneBox = document.createElement('span');
@@ -1083,7 +1084,7 @@ function memberRow(member, openByDefault = false) {
 
   const inName = makeInput('name', '이름', member.name, { maxlength: '40', placeholder: '회원 이름' });
   const inPhone = makeInput('phone', '핸드폰번호', member.phone, { type: 'tel', maxlength: '20', placeholder: '010-0000-0000' });
-  const inEmail = makeInput('email', '아이디 / 이메일', member.email, { type: 'text', maxlength: '120', placeholder: '이메일 또는 아이디' }, 'is-wide');
+  const inEmail = makeInput('email', '영수증 이메일', member.email, { type: 'email', maxlength: '254', placeholder: '영수증 받을 이메일' }, 'is-wide');
   const inBranch = makeInput('branch', '매장·지점명', member.branch, { maxlength: '80', placeholder: '매장 또는 지점명' });
   const inTitle = makeInput('title', '직함', member.title, { maxlength: '40', placeholder: '대표 / 원장 / 실장' });
 
