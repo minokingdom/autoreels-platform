@@ -1,4 +1,10 @@
 # Include in the autoreelsmaker.kr HTTPS server before the general /assets/ location.
+# 브라우저에서 동적으로 불러오는 영상 모듈의 형식을 명시한다.
+location ~ ^/assets/vendor/.+\.mjs$ {
+    types { application/javascript mjs; }
+    try_files $uri =404;
+}
+
 location = /_studio_session {
     internal;
     proxy_pass https://autoreels-studio.vercel.app/api/account?action=studio-access;

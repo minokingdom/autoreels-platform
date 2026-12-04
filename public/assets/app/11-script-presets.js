@@ -729,8 +729,13 @@
       }
     }
 
+    function arLoadExportModule() {
+      // 이전 응답의 잘못된 Content-Type이 브라우저 캐시에 남아 있어도 다시 받는다.
+      return import('/assets/vendor/mediabunny-1.66.2/mediabunny.min.mjs?v=2');
+    }
+
     async function arCheckExportTracks(blob, seconds, expectAudio) {
-      const { Input, BlobSource, ALL_FORMATS } = await import('/assets/vendor/mediabunny-1.66.2/mediabunny.min.mjs');
+      const { Input, BlobSource, ALL_FORMATS } = await arLoadExportModule();
       const input = new Input({ formats: ALL_FORMATS, source: new BlobSource(blob) });
       try {
         const tracks = [await input.getPrimaryVideoTrack()];
@@ -764,7 +769,7 @@
       const isMp4 = recorded.type.includes('mp4');
       if (remuxOnly && !isMp4) return recorded;
       const { Input, BlobSource, ALL_FORMATS, Output, BufferTarget, Mp4OutputFormat, WebMOutputFormat, Conversion } =
-        await import('/assets/vendor/mediabunny-1.66.2/mediabunny.min.mjs');
+        await arLoadExportModule();
       const input = new Input({ formats: ALL_FORMATS, source: new BlobSource(recorded) });
       try {
         const video = await input.getPrimaryVideoTrack();
@@ -991,7 +996,7 @@
     async function arPrepareShareCopy(blob, onProgress) {
       // Mediabunny 1.66.2 (MPL-2.0), 원본 https://github.com/Vanilagy/mediabunny
       const { Input, ALL_FORMATS, BlobSource, Output, Mp4OutputFormat, BufferTarget, Conversion } =
-        await import('/assets/vendor/mediabunny-1.66.2/mediabunny.min.mjs');
+        await arLoadExportModule();
       const input = new Input({ formats: ALL_FORMATS, source: new BlobSource(blob) });
       try {
         const duration = await input.computeDuration();
