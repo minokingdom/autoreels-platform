@@ -35,11 +35,11 @@ function load(file,deps={},env={},extra={}){const module={exports:{}};vm.runInNe
  let free = await usage.usageFor(firstTrial,'free');
  assert.equal(free.aiScripts,6);assert.equal(free.ttsChars,1000);
  assert.equal(free.trial.endsAt,trialEnd.toISOString());assert.equal(free.trial.active,true);
- assert.equal(free.exportLimit,null);
+ assert.equal(free.exportLimit,5);
  assert.equal((await usage.resolveSubject({userId:901})).trialPro,true);
  const exportOptions={requestId:'trial-export-test-0001',signature:'download'};
  const exported=await usage.consume({userId:901},'export',1,exportOptions);
- assert.equal(exported.accounting.period,'trial');assert.equal(exported.cap,null);
+ assert.equal(exported.accounting.period,'trial');assert.equal(exported.cap,5);
  assert.equal((await usage.consume({userId:901},'export',1,exportOptions)).used,1);
  const post=await usage.consume({userId:901},'export',1,{requestId:'trial-publish-test-001',signature:'sns:test'});
  assert.equal(post.used,2);
@@ -48,6 +48,7 @@ function load(file,deps={},env={},extra={}){const module={exports:{}};vm.runInNe
  assert.equal((await memberUsage()).videos,1);assert.equal((await memberUsage()).posts,1);
  await usage.refundUsage({userId:901},'export',1,post);
  assert.equal((await memberUsage()).posts,0);assert.equal((await memberUsage()).videos,1);
+ assert.equal((await usage.consume({userId:901},'export',5,{requestId:'trial-export-over-0001',signature:'download'})).body.error,'quota_exceeded');
  assert.equal((await usage.consume({userId:901},'ai',25)).body.error,'quota_exceeded');
  assert.equal((await usage.consume({userId:901},'ai',24)).used,30);
  const newTrial = {id:902,created_at:trialStart};
@@ -172,7 +173,7 @@ function load(file,deps={},env={},extra={}){const module={exports:{}};vm.runInNe
  let reply=response();await account({headers:req.headers,query:{action:'signup'},method:'POST',body:{phone:'010-0000-0003',password:'strong-test-password',industry:'clinic',specialty:'  치과  ',challengeId:proof3.challengeId,code:sentCode}},reply);
  assert.equal(reply.statusCode,200);assert.ok(reply.headers['Set-Cookie']);
  assert.equal(reply.body.entitlement.trialPro,true); assert.equal(reply.body.entitlement.pro,true);
- assert.equal(reply.body.subscription,null); assert.equal(reply.body.usage.exportLimit,null);
+ assert.equal(reply.body.subscription,null); assert.equal(reply.body.usage.exportLimit,5);
  const cookie=reply.headers['Set-Cookie'].split(';')[0];
  assert.equal(reply.body.user.specialty,'치과');
  const member = async (action, body) => {

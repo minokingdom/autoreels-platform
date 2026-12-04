@@ -24,35 +24,55 @@
   // =========================================================================
   var REELS = {
     auto: {
-      label: '자동차 영업', noun: '전시장', who: '카마스터의', accent: '#e6aa5c', img: '/assets/landing/ed-auto.jpg', bgm: '/assets/bgm/pack/cinema.mp3',
+      label: '자동차 영업', noun: '전시장', who: '카마스터의', accent: '#e6aa5c',
+      img: '/assets/landing/ed-auto.jpg',
+      imgs: ['/assets/landing/ed-auto.jpg', '/assets/scenes/auto/2.jpg', '/assets/scenes/auto/3.jpg'],
+      styleTag: '매거진 풀블리드 · 15초',
+      bgm: '/assets/bgm/pack/cinema.mp3',
       name: '오토 공식전시장', avatar: '차', likes: '1,284', comments: '96',
       music: '시네마틱 드라이브 · 오토릴스 오리지널',
-      caption: '신차 견적은 댓글에 ‘견적’이라고 남겨 주세요 #신차견적 #즉시출고',
-      subs: ['이번 달 바로 출고,\n딱 세 대 남았어요', '전시장 조명 아래서 보면\n색이 또 달라요', '궁금하면 댓글에\n‘견적’ 남겨 주세요']
+      caption: '신차 견적은 댓글에 ‘견적’이라고 남겨 주세요 #신차견적 #출고상담',
+      subs: ['상담에서 제일 많이 묻는\n출고 조건 세 가지예요', '실차 트림·옵션 비교는\n사진으로 먼저 보여 드려요', '조건별 비교 견적은\n댓글에 ‘견적’ 남겨 주세요']
     },
     restaurant: {
-      label: '음식점', noun: '가게', who: '음식점 사장님의', accent: '#f08a5d', img: '/assets/landing/ed-dining.jpg', bgm: '/assets/bgm/pack/funk.mp3',
+      label: '음식점', noun: '가게', who: '음식점 사장님의', accent: '#f08a5d',
+      img: '/assets/landing/ed-dining.jpg',
+      imgs: ['/assets/landing/ed-dining.jpg', '/assets/scenes/restaurant/2.jpg', '/assets/scenes/restaurant/3.jpg'],
+      styleTag: '키네틱 푸드 컷 · 15초',
+      bgm: '/assets/bgm/pack/funk.mp3',
       name: '오늘의 한상', avatar: '한', likes: '3,072', comments: '214',
       music: '키친 그루브 · 오토릴스 오리지널',
       caption: '이번 주말 단체 예약 받습니다 #동네맛집 #오늘뭐먹지',
       subs: ['오늘 들어온 한우,\n스무 접시만 준비했어요', '겉은 바삭하게,\n속은 촉촉하게 구웠습니다', '주말 예약은\n댓글로 남겨 주세요']
     },
     cafe: {
-      label: '카페', noun: '카페', who: '카페 사장님의', accent: '#e8c48f', img: '/assets/landing/ed-cafe.jpg', bgm: '/assets/bgm/pack/cafe.mp3',
+      label: '카페', noun: '카페', who: '카페 사장님의', accent: '#e8c48f',
+      img: '/assets/landing/ed-cafe.jpg',
+      imgs: ['/assets/landing/ed-cafe.jpg', '/assets/scenes/cafe/2.jpg', '/assets/scenes/cafe/3.jpg'],
+      styleTag: '에디토리얼 브이로그 · 15초',
+      bgm: '/assets/bgm/pack/cafe.mp3',
       name: '골목 로스터리', avatar: '골', likes: '2,418', comments: '131',
       music: '카페 로파이 · 오토릴스 오리지널',
       caption: '프로필 링크에서 첫 방문 쿠폰 받아 가세요 #카페추천 #핸드드립',
       subs: ['아침 첫 잔은\n매일 제가 직접 내려요', '크레마가 살아 있을 때\n한 모금 드셔 보세요', '첫 방문 쿠폰은\n프로필 링크에 있어요']
     },
     beauty: {
-      label: '뷰티', noun: '샵', who: '뷰티샵 원장님의', accent: '#e9a7b4', img: '/assets/landing/ed-beauty.jpg', bgm: '/assets/bgm/pack/beauty.mp3',
+      label: '뷰티', noun: '샵', who: '뷰티샵 원장님의', accent: '#e9a7b4',
+      img: '/assets/landing/ed-beauty.jpg',
+      imgs: ['/assets/landing/ed-beauty.jpg', '/assets/scenes/beauty/2.jpg', '/assets/scenes/beauty/3.jpg'],
+      styleTag: '클린 스킨케어 · 15초',
+      bgm: '/assets/bgm/pack/beauty.mp3',
       name: '결 스킨랩', avatar: '결', likes: '1,960', comments: '88',
       music: '라운지 앰비언트 · 오토릴스 오리지널',
       caption: '관리 예약은 댓글 ‘예약’으로 받아요 #피부관리 #홈케어',
       subs: ['바르는 순간\n결이 달라지는 세럼이에요', '집에서 관리하는 법도\n같이 알려 드려요', '예약은 댓글에\n‘예약’이라고 남겨 주세요']
     },
     interior: {
-      label: '인테리어', noun: '시공 현장', who: '인테리어 대표님의', accent: '#b8c99f', img: '/assets/landing/ed-interior.jpg', bgm: '/assets/bgm/pack/bright.mp3',
+      label: '인테리어', noun: '시공 현장', who: '인테리어 대표님의', accent: '#b8c99f',
+      img: '/assets/landing/ed-interior.jpg',
+      imgs: ['/assets/landing/ed-interior.jpg', '/assets/scenes/interior/2.jpg', '/assets/scenes/interior/3.jpg'],
+      styleTag: '비포·애프터 컷 · 15초',
+      bgm: '/assets/bgm/pack/bright.mp3',
       name: '오후 인테리어', avatar: '오', likes: '2,105', comments: '172',
       music: '브라이트 데이 · 오토릴스 오리지널',
       caption: '30평 아파트 시공 사례 더 보기는 프로필에서 #거실인테리어 #시공사례',
@@ -64,6 +84,7 @@
   var cutIdx = 0;
   var cutTimer = null;
   var reelVisible = true;
+  var galleryVisible = false;
   var heroP = 0;          // 히어로 스크롤 진행도 0~1
   var fullCut = -1;       // 전체 화면에서 보이는 컷
 
@@ -72,9 +93,60 @@
   var subEl = $('lpReelSub');
   var progEl = $('lpReelProgress');
 
+  function syncGalleryPlayback() {
+    var r = REELS[reelKey];
+    if (!r) return;
+    var imgs = r.imgs && r.imgs.length ? r.imgs : [r.img];
+    document.querySelectorAll('[data-gal]').forEach(function (card) {
+      var k = card.getAttribute('data-gal');
+      var on = k === reelKey;
+      var cr = REELS[k];
+      var im = card.querySelector('.lp-gal-media img');
+      var sb = card.querySelector('.lp-gal-sub');
+      var bars = card.querySelectorAll('.lp-gal-bars b');
+      if (on) {
+        var nextSrc = imgs[cutIdx % imgs.length];
+        if (im && im.getAttribute('src') !== nextSrc) im.setAttribute('src', nextSrc);
+        if (sb) sb.textContent = r.subs[cutIdx] || r.subs[0];
+        card.classList.remove('cut-0', 'cut-1', 'cut-2');
+        void card.offsetWidth;
+        card.classList.add('cut-' + cutIdx);
+        bars.forEach(function (b, idx) {
+          b.style.transition = 'none';
+          if (idx < cutIdx) {
+            b.style.transform = 'scaleX(1)';
+          } else if (idx === cutIdx) {
+            b.style.transform = 'scaleX(0)';
+            void b.offsetWidth;
+            b.style.transition = 'transform ' + CUT_MS + 'ms linear';
+            b.style.transform = 'scaleX(1)';
+          } else {
+            b.style.transform = 'scaleX(0)';
+          }
+        });
+      } else if (cr) {
+        if (im && im.getAttribute('src') !== cr.img) im.setAttribute('src', cr.img);
+        if (sb) sb.textContent = cr.subs[0];
+        card.classList.remove('cut-0', 'cut-1', 'cut-2');
+        bars.forEach(function (b) { b.style.transition = 'none'; b.style.transform = 'scaleX(0)'; });
+      }
+      var snd = card.querySelector('[data-gal-sound]');
+      if (snd) {
+        var playingThis = on && soundOn;
+        snd.classList.toggle('is-on', playingThis);
+        snd.textContent = playingThis ? '♪ 재생 중' : '♪ 듣기';
+      }
+    });
+  }
+
   function showCut(i) {
     var r = REELS[reelKey];
+    var imgs = r.imgs && r.imgs.length ? r.imgs : [r.img];
     cutIdx = i % r.subs.length;
+    if (imgEl) {
+      var cutSrc = imgs[cutIdx % imgs.length];
+      if (imgEl.getAttribute('src') !== cutSrc) imgEl.setAttribute('src', cutSrc);
+    }
     if (reelEl) {
       reelEl.classList.remove('cut-0', 'cut-1', 'cut-2');
       void reelEl.offsetWidth; // 애니메이션 다시 시작
@@ -88,10 +160,12 @@
       progEl.style.transition = 'transform ' + CUT_MS + 'ms linear';
       progEl.style.transform = 'scaleX(' + ((cutIdx + 1) / r.subs.length) + ')';
     }
+    syncGalleryPlayback();
   }
   function schedule() {
     clearTimeout(cutTimer);
-    if (!reelVisible || document.hidden || heroP > 0.12) return;
+    var heroActive = reelVisible && heroP <= 0.12;
+    if (document.hidden || (!heroActive && !galleryVisible)) return;
     cutTimer = setTimeout(function () { showCut(cutIdx + 1); schedule(); }, reducedMotion ? CUT_MS + 1500 : CUT_MS);
   }
   function setReel(key) {
@@ -110,6 +184,11 @@
     if (cta) cta.setAttribute('href', '/studio?ind=' + key);
     var fcta = $('lpFullCta');
     if (fcta) fcta.setAttribute('href', '/studio?ind=' + key);
+    var gcta = $('lpGalleryCta');
+    if (gcta) {
+      gcta.setAttribute('href', '/studio?ind=' + key);
+      gcta.textContent = r.label + ' 릴스 바로 만들기 →';
+    }
     var fimg = $('lpFullImg');
     if (fimg) fimg.setAttribute('src', r.img);
     setText('lpFullName', r.name);
@@ -190,24 +269,41 @@
     if (!row) return;
     row.innerHTML = Object.keys(REELS).map(function (k) {
       var r = REELS[k];
-      return '<button type="button" role="radio" aria-checked="false" class="lp-gal" data-gal="' + k + '" data-reel="' + k + '" style="--gal-accent:' + r.accent + '">' +
+      return '<div role="radio" tabindex="0" aria-checked="false" class="lp-gal" data-gal="' + k + '" data-reel="' + k + '" style="--gal-accent:' + r.accent + '">' +
+        '<span class="lp-gal-bars" aria-hidden="true"><i><b></b></i><i><b></b></i><i><b></b></i></span>' +
+        '<span class="lp-gal-top">' +
+          '<span class="lp-gal-tag">' + esc(r.styleTag || '15초 · 3컷') + '</span>' +
+          '<button type="button" class="lp-gal-sound" data-gal-sound="' + k + '" aria-label="' + esc(r.label) + ' 배경음악 미리 듣기">♪ 듣기</button>' +
+        '</span>' +
         '<span class="lp-gal-media"><img src="' + r.img + '" alt="" loading="lazy" /></span>' +
         '<span class="lp-gal-sub">' + esc(r.subs[0]) + '</span>' +
-        '<span class="lp-gal-meta"><b>' + esc(r.label) + '</b><i>' + esc(r.name) + '</i></span>' +
-      '</button>';
+        '<span class="lp-gal-meta"><b>' + esc(r.label) + '</b><i>' + esc(r.name) + ' · ' + esc(r.music.split(' · ')[0]) + '</i></span>' +
+      '</div>';
     }).join('');
   }
   renderGallery();
 
-  // 다른 업종 사진은 미리 받아 둠 (전환 때 깜빡임 방지)
+  // 다른 업종 및 컷 사진은 미리 받아 둠 (전환 때 깜빡임 방지)
   window.addEventListener('load', function () {
-    Object.keys(REELS).forEach(function (k) { var im = new Image(); im.src = REELS[k].img; });
+    Object.keys(REELS).forEach(function (k) {
+      var list = REELS[k].imgs || [REELS[k].img];
+      list.forEach(function (src) { var im = new Image(); im.src = src; });
+    });
   });
-  if (reelEl && 'IntersectionObserver' in window) {
-    new IntersectionObserver(function (ents) {
-      reelVisible = ents[0].isIntersecting;
-      if (reelVisible) schedule(); else clearTimeout(cutTimer);
-    }).observe(reelEl);
+  if ('IntersectionObserver' in window) {
+    if (reelEl) {
+      new IntersectionObserver(function (ents) {
+        reelVisible = ents[0].isIntersecting;
+        schedule();
+      }).observe(reelEl);
+    }
+    var galRowEl = $('lpGalleryRow');
+    if (galRowEl) {
+      new IntersectionObserver(function (ents) {
+        galleryVisible = ents[0].isIntersecting;
+        schedule();
+      }, { threshold: 0.15 }).observe(galRowEl);
+    }
   }
   document.addEventListener('visibilitychange', schedule);
 
@@ -233,6 +329,7 @@
       soundBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
       soundBtn.setAttribute('aria-label', on ? '배경음악 끄기' : '배경음악 듣기');
     }
+    syncGalleryPlayback();
   }
   function stopBgm() {
     if (bgmAudio) { try { bgmAudio.pause(); bgmAudio.currentTime = 0; } catch (e) {} }
@@ -306,6 +403,23 @@
   // 5. 클릭 처리
   // =========================================================================
   document.addEventListener('click', function (e) {
+    var galSound = e.target.closest('[data-gal-sound]');
+    if (galSound) {
+      e.stopPropagation();
+      var sk = galSound.getAttribute('data-gal-sound');
+      if (sk && REELS[sk]) {
+        if (reelKey === sk && soundOn) {
+          stopBgm();
+        } else {
+          resetRowBtn();
+          setSound(true);
+          if (reelKey !== sk) setReel(sk);
+          else playBgm(REELS[sk].bgm, null);
+        }
+      }
+      return;
+    }
+
     var pick = e.target.closest('[data-reel]');
     if (pick) { setReel(pick.getAttribute('data-reel')); return; }
 
@@ -477,6 +591,11 @@
       var ci = Math.floor(pos), lt = pos - ci;
       if (ci !== fullCut) {
         fullCut = ci;
+        if (fullImg) {
+          var fImgs = r.imgs && r.imgs.length ? r.imgs : [r.img];
+          var fSrc = fImgs[ci % fImgs.length];
+          if (fullImg.getAttribute('src') !== fSrc) fullImg.setAttribute('src', fSrc);
+        }
         if (fullSub) {
           fullSub.textContent = r.subs[ci];
           fullSub.animate?.([{opacity:0}, {opacity:1}], {duration:180});

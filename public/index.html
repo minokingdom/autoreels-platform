@@ -30,7 +30,7 @@
   </script>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-  <link rel="stylesheet" href="/assets/landing/landing.css?v=20261124-hero" />
+  <link rel="stylesheet" href="/assets/landing/landing.css?v=20261205-launch-123" />
 </head>
 <body class="lp">
 
@@ -41,6 +41,7 @@
         <span>오토릴스메이커</span>
       </a>
       <nav class="lp-nav-links" aria-label="주요 메뉴">
+        <a href="#lpGallery">완성 예시</a>
         <a href="#lpSteps">만드는 법</a>
         <a href="#lpStudio">제작 화면</a>
         <a href="#lpPricing">요금제</a>
@@ -86,8 +87,8 @@
               <svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h2l1.3-2h4.4l1.3 2h2A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z" fill="none" stroke="#fff" stroke-width="1.7"/><circle cx="12" cy="12.4" r="3.3" fill="none" stroke="#fff" stroke-width="1.7"/></svg>
             </div>
 
-            <p class="lp-reel-sub" id="lpReelSub" aria-live="polite">이번 달 바로 출고,
-딱 세 대 남았어요</p>
+            <p class="lp-reel-sub" id="lpReelSub" aria-live="polite">상담에서 제일 많이 묻는
+출고 조건 세 가지예요</p>
 
             <div class="lp-reel-rail" aria-hidden="true">
               <span><svg viewBox="0 0 24 24" width="27" height="27"><path d="M12 20.3s-7.5-4.6-7.5-10.1A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.6c0 5.5-7.5 10.1-7.5 10.1z" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/></svg><b id="lpReelLikes">1,284</b></span>
@@ -120,7 +121,7 @@
           <a id="lpHeroCta" href="/studio?ind=auto" class="lp-btn">이 업종으로 만들어 보기</a>
           <a href="#lpPricing" class="lp-link">요금제 보기</a>
         </div>
-        <p class="lp-note">가입 후 14일간 프로 편집·MP4 저장 무료</p>
+        <p class="lp-note">가입 후 14일간 프로 편집·MP4 저장 5편 무료</p>
       </div>
     </div>
 
@@ -130,10 +131,10 @@
       <div class="lp-full-shade" aria-hidden="true"></div>
       <div class="lp-full-bars" aria-hidden="true"><i><b></b></i><i><b></b></i><i><b></b></i></div>
       <p class="lp-full-acct" aria-hidden="true"><span id="lpFullAvatar">차</span><strong id="lpFullName">오토 공식전시장</strong></p>
-      <p class="lp-full-sub" id="lpFullSub">이번 달 바로 출고,
-딱 세 대 남았어요</p>
+      <p class="lp-full-sub" id="lpFullSub">상담에서 제일 많이 묻는
+출고 조건 세 가지예요</p>
       <div class="lp-full-end" id="lpFullEnd">
-        <p class="lp-full-note">사진 한 장으로 만든 세 컷이에요. 다른 업종도 눌러 보세요</p>
+        <p class="lp-full-note">매장 사진 3장으로 완성한 세 컷이에요. 다른 업종도 눌러 보세요</p>
         <div class="lp-full-picks" role="radiogroup" aria-label="업종별 예시">
           <button type="button" role="radio" aria-checked="true" data-reel="auto" class="lp-pick is-on">자동차 영업</button>
           <button type="button" role="radio" aria-checked="false" data-reel="restaurant" class="lp-pick">음식점</button>
@@ -148,15 +149,18 @@
    </div>
   </section>
 
-  <!-- 업종별 예시 릴스 모아보기 — 누르면 페이지 전체 테마가 그 업종으로 바뀜 -->
+  <!-- 업종별 실제 완성 릴스 예시 — 3컷 자동 전환 + 음악 바로 듣기 -->
   <section id="lpGallery" class="lp-sec lp-gallery">
     <div class="lp-wrap">
       <div class="lp-gallery-head">
-        <h2 class="lp-h2">테마 스타일을 골라 보세요</h2>
-        <p class="lp-body">누르면 위의 예시 릴스가 그 업종으로 바뀌어요</p>
+        <div>
+          <h2 class="lp-h2">1분 만에 완성한 업종별 릴스 예시</h2>
+          <p class="lp-body">사진 3장과 한 줄 주제로 만든 9:16 릴스입니다. 카드를 눌러 컷 전환과 배경음악을 바로 확인해 보세요.</p>
+        </div>
+        <a id="lpGalleryCta" href="/studio?ind=auto" class="lp-link lp-gallery-cta">자동차 영업 릴스 바로 만들기 →</a>
       </div>
     </div>
-    <div class="lp-gallery-row" id="lpGalleryRow" role="radiogroup" aria-label="테마 스타일 고르기"></div>
+    <div class="lp-gallery-row" id="lpGalleryRow" role="radiogroup" aria-label="완성 릴스 예시 고르기"></div>
   </section>
 
   <!-- 만드는 순서 (실제 순서라 번호를 씁니다) -->
@@ -258,7 +262,7 @@
           <p class="lp-price">0원<small>/월</small></p>
           <ul>
             <li>14일간 프로 편집과 프리미엄 성우 이용</li>
-            <li>워터마크 없는 MP4 저장·SNS 게시 무제한</li>
+            <li>워터마크 없는 MP4 저장·SNS 게시 5회</li>
             <li>AI 생성·음성 합성은 체험 한도 내 이용</li>
           </ul>
           <button type="button" data-go="/studio" class="lp-btn lp-btn-line">무료로 시작하기</button>
@@ -367,6 +371,6 @@
   </script>
 
   <script src="/assets/landing/industries.js?v=20261121f"></script>
-  <script src="/assets/landing/landing.js?v=20261124-hero"></script>
+  <script src="/assets/landing/landing.js?v=20261205-launch-123"></script>
 </body>
 </html>

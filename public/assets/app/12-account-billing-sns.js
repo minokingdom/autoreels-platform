@@ -181,7 +181,7 @@
       const m = document.getElementById('dealerAuthModal');
       const generationNotice = document.getElementById('authGenerationNotice');
       generationNotice.classList.toggle('hidden', reason === '');
-      generationNotice.textContent = reason === 'welcome' ? '가입 후 14일 동안 프로 편집과 MP4 저장을 무료로 이용할 수 있어요.' : 'AI 생성 기능을 쓰려면 로그인해 주세요.';
+      generationNotice.textContent = reason === 'welcome' ? '가입 후 14일 동안 프로 편집과 MP4 저장 5편을 무료로 이용할 수 있어요.' : 'AI 생성 기능을 쓰려면 로그인해 주세요.';
       document.getElementById('arBrowseAsGuest').classList.toggle('hidden', reason !== 'welcome');
       switchAuthModalTab('login');
       arSyncAuthMethods(true);

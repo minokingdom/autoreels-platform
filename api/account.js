@@ -114,7 +114,7 @@ module.exports = async function handler(req, res) {
       phoneVerification: security.smsReady(),
       emailLogin: ready.serverMode && emailLogin.configured(),
       kakaoLogin: ready.serverMode && kakao.configured(),
-      freeTrial: { days: FREE_TRIAL_DAYS, proEditing: true, exportLimit: null, aiLimit: free.aiScripts, ttsLimit: free.ttsChars },
+      freeTrial: { days: FREE_TRIAL_DAYS, proEditing: true, exportLimit: free.exportPublishLimit, aiLimit: free.aiScripts, ttsLimit: free.ttsChars },
       plans: publicPlans()
     });
   }
