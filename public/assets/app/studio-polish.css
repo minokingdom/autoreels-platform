@@ -554,12 +554,12 @@ body.ar-cut-editing .ar-play-feedback { display: none !important; }
 #webPhotoSort { margin: 0; border: 0; padding: 0; font-size: 12px; }
 #webPhotoSort label { display: flex; align-items: center; gap: 5px; min-height: 28px; margin: 0; }
 #webPhotoCutLabel, #webPhotoAssignments { font-size: 13px; }
-#webPhotoCuts button { min-width: 42px; min-height: 36px; border-radius: 8px; }
+#webPhotoCuts button { min-width: 42px; min-height: 36px; padding: 0 12px; border-radius: 8px; font-size: 13.5px; font-weight: 600; }
 #webPhotoCuts button[aria-pressed="true"],
 #webPhotoResults button[aria-pressed="true"] { outline: 2px solid #85b8ff; outline-offset: -2px; background: #203654; }
 #webPhotoResults button[aria-pressed="true"] .wp-apply { color: #b6d6ff; }
 .web-photo-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; border-top: 1px solid var(--border); flex: none; }
-#webPhotoApply { min-height: 40px; padding: 6px 12px; white-space: nowrap; }
+#webPhotoApply { min-height: 40px; padding: 6px 16px; white-space: nowrap; font-size: 14px; font-weight: 600; }
 #webPhotoApply:disabled { opacity: .55; }
 #webPhotoDialog .web-photo-notice {
   margin: 8px 0 2px;
