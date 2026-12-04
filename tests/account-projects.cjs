@@ -207,6 +207,14 @@ function load(file,deps={},env={},extra={}){const module={exports:{}};vm.runInNe
  assert.equal((await adminCall('admin-console-login',{body:{token:env.ADMIN_TOKEN}})).statusCode,401);
  await pg.query("INSERT INTO ar_login_identities(provider,provider_user_id,user_id) VALUES('kakao','test-operator',1)");
  env.ADMIN_CONSOLE_USER_IDS='1';
+ const operatorLogin=response();
+ session.setSession(req,operatorLogin,row);
+ const operatorHeaders={cookie:operatorLogin.headers['Set-Cookie'].split(';')[0]};
+ const operatorMe=await adminCall('me',{headers:operatorHeaders});
+ assert.equal(operatorMe.body.user.verifiedEmail,'');
+ assert.equal(operatorMe.body.user.registrationRequired,false);
+ assert.equal((await member('me')).body.user.registrationRequired,true);
+ assert.equal((await adminCall('admin-members',{headers:operatorHeaders})).statusCode,401);
  const loggedAdmin=response();
  adminSession.openSession({headers:{'x-forwarded-proto':'https'}},loggedAdmin,row);
  assert.match(loggedAdmin.headers['Set-Cookie'],/HttpOnly; SameSite=Strict; Max-Age=3600; Secure/);
@@ -242,6 +250,7 @@ function load(file,deps={},env={},extra={}){const module={exports:{}};vm.runInNe
  assert.deepEqual(overview.body.rows[0].keywords,['치과 검진 안내']);
  assert.equal(overview.body.rows[0].phone,undefined);
  env.ADMIN_CONSOLE_USER_IDS='';
+ assert.equal((await adminCall('me',{headers:operatorHeaders})).body.user.registrationRequired,true);
  assert.equal((await adminCall('admin-specialties',{headers:{cookie:adminCookie}})).statusCode,401);
  env.ADMIN_CONSOLE_USER_IDS='1';
  await pg.query('UPDATE ar_users SET session_version=session_version+1 WHERE id=1');

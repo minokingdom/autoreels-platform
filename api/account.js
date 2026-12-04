@@ -59,6 +59,7 @@ async function currentUser(req) {
 }
 
 function needsRegistration(u) {
+  if (adminSession.allowed(u.id)) return false;
   return Boolean(u.registration_pending || !String(u.name || '').trim() || u.name === '사용자' || !(u.contact_phone || u.phone) || !(u.login_email || u.verified_contact_email));
 }
 function publicUser(u) {
