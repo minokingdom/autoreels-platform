@@ -96,7 +96,7 @@
           campaign.themeId = ai.themeId;
         }
         if (Array.isArray(ai.scenePlan) && ai.scenePlan.length >= 4) {
-          campaign.scenePlan = ai.scenePlan.slice(0, 4);
+          campaign.scenePlan = arMergeScenePlanKeepCustomer(ai.scenePlan.slice(0, 4));
         } else {
           proceduralRestyleCurrentScene();
         }

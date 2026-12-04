@@ -2082,7 +2082,9 @@ body.ar-sheet:where(.ar-work-docked),body.ar-cn-mode{--ar-sheet:calc(50dvh - var
   body.ar-sheet.ar-work-docked.ar-cut-editing #mainMonitorColumn>.monitor-frame>#arQuickBar{display:flex!important;position:fixed;right:4px;left:auto;top:calc((100dvh - var(--ar-cut-sheet-height,50dvh)) / 2);bottom:auto;transform:translateY(-50%);max-height:calc(100dvh - var(--ar-cut-sheet-height,50dvh));overflow:auto}
 
 }
-.ig-cut-body { display: grid; gap: 12px; min-width: 0; }
+/* 열 폭을 패널 폭으로 고정: 지정이 없으면 글꼴 미리보기 줄(수천 px) 길이만큼 열이 늘어나 PC에서 오른쪽 화면을 덮음 */
+.ig-cut-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; }
+.ig-cut-body > * { min-width: 0; }
 .ig-cut-title { white-space: nowrap; font-size: 15px; }
 @media (max-width:1023px) {
   body.ar-work-docked { --ar-cut-sheet-height: calc(var(--ar-sheet) + var(--ar-msb)); }

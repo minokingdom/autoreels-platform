@@ -30,6 +30,30 @@
       arctic_white: { name: '아크틱 퓨어',    primary: '#0a0d14', accent: '#ffffff', badge: '#1e293b', text: '#ffffff', sub: '#94a3b8' }
     };
 
+    // 템플릿·문구 조합이 컷 설정을 새로 만들 때, 손님이 컷마다 고른 값(사진·움직임·직접 고른 꾸밈·구도 등)은 지우지 않고 남김.
+    // 템플릿이 정하는 기본값(cut·widget·pos·cam)만 새 값으로 바꾸고, 직접 고른 그래픽(_customWidget)은 widget도 유지.
+    function arMergeScenePlanKeepCustomer(nextPlan) {
+      const prev = Array.isArray(campaign.scenePlan) ? campaign.scenePlan : [];
+      const next = Array.isArray(nextPlan) ? nextPlan : [];
+      const templateKeys = new Set(['cut', 'widget', 'pos', 'cam']);
+      const length = Math.max(prev.length, next.length);
+      const merged = [];
+      for (let i = 0; i < length; i++) {
+        const base = next[i] ? { ...next[i] } : (prev[i] ? { cut: i + 1 } : null);
+        const old = prev[i];
+        if (!base) continue;
+        if (old && typeof old === 'object') {
+          for (const [key, value] of Object.entries(old)) {
+            if (value === undefined) continue;
+            if (templateKeys.has(key) && !(key === 'widget' && old._customWidget)) continue;
+            base[key] = value;
+          }
+        }
+        merged[i] = base;
+      }
+      return merged;
+    }
+
     const WIDGET_POOL = [
       'BREAKING_NEWS',
       'MAGAZINE_COVER',
@@ -3834,7 +3858,7 @@
       campaign.hook = randomHook;
       campaign.discountNum = randomDiscountNum;
       campaign.discount = `월 ${monthlyPay}만원대 · 비공식 지원`;
-      campaign.scenePlan = customScenePlan;
+      campaign.scenePlan = arMergeScenePlanKeepCustomer(customScenePlan);
       campaign.cutCaptions = randomCutCaptions;
       campaign.ttsLines = randomTtsLines;
 
@@ -3953,7 +3977,7 @@
         campaign.discountNum = arch.discountNum;
         campaign.discount = indWord(arch.discount);
       }
-      campaign.scenePlan = JSON.parse(JSON.stringify(arch.scenePlan));
+      campaign.scenePlan = arMergeScenePlanKeepCustomer(JSON.parse(JSON.stringify(arch.scenePlan)));
       campaign.cutCaptions = (arch.industry ? arch.cutCaptions.map(fillProduct) : [...arch.cutCaptions]).map(indWord);
       campaign.ttsLines = (arch.industry ? arch.ttsLines.map(fillProduct) : [...arch.ttsLines]).map(indWord);
 

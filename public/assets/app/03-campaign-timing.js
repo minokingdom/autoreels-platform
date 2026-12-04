@@ -530,7 +530,8 @@
         const widgetOpts = `<option value="none" ${curDecoVal === 'none' ? 'selected' : ''}>없음</option>`
           + '<option value="random">랜덤으로 섞기</option>'
           + (decoEffects.length ? `<optgroup label="효과 · 지금 디자인 위에 겹침">${decoEffects.map((o) => `<option value="deco:${o.id}" ${curDecoVal === `deco:${o.id}` ? 'selected' : ''}>${plainLabel(o.label)}</option>`).join('')}</optgroup>` : '')
-          + `<optgroup label="그래픽 · 이 컷 구도가 바뀜">${widgetKeys.map((wk) => `<option value="widget:${wk}" ${curDecoVal === `widget:${wk}` ? 'selected' : ''}>${widgetName(wk)}</option>`).join('')}</optgroup>`;
+          // 그래픽(구도 변경)은 그 컷만 다른 디자인이 되고 움직임도 꺼져서 목록에서 뺌. 예전에 골라 둔 컷만 현재 값으로 보여 주고 '없음'으로 되돌릴 수 있게 함
+          + (curDecoVal.startsWith('widget:') ? `<option value="${curDecoVal}" selected>${widgetName(plan.widget)} (이전 설정)</option>` : '');
 
         const curCam = plan.customCam !== undefined ? String(plan.customCam) : 'auto';
         const camOpts = `<option value="auto" ${curCam === 'auto' ? 'selected' : ''}>자동</option>` +

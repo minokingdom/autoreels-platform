@@ -652,15 +652,28 @@
         default: return null;
       }
     }
+    // 컷 편집기 '카메라 무브'(잔잔한 줌인·줌아웃·좌우·상하·대각)도 여기서 적용해 모든 모션 스타일에 보이게
+    function arGentleCamPose(mode, p, cut) {
+      const q = mClamp(p);
+      const smooth = q * q * (3 - 2 * q);
+      const dir = cut % 2 === 0 ? 1 : -1;
+      if (mode === 'zoomIn') return { z: 1 + 0.06 * smooth, x: 0, y: 0, r: 0 };
+      if (mode === 'zoomOut') return { z: 1.06 - 0.06 * smooth, x: 0, y: 0, r: 0 };
+      if (mode === 'panX') return { z: 1.07, x: (smooth - 0.5) * 0.05 * dir, y: 0, r: 0 };
+      if (mode === 'panY') return { z: 1.07, x: 0, y: (smooth - 0.5) * 0.04 * dir, r: 0 };
+      if (mode === 'diag') return { z: 1.05 + 0.03 * smooth, x: (smooth - 0.5) * 0.03 * dir, y: (0.5 - smooth) * 0.025 * dir, r: 0 };
+      return null;
+    }
     function arCutCamMove(S, k, w, h) {
       if (!S || !S.cuts || typeof campaign === 'undefined' || !campaign || campaign.isPhotoCollageMode) return null;
       const cut = Math.max(0, Math.min(S.cuts - 1, (S.cutIdx || 0) + k));
+      const p = k < 0 ? 1 : k > 0 ? 0 : (Number.isFinite(S.p) ? S.p : 0);
+      // 컷 편집기 '사진 > 카메라 무브'에서 고른 값이 있으면 그쪽 우선 ('완전 고정'은 추가 움직임 없음)
+      const ov = typeof getCutElementOverride === 'function' ? getCutElementOverride(cut) : null;
+      const ovCam = ov && ov.photo && ov.photo.cam && ov.photo.cam !== 'auto' ? ov.photo.cam : null;
+      if (ovCam) return ovCam === 'steady' ? null : arGentleCamPose(ovCam, p, cut);
       const cam = campaign.scenePlan && campaign.scenePlan[cut] ? campaign.scenePlan[cut].customCam : undefined;
       if (!Number.isInteger(cam) || cam < 0) return null;
-      // 컷 편집기 '사진 > 카메라'에서 따로 고른 움직임이 있으면 그쪽을 우선
-      const ov = typeof getCutElementOverride === 'function' ? getCutElementOverride(cut) : null;
-      if (ov && ov.photo && ov.photo.cam && ov.photo.cam !== 'auto') return null;
-      const p = k < 0 ? 1 : k > 0 ? 0 : (Number.isFinite(S.p) ? S.p : 0);
       return arCamMovePose(cam % 14, p, h / Math.max(1, w));
     }
 
@@ -888,6 +901,9 @@
         }
         if (ov.photo.cam && ov.photo.cam !== 'auto') camMode = ov.photo.cam;
       }
+      // 컷 편집기 카메라·사진 탭 움직임은 mPhoto(arCutCamMove)에서 한 번에 적용하므로 기본 잔잔한 움직임은 겹치지 않게 멈춤
+      const planCam = typeof campaign !== 'undefined' && campaign && campaign.scenePlan && campaign.scenePlan[cutIdx] ? campaign.scenePlan[cutIdx].customCam : undefined;
+      if ((ov && ov.photo && ov.photo.cam && ov.photo.cam !== 'auto') || Number.isInteger(planCam)) camMode = 'steady';
       return { mode, camMode, accent: (ds && ds.accent) || '#ffffff' };
     }
 

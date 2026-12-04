@@ -413,11 +413,17 @@
         const shown = new Set();
         const origins = { '교육부': 'https://www.moe.go.kr', '연합뉴스': 'https://www.yna.co.kr', SBS: 'https://news.sbs.co.kr' };
         // 매장·브랜드 홍보에 부적합한 정치·범죄·사건사고·논란 키워드 제외
-        const unsafePromoRe = /특검|구속|검찰|검사|경찰|살인|폭행|성폭행|성추행|마약|탄핵|국회|선거|선관위|정당|대통령|피의자|피고인|재판|수사|기소|체포|부정행위|비리|뇌물|횡령|사기|실종|사망|추락|화재|참사|폭발|전쟁|미사일|북한|테러|석탄|사고|논란|고소|고발|징역|집행유예|압수수색|파면|위증|내란|계엄|파업|시위|청문회|국정감사|범죄|도박|음주운전/;
+        const unsafePromoRe = /특검|구속|검찰|검사|경찰|살인|폭행|성폭행|성추행|마약|탄핵|국회|선거|선관위|정당|대통령|피의자|피고인|재판|수사|기소|체포|부정행위|비리|뇌물|횡령|사기|실종|사망|추락|화재|참사|폭발|전쟁|미사일|북한|테러|석탄|사고|논란|고소|고발|징역|집행유예|압수수색|파면|위증|내란|계엄|파업|시위|청문회|국정감사|범죄|도박|음주운전|흉기|난동|희생|유족|피해자|사상자|부상자|숨진|숨져|피살|범행|학대|자살|투신|빈소|부고|별세|장례|영결|흉악|인질|납치|총기|총격|칼부림|묻지마/;
+        // 홀로 쓰이면 뜻이 없는 단어(예: '내년')는 주제로 보여 주지 않음
+        const vagueTermSet = new Set(['내년', '올해', '오늘', '내일', '어제', '이번', '지난', '최근', '다음', '지금', '관련', '정부', '국내', '해외', '발표', '예정', '속보', '단독', '종합', '이슈', '뉴스']);
+        const isVagueTerm = (term) => {
+          const t = String(term || '').trim();
+          return t.length < 2 || vagueTermSet.has(t);
+        };
         function showIssues(issues, issueDay) {
           for (const issue of Array.isArray(issues) ? issues : []) {
             if (issue?.day !== issueDay || typeof issue.term !== 'string' || !issue.term.trim() || shown.has(issue.term)) continue;
-            if (unsafePromoRe.test(issue.term)) continue;
+            if (unsafePromoRe.test(issue.term) || isVagueTerm(issue.term)) continue;
             if (!Object.hasOwn(origins, issue.publisher) || typeof issue.url !== 'string' ||
                 !issue.url.startsWith(origins[issue.publisher] + '/')) continue;
             const schedule = issue.kind === '일정' && issue.publisher === '교육부';
@@ -431,7 +437,7 @@
         }
         const todayTrends = (feedDay === day ? data.items : []).filter((item) => {
           const started = Date.parse(item?.startedAt);
-          return typeof item?.term === 'string' && item.term.trim() && !unsafePromoRe.test(item.term) && Number.isFinite(started) &&
+          return typeof item?.term === 'string' && item.term.trim() && !unsafePromoRe.test(item.term) && !isVagueTerm(item.term) && Number.isFinite(started) &&
             started <= collected && arKstDay.format(started) === day;
         });
         function showTrends(items) {
@@ -2493,7 +2499,7 @@
         const themeIdx = (firstSlot >>> 24) & 0xff;
         campaign.themeId = themeKeys[themeIdx % themeKeys.length] || themeKeys[0];
 
-        campaign.scenePlan = Array.from({ length: totalCuts }, (_, idx) => {
+        campaign.scenePlan = arMergeScenePlanKeepCustomer(Array.from({ length: totalCuts }, (_, idx) => {
           const packed = RustWasmCore.compute_scene_slot(seed, idx) >>> 0;
           const wIdx = packed & 0xff;
           const pIdx = (packed >>> 8) & 0xff;
@@ -2504,17 +2510,17 @@
             pos: positions[pIdx % positions.length],
             cam: cameras[cIdx % cameras.length]
           };
-        });
+        }));
       } else {
         const otherThemes = themeKeys.filter((k) => k !== campaign.themeId);
         campaign.themeId = otherThemes[Math.floor(Math.random() * otherThemes.length)] || themeKeys[0];
         const shuffled = [...WIDGET_POOL].sort(() => Math.random() - 0.5);
-        campaign.scenePlan = Array.from({ length: totalCuts }, (_, idx) => ({
+        campaign.scenePlan = arMergeScenePlanKeepCustomer(Array.from({ length: totalCuts }, (_, idx) => ({
           cut: idx + 1,
           widget: shuffled[idx % shuffled.length],
           pos: positions[(idx + Math.floor(Math.random() * 3)) % positions.length],
           cam: cameras[(idx + Math.floor(Math.random() * 4)) % cameras.length]
-        }));
+        })));
       }
 
       syncScenePlanUI();
