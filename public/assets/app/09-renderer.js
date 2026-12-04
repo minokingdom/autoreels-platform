@@ -3639,17 +3639,7 @@
         // 대본 텍스트가 수정돼 아직 반영 전이라면 재생 직전에 현재 문구를 동기화
         try {
           const d = typeof storyDraft === 'function' ? storyDraft() : null;
-          if (d && !storyValidApproval?.() && typeof storyBuild === 'function') {
-            const p = storyBuild(d);
-            const texts = (p?.scenes || []).map((s) => String(s.text || '').trim()).filter(Boolean);
-            if (texts.length && texts.join('\n') !== (campaign.ttsLines || []).filter(Boolean).join('\n')) {
-              campaign.cutCountOverride = texts.length;
-              campaign.cutCaptions = texts.slice();
-              campaign.ttsLines = texts.slice();
-              AudioEngine.ttsDirty = true;
-              if (typeof applyVideoDurations === 'function') applyVideoDurations();
-            }
-          }
+          if (d && !storyValidApproval()) storySyncDraftPhotoSlots(d);
         } catch (_) {}
       }
       if (isPlaying && AudioEngine.enabled && AudioEngine.ttsVoice !== 'off' && (AudioEngine.ttsDirty || !AudioEngine.masterBuffer) && !AudioEngine.scriptPending) {

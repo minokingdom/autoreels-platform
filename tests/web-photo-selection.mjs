@@ -26,7 +26,23 @@ try {
       return fs.existsSync(file)&&fs.statSync(file).isFile()?route.fulfill({path:file}):route.fulfill({status:404,body:''});
     });
     await page.goto('https://studio.test/studio',{waitUntil:'load'});
-    await page.evaluate(()=>{campaign.cutCountOverride=8; applyVideoDurations(); switchStudioTab('photo');});
+    await page.evaluate(async()=>{
+      campaign.hideCardOnVideo=true;
+      campaign.ttsLines=Array.from({length:8},(_,i)=>(i+1)+'번째 차량의 실내 공간을 자세히 살펴봅니다.');
+      storyBegin();
+      await storyCount(10);
+      switchStudioTab('photo');
+    });
+    assert.match(await page.locator('#photoSlotSummary').innerText(),/사진 배치 10장/);
+    assert.equal(await page.evaluate(()=>campaign.ttsLines.filter(Boolean).length),8);
+    assert.equal(await page.evaluate(()=>Array.from({length:10},(_,i)=>AudioEngine.getCutNarration(i)).filter(Boolean).length),8);
+    await page.evaluate(()=>{
+      if(isPlaying) togglePlayPause();
+      campaign.cutCountOverride=8;
+      togglePlayPause();
+      if(isPlaying) togglePlayPause();
+    });
+    assert.equal(await page.evaluate(()=>getTargetCutCount()),10);
     await page.locator('#openWebPhotoSearch').click();
     const query=page.locator('#webPhotoQuery');
     await query.fill('쏘렌토');
@@ -34,6 +50,7 @@ try {
     await query.fill('gv80 2026');
     assert.equal(await page.getByRole('button',{name:'쏘렌토 1 · 사진 선택'}).count(),0);
     const cuts=page.locator('#webPhotoCuts');
+    assert.equal(await cuts.getByRole('button').count(),10);
     await cuts.getByRole('button',{name:'3컷',exact:true}).click();
     await cuts.getByRole('button',{name:'8컷',exact:true}).click();
     for (const n of [1,2,3]) await page.getByRole('button',{name:'gv80 2026 '+n+' · 사진 선택'}).click();

@@ -12,7 +12,7 @@ function storyBegin() {
   const previous=storyDraft();
   campaign.scriptReview = {text:lines.join('\n'), writtenFor:BASE_DURATION, manualCount:!!previous?.manualCount,
     count:previous?.manualCount ? previous.count : Math.min(10,lines.length)};
-  campaign.cutCountOverride = Math.min(10, Math.max(1, lines.length));
+  campaign.cutCountOverride = Math.min(10, Math.max(1, campaign.scriptReview.count || 1));
   storyState().message = ''; storyState().reviewed = '';
   storyRender();
 }
@@ -563,6 +563,27 @@ function storyFrameCaption(index,time) {
   for (let i=slot.cues.length-1;i>0;i--) if(slot.cues[i].start<=time) return slot.cues[i].text;
   return slot.cues[0].text;
 }
+function storySlotText({scenes, slots}) {
+  const captions=slots.map(slot=>scenes[slot.scene].text);
+  const lines=slots.map((slot,i)=>slot.scene===slots[i-1]?.scene ? '' : captions[i]);
+  return {captions,lines};
+}
+function storySyncDraftPhotoSlots(d) {
+  const plan=storyBuild(d);
+  const {slots,wordTimes}=plan;
+  if (!slots.length) return;
+  const {lines,captions}=storySlotText(plan);
+  if (campaign.cutCountOverride===slots.length && campaign.cutCaptions?.length===slots.length &&
+      lines.join('\n')===campaign.ttsLines?.join('\n')) return;
+  campaign.cutCountOverride=slots.length;
+  campaign.ttsLines=lines;
+  campaign.cutCaptions=slots.map((slot,i)=>{
+    if(slot.scene!==slots[i-1]?.scene && slot.scene!==slots[i+1]?.scene) return captions[i];
+    return wordTimes.filter(w=>w.start>=slot.start && w.start<slot.end).map(w=>w.text).join(' ');
+  });
+  AudioEngine.ttsDirty=true;
+  applyVideoDurations();
+}
 function storyPlace(d,p,{retime=false}={}) {
   const prior=d.approved;
   const keepLayout=retime && prior && prior.transcript===campaign.ttsLines.slice(0,getTargetCutCount()).join('\n') &&
@@ -570,8 +591,7 @@ function storyPlace(d,p,{retime=false}={}) {
   const oldTrack=keepLayout ? storySyncPhotoCaptions() : null;
   const editedCaptions=oldTrack?.map((slot,i)=>campaign.cutCaptions[i]!==slot.caption ? campaign.cutCaptions[i] : null);
   const scenes=p.scenes, slots=p.slots;
-  const captions=slots.map(slot=>scenes[slot.scene].text);
-  const lines=slots.map((slot,i)=>slot.scene===slots[i-1]?.scene ? '' : captions[i]);
+  const {lines,captions}=storySlotText(p);
   const photosPerScene=scenes.map((_,i)=>slots.filter(slot=>slot.scene===i).length);
   const bounds=[0,...slots.map(s=>s.end)];
   if(p.outro) bounds.push(p.total);

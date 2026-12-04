@@ -953,16 +953,7 @@
         // 3 사진 탭으로 바로 이동하려는 소비자를 막지 않고, 현재 대본의 문구만 먼저 반영해 사진 편집을 자유롭게 허용
         try {
           const d = storyDraft();
-          const p = typeof storyBuild === 'function' ? storyBuild(d) : null;
-          if (p && Array.isArray(p.scenes) && p.scenes.length) {
-            const texts = p.scenes.map((s) => String(s.text || '').trim()).filter(Boolean);
-            if (texts.length) {
-              campaign.cutCountOverride = texts.length;
-              campaign.cutCaptions = texts.slice();
-              campaign.ttsLines = texts.slice();
-              if (typeof applyVideoDurations === 'function') applyVideoDurations();
-            }
-          }
+          storySyncDraftPhotoSlots(d);
         } catch (_) {}
       }
       if (storyDraft() && key === 'publish' && !silentReview && !storyValidApproval() && !AudioEngine.masterBuffer) {

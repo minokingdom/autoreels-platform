@@ -447,7 +447,8 @@
         const totalCuts = getTargetCutCount();
         let text = '';
         if (cutIdx < totalCuts) {
-          if (storyDraft()?.approved?.photosPerScene && campaign.ttsLines?.[cutIdx]==='') return '';
+          const draft=storyDraft();
+          if ((draft?.manualCount || draft?.approved?.photosPerScene) && campaign.ttsLines?.[cutIdx]==='') return '';
           text =
             (campaign.ttsLines && campaign.ttsLines[cutIdx]) ||
             (campaign.cutCaptions && campaign.cutCaptions[cutIdx]) ||
