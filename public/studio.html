@@ -866,6 +866,22 @@
         <!-- ★ 1단계 · 오늘의 주제: 요일·계절·다가오는 날·인기 키워드로 오늘 올릴 주제 후보를 보여 주고, 고르면 AI 대본을 바로 만듦 -->
         <div id="studioPanel_topic" role="tabpanel" aria-labelledby="studioTabBtn_topic" class="studio-panel p-5 sm:p-6 space-y-4">
 
+          <div>
+            <div class="text-[16px] font-semibold text-[#ededed]">오늘은 어떤 내용으로 올릴까요?</div>
+            <p id="topicDateLine" class="text-[12px] text-[#85858b] mt-1"></p>
+          </div>
+          <section id="dailyKeywords" class="studio-sub daily-keywords" aria-labelledby="dailyKeywordHeading">
+            <div class="daily-keyword-head">
+              <h3 id="dailyKeywordHeading">오늘의 키워드</h3>
+              <p class="daily-keyword-status" role="status">키워드를 불러오는 중…</p>
+            </div>
+            <div class="daily-keyword-list"></div>
+          </section>
+          <button type="button" class="bgm-now" data-business-product onclick="arOpenProductSheet()">
+            <span class="bgm-cover ar-product-cover"><img class="ar-product-photo" alt="" /></span>
+            <span class="bgm-now-txt"><strong class="ar-product-name">내 상품</strong><small class="ar-product-sub">무엇을 알릴지 정해 두면 대본에 들어가요</small></span>
+            <span class="bgm-now-go">내 상품 확인 ›</span>
+          </button>
           <!-- ⏱️ 공통 목표 영상 길이 (오토릴스 · 쇼핑 쇼츠 · 애니메이션 쇼츠 · 2 대본 모두 100% 동기화) -->
           <div id="arTopicDurationBar" data-noind class="studio-sub ar-topic-dur-bar">
             <div class="ar-topic-dur-head">
@@ -881,6 +897,10 @@
             </div>
           </div>
 
+          <div class="ig-search-row">
+            <input id="topicCustomInput" type="text" placeholder="오늘 올릴 내용 적기 (예: 신메뉴 출시, 오늘만 할인)" onkeydown="if(event.key==='Enter'){event.preventDefault();arPickCustomTopic();}" class="studio-input" />
+            <button type="button" onclick="arPickCustomTopic()" class="ig-search-go">만들기</button>
+          </div>
           <!-- 🛒 유튜브 쇼핑 · 쿠팡 파트너스 제휴 쇼츠 전용 패널 -->
           <section id="arShoppingShortsBox" data-noind class="hidden rounded-[14px] bg-[#121622] border border-[#38bdf8]/40 p-4 space-y-3.5">
             <div class="flex items-center justify-between gap-2">
@@ -1188,26 +1208,6 @@
             </div>
           </section>
 
-          <div>
-            <div class="text-[16px] font-semibold text-[#ededed]">오늘은 어떤 내용으로 올릴까요?</div>
-            <p id="topicDateLine" class="text-[12px] text-[#85858b] mt-1"></p>
-          </div>
-          <section id="dailyKeywords" class="studio-sub daily-keywords" aria-labelledby="dailyKeywordHeading">
-            <div class="daily-keyword-head">
-              <h3 id="dailyKeywordHeading">오늘의 키워드</h3>
-              <p class="daily-keyword-status" role="status">키워드를 불러오는 중…</p>
-            </div>
-            <div class="daily-keyword-list"></div>
-          </section>
-          <button type="button" class="bgm-now" data-business-product onclick="arOpenProductSheet()">
-            <span class="bgm-cover ar-product-cover"><img class="ar-product-photo" alt="" /></span>
-            <span class="bgm-now-txt"><strong class="ar-product-name">내 상품</strong><small class="ar-product-sub">무엇을 알릴지 정해 두면 대본에 들어가요</small></span>
-            <span class="bgm-now-go">내 상품 확인 ›</span>
-          </button>
-          <div class="ig-search-row">
-            <input id="topicCustomInput" type="text" placeholder="오늘 올릴 내용 적기 (예: 신메뉴 출시, 오늘만 할인)" onkeydown="if(event.key==='Enter'){event.preventDefault();arPickCustomTopic();}" class="studio-input" />
-            <button type="button" onclick="arPickCustomTopic()" class="ig-search-go">만들기</button>
-          </div>
           <details id="arIgDirectBox" class="studio-sub rounded-[12px] border border-[var(--border)] px-3 py-2.5">
             <summary class="flex items-center justify-between gap-2 cursor-pointer list-none select-none">
               <span class="text-[12.5px] font-semibold text-[#ededed]">📸 인스타에서 직접 찾기 · 릴스 링크 분석</span>
