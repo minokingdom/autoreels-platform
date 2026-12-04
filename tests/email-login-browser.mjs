@@ -64,6 +64,8 @@ try {
       await industry.fill(specialty);
       await page.locator('#arKpPhone').fill('01012345678');
       const email=section.getByLabel('이메일 주소');
+      assert(await section.locator('[name=code]').isHidden());
+      assert(await section.locator('[name=confirmCode]').isHidden());
       const send=section.getByRole('button',{name:'인증번호 받기'});
       const [fieldBox,buttonBox]=await Promise.all([email.boundingBox(),send.boundingBox()]);
       assert(Math.abs(fieldBox.y-buttonBox.y)<2 && fieldBox.x+fieldBox.width<=buttonBox.x && buttonBox.x+buttonBox.width<=width, JSON.stringify({fieldBox,buttonBox,width}));
