@@ -626,26 +626,37 @@
       if (window.__timelines && window.__timelines.main) window.__timelines.main.seek(window.__timelines.main.currentTime);
     }
 
+    function arLoginLoadFailed() {
+      if (location.pathname === '/login') document.getElementById('arLoginReturn').hidden = false;
+    }
+
     async function arInitServerMode() {
       if (!window.location.protocol.startsWith('http')) return;
       let cfg;
       try {
         const r = await fetch('/api/account?action=config', { credentials: 'same-origin' });
-        if (!r.ok) return;
+        if (!r.ok) return arLoginLoadFailed();
         cfg = await r.json();
       } catch (e) {
-        return;
+        return arLoginLoadFailed();
       }
       AR_SERVER.cfg = cfg;
       arSyncAuthMethods();
       arAuthVerificationUI();
       const schedule=document.getElementById('snsScheduleEnabled');if(schedule){schedule.disabled=!cfg.snsScheduling;document.getElementById('arScheduleLabel').textContent=cfg.snsScheduling?'예약 발행 · 지정 시각부터 순서대로 게시':'예약 발행 기능 준비 중';}
       const adminFold=document.getElementById('settingsAdminDetails');if(adminFold){const showAdmin=Boolean((typeof isAdminMode!=='undefined'&&isAdminMode)||new URLSearchParams(location.search).get('admin')==='1');adminFold.classList.toggle('hidden',!showAdmin);}
-      if (!cfg || !cfg.serverMode) return; // 시연 모드 유지
+      if (!cfg || !cfg.serverMode) return arLoginLoadFailed(); // 스튜디오에서는 시연 모드 유지
       AR_SERVER.mode = true;
       const demo = document.getElementById('authDemoSection');
       if (demo) demo.classList.add('hidden');
-      const me = await arApi('me');
+      let me;
+      try {
+        me = await arApi('me');
+      } catch (error) {
+        if (location.pathname === '/login') return arLoginLoadFailed();
+        throw error;
+      }
+      if (location.pathname === '/login' && !(me.ok && me.body.user) && !me.body.guest) return arLoginLoadFailed();
       const callbackParams = new URLSearchParams(location.search);
       if (me.ok) arApplyMe(me.body);
       else {
@@ -1728,6 +1739,7 @@
     }
 
     (function initLandingOrStudioBoot() {
+      if (location.pathname === '/login') return;
       const showLanding = !window.arToolReturn && shouldShowLandingOnBoot();
       if (window.arToolReturn) {
         const url = new URL(location.href);

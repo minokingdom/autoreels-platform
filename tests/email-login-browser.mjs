@@ -10,12 +10,14 @@ try {
     const payload={ok:true,user:{id:'42',name:'테스트',title:'',branch:'',email:'',specialty:'',promo:'',phone:null,industry:'auto'},subscription:null,usage:{},entitlement:{tier:'free',pro:false}};
     let loggedIn=purpose==='link';
     const requests=[];
+    let allowConfig;
+    const configReady = new Promise(resolve => { allowConfig = resolve; });
     await page.route('**/*',async route=>{
       const url=new URL(route.request().url());
       if(url.host!=='studio.test')return route.abort();
       if(url.pathname==='/api/account'){
         const action=url.searchParams.get('action');
-        if(action==='config')return route.fulfill({json:{ok:true,serverMode:true,emailLogin:true,kakaoLogin:true,sns:{}}});
+        if(action==='config'){await configReady;return route.fulfill({json:{ok:true,serverMode:true,emailLogin:true,kakaoLogin:true,sns:{}}});}
         if(action==='me')return route.fulfill({json:loggedIn?payload:{ok:false,guest:true}});
         if(['email-code','email-confirm'].includes(action)){
           const body=route.request().postDataJSON();
@@ -26,15 +28,23 @@ try {
           return route.fulfill({json:payload});
         }
       }
-      const file=path.join(process.cwd(),'public',url.pathname==='/studio'?'studio.html':url.pathname);
+      const file=path.join(process.cwd(),'public',['/studio','/login'].includes(url.pathname)?'studio.html':url.pathname);
       return fs.existsSync(file)&&fs.statSync(file).isFile()?route.fulfill({path:file}):route.fulfill({status:404,body:''});
     });
-    await page.goto('https://studio.test/studio');
+    const entry=purpose==='login'?'/login?ind=auto':'/studio';
+    await page.goto('https://studio.test'+entry,{waitUntil:'domcontentloaded'});
+    if(purpose==='login') assert(await page.locator('#arLoginReturn').isHidden());
+    allowConfig();
     await page.waitForFunction(()=>window.AR_SERVER?.cfg?.emailLogin);
     if(loggedIn)await page.waitForFunction(()=>window.AR_SERVER?.me?.user);
     await page.evaluate(link=>{
-      if(link) arOpenAccount(); else openDealerAuthModal();
+      if(link) arOpenAccount();
     },loggedIn);
+    if(purpose==='login'){
+      await page.locator('#dealerAuthModal').waitFor();
+      assert.equal(new URL(page.url()).pathname,'/login');
+      assert(await page.locator('#arLoginReturn').isHidden());
+    }
     const form=page.locator(loggedIn?'#arEmailLink':'#arEmailLogin');
     await form.locator('summary').click();
     await form.getByLabel('이메일 주소').fill('owner@example.test');
