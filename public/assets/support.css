@@ -12,7 +12,8 @@
 #supportDialog [data-support-peer] {display:block;width:100%;margin:6px 0;padding:10px;border:1px solid #707782;border-radius:8px;background:#242831;}
 #supportDialog {max-height:90dvh;overflow:auto;}
 #supportDialog [data-support-code] {display:block;width:100%;margin:6px 0 12px;padding:10px;border:1px solid #606973;border-radius:8px;color:white;background:#292e36;font-size:19px;letter-spacing:.15em;}
-#studioSupportOperator[hidden] {display:none!important;}
+#settingsSupportConsole {display:grid;place-items:center;text-align:center;}
+#settingsSupportConsole[hidden], #studioSupportOperator[hidden] {display:none!important;}
 #supportDialog header strong {display:inline-flex;align-items:center;gap:6px;font-size:13px;}
 #supportDialog [data-support-launch],#supportDialog [data-support-prepare] {display:grid;place-items:center;width:100%;min-height:46px;border-radius:10px;background:#a4caff;color:#11233c;font-size:15px;font-weight:700;}
 #supportDialog [hidden] {display:none!important;}

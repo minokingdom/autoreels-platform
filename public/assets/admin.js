@@ -1422,6 +1422,8 @@ let activeAdminView = 'overview';
 function switchAdminView(viewId, updateHash = true) {
   const nextView = Object.hasOwn(ADMIN_VIEWS, viewId) ? viewId : 'overview';
   activeAdminView = nextView;
+  const signIn = login.querySelector('.admin-kakao');
+  if (signIn) signIn.href = '/api/account?action=kakao-start&from=admin' + (nextView === 'support' ? '&entry=support' : '');
   const titleEl = byId('dashTitle');
   if (titleEl) titleEl.textContent = ADMIN_VIEWS[nextView];
   dashboard.querySelectorAll('[data-view]').forEach(node => {

@@ -24,8 +24,16 @@
     if (value) sessionStorage.setItem(key(),value); else sessionStorage.removeItem(key());
   }
   const operatorLink=document.getElementById('studioSupportOperator');
+  const settingsLink = document.getElementById('settingsSupportConsole');
   function syncAccount() {
-    if(operatorLink) operatorLink.hidden=!(window.AR_SERVER?.me?.user && window.AR_SERVER.me.canProvideSupport===true);
+    const me = window.AR_SERVER?.me;
+    const staff = Boolean(me?.user && me.canProvideSupport === true);
+    const master = Boolean(me?.user && me.canManageSupport === true);
+    if (operatorLink) operatorLink.hidden = !staff;
+    if (settingsLink) {
+      settingsLink.hidden = !(master || staff);
+      settingsLink.href = master ? '/admin#support' : '/support-operator.html';
+    }
     const id = String(window.AR_SERVER?.me?.user?.id || '');
     if (account !== id) {
       account = id; ticket = null; server = null; peer.value = ''; device = id ? sessionStorage.getItem(key()) || '' : '';

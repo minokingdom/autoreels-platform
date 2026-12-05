@@ -88,6 +88,7 @@ async function mePayload(u) {
     ok: true,
     user: publicUser(u),
     canProvideSupport: supportRole.rows.length > 0,
+    canManageSupport: adminSession.allowed(u.id),
     subscription: billing.publicSubscription(sub),
     entitlement: { pro: Boolean(active || trialPro), trialPro, tier, until: active ? sub.current_period_end : usage.trial?.endsAt || null },
     ...(reviewUnlock ? { billingOverride: { portone: true, channels: ready.portoneChannels || {} } } : {}),
