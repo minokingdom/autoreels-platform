@@ -2167,8 +2167,8 @@ function arShowRegistrationEmail(user) {
   const label=document.getElementById('arKpVerifiedEmail');
   label.textContent=verified ? '인증된 이메일 · '+verified : '';
   label.classList.toggle('hidden',!verified);
-  document.getElementById('arKpEmailVerification').classList.toggle('hidden',Boolean(verified));
-  document.getElementById('arKpSaveBtn').disabled=!verified;
+  document.getElementById('arKpEmailVerification').classList.add('hidden');
+  document.getElementById('arKpSaveBtn').disabled=false;
 }
 async function arSendPhoneCode() {
   const btn = document.getElementById('arSendCode');

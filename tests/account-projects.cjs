@@ -214,7 +214,7 @@ function load(file,deps={},env={},extra={}){const module={exports:{}};vm.runInNe
  const operatorMe=await adminCall('me',{headers:operatorHeaders});
  assert.equal(operatorMe.body.user.verifiedEmail,'');
  assert.equal(operatorMe.body.user.registrationRequired,false);
- assert.equal((await member('me')).body.user.registrationRequired,true);
+ assert.equal((await member('me')).body.user.registrationRequired,false);
  assert.equal((await adminCall('admin-members',{headers:operatorHeaders})).statusCode,401);
  const loggedAdmin=response();
  adminSession.openSession({headers:{'x-forwarded-proto':'https'}},loggedAdmin,row);

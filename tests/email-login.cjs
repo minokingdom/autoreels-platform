@@ -93,8 +93,9 @@ function load(file,deps={},env={},extra={}){const module={exports:{}};vm.runInNe
  const competing=response();
  session.setSession(req,competing,{id:2,session_version:1});
  const otherCookie=competing.headers['Set-Cookie'].split(';')[0];
- const missing=await emailApi('finish-registration',{...details,contactPhone:'01088889999',email:'unverified@example.test'},otherCookie);
- assert.equal(missing.body.error,'email_required');
+ const withoutEmail=await emailApi('finish-registration',{...details,contactPhone:'01088889999'},otherCookie);
+ assert.equal(withoutEmail.statusCode,200);
+ assert.equal(withoutEmail.body.user.registrationRequired,false);
  const contact={email:'contact@example.test',purpose:'contact'};
  assert.equal((await emailApi('email-code',contact)).statusCode,401);
  const sentContact=await emailApi('email-code',contact,otherCookie);

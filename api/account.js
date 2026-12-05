@@ -61,7 +61,7 @@ async function currentUser(req) {
 function needsRegistration(u) {
   if (adminSession.allowed(u.id)) return false;
   if (u.phone === '010-0000-7179') return false;
-  return Boolean(u.registration_pending || !String(u.name || '').trim() || u.name === '사용자' || !(u.contact_phone || u.phone) || !(u.login_email || u.verified_contact_email));
+  return Boolean(u.registration_pending || !String(u.name || '').trim() || u.name === '사용자' || !(u.contact_phone || u.phone));
 }
 function publicUser(u) {
   return { id: String(u.id), phone: u.phone, contactPhone:u.contact_phone || u.phone || '', verifiedEmail:u.login_email || u.verified_contact_email || '', registrationRequired:needsRegistration(u), name: u.name, title: u.title, branch: u.branch, email: u.email, loginEmail: u.login_email || null, industry: u.industry, specialty: u.specialty || '', promo: u.promo };
@@ -359,7 +359,6 @@ module.exports = async function handler(req, res) {
     if (action === 'finish-registration' && req.method === 'POST') {
       const b = await readBody(req);
       const name = cut(b.name,40), phone = normPhone(b.contactPhone);
-      if (!(user.login_email || user.verified_contact_email)) return send(res,400,{ok:false,error:'email_required',message:'먼저 이메일을 인증해 주세요.'});
       if (!name || name === '사용자' || !/^01[016789]-\d{3,4}-\d{4}$/.test(phone)) {
         return send(res,400,{ok:false,message:'이름과 휴대폰 번호를 확인해 주세요.'});
       }
