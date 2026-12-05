@@ -354,6 +354,23 @@ function load(file,deps={},env={},extra={}){const module={exports:{}};vm.runInNe
  const p1Refund = await p1Billing.adminRefund(p1Done.result.trackId, '테스트 환불');
  assert.equal(p1Refund.refunded, true);
  assert.equal(p1Calls.some(c => c.url.includes('/cancel')), true);
- console.log('account/projects/scheduler/portone PostgreSQL tests ok: ownership, revisions, limits, OTP expiry/replay/attempts, session revocation, heartbeat, schedule dedup/cancel/worker, portone billing/refund');
+ // PORTONE_REVIEW_ONLY_PHONES 설정 시 심사 전용 계정만 결제 허용 검증
+ const p1GateEnv = { ...p1Env, PORTONE_REVIEW_ONLY_PHONES: '010-0000-7179' };
+ const p1GateConfig = load('lib/server/config.js', {}, p1GateEnv);
+ assert.equal(p1GateConfig.readiness(p1GateEnv).portoneReviewOnly, true);
+ assert.equal(p1GateConfig.isPortOneAllowedForUser({ phone: '010-0000-0002' }, p1GateEnv), false);
+ assert.equal(p1GateConfig.isPortOneAllowedForUser({ phone: '010-0000-7179' }, p1GateEnv), true);
+ const p1GateBilling = load('lib/server/billing.js', {
+  './db': db,
+  './config': p1GateConfig,
+  './portone': p1Client,
+  './veyon': { createVeyon: () => { throw new Error('veyon should not be called'); }, VeyonError: class extends Error {} },
+  './plans': planRules,
+  './comp-pro': { hasCompProConfig: () => false, isCompPro: () => false, effectiveSubscription: (_, sub) => sub }
+ }, p1GateEnv);
+ await assert.rejects(() => p1GateBilling.preparePortOne({ id: 2, name: '일반회원', phone: '010-0000-0002' }, 'standard', 'kakaopay'), e => e.code === 'PORTONE_REVIEW_ONLY');
+ const p1ReviewerPrep = await p1GateBilling.preparePortOne({ id: 2, name: 'PG심사관', phone: '010-0000-7179' }, 'standard', 'kakaopay');
+ assert.equal(p1ReviewerPrep.channelKey, 'channel-key-kakao-001');
+ console.log('account/projects/scheduler/portone PostgreSQL tests ok: ownership, revisions, limits, OTP expiry/replay/attempts, session revocation, heartbeat, schedule dedup/cancel/worker, portone billing/refund/review-gate');
  }finally{await pg.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});

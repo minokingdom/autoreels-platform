@@ -747,6 +747,8 @@
 
     function arBillingProviderFor(methodKey) {
       if (methodKey === 'bank') return 'bank';
+      const ov = AR_SERVER.me && AR_SERVER.me.billingOverride;
+      if (ov && ov.portone && ov.channels && ov.channels[methodKey]) return 'portone';
       const bp = (AR_SERVER.cfg && AR_SERVER.cfg.billingProviders) || {};
       const ch = bp.channels || {};
       if (bp.portone && ch[methodKey]) return 'portone';

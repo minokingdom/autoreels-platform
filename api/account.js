@@ -7,7 +7,7 @@ const security = require('../lib/server/security');
 const projects = require('../lib/server/projects');
 const userStyles = require('../lib/server/user-styles');
 const scheduler = require('../lib/server/scheduler');
-const { readiness, bankTransferConfig } = require('../lib/server/config');
+const { readiness, bankTransferConfig, isPortOneAllowedForUser } = require('../lib/server/config');
 const { setSession, clearSession, readSession, hashPassword, checkPassword, sameOrigin } = require('../lib/server/session');
 const billing = require('../lib/server/billing');
 const { FREE_TRIAL_DAYS, limits, publicPlans } = require('../lib/server/plans');
@@ -78,11 +78,14 @@ async function mePayload(u) {
   const tier = active ? sub.plan : 'free';
   const usage = await usageFor(u, tier, sub);
   const trialPro = Boolean(usage.trial?.active);
+  const ready = readiness();
+  const reviewUnlock = Boolean(ready.portoneReady && ready.portoneReviewOnly && typeof isPortOneAllowedForUser === 'function' && isPortOneAllowedForUser(u));
   return {
     ok: true,
     user: publicUser(u),
     subscription: billing.publicSubscription(sub),
     entitlement: { pro: Boolean(active || trialPro), trialPro, tier, until: active ? sub.current_period_end : usage.trial?.endsAt || null },
+    ...(reviewUnlock ? { billingOverride: { portone: true, channels: ready.portoneChannels || {} } } : {}),
     usage
   };
 }
@@ -105,15 +108,16 @@ module.exports = async function handler(req, res) {
   if (action === 'config') {
     const free = limits().free;
     const bank = typeof bankTransferConfig === 'function' ? bankTransferConfig() : { enabled: false };
+    const publicPortOne = Boolean(ready.portoneReady && !ready.portoneReviewOnly);
     return send(res, 200, {
       ok: true,
       serverMode: ready.serverMode,
-      billingReady: ready.billing,
+      billingReady: Boolean(ready.veyonReady || publicPortOne),
       veyonEnv: ready.veyonEnv,
       billingProviders: {
         veyon: Boolean(ready.veyonReady),
-        portone: Boolean(ready.portoneReady),
-        channels: ready.portoneChannels || { card: false, kakaopay: false, tosspay: false, naverpay: false },
+        portone: publicPortOne,
+        channels: publicPortOne ? (ready.portoneChannels || { card: false, kakaopay: false, tosspay: false, naverpay: false }) : { card: false, kakaopay: false, tosspay: false, naverpay: false },
         bankTransfer: bank.enabled ? { bank: bank.bank, account: bank.account, holder: bank.holder } : null
       },
       sns: ready.sns,
