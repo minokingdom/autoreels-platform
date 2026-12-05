@@ -1895,7 +1895,6 @@
     function syncPreviewPanel() {
       const d = getSelectedDealer();
       const v = d.variation || VARIATION_RECIPES[0];
-      document.getElementById('stagingUrlText').textContent = `https://staging.autoreels.kr/v/${d.token}`;
       document.getElementById('previewDealerHeader').textContent = '오늘의 릴스 만들기';
       arEndingTabDraft = null;
       arFillEndingForm(d);
