@@ -11,28 +11,28 @@
         "sourceTag": "오늘의 브리핑"
       },
       {
-        "line": "금요일밤 음주운전 646건 적발…\"연말연시 단속 강화\"",
+        "line": "11번가서 외부 시스템 침입으로 7천485명 개인정보 유출",
         "mediaType": "타이포그래피",
         "role": "소식 1",
         "sourceTag": "SBS"
       },
       {
-        "line": "진료비 8억 챙기고 월급·톼직금 체불…'사무장 병원' 운영한 부부 실형",
+        "line": "증평 다가구주택서 가스 폭발 화재…2명 부상",
         "mediaType": "타이포그래피",
         "role": "소식 2",
         "sourceTag": "SBS"
       },
       {
-        "line": "음주운전 처벌받고도 또 만취 운전…50대 공무원에 벌금 2천만 원",
+        "line": "캠핑장서 SUV가 앉아있던 아이들 치어 3명 사상",
         "mediaType": "타이포그래피",
         "role": "소식 3",
         "sourceTag": "SBS"
       },
       {
-        "line": "법원 \"김현 방통위 직원에 항의 보도는 사실…정당한 비판 범위\"",
+        "line": "서해안고속도로서 빗길 감속 차량 3대 추돌…2명 다쳐",
         "mediaType": "타이포그래피",
         "role": "소식 4",
-        "sourceTag": "SBS"
+        "sourceTag": "연합뉴스"
       },
       {
         "line": "기사별 출처는 설명에서 확인하세요.",
@@ -41,33 +41,33 @@
         "sourceTag": "오늘의 브리핑"
       }
     ],
-    "factNote": "SBS · https://news.sbs.co.kr/news/endPage.do?news_id=N1008878905\nSBS · https://news.sbs.co.kr/news/endPage.do?news_id=N1008878860\nSBS · https://news.sbs.co.kr/news/endPage.do?news_id=N1008878859\nSBS · https://news.sbs.co.kr/news/endPage.do?news_id=N1008878844",
+    "factNote": "SBS · https://news.sbs.co.kr/news/endPage.do?news_id=N1008879143\nSBS · https://news.sbs.co.kr/news/endPage.do?news_id=N1008879127\nSBS · https://news.sbs.co.kr/news/endPage.do?news_id=N1008878931\n연합뉴스 · https://www.yna.co.kr/view/AKR20261205041700063",
     "factoryType": "briefing",
     "genre": "뉴스 브리핑",
     "id": "briefing_2026-12-05",
-    "previewSheet": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 312 360\" font-family=\"sans-serif\"><g transform=\"translate(0 0)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">도입</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">12월 5일 주요</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">뉴스</text><text x=\"7\" y=\"160\" font-size=\"7\">오늘의 브리핑</text></g></g><g transform=\"translate(104 0)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">소식 1</text><text x=\"7\" y=\"64\" font-size=\"10\" font-weight=\"700\">금요일밤 음주운전</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">646건</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">적발…\"연말연시</text><text x=\"7\" y=\"106\" font-size=\"10\" font-weight=\"700\">단속 강화\"</text><text x=\"7\" y=\"160\" font-size=\"7\">SBS</text></g></g><g transform=\"translate(208 0)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">소식 2</text><text x=\"7\" y=\"50\" font-size=\"10\" font-weight=\"700\">진료비 8억</text><text x=\"7\" y=\"64\" font-size=\"10\" font-weight=\"700\">챙기고</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">월급·톼직금</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">체불…'사무장</text><text x=\"7\" y=\"106\" font-size=\"10\" font-weight=\"700\">병원' 운영한</text><text x=\"7\" y=\"120\" font-size=\"10\" font-weight=\"700\">부부 실형</text><text x=\"7\" y=\"160\" font-size=\"7\">SBS</text></g></g><g transform=\"translate(0 180)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">소식 3</text><text x=\"7\" y=\"57\" font-size=\"10\" font-weight=\"700\">음주운전</text><text x=\"7\" y=\"71\" font-size=\"10\" font-weight=\"700\">처벌받고도 또</text><text x=\"7\" y=\"85\" font-size=\"10\" font-weight=\"700\">만취 운전…50대</text><text x=\"7\" y=\"99\" font-size=\"10\" font-weight=\"700\">공무원에 벌금</text><text x=\"7\" y=\"113\" font-size=\"10\" font-weight=\"700\">2천만 원</text><text x=\"7\" y=\"160\" font-size=\"7\">SBS</text></g></g><g transform=\"translate(104 180)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">소식 4</text><text x=\"7\" y=\"57\" font-size=\"10\" font-weight=\"700\">법원 \"김현</text><text x=\"7\" y=\"71\" font-size=\"10\" font-weight=\"700\">방통위 직원에</text><text x=\"7\" y=\"85\" font-size=\"10\" font-weight=\"700\">항의 보도는</text><text x=\"7\" y=\"99\" font-size=\"10\" font-weight=\"700\">사실…정당한 비판</text><text x=\"7\" y=\"113\" font-size=\"10\" font-weight=\"700\">범위\"</text><text x=\"7\" y=\"160\" font-size=\"7\">SBS</text></g></g><g transform=\"translate(208 180)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">마무리</text><text x=\"7\" y=\"71\" font-size=\"10\" font-weight=\"700\">기사별 출처는</text><text x=\"7\" y=\"85\" font-size=\"10\" font-weight=\"700\">설명에서</text><text x=\"7\" y=\"99\" font-size=\"10\" font-weight=\"700\">확인하세요.</text><text x=\"7\" y=\"160\" font-size=\"7\">오늘의 브리핑</text></g></g></svg>",
+    "previewSheet": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 312 360\" font-family=\"sans-serif\"><g transform=\"translate(0 0)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">도입</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">12월 5일 주요</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">뉴스</text><text x=\"7\" y=\"160\" font-size=\"7\">오늘의 브리핑</text></g></g><g transform=\"translate(104 0)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">소식 1</text><text x=\"7\" y=\"64\" font-size=\"10\" font-weight=\"700\">11번가서 외부</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">시스템 침입으로</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">7천485명</text><text x=\"7\" y=\"106\" font-size=\"10\" font-weight=\"700\">개인정보 유출</text><text x=\"7\" y=\"160\" font-size=\"7\">SBS</text></g></g><g transform=\"translate(208 0)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">소식 2</text><text x=\"7\" y=\"71\" font-size=\"10\" font-weight=\"700\">증평 다가구주택서</text><text x=\"7\" y=\"85\" font-size=\"10\" font-weight=\"700\">가스 폭발</text><text x=\"7\" y=\"99\" font-size=\"10\" font-weight=\"700\">화재…2명 부상</text><text x=\"7\" y=\"160\" font-size=\"7\">SBS</text></g></g><g transform=\"translate(0 180)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">소식 3</text><text x=\"7\" y=\"71\" font-size=\"10\" font-weight=\"700\">캠핑장서 SUV가</text><text x=\"7\" y=\"85\" font-size=\"10\" font-weight=\"700\">앉아있던 아이들</text><text x=\"7\" y=\"99\" font-size=\"10\" font-weight=\"700\">치어 3명 사상</text><text x=\"7\" y=\"160\" font-size=\"7\">SBS</text></g></g><g transform=\"translate(104 180)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">소식 4</text><text x=\"7\" y=\"64\" font-size=\"10\" font-weight=\"700\">서해안고속도로서</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">빗길 감속 차량</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">3대 추돌…2명</text><text x=\"7\" y=\"106\" font-size=\"10\" font-weight=\"700\">다쳐</text><text x=\"7\" y=\"160\" font-size=\"7\">연합뉴스</text></g></g><g transform=\"translate(208 180)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">마무리</text><text x=\"7\" y=\"71\" font-size=\"10\" font-weight=\"700\">기사별 출처는</text><text x=\"7\" y=\"85\" font-size=\"10\" font-weight=\"700\">설명에서</text><text x=\"7\" y=\"99\" font-size=\"10\" font-weight=\"700\">확인하세요.</text><text x=\"7\" y=\"160\" font-size=\"7\">오늘의 브리핑</text></g></g></svg>",
     "sourceTag": "SBS",
-    "sourceUrl": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008878905",
+    "sourceUrl": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008879143",
     "sources": [
       {
-        "headline": "금요일밤 음주운전 646건 적발…\"연말연시 단속 강화\"",
+        "headline": "11번가서 외부 시스템 침입으로 7천485명 개인정보 유출",
         "name": "SBS",
-        "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008878905"
+        "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008879143"
       },
       {
-        "headline": "진료비 8억 챙기고 월급·톼직금 체불…'사무장 병원' 운영한 부부 실형",
+        "headline": "증평 다가구주택서 가스 폭발 화재…2명 부상",
         "name": "SBS",
-        "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008878860"
+        "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008879127"
       },
       {
-        "headline": "음주운전 처벌받고도 또 만취 운전…50대 공무원에 벌금 2천만 원",
+        "headline": "캠핑장서 SUV가 앉아있던 아이들 치어 3명 사상",
         "name": "SBS",
-        "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008878859"
+        "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008878931"
       },
       {
-        "headline": "법원 \"김현 방통위 직원에 항의 보도는 사실…정당한 비판 범위\"",
-        "name": "SBS",
-        "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008878844"
+        "headline": "서해안고속도로서 빗길 감속 차량 3대 추돌…2명 다쳐",
+        "name": "연합뉴스",
+        "url": "https://www.yna.co.kr/view/AKR20261205041700063"
       }
     ],
     "title": "12월 5일 주요 뉴스",
@@ -76,6 +76,70 @@
   },
   "date": "2026-12-05",
   "quotes": [
+    {
+      "badge": "최근 게시",
+      "cat": "명대사",
+      "color": "#433954",
+      "cuts": [
+        {
+          "line": "우리 희나가 많이 아픕니다",
+          "mediaType": "타이포그래피",
+          "role": "대사",
+          "sourceTag": "KBS Drama"
+        },
+        {
+          "line": "배윤규에게 전화를 건 정보민의 엄마",
+          "mediaType": "타이포그래피",
+          "role": "장면",
+          "sourceTag": "KBS Drama"
+        }
+      ],
+      "factNote": "KBS Drama · https://www.youtube.com/watch?v=3bXVIK89ED4",
+      "factoryType": "quote",
+      "genre": "드라마",
+      "id": "quote_3bXVIK89ED4",
+      "previewSheet": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 104 360\" font-family=\"sans-serif\"><g transform=\"translate(0 0)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#433954\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">대사</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">우리 희나가 많이</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">아픕니다</text><text x=\"7\" y=\"160\" font-size=\"7\">KBS Drama</text></g></g><g transform=\"translate(0 180)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#433954\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">장면</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">배윤규에게 전화를</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">건 정보민의 엄마</text><text x=\"7\" y=\"160\" font-size=\"7\">KBS Drama</text></g></g></svg>",
+      "publishedAt": "2026-12-05T11:44:51+00:00",
+      "quote": "우리 희나가 많이 아픕니다",
+      "scenePlayerId": "",
+      "sourceTag": "KBS Drama",
+      "sourceUrl": "https://www.youtube.com/watch?v=3bXVIK89ED4",
+      "title": "우리 희나가 많이 아픕니다",
+      "why": "배윤규에게 전화를 건 정보민의 엄마",
+      "work": "사랑이 온다"
+    },
+    {
+      "badge": "최근 게시",
+      "cat": "명대사",
+      "color": "#433954",
+      "cuts": [
+        {
+          "line": "한규림이 뺏어갔어",
+          "mediaType": "타이포그래피",
+          "role": "대사",
+          "sourceTag": "KBS Drama"
+        },
+        {
+          "line": "윤하빈에게 거짓말을 하는 최우정",
+          "mediaType": "타이포그래피",
+          "role": "장면",
+          "sourceTag": "KBS Drama"
+        }
+      ],
+      "factNote": "KBS Drama · https://www.youtube.com/watch?v=6-5DTLLRiPo",
+      "factoryType": "quote",
+      "genre": "드라마",
+      "id": "quote_6-5DTLLRiPo",
+      "previewSheet": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 104 360\" font-family=\"sans-serif\"><g transform=\"translate(0 0)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#433954\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">대사</text><text x=\"7\" y=\"85\" font-size=\"10\" font-weight=\"700\">한규림이 뺏어갔어</text><text x=\"7\" y=\"160\" font-size=\"7\">KBS Drama</text></g></g><g transform=\"translate(0 180)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#433954\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">장면</text><text x=\"7\" y=\"71\" font-size=\"10\" font-weight=\"700\">윤하빈에게</text><text x=\"7\" y=\"85\" font-size=\"10\" font-weight=\"700\">거짓말을 하는</text><text x=\"7\" y=\"99\" font-size=\"10\" font-weight=\"700\">최우정</text><text x=\"7\" y=\"160\" font-size=\"7\">KBS Drama</text></g></g></svg>",
+      "publishedAt": "2026-12-05T11:35:25+00:00",
+      "quote": "한규림이 뺏어갔어",
+      "scenePlayerId": "",
+      "sourceTag": "KBS Drama",
+      "sourceUrl": "https://www.youtube.com/watch?v=6-5DTLLRiPo",
+      "title": "한규림이 뺏어갔어",
+      "why": "윤하빈에게 거짓말을 하는 최우정",
+      "work": "사랑이 온다"
+    },
     {
       "badge": "최근 게시",
       "cat": "명대사",
@@ -261,64 +325,6 @@
       "title": "날 끌어내리려고 하냐고!",
       "why": "전혜원이 준비하는 일을 알게 된 장서희&주새벽",
       "work": "욕망의 덫"
-    },
-    {
-      "badge": "최근 게시",
-      "cat": "명대사",
-      "color": "#433954",
-      "cuts": [
-        {
-          "line": "나 없는 새 진짜 재밌는 짓 했더라?",
-          "mediaType": "타이포그래피",
-          "role": "대사",
-          "sourceTag": "MBCdrama"
-        }
-      ],
-      "factNote": "MBCdrama · https://www.youtube.com/watch?v=455e-5nunp4",
-      "factoryType": "quote",
-      "genre": "드라마",
-      "id": "quote_455e-5nunp4",
-      "previewSheet": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 104 360\" font-family=\"sans-serif\"><g transform=\"translate(0 0)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#433954\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">대사</text><text x=\"7\" y=\"71\" font-size=\"10\" font-weight=\"700\">나 없는 새 진짜</text><text x=\"7\" y=\"85\" font-size=\"10\" font-weight=\"700\">재밌는 짓</text><text x=\"7\" y=\"99\" font-size=\"10\" font-weight=\"700\">했더라?</text><text x=\"7\" y=\"160\" font-size=\"7\">MBCdrama</text></g></g></svg>",
-      "publishedAt": "2026-12-04T11:01:44+00:00",
-      "quote": "나 없는 새 진짜 재밌는 짓 했더라?",
-      "scenePlayerId": "",
-      "sourceTag": "MBCdrama",
-      "sourceUrl": "https://www.youtube.com/watch?v=455e-5nunp4",
-      "title": "나 없는 새 진짜 재밌는 짓 했더라?",
-      "why": "",
-      "work": "가족관계증명서"
-    },
-    {
-      "badge": "최근 게시",
-      "cat": "명대사",
-      "color": "#433954",
-      "cuts": [
-        {
-          "line": "뭐라고요? 입양아?",
-          "mediaType": "타이포그래피",
-          "role": "대사",
-          "sourceTag": "MBCdrama"
-        },
-        {
-          "line": "소식을 전해 듣고 웃는 박솔라",
-          "mediaType": "타이포그래피",
-          "role": "장면",
-          "sourceTag": "MBCdrama"
-        }
-      ],
-      "factNote": "MBCdrama · https://www.youtube.com/watch?v=ll-WCe7Cyo8",
-      "factoryType": "quote",
-      "genre": "드라마",
-      "id": "quote_ll-WCe7Cyo8",
-      "previewSheet": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 104 360\" font-family=\"sans-serif\"><g transform=\"translate(0 0)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#433954\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">대사</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">뭐라고요?</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">입양아?</text><text x=\"7\" y=\"160\" font-size=\"7\">MBCdrama</text></g></g><g transform=\"translate(0 180)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#433954\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">장면</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">소식을 전해 듣고</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">웃는 박솔라</text><text x=\"7\" y=\"160\" font-size=\"7\">MBCdrama</text></g></g></svg>",
-      "publishedAt": "2026-12-04T10:52:32+00:00",
-      "quote": "뭐라고요? 입양아?",
-      "scenePlayerId": "",
-      "sourceTag": "MBCdrama",
-      "sourceUrl": "https://www.youtube.com/watch?v=ll-WCe7Cyo8",
-      "title": "뭐라고요? 입양아?",
-      "why": "소식을 전해 듣고 웃는 박솔라",
-      "work": "가족관계증명서"
     }
   ]
 }

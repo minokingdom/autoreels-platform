@@ -1,112 +1,130 @@
 {
   "source": "https://trends.google.com/trending/rss?geo=KR",
-  "collectedAt": "2026-12-05T10:46:07.535139+09:00",
+  "collectedAt": "2026-12-05T20:49:09.437914+09:00",
   "items": [
     {
-      "term": "이혜영",
-      "startedAt": "2026-12-04T16:40:00-08:00",
+      "term": "루원시티",
+      "startedAt": "2026-12-05T02:20:00-08:00",
       "traffic": "100+"
     },
     {
-      "term": "영공",
-      "startedAt": "2026-12-04T16:40:00-08:00",
-      "traffic": "100+"
-    },
-    {
-      "term": "킨텍스",
-      "startedAt": "2026-12-04T16:40:00-08:00",
-      "traffic": "100+"
-    },
-    {
-      "term": "비상계엄",
-      "startedAt": "2026-12-04T16:20:00-08:00",
-      "traffic": "500+"
-    },
-    {
-      "term": "100 일 의 거짓말",
-      "startedAt": "2026-12-04T16:20:00-08:00",
-      "traffic": "200+"
-    },
-    {
-      "term": "연차",
-      "startedAt": "2026-12-04T16:00:00-08:00",
-      "traffic": "1000+"
-    },
-    {
-      "term": "마약",
-      "startedAt": "2026-12-04T15:30:00-08:00",
-      "traffic": "200+"
-    },
-    {
-      "term": "인공지능",
-      "startedAt": "2026-12-04T15:20:00-08:00",
+      "term": "실버팰리스",
+      "startedAt": "2026-12-05T01:50:00-08:00",
       "traffic": "2000+"
     },
     {
-      "term": "업비트",
-      "startedAt": "2026-12-04T15:10:00-08:00",
-      "traffic": "1000+"
+      "term": "이종범",
+      "startedAt": "2026-12-05T01:40:00-08:00",
+      "traffic": "100+"
     },
     {
-      "term": "일본",
-      "startedAt": "2026-12-04T15:10:00-08:00",
+      "term": "김용건",
+      "startedAt": "2026-12-05T01:20:00-08:00",
+      "traffic": "500+"
+    },
+    {
+      "term": "대구",
+      "startedAt": "2026-12-05T01:20:00-08:00",
+      "traffic": "100+"
+    },
+    {
+      "term": "어린이",
+      "startedAt": "2026-12-05T01:10:00-08:00",
       "traffic": "200+"
+    },
+    {
+      "term": "눈꽃",
+      "startedAt": "2026-12-05T00:50:00-08:00",
+      "traffic": "200+"
+    },
+    {
+      "term": "청년",
+      "startedAt": "2026-12-05T00:10:00-08:00",
+      "traffic": "200+"
+    },
+    {
+      "term": "owcs",
+      "startedAt": "2026-12-05T00:00:00-08:00",
+      "traffic": "100+"
+    },
+    {
+      "term": "주가",
+      "startedAt": "2026-12-04T23:40:00-08:00",
+      "traffic": "20000+"
     }
   ],
   "issues": [
     {
-      "term": "금요일밤 음주운전 646건",
+      "term": "11번가서 외부 시스템",
       "day": "2026-12-05",
       "kind": "보도",
       "publisher": "SBS",
-      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008878905",
-      "publishedAt": "2026-12-05T10:36:00+09:00",
-      "headline": "금요일밤 음주운전 646건 적발…\"연말연시 단속 강화\""
+      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008879143",
+      "publishedAt": "2026-12-05T18:05:00+09:00",
+      "headline": "11번가서 외부 시스템 침입으로 7천485명 개인정보 유출"
     },
     {
-      "term": "진료비 8억 챙기고",
+      "term": "증평 다가구주택서 가스",
       "day": "2026-12-05",
       "kind": "보도",
       "publisher": "SBS",
-      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008878860",
-      "publishedAt": "2026-12-05T09:48:00+09:00",
-      "headline": "진료비 8억 챙기고 월급·톼직금 체불…'사무장 병원' 운영한 부부 실형"
+      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008879127",
+      "publishedAt": "2026-12-05T17:31:00+09:00",
+      "headline": "증평 다가구주택서 가스 폭발 화재…2명 부상"
     },
     {
-      "term": "음주운전 처벌받고도 또",
+      "term": "캠핑장서 SUV가 앉아있던",
       "day": "2026-12-05",
       "kind": "보도",
       "publisher": "SBS",
-      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008878859",
-      "publishedAt": "2026-12-05T09:48:00+09:00",
-      "headline": "음주운전 처벌받고도 또 만취 운전…50대 공무원에 벌금 2천만 원"
+      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008878931",
+      "publishedAt": "2026-12-05T17:29:00+09:00",
+      "headline": "캠핑장서 SUV가 앉아있던 아이들 치어 3명 사상"
     },
     {
-      "term": "법원",
-      "day": "2026-12-05",
-      "kind": "보도",
-      "publisher": "SBS",
-      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008878844",
-      "publishedAt": "2026-12-05T09:19:00+09:00",
-      "headline": "법원 \"김현 방통위 직원에 항의 보도는 사실…정당한 비판 범위\""
-    },
-    {
-      "term": "충북 진천 돈사서",
-      "day": "2026-12-05",
-      "kind": "보도",
-      "publisher": "SBS",
-      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008878743",
-      "publishedAt": "2026-12-05T07:15:00+09:00",
-      "headline": "충북 진천 돈사서 화재…돼지 2천여 마리 폐사"
-    },
-    {
-      "term": "구속영장 기각",
+      "term": "서해안고속도로서 빗길 감속",
       "day": "2026-12-05",
       "kind": "보도",
       "publisher": "연합뉴스",
-      "url": "https://www.yna.co.kr/view/AKR20261204178652004",
-      "publishedAt": "2026-12-05T00:21:33+09:00",
-      "headline": "'선거용품 입찰비리' 구속영장 기각…선관위특검 수사 난항(종합)"
+      "url": "https://www.yna.co.kr/view/AKR20261205041700063",
+      "publishedAt": "2026-12-05T16:25:06+09:00",
+      "headline": "서해안고속도로서 빗길 감속 차량 3대 추돌…2명 다쳐"
+    },
+    {
+      "term": "전북 익산 주택가",
+      "day": "2026-12-05",
+      "kind": "보도",
+      "publisher": "SBS",
+      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008879068",
+      "publishedAt": "2026-12-05T15:33:00+09:00",
+      "headline": "전북 익산 주택가 전기차 화재…10시간여 만에 완진"
+    },
+    {
+      "term": "광명 식당서 SUV가",
+      "day": "2026-12-05",
+      "kind": "보도",
+      "publisher": "SBS",
+      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008879051",
+      "publishedAt": "2026-12-05T15:07:00+09:00",
+      "headline": "광명 식당서 SUV가 외부 대기실로 돌진…4명 경상"
+    },
+    {
+      "term": "한준호",
+      "day": "2026-12-05",
+      "kind": "보도",
+      "publisher": "SBS",
+      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008878993",
+      "publishedAt": "2026-12-05T13:27:00+09:00",
+      "headline": "'원광보건대 학력 누락' 한준호, 중수청에 고발당해"
+    },
+    {
+      "term": "거제 캠핑장서 SUV가",
+      "day": "2026-12-05",
+      "kind": "보도",
+      "publisher": "SBS",
+      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008878951",
+      "publishedAt": "2026-12-05T11:42:00+09:00",
+      "headline": "거제 캠핑장서 SUV가 어린이들 치어 1명 사망·2명 부상"
     }
   ],
   "previousIssues": [
