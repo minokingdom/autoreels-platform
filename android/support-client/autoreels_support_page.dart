@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
+import 'package:flutter/services.dart' show SystemNavigator;
 import 'package:http/http.dart' as http;
 import 'package:flutter_hbb/common.dart';
 import 'package:flutter_hbb/models/platform_model.dart';
@@ -16,7 +16,7 @@ class AutoReelsSupportPage extends StatefulWidget {
 class _SupportState extends State<AutoReelsSupportPage> with WidgetsBindingObserver {
   static final endpoint = Uri.https('autoreelsmaker.kr', '/api/account', {'action':'support-android'});
   Map<String,String>? request;
-  String agent = '', stage = '', notice = '스튜디오에서 도움을 요청하면 담당 상담원과 연결할 수 있어요.';
+  String agent = '', stage = '', notice = '도움을 요청한 스튜디오 탭으로 돌아가 주세요. 상담원이 배정되면 그 탭에서 지원 앱을 열 수 있어요.';
   bool linked = false, busy = false, checking = false, ending = false;
   Timer? timer;
   DateTime? lastSeen;
@@ -150,13 +150,6 @@ class _SupportState extends State<AutoReelsSupportPage> with WidgetsBindingObser
     }
   }
 
-  Future<void> openStudio() async {
-    try {
-      if (await launchUrl(Uri.https('autoreelsmaker.kr','/studio',{'support':'1'}),mode:LaunchMode.externalApplication)) return;
-    } catch (_) {}
-    if (mounted) setState(() { notice = '브라우저에서 autoreelsmaker.kr/studio를 열고 제작 도움받기를 눌러 주세요.'; });
-  }
-
   @override
   Widget build(BuildContext context) {
     final ready = !linked && agent.isNotEmpty;
@@ -180,7 +173,7 @@ class _SupportState extends State<AutoReelsSupportPage> with WidgetsBindingObser
               const SizedBox(height:18),
               SizedBox(width:double.infinity,height:50,child:ElevatedButton(
                 style:ElevatedButton.styleFrom(backgroundColor:const Color(0xff9ecaff),foregroundColor:const Color(0xff102538)),
-                onPressed:openStudio,child:const Text('스튜디오에서 도움 요청하기',style:TextStyle(fontWeight:FontWeight.bold,fontSize:16)))),
+                onPressed:() => SystemNavigator.pop(),child:const Text('지원 앱 닫기',style:TextStyle(fontWeight:FontWeight.bold,fontSize:16)))),
             ],
             if(ready) ...[
               const SizedBox(height:20),
