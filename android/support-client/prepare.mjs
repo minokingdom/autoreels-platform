@@ -152,6 +152,15 @@ edit(service,'class MainService : Service() {',`class MainService : Service() {
     }`);
 edit(service,'override fun onCreate() {','override fun onCreate() {\n        supportLoop.postDelayed(supportWatch, 1000)');
 edit(service,'override fun onDestroy() {\n        supportTouchAllowed = false','override fun onDestroy() {\n        supportLoop.removeCallbacks(supportWatch)\n        supportTouchAllowed = false');
+const input='flutter/android/app/src/main/kotlin/com/carriez/flutter_hbb/InputService.kt';
+fs.copyFileSync(path.join(here,'SupportTouchPulse.kt'),path.join(path.dirname(path.join(root,input)),'SupportTouchPulse.kt'));
+edit(input,'class InputService : AccessibilityService() {','class InputService : AccessibilityService() {\n    private val supportPulse by lazy { SupportTouchPulse(this) }');
+for(const method of ['private fun startGesture(x: Int, y: Int) {','private fun performClick(x: Int, y: Int, duration: Long) {']){
+  edit(input,method,method+'\n        supportPulse.show(x, y)');
+}
+for(const method of ['override fun onDestroy() {','override fun onUnbind(intent: Intent?): Boolean {']){
+  edit(input,method,method+'\n        supportPulse.clear()');
+}
 for(const [file,{upstream,patched}] of kotlinFiles) {
   const dest=path.join(root,file);
   const current=fs.readFileSync(dest,'utf8').replaceAll('\r\n','\n');

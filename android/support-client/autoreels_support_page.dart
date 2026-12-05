@@ -16,11 +16,12 @@ class AutoReelsSupportPage extends StatefulWidget {
 
 class _SupportState extends State<AutoReelsSupportPage> with WidgetsBindingObserver {
   static final endpoint = Uri.https('autoreelsmaker.kr', '/api/account', {'action':'support-android'});
+  static const supportHost = '35.76.148.202';
   final codeInput = TextEditingController();
   String? previousCode, retryNonce;
   Map<String,String>? request;
   String agent = '', stage = '', notice = '통화 중인 상담원이 알려 준 접속번호 8자리를 입력해 주세요.';
-  bool linked = false, busy = false, checking = false, ending = false;
+  bool consented = false, linked = false, busy = false, checking = false, ending = false;
   Timer? timer;
   DateTime? lastSeen;
 
@@ -81,49 +82,97 @@ class _SupportState extends State<AutoReelsSupportPage> with WidgetsBindingObser
   }
 
   Future<void> stop(String message) async {
-    final wasLinked = linked;
+    final wasConsented = consented;
+    consented = false;
     linked = false;
     request = null;
     agent = '';
     notice = message;
     await gFFI.invokeMethod('autoreels_touch_consent',false);
-    if (wasLinked || gFFI.serverModel.isStart) await gFFI.serverModel.stopService();
+    if (wasConsented || gFFI.serverModel.isStart) await gFFI.serverModel.stopService();
+  }
+
+  bool current(Map<String,String> ctx) => mounted && !ending && identical(request,ctx);
+
+  Future<String?> onlinePeer(Map<String,String> ctx) async {
+    final host = await bind.mainGetOption(key:'custom-rendezvous-server');
+    final id = (await bind.mainGetMyId()).replaceAll(' ','');
+    if (!current(ctx) || host != supportHost || !RegExp(r'^[0-9]{6,16}$').hasMatch(id)) return null;
+    // RustDesk sends OnlineRequest to this rendezvous server and returns the
+    // actual online IDs via callback_query_onlines. Query only this handset.
+    const event = 'callback_query_onlines';
+    const handler = 'autoreels_attended_self_online';
+    final reply = Completer<bool>();
+    platformFFI.registerEventHandler(event,handler,(data) async {
+      if (reply.isCompleted || !current(ctx)) return;
+      if (data['onlines'] == id && data['offlines'] == '') reply.complete(true);
+      if (data['offlines'] == id && data['onlines'] == '') reply.complete(false);
+    });
+    try {
+      await bind.queryOnlines(ids:[id]);
+      final online = await reply.future.timeout(const Duration(seconds:4),onTimeout:() => false);
+      return online && current(ctx) ? id : null;
+    } finally {
+      platformFFI.unregisterEventHandler(event,handler);
+    }
   }
 
   Future<void> check() async {
     if (!mounted || busy || ending || checking) return;
     checking = true;
+    Map<String,String>? observed;
     try {
       final raw = await gFFI.invokeMethodWithResult<dynamic>('autoreels_handoff');
       if (raw is Map && raw['id'] is String && raw['token'] is String) {
-        if (linked) await stop('이전 화면 공유가 종료되었습니다.');
+        if (consented) await stop('이전 화면 공유가 종료되었습니다.');
         request = {'id':raw['id'], 'token':raw['token']};
         agent = '';
       }
       final ctx = request;
       if (ctx == null) return;
-      if (linked) {
+      observed = ctx;
+      if (consented) {
         final model = gFFI.serverModel;
+        String? registeredPeer;
         final viewers = model.clients.where((c) => c.authorized && !c.disconnected && !c.isFileTransfer && !c.isViewCamera && !c.isTerminal && c.portForward.isEmpty);
-        final sharing = model.mediaOk && viewers.isNotEmpty ? (model.inputOk && viewers.any((c) => c.keyboard) ? 'touch' : 'screen') : 'waiting';
-        await call('status',ctx,null,sharing);
-        if (!identical(request,ctx) || ending) return;
+        if (model.isStart && model.mediaOk && (!linked || viewers.isEmpty)) {
+          registeredPeer = await onlinePeer(ctx);
+          if (!current(ctx)) return;
+          if (!model.isStart || !model.mediaOk) registeredPeer = null;
+        }
+        if (linked) {
+          var sharing = registeredPeer == null ? 'waiting' : 'ready';
+          if (model.isStart && model.mediaOk && viewers.isNotEmpty) {
+            sharing = model.inputOk && viewers.any((c) => c.keyboard) ? 'touch' : 'screen';
+          }
+          await call('status',ctx,null,sharing);
+        } else {
+          await call('inspect',ctx);
+        }
+        if (!current(ctx)) return;
         final renewed = await gFFI.invokeMethodWithResult<dynamic>('autoreels_renew');
+        if (!current(ctx)) return;
         if (renewed != true) throw const FormatException('지원 시간이 지나 연결을 종료했습니다.');
         lastSeen = DateTime.now();
+        if (!linked && registeredPeer != null && model.isStart && model.mediaOk) {
+          await call('link',ctx,registeredPeer,'ready');
+          if (!current(ctx)) return;
+          linked = true;
+        }
       } else {
         final details = await call('inspect',ctx);
-        if (!identical(request,ctx) || ending) return;
+        if (!current(ctx) || consented) return;
         if (agent.isEmpty) notice = '상담원이 내 화면을 보면서 필요한 버튼을 직접 눌러 제작을 도와드려요.';
         agent = details['operator'] as String;
         stage = details['stage'] as String;
       }
     } on FormatException catch(e) {
-      await stop(e.message);
+      if (observed != null && current(observed)) await stop(e.message);
     } catch (_) {
-      if (linked && lastSeen != null && DateTime.now().difference(lastSeen!) > const Duration(seconds:30)) {
+      if (observed == null || !current(observed)) return;
+      if (consented && lastSeen != null && DateTime.now().difference(lastSeen!) > const Duration(seconds:30)) {
         await stop('서버 연결이 끊겨 화면 공유를 종료했습니다.');
-      } else if (!linked) {
+      } else if (!consented) {
         notice = '지원 요청을 확인하는 중입니다. 인터넷 연결을 확인해 주세요.';
       }
     } finally {
@@ -134,31 +183,33 @@ class _SupportState extends State<AutoReelsSupportPage> with WidgetsBindingObser
 
   Future<void> link() async {
     final ctx = request;
-    if (ctx == null || busy) return;
+    if (ctx == null || busy || consented || ending) return;
     setState(() { busy = true; });
     try {
       final details = await call('inspect',ctx);
+      if (!current(ctx)) return;
       final server = details['server'] as Map;
       // Only the signed-in studio can select a ticket. The app accepts a single service host.
-      if (server['host'] != '35.76.148.202' || !RegExp(r'^[A-Za-z0-9+/]{43}=$').hasMatch(server['key'] as String)) {
+      if (server['host'] != supportHost || !RegExp(r'^[A-Za-z0-9+/]{43}=$').hasMatch(server['key'] as String)) {
         throw const FormatException('지원 서버를 확인할 수 없습니다.');
       }
       await bind.mainSetLocalOption(key:'disable-floating-window',value:'Y');
       await bind.mainSetOption(key:'enable-file-transfer',value:'N');
       await bind.mainSetOption(key:'approve-mode',value:'click');
       await setServerConfig(null,null,ServerConfig(idServer:server['host'],key:server['key']));
-      final id = (await bind.mainGetMyId()).replaceAll(' ','');
-      if (!RegExp(r'^[0-9]{6,16}$').hasMatch(id)) {
-        throw Exception('기기 등록 대기');
-      }
-      await call('link',ctx,id);
-      if (!identical(request,ctx) || ending) return;
+      if (!current(ctx)) return;
+      await call('consent',ctx);
+      if (!current(ctx)) return;
       await gFFI.invokeMethod('autoreels_touch_consent',true);
-      linked = true;
+      if (!current(ctx)) {
+        await gFFI.invokeMethod('autoreels_touch_consent',false);
+        return;
+      }
+      consented = true;
       lastSeen = DateTime.now();
       notice = '휴대폰에서 화면 공유와 터치 권한을 확인한 뒤 담당 상담원의 연결을 수락해 주세요.';
     } on FormatException catch(e) {
-      await stop(e.message);
+      if (current(ctx)) await stop(e.message);
     } catch (_) {
       notice = '기기를 연결하지 못했습니다. 잠시 후 다시 눌러 주세요.';
     } finally {
@@ -190,29 +241,32 @@ class _SupportState extends State<AutoReelsSupportPage> with WidgetsBindingObser
   static final _control = BorderRadius.circular(10);
 
   ButtonStyle get _primaryButton => ElevatedButton.styleFrom(
-    backgroundColor:_primary, foregroundColor:_onPrimary, elevation:0,
+    backgroundColor:_primary, foregroundColor:_onPrimary, elevation:0, minimumSize:const Size(0,52),
     disabledBackgroundColor:_raised, disabledForegroundColor:_sub,
     shape:RoundedRectangleBorder(borderRadius:_control),
     textStyle:const TextStyle(fontWeight:FontWeight.w600,fontSize:16));
 
   @override
   Widget build(BuildContext context) {
-    final ready = !linked && agent.isNotEmpty;
+    final ready = !consented && agent.isNotEmpty;
     return Scaffold(
       backgroundColor: _bg,
       appBar: AppBar(backgroundColor:_bg, foregroundColor:_text, elevation:0, scrolledUnderElevation:0,
         shape:const Border(bottom:BorderSide(color:_line)),
-        title: const Row(children:[Icon(Icons.smart_display_outlined,color:Color(0xffffca68),size:22), SizedBox(width:8),Text('AutoReelsMaker',style:TextStyle(fontWeight:FontWeight.w600,fontSize:16))]),
-        actions:[if(linked) Padding(padding:const EdgeInsets.only(right:8),child:OutlinedButton(onPressed:end,
+        title: Row(children:[const Icon(Icons.smart_display_outlined,color:Color(0xffffca68),size:22), const SizedBox(width:8),
+          Expanded(child:Text(consented && agent.isNotEmpty ? '$agent 상담원' : '오토릴스메이커',
+            maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(fontWeight:FontWeight.w600,fontSize:16)))]),
+        actions:[if(consented) Padding(padding:const EdgeInsets.only(right:8),child:OutlinedButton(onPressed:ending ? null : end,
           style:OutlinedButton.styleFrom(foregroundColor:_text,backgroundColor:_raised,side:const BorderSide(color:_line),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(6))),
           child:const Text('지원 종료',style:TextStyle(fontWeight:FontWeight.w600))))]),
-      body: SafeArea(child: Column(children:[
-        if (!linked) const Spacer(),
-        Container(width:double.infinity, padding:const EdgeInsets.fromLTRB(20,10,20,24),
+      body: SafeArea(child: consented ? ServerPage() : LayoutBuilder(
+        builder:(context,constraints) => SingleChildScrollView(
+          keyboardDismissBehavior:ScrollViewKeyboardDismissBehavior.onDrag,
+          child:ConstrainedBox(constraints:BoxConstraints(minHeight:constraints.maxHeight),
+            child:Align(alignment:Alignment.bottomCenter,child:Container(
+          width:double.infinity, padding:const EdgeInsets.fromLTRB(20,20,20,24),
           decoration:const BoxDecoration(color:_card,borderRadius:BorderRadius.vertical(top:Radius.circular(20)),border:Border(top:BorderSide(color:_lineStrong))),
           child:Column(crossAxisAlignment:CrossAxisAlignment.start, mainAxisSize:MainAxisSize.min, children:[
-            Center(child:Container(width:36,height:4,decoration:BoxDecoration(color:_lineStrong,borderRadius:BorderRadius.circular(4)))),
-            const SizedBox(height:18),
             const Text('제작 도움받기',style:TextStyle(color:_text,fontSize:20,fontWeight:FontWeight.w700)),
             if(agent.isNotEmpty) Padding(padding:const EdgeInsets.only(top:10),child:Container(
               padding:const EdgeInsets.symmetric(horizontal:10,vertical:5),
@@ -238,19 +292,17 @@ class _SupportState extends State<AutoReelsSupportPage> with WidgetsBindingObser
                   enabledBorder:OutlineInputBorder(borderRadius:_control,borderSide:const BorderSide(color:_line)),
                   focusedBorder:OutlineInputBorder(borderRadius:_control,borderSide:const BorderSide(color:_focus,width:1.5)))),
               const SizedBox(height:12),
-              SizedBox(width:double.infinity,height:50,child:ElevatedButton(style:_primaryButton,
+              SizedBox(width:double.infinity,child:ElevatedButton(style:_primaryButton,
                 onPressed:busy || codeInput.text.length != 8 ? null : enterCode,child:const Text('상담원 확인'))),
             ],
             if(ready) ...[
               const SizedBox(height:18),
-              SizedBox(width:double.infinity, height:52,child:ElevatedButton(style:_primaryButton,
+              SizedBox(width:double.infinity,child:ElevatedButton(style:_primaryButton,
                 onPressed:busy ? null : link, child:const Text('화면 공유와 터치 허용'))),
-              const SizedBox(height:10),
-              const Center(child:Text('휴대폰에서 필요한 권한을 확인해 주세요.',style:TextStyle(color:_sub,fontSize:13))),
             ],
           ])),
-        if(linked) Expanded(child:ServerPage()),
-      ])),
+        ))),
+      )),
     );
   }
 }

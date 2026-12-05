@@ -38,3 +38,5 @@ h2{margin:0;font-size:15px;font-weight:600}
 .op-badge[data-tone="ready"]{color:var(--semantic-positive)}
 .op-call-actions{display:flex;gap:8px}
 .op-call-actions .op-btn-primary{flex:1}
+.op-call-meta{margin:0;color:var(--secondary-foreground);font-size:13px}
+.op-call-head{flex-wrap:wrap}
