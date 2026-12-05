@@ -144,6 +144,7 @@ class _SupportState extends State<AutoReelsSupportPage> with WidgetsBindingObser
         throw const FormatException('지원 서버를 확인할 수 없습니다.');
       }
       await bind.mainSetLocalOption(key:'disable-floating-window',value:'Y');
+      await bind.mainSetOption(key:'enable-file-transfer',value:'N');
       await bind.mainSetOption(key:'approve-mode',value:'click');
       await setServerConfig(null,null,ServerConfig(idServer:server['host'],key:server['key']));
       final id = (await bind.mainGetMyId()).replaceAll(' ','');

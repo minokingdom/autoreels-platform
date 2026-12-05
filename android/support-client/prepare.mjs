@@ -43,6 +43,46 @@ if(start !== -1){
   if(end === -1) throw Error('Cannot locate device card status');
   fs.writeFileSync(infoFile,info.slice(0,start)+"    return PaddingCard(title: '연결 상태', child: Column(children: [\n"+info.slice(end));
 }
+// Screen-and-touch support does not use the shared Android/media log or transfer folders.
+const serverModel='flutter/lib/models/server_model.dart';
+edit(serverModel,`      if (isAndroid) {
+        try {
+          await AndroidDocuments.requireLogFolder();
+          await showAndroidFileTransferSetup(gFFI);
+        } catch (_) {
+          debugPrint('Folder setup failed; continuing service startup');
+        }
+      }
+      await checkRequestNotificationPermission();`,`      // This client does not request access to shared storage.
+      await checkRequestNotificationPermission();`);
+
+// Retain the upstream scam warning, its wording, timer and consent handlers.
+const serverPage='flutter/lib/mobile/pages/server_page.dart';
+edit(serverPage,`            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topRight,
+                end: Alignment.bottomLeft,
+                colors: [
+                  Color(0xffe242bc),
+                  Color(0xfff4727c),
+                ],
+              ),
+            ),`,`            decoration: const BoxDecoration(color: Color(0xff20242b)),`);
+edit(serverPage,`                SizedBox(height: 20),
+                Center(
+                  child: Image.asset(
+                    'assets/scam.png',
+                    width: 180,
+                  ),
+                ),
+                SizedBox(height: 18),
+                Text(
+                  translate("scam_title"),`,`                const SizedBox(height: 16),
+                Text(
+                  translate("scam_title"),`);
+edit(serverPage,`                      Icons.warning_amber_sharp,
+                      color: Colors.white,`,`                      Icons.warning_amber_sharp,
+                      color: Color(0xffffc467),`);
 const kt='flutter/android/app/src/main/kotlin/com/carriez/flutter_hbb/MainActivity.kt';
 edit(kt,'    override fun onCreate(savedInstanceState: Bundle?) {',`    override fun onNewIntent(newIntent: Intent) {
         super.onNewIntent(newIntent)
