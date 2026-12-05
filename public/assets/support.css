@@ -1,0 +1,13 @@
+#supportDialog { color-scheme:dark; color:#ecf0f6; background:#20242b; border:1px solid #454b55; border-radius:18px; width:min(26rem,calc(100% - 24px)); padding:22px; margin:auto; }
+#supportDialog::backdrop {background:rgb(0 0 0 / .64);}
+#supportDialog header {display:flex; justify-content:space-between; align-items:center; color:#b9c8de;}
+#supportDialog header button {width:44px;height:44px;font-size:22px;}
+#supportDialog h2 {font-size:22px;font-weight:700;margin:12px 0;}
+#supportDialog p {font-size:15px;line-height:1.65;color:#c8ced7;margin:0 0 20px;}
+#supportDialog [data-support-main],#supportDialog [data-support-end] {width:100%;min-height:44px;margin-top:6px;}
+#supportDialog [hidden] {display:none;}
+@media(max-width:600px){#supportDialog {margin:auto auto 0;width:100%;max-width:100%;border-radius:20px 20px 0 0;padding-bottom:max(20px,env(safe-area-inset-bottom));}}
+
+#supportDialog dd {overflow-wrap:anywhere;user-select:all;margin:0 0 8px;}
+#supportDialog [data-support-peer] {display:block;width:100%;margin:6px 0;padding:10px;border:1px solid #707782;border-radius:8px;background:#242831;}
+#supportDialog {max-height:90dvh;overflow:auto;}

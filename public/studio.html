@@ -2013,6 +2013,7 @@
             </div>
           </div>
 
+          <button type="button" data-support-open="영상 저장" class="btn-secondary min-h-11 w-full">제작 도움받기</button>
           <!-- 🌐 다국어 팩 발행 빠른 전환 바 (다국어 팩 생성 후 자동 표시) -->
           <div id="arPublishLangBar" class="hidden studio-sub p-3.5 space-y-2">
             <div class="flex items-center justify-between gap-2 flex-wrap">
@@ -3420,6 +3421,7 @@
         </div>
       </div>
 
+      <button type="button" data-support-open="제작 상담" class="btn-secondary min-h-11 w-full">제작 도움받기</button>
       <details id="settingsBusinessDetails" class="studio-sub fold" data-noind>
         <summary class="p-4 text-[13px] cursor-pointer"><span class="font-medium text-[#ededed]">제작 유형</span> <span id="settingsIndustrySummary" class="text-[12px] text-[#a1a1a6]"></span></summary>
       <form id="settingsBusinessProfile" class="px-4 pb-4 space-y-3" data-noind>
@@ -3749,5 +3751,19 @@
   <link rel="stylesheet" href="/assets/shorts/launch.css">
   <script src="/assets/shorts/launch.js?v=cuts2"></script>
 <script defer src="/assets/shorts/lottie-canvas.js"></script><script defer src="/assets/shorts/motion-library.js"></script>
+<dialog id="supportDialog" class="ar-support-dialog" aria-labelledby="supportTitle">
+  <header><strong>AutoReelsMaker 원격지원</strong><button type="button" aria-label="닫기" data-support-close>×</button></header>
+  <h2 id="supportTitle">제작 도움받기</h2><p role="status"></p>
+  <section data-support-native hidden>
+    <p>RustDesk의 네트워크 설정에 아래 ID 서버와 공개 키를 입력하세요. 안드로이드에서는 화면 공유를 시작한 뒤 연결 요청을 직접 수락하세요.</p>
+    <dl><dt>ID 서버</dt><dd data-support-host></dd><dt>공개 키</dt><dd data-support-key></dd></dl>
+    <label>내 RustDesk 기기 ID<input data-support-peer inputmode="numeric" maxlength="24" autocomplete="off"></label>
+    <button type="button" class="btn-secondary" data-support-share>담당 상담원에게 ID 전달</button>
+  </section>
+  <button type="button" class="btn-primary" data-support-main>도움 요청</button>
+  <button type="button" class="btn-secondary" data-support-end hidden>요청 취소</button>
+</dialog>
+<link rel="stylesheet" href="/assets/support.css">
+<script src="/assets/support-customer.js" defer></script>
 </body>
 </html>

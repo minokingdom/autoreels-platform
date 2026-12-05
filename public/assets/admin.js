@@ -688,6 +688,7 @@ function message(text, error = false) {
 function showLogin() {
   login.hidden = false;
   dashboard.hidden = true;
+  byId('supportTickets').replaceChildren();
   logout.hidden = true;
   refresh.hidden = true;
   loadedCollections = false;
@@ -769,6 +770,7 @@ function renderRows(data) {
   hasNext = data.hasNext;
   login.hidden = true;
   dashboard.hidden = false;
+  if (activeAdminView === 'support') void refreshSupport();
   logout.hidden = false;
   refresh.hidden = false;
   renderSpecialtyRun(data.lastRun);
@@ -1321,8 +1323,50 @@ dashboard.addEventListener('click', event => {
   });
 });
 
+// 대기열은 관리자 인증 후에만 가져오며 종료된 항목은 서버와 화면에서 제거합니다.
+let supportLoading = false;
+async function refreshSupport() {
+  if (supportLoading || dashboard.hidden || activeAdminView !== 'support') return;
+  supportLoading = true;
+  const list = byId('supportTickets'), status = byId('supportQueueStatus');
+  try {
+    const response = await request('admin-support');
+    if (dashboard.hidden || activeAdminView !== 'support') return;
+    if (response.status === 401) {showLogin(); return;}
+    if (response.status !== 200) throw Error('대기 목록을 불러오지 못했습니다.');
+    list.replaceChildren();
+    status.textContent = response.body.tickets.length ? '접수 순서로 표시합니다.' : '현재 접수된 요청이 없습니다.';
+    for (const t of response.body.tickets) {
+      const row = el('li',''), details = el('div',''), who = [t.branch,t.customer].filter(Boolean).join(' · ');
+      details.append(el('strong','',who),el('p','muted',[t.stage,t.project,dateTime(t.created_at)].filter(Boolean).join(' · ')));
+      details.append(el('small','',t.state === 'waiting' ? '배정 대기' : t.operator_name+' · '+(t.state === 'approved' ? '고객 승인 완료' : '고객 승인 대기')));
+      if (t.mine && t.peer_id) details.append(el('p','','RustDesk 기기 ID · '+t.peer_id));
+      row.append(details);
+      if (t.state === 'waiting' || t.mine) {
+        const op = t.state === 'waiting' ? 'claim' : 'end';
+        const btn = el('button','mini-btn',op === 'claim' ? '요청 맡기' : '접수 종료'); btn.type='button';
+        btn.onclick = async () => {
+          btn.disabled=true;
+          try {
+            const result=await request('admin-support',{op,id:t.id});
+            if (result.status !== 200) throw Error(result.body.message || '다시 로그인해 주세요.');
+            if (op === 'end') row.remove();
+          } catch(e) { showToast(e.message,true); }
+          finally {btn.disabled=false; void refreshSupport();}
+        };
+        row.append(btn);
+      }
+      list.append(row);
+    }
+  } catch(e) {status.textContent=e.message;}
+  finally {supportLoading=false;}
+}
+byId('supportRefresh').addEventListener('click',refreshSupport);
+setInterval(()=>{if (!document.hidden) void refreshSupport();},5000);
+
 // 왼쪽(모바일 상단) 메뉴: 원페이지 스크롤 대신 메뉴별 화면 전환
 const ADMIN_VIEWS = {
+  support: '원격지원 대기 목록',
   overview: '대시보드',
   apiCosts: 'API 요금',
   members: '회원 관리',
@@ -1349,6 +1393,7 @@ function switchAdminView(viewId, updateHash = true) {
   if (updateHash && location.hash !== '#' + nextView) {
     history.replaceState(null, '', '#' + nextView);
   }
+  if (nextView === 'support') void refreshSupport();
   if (nextView === 'apiCosts' && !apiCostsLoaded && !dashboard.hidden) {
     void loadApiCosts();
   }

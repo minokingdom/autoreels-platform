@@ -161,6 +161,13 @@ module.exports = async function handler(req, res) {
       adminSession.closeSession(req, res);
       return send(res, 200, { ok: true });
     }
+    if (action === 'admin-support' && ['GET','POST'].includes(req.method)) {
+      const session = adminSession.readAdmin(req);
+      const staff = session && adminSession.allowed(session.id) && (await db.query("SELECT u.id,u.name FROM ar_users u JOIN ar_login_identities i ON i.user_id=u.id WHERE u.id=$1 AND u.session_version=$2 AND i.provider='kakao' AND i.connected", [session.id,session.version])).rows[0];
+      if (!staff) return send(res,401,{ok:false,error:'admin_session_required'});
+      const result = await require('../lib/server/support-queue').operator(staff,req.method === 'POST' ? await readBody(req) : null);
+      return send(res,200,{ok:true,...result});
+    }
     if (['admin-specialties', 'admin-members', 'admin-api-costs'].includes(action) && req.method === 'GET') {
       const session = adminSession.readAdmin(req);
       const allowed = session && adminSession.allowed(session.id) && (await db.query("SELECT 1 FROM ar_users u JOIN ar_login_identities i ON i.user_id=u.id WHERE u.id=$1 AND u.session_version=$2 AND i.provider='kakao' AND i.connected", [session.id,session.version])).rows.length;
@@ -326,6 +333,10 @@ module.exports = async function handler(req, res) {
       return send(res, 401, { ok: false, error: 'login_required', message: '로그인이 필요합니다.' });
     }
 
+    if (action === 'support' && req.method === 'POST') {
+      const result = await require('../lib/server/support-queue').customer(user,await readBody(req));
+      return send(res,200,{ok:true,...result});
+    }
     if (action === 'me') return send(res, 200, await mePayload(user));
     if (action === 'finish-registration' && req.method === 'POST') {
       const b = await readBody(req);

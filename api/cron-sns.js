@@ -17,6 +17,7 @@ module.exports = async function handler(req, res) {
     if (!secret || !safeEqual(auth, `Bearer ${secret}`)) return res.status(401).json({ ok: false });
     if (!readiness().serverMode) return res.status(200).json({ ok: true, skipped: 'server_mode_off' });
     const out = await sns.runScheduledAndPending();
+    await require('../lib/server/support-queue').cleanExpired();
     const db=require('../lib/server/db');
     await db.query("DELETE FROM ar_phone_codes WHERE expires_at < now()-interval '1 day'");
     await db.query("DELETE FROM ar_auth_limits WHERE expires_at < now()-interval '1 day'");
