@@ -7,14 +7,23 @@
   const previewStyleId = String(window.__AR_STYLE_PREVIEW_ID || sp.get('previewStyle') || '').trim();
   const deepLinkStyleId = !previewStyleId ? String(sp.get('style') || '').trim() : '';
 
-  const PREVIEW_PHOTO_SETS = {
-    '브이로그': ['/assets/scenes/cafe/1.jpg', '/assets/scenes/interior/2.jpg', '/assets/scenes/restaurant/3.jpg', '/assets/scenes/cafe/4.jpg', '/assets/scenes/interior/5.jpg'],
-    '감성': ['/assets/scenes/interior/1.jpg', '/assets/scenes/cafe/2.jpg', '/assets/scenes/beauty/3.jpg', '/assets/scenes/interior/4.jpg', '/assets/scenes/cafe/5.jpg'],
-    '고급': ['/assets/scenes/beauty/1.jpg', '/assets/scenes/auto/2.jpg', '/assets/scenes/interior/3.jpg', '/assets/scenes/beauty/4.jpg', '/assets/scenes/shop/5.jpg'],
-    '타이포': ['/assets/scenes/shop/1.jpg', '/assets/scenes/cafe/3.jpg', '/assets/scenes/auto/4.jpg', '/assets/scenes/shop/2.jpg', '/assets/scenes/interior/3.jpg'],
-    '테크': ['/assets/scenes/auto/1.jpg', '/assets/scenes/auto/2.jpg', '/assets/scenes/auto/3.jpg', '/assets/scenes/auto/4.jpg', '/assets/scenes/auto/5.jpg'],
-    '카드뉴스': ['/assets/scenes/restaurant/1.jpg', '/assets/scenes/restaurant/2.jpg', '/assets/scenes/cafe/3.jpg', '/assets/scenes/restaurant/4.jpg', '/assets/scenes/shop/2.jpg'],
-    '스포츠': ['/assets/scenes/fitness/1.jpg', '/assets/scenes/fitness/2.jpg', '/assets/scenes/fitness/3.jpg', '/assets/scenes/fitness/4.jpg', '/assets/scenes/fitness/5.jpg']
+  // 한 업종의 실제 사진 순서와 자막을 함께 보관한다.
+  const previewCaptions = {
+    cafe: ['오늘의 라테', '거품이 잔 끝까지', '우유로 그린 잎사귀', '한 잔 더 마실까요?'],
+    auto: ['차를 볼 때 어디부터 보세요?', '앞모습부터 보고', '헤드램프를 가까이', '마지막으로 운전석에'],
+    fitness: ['매트 위에서 시작', '잠깐 숨을 고르고', '팔을 위로 쭉', '다시 매트에 누워요'],
+    restaurant: ['오늘은 고기 굽는 날', '굽기 전의 고깃결', '상을 차리고', '불 앞에 섭니다'],
+    beauty: ['오늘의 네일', '손끝에 얇게 올린 흰색', '잠시 쉬어 가는 자리', '다음엔 연보라로'],
+    interior: ['창으로 들어온 빛', '커튼을 열어 두면', '소파 옆까지 닿아요', '주방은 흰색으로'],
+    shop: ['가게를 한 바퀴', '먼저 옷걸이 쪽으로', '나무 옷걸이가 나란히', '밖에서 본 가게'],
+    clinic: ['진료실에서', '궁금한 점을 물어보고', '오늘 진료를 마치면', '다시 거리로'],
+    academy: ['오늘 수업은', '먼저 혼자 생각하고', '교실에 모여서', '함께 이야기해요'],
+    realestate: ['집을 둘러보는 날', '거실에 드는 빛', '실내의 조명까지', '밖에서도 한 번 더']
+  };
+  const categoryScenes = {
+    '감성': 'interior', '고급': 'beauty', '테크': 'auto', '스포츠': 'fitness',
+    '카드뉴스': 'restaurant', '타이포': 'shop', '손글씨': 'cafe', '상담·정보': 'realestate',
+    '뉴스·방송': 'academy', '비포·애프터': 'beauty', '특가': 'shop', '신뢰': 'clinic'
   };
 
   function loadImageEl(src) {
@@ -43,8 +52,11 @@
         return;
       }
 
-      const photoUrls = PREVIEW_PHOTO_SETS[spec.cat] || PREVIEW_PHOTO_SETS['브이로그'];
-      const imgs = (await Promise.all(photoUrls.map(loadImageEl))).filter(Boolean);
+      const scene = Object.hasOwn(previewCaptions, spec.industry) ? spec.industry : (categoryScenes[spec.cat] || 'cafe');
+      const captions = previewCaptions[scene];
+      const loaded = await Promise.all(captions.map((_, i) => loadImageEl('/assets/scenes/' + scene + '/' + (i + 1) + '.jpg')));
+      const imgs = loaded.filter(Boolean);
+      const lines = imgs.length ? captions.filter((_, i) => loaded[i]) : captions;
 
       const applyPreviewState = (seekZero) => {
         if (typeof AudioEngine !== 'undefined' && AudioEngine) {
@@ -53,18 +65,13 @@
         }
         if (typeof campaign !== 'undefined' && campaign) {
           campaign.hideCardOnVideo = true;
-          campaign.hook = spec.name || '스타일 미리보기';
-          campaign.cutCaptions = [
-            spec.name || '스타일 미리보기',
-            '첫 3초에 시선을 사로잡는 구성',
-            '자연스러운 모션과 자막 흐름',
-            '오토릴스메이커 실시간 스타일'
-          ];
-          campaign.ttsLines = campaign.cutCaptions.slice();
-          campaign.cutCountOverride = 4;
+          campaign.hook = lines[0];
+          campaign.cutCaptions = lines.slice();
+          campaign.ttsLines = lines.slice();
+          campaign.cutCountOverride = lines.length;
           if (imgs.length) {
             campaign.uploadedPhotos = imgs;
-            campaign.scenePlan = [0, 1, 2, 3].map((i) => ({ photoIdx: i % imgs.length }));
+            campaign.scenePlan = imgs.map((_, photoIdx) => ({ photoIdx }));
           }
         }
         if (typeof BASE_DURATION !== 'undefined') {

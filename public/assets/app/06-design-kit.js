@@ -191,7 +191,10 @@
       return gDrawLine(c, text, x, y, maxW, Math.round(size * F.k), Math.round(minSize * F.k), F.f, F.w);
     }
     function kTextOn(col) {
-      return gLuminance(col) > 0.42 ? '#111111' : '#ffffff';
+      const lum = gLuminance(col);
+      if (lum < 0) return '#ffffff';
+      // 중간 밝기의 포인트 색에서도 대비가 큰 잉크를 고른다.
+      return (lum + 0.05) / 0.05 >= 1.05 / (lum + 0.05) ? '#000000' : '#ffffff';
     }
     function kPad(n) {
       return String(n).padStart(2, '0');

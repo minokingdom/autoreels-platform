@@ -336,26 +336,20 @@
     }
     function arCardCutPalette(sp, cutIdx, isDarkSurface) {
       const base = (sp && sp.accent) || (isDarkSurface ? '#38bdf8' : '#2340e8');
-      const pool = isDarkSurface
-        ? ['#38bdf8', '#ff6b4a', '#34d399', '#facc15', '#a78bfa', '#f472b6']
-        : ['#2340e8', '#ff4518', '#059669', '#d97706', '#7c3aed', '#e11d48'];
-      const list = [];
-      const bLum = gLuminance(base);
-      const baseOk = isDarkSurface ? bLum > 0.22 : bLum < 0.62;
-      if (baseOk) list.push(base);
-      for (const col of pool) {
-        if (col.toLowerCase() !== String(base).toLowerCase()) list.push(col);
+      const tintBg = isDarkSurface ? '#131620' : '#fffdf9';
+      let accent = gLuminance(base) < 0 ? (isDarkSurface ? '#38bdf8' : '#2340e8') : base;
+      const bgLum = gLuminance(tintBg);
+      for (let i = 0; i < 12; i++) {
+        const lum = gLuminance(accent);
+        if ((Math.max(lum, bgLum) + 0.05) / (Math.min(lum, bgLum) + 0.05) >= 4.5) break;
+        accent = gMix(accent, isDarkSurface ? 0.16 : -0.16);
       }
-      const accent = list[Math.abs(cutIdx) % list.length];
-      const darkTints = ['#0f172a', '#131620', '#0d1916', '#1a1218', '#17140f'];
-      const lightTints = ['#fffdf9', '#f8fafc', '#fdf8f3', '#f5faf7', '#faf6ff'];
-      const bgTints = isDarkSurface ? darkTints : lightTints;
       return {
         accent,
         accentSoft: arHexAlpha(accent, isDarkSurface ? 0.26 : 0.18),
         markerBg: arHexAlpha(accent, isDarkSurface ? 0.34 : 0.24),
         pillFg: kTextOn(accent),
-        tintBg: bgTints[Math.abs(cutIdx) % bgTints.length],
+        tintBg,
         beatMode: Math.abs(cutIdx) % 3
       };
     }
@@ -390,9 +384,9 @@
       const accent = opts.accent || (isDark ? '#38bdf8' : '#e11d48');
       const ink = ov.color || opts.ink || (isDark ? '#f8fafc' : '#18181b');
       const sc = Math.max(0.6, Math.min(2.0, Number(ov.scale) || 1));
-      // 컷마다 폰트 강약 페어링 순환 (사용자 개별 폰트 지정 시 존중)
-      const headPool = opts.headPool || (opts.serif ? ['maru', 'songmyung', 'gasoek'] : ['gasoek', 'dohyeon', 'maru', 'jua']);
-      const headKey = ov.font && KIT_FONTS[ov.font] ? ov.font : (opts.headFont || headPool[Math.abs(cutIdx) % headPool.length]);
+      // 제목과 본문은 컷이 바뀌어도 같은 서체 계열을 유지한다.
+      const headFont = opts.headFont || opts.headPool?.[0] || (opts.serif ? 'maru' : 'gasoek');
+      const headKey = ov.font && KIT_FONTS[ov.font] ? ov.font : headFont;
       const bodyKey = ov.font && KIT_FONTS[ov.font] ? ov.font : (opts.bodyFont || (opts.serif ? 'pretL' : 'pretM'));
       const HF = KIT_FONTS[headKey] || KIT_FONTS.sans;
       const BF = KIT_FONTS[bodyKey] || KIT_FONTS.pretM;
@@ -445,21 +439,14 @@
         const delay = i * 0.13;
         const rawP = mClamp((local - delay) / (spLine.isHero ? 0.28 : 0.24));
         const p = mEase(rawP);
-        const pop = spLine.isHero ? (0.90 + 0.10 * arBackOut(rawP)) : 1;
-        const ly = curY + spLine.lh / 2 + (1 - p) * (spLine.isHero ? 20 : 14);
+        const ly = curY + spLine.lh / 2;
         curY += spLine.lh;
 
         c.save();
-        c.globalAlpha = p;
+        c.globalAlpha *= p;
         c.font = gFont(spLine.F.w, spLine.sz, spLine.F.f);
         const fullW = c.measureText(spLine.ln).width;
         const startX = align === 'center' ? x - fullW / 2 : (align === 'right' ? x - fullW : x);
-
-        if (spLine.isHero) {
-          c.translate(align === 'center' ? x : startX, ly);
-          c.scale(pop, pop);
-          c.translate(align === 'center' ? -x : -startX, -ly);
-        }
 
         const kw = spLine.isHero ? arCardFindKeyword(spLine.ln) : null;
         if (kw) {
@@ -1326,10 +1313,10 @@
       c.fillRect(0, 0, W, H);
     }
     function mChip(c, d, W, H, spec, a) {
-      if (!d) return;
+      const txt = [d?.name, d?.title].map(value => String(value || '').trim()).filter(Boolean).join(' · ');
+      if (!txt) return;
       c.save();
       c.globalAlpha = a;
-      const txt = `${d.name || ''} · ${d.title || ''}`;
       c.font = gFont(700, 15, GENRE_FONTS.sans);
       const w = Math.min(W - 40, c.measureText(txt).width + 54);
       const x = 20, y = H - 58;
@@ -1344,7 +1331,7 @@
       c.textAlign = 'center';
       c.textBaseline = 'middle';
       c.font = gFont(800, 12, GENRE_FONTS.sans);
-      c.fillText(String(d.name || '').slice(0, 1), x + 19, y + 19.5);
+      c.fillText(txt.slice(0, 1), x + 19, y + 19.5);
       c.fillStyle = '#ffffff';
       c.textAlign = 'left';
       c.font = gFont(700, 15, GENRE_FONTS.sans);
@@ -3921,24 +3908,12 @@
         gRoundRect(c, cardX + 14, cardY + 14, cardW - 28, 396, 16); c.clip();
         mPhoto(c, S, 0, cardX + 14, cardY + 14, cardW - 28, 396, 1.03 + lp * 0.035);
         c.restore();
-        // 카드 상단 번호 칩 & 총 컷 도트 (컷별 컬러 변화)
-        c.fillStyle = cp.accent;
-        gRoundRect(c, cardX + 26, cardY + 26, 86, 26, 13); c.fill();
-        c.fillStyle = cp.pillFg;
-        c.font = gFont(800, 11, GENRE_FONTS.sans);
-        c.textAlign = 'center'; c.textBaseline = 'middle';
-        c.fillText(`CARD 0${cutIdx + 1}`, cardX + 69, cardY + 40);
-        // 페이지 도트
-        for (let di = 0; di < totalCuts; di++) {
-          c.fillStyle = di === cutIdx ? cp.accent : '#d6d0c4';
-          c.beginPath(); c.arc(cardX + cardW - 30 - (totalCuts - 1 - di) * 14, cardY + 432, di === cutIdx ? 5 : 3.5, 0, Math.PI * 2); c.fill();
-        }
         inLabel(c, `${String(cutIdx + 1).padStart(2, '0')} / ${String(totalCuts).padStart(2, '0')}`, cardX + 24, cardY + 432, cp.accent, 'left', 12);
         c.fillStyle = cp.accentSoft;
         c.fillRect(cardX + 24, cardY + 450, (cardW - 48) * mEase(local / 0.35), 2);
         if (isPrice) mPrice(c, W, cardY + 462, { ...sp, accent: cp.accent }, e);
         arCardRhythmCaption(c, caption, W / 2, cardY + (isPrice ? 506 : 466), cardW - 44, 182, 28, {
-          cutIdx, local, accent: cp.accent, ink: '#1c1917', isDark: false, align: 'center'
+          cutIdx, local, accent: cp.accent, ink: '#1c1917', isDark: false, align: 'center', headFont: sp.font
         });
         inSign(c, d, W / 2, cardY + cardH - 24, '#78716c');
         c.restore();

@@ -233,10 +233,14 @@ try{
  console.log('reference caption multiline, long and unspaced full text + safe area ok');
 
 
- const ids=await page.evaluate(()=>AR_REFERENCE_STYLES.map(x=>x.id));
+ const asOf = await page.evaluate(()=>Math.max(...AR_REFERENCE_STYLES.map(x=>Date.parse(x.addedAt)))+1000);
+ const ids = await page.evaluate(now=>AR_REFERENCE_STYLES.filter(x=>now-Date.parse(x.addedAt)<7*86400000).map(x=>x.id),asOf);
+ assert.ok(ids.length>0,'신규 검사 후보가 필요합니다');
  for(const viewport of [{width:1920,height:910},{width:1280,height:900},{width:390,height:844}]){
   await page.setViewportSize(viewport);
   await page.reload({waitUntil:'load'});
+  const start = page.locator('#startAutoReels');
+  if (await start.isVisible()) await start.click();
   await page.evaluate(()=>{setIndustry('cafe');Date.now=()=>Math.max(...AR_REFERENCE_STYLES.map(x=>Date.parse(x.addedAt)))+1000;});
   await page.waitForTimeout(500);
   const colorToggle = page.locator('#arQuickBar [data-qb="design"] + #arQuickColors summary');
@@ -281,14 +285,18 @@ try{
   if(arDesignMatchesCat(sample,'신규',added+7*86400000))throw Error('did not expire after 7 days');
   if(!arDesignMatchesCat(sample,'감성',added+8*86400000))throw Error('original category lost after expiration');
   if(arDesignIsNew({addedAt:'invalid'},added)||arDesignIsNew(sample,added-1))throw Error('invalid or future date treated as new');
-  const cats=DESIGN_CATS.slice(),refs=DESIGN_STYLES.filter(d=>d.referenceStyle);
+  const cats=DESIGN_CATS.slice(),refs=arVisibleDesigns().filter(d=>d.referenceStyle);
+  const allLayouts=new Set(DESIGN_STYLES.filter(d=>d.referenceStyle && arDesignVisible(d)).map(d=>d.referenceStyle.layout || d.id));
+  const shownLayouts=new Set(refs.map(d=>d.referenceStyle.layout || d.id));
+  if([...allLayouts].some(layout=>!shownLayouts.has(layout)))throw Error('reference layout missing');
   for(const d of refs){campaign.designCat=d.cat;if(!getDesignPickerList().some(x=>x.id===d.id))throw Error('original category lost');}
   campaign.designCat='신규';const picked=getDesignPickerList();
-  if(refs.some(d=>!picked.some(x=>x.id===d.id)))throw Error('picker new category missing');
+  const recentRefs=refs.filter(d=>arDesignIsNew(d));
+  if(refs.some(d=>picked.some(x=>x.id===d.id)!==arDesignIsNew(d)))throw Error('picker new category date mismatch');
   setShuffleIncludeCats(['신규']);randomizePreviewDesignOnly();
   if(!arDesignMatchesCat(getActiveDesign(),'신규'))throw Error('new shuffle selected other category');
-  if(refs.some(d=>!window.__arStyleBagKey.split(',').includes(d.id)))throw Error('new shuffle pool missing reference');
-  setShuffleIncludeCats([]);return {categories:cats.length,newReferences:refs.length};
+  if(recentRefs.some(d=>!window.__arStyleBagKey.split(',').includes(d.id)))throw Error('new shuffle pool missing reference');
+  setShuffleIncludeCats([]);return {categories:cats.length,newReferences:recentRefs.length};
  });
  assert.equal(categoryCheck.categories,16);console.log('new category desktop/mobile click + original categories + shuffle ok',categoryCheck);
  assert.deepEqual(errors,[]);fs.writeFileSync(path.join(repo,'tests/reference-style-preview.png'),Buffer.from(result.png.split(',')[1],'base64'));
