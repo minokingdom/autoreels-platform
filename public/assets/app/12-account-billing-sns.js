@@ -576,6 +576,7 @@
       const newAccount = AR_SERVER.me?.user?.id !== me.user.id;
       const planChanged = !newAccount && (AR_SERVER.me?.entitlement?.tier !== me.entitlement?.tier || AR_SERVER.me?.entitlement?.trialPro !== me.entitlement?.trialPro);
       AR_SERVER.me = me;
+      window.dispatchEvent(new Event('ar-support-account-change'));
       if (me.user.registrationRequired) {
         document.getElementById('dealerAuthModal').classList.add('hidden');
         window.arMaybePromptKakaoProfile(me.user);
@@ -730,6 +731,7 @@
     async function arLogout() {
       await arApi('logout', {});
       AR_SERVER.me = null;
+      window.dispatchEvent(new Event('ar-support-account-change'));
       try { localStorage.removeItem('autoreels_logged_phone'); } catch (e) {}
       location.reload();
     }

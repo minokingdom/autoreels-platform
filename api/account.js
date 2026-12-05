@@ -73,7 +73,10 @@ function profileSpecialty(value, fallback = '') {
 }
 
 async function mePayload(u) {
-  const sub = await billing.getSubscription(u.id);
+  const [sub, supportRole] = await Promise.all([
+    billing.getSubscription(u.id),
+    db.query('SELECT 1 FROM ar_support_agents WHERE user_id=$1',[u.id])
+  ]);
   const active = isActive(sub);
   const tier = active ? sub.plan : 'free';
   const usage = await usageFor(u, tier, sub);
@@ -83,6 +86,7 @@ async function mePayload(u) {
   return {
     ok: true,
     user: publicUser(u),
+    canProvideSupport: supportRole.rows.length > 0,
     subscription: billing.publicSubscription(sub),
     entitlement: { pro: Boolean(active || trialPro), trialPro, tier, until: active ? sub.current_period_end : usage.trial?.endsAt || null },
     ...(reviewUnlock ? { billingOverride: { portone: true, channels: ready.portoneChannels || {} } } : {}),

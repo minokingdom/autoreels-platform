@@ -23,7 +23,9 @@
     device = value;
     if (value) sessionStorage.setItem(key(),value); else sessionStorage.removeItem(key());
   }
+  const operatorLink=document.getElementById('studioSupportOperator');
   function syncAccount() {
+    if(operatorLink) operatorLink.hidden=!(window.AR_SERVER?.me?.user && window.AR_SERVER.me.canProvideSupport===true);
     const id = String(window.AR_SERVER?.me?.user?.id || '');
     if (account !== id) {
       account = id; ticket = null; server = null; peer.value = ''; device = id ? sessionStorage.getItem(key()) || '' : '';
@@ -135,5 +137,7 @@
     };
     showRequest();
   }
+  syncAccount();
+  window.addEventListener('ar-support-account-change',syncAccount);
   setInterval(poll,5000); document.addEventListener('visibilitychange',poll);
 })();
