@@ -123,6 +123,17 @@
             <button type="button" id="memberSearchReset" hidden>초기화</button>
           </form>
         </div>
+        <div id="pgTestAccountBox" style="margin:0 0 14px;padding:12px 14px;border-radius:10px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.03);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+          <div style="font-size:13px;line-height:1.5;">
+            <strong>PG 심사용 전용 테스트 계정</strong> <span class="muted">(토스페이·카카오페이·KG이니시스 심사 제출용)</span>
+            <div id="pgTestAccountResult" class="muted" style="margin-top:4px;font-family:monospace;">버튼을 누르면 전용 계정(010-0000-7179)과 일회용 비밀번호가 즉시 발급됩니다.</div>
+          </div>
+          <div class="actions" style="gap:6px;">
+            <button type="button" id="pgTestAccountCreateBtn" class="primary">심사용 계정 발급</button>
+            <button type="button" id="pgTestAccountCopyBtn" hidden>아이디·비번 복사</button>
+            <button type="button" id="pgTestAccountDeleteBtn">계정 삭제</button>
+          </div>
+        </div>
         <div id="memberFilterTabs" class="filter-tabs" role="tablist" aria-label="회원 등급 필터">
           <button type="button" class="filter-chip is-active" data-filter="all" role="tab" aria-selected="true">전체</button>
           <button type="button" class="filter-chip" data-filter="pro" role="tab" aria-selected="false">프로</button>
@@ -200,6 +211,6 @@
   </dialog>
   <div id="adminToast" class="admin-toast" role="status" aria-live="polite" hidden></div>
   <script defer src="/assets/landing/industries.js"></script>
-  <script defer src="/assets/admin.js?v=admin-trial-usage"></script>
+  <script defer src="/assets/admin.js?v=admin-pg-test-1"></script>
 </body>
 </html>

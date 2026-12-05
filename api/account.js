@@ -194,6 +194,40 @@ module.exports = async function handler(req, res) {
       const result = await members.applyMemberAction(await readBody(req));
       return send(res, result.status, result.body);
     }
+    if (action === 'admin-pg-test-account' && req.method === 'POST') {
+      const session = adminSession.readAdmin(req);
+      const allowed = session && adminSession.allowed(session.id) && (await db.query("SELECT 1 FROM ar_users u JOIN ar_login_identities i ON i.user_id=u.id WHERE u.id=$1 AND u.session_version=$2 AND i.provider='kakao' AND i.connected", [session.id,session.version])).rows.length;
+      if (!allowed) return send(res, 401, { ok: false, error: 'admin_session_required', message: '관리자 인증이 만료되었습니다. 다시 로그인해 주세요.' });
+      const b = await readBody(req);
+      const op = String(b.op || 'create').trim();
+      const reviewPhone = '010-0000-7179';
+      if (op === 'delete') {
+        const del = await db.query('DELETE FROM ar_users WHERE phone = $1 RETURNING id', [reviewPhone]);
+        return send(res, 200, { ok: true, deleted: del.rowCount > 0, phone: reviewPhone, message: del.rowCount ? 'PG 심사용 테스트 계정을 삭제했습니다.' : '삭제할 심사용 테스트 계정이 없습니다.' });
+      }
+      const rand = require('node:crypto').randomBytes(6).toString('base64url').replace(/[^a-zA-Z0-9]/g, 'A').slice(0, 8);
+      const password = `PgRev${rand}!9`;
+      const r = await db.query(
+        `INSERT INTO ar_users (phone, password_hash, name, title, branch, industry, phone_verified_at, registration_pending)
+         VALUES ($1, $2, 'PG심사담당자', '심사테스트', '오토릴스메이커 심사용', 'cafe', now(), false)
+         ON CONFLICT (phone) DO UPDATE SET
+           password_hash = EXCLUDED.password_hash,
+           name = EXCLUDED.name,
+           branch = EXCLUDED.branch,
+           registration_pending = false,
+           session_version = ar_users.session_version + 1,
+           updated_at = now()
+         RETURNING id, phone, name`,
+        [reviewPhone, hashPassword(password)]
+      );
+      return send(res, 200, {
+        ok: true,
+        phone: r.rows[0].phone,
+        password,
+        loginUrl: 'https://autoreelsmaker.kr/login',
+        message: 'PG 심사용 전용 테스트 계정을 발급했습니다. 심사 완료 후 삭제해 주세요.'
+      });
+    }
     if (action === 'kakao-unlink' && req.method === 'POST') {
       return await kakao.unlink(req, res, await readBody(req));
     }

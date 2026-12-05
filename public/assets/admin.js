@@ -1372,4 +1372,48 @@ switchAdminView(location.hash.replace(/^#/, '') || 'overview', false);
 byId('prevMembers').addEventListener('click', () => void run(() => loadMembers(membersPage - 1, membersQuery, membersFilter)));
 byId('nextMembers').addEventListener('click', () => void run(() => loadMembers(membersPage + 1, membersQuery, membersFilter)));
 byId('refreshApiCosts')?.addEventListener('click', () => void loadApiCosts(true));
+
+let lastPgTestAccount = null;
+byId('pgTestAccountCreateBtn')?.addEventListener('click', async () => {
+  const res = await request('admin-pg-test-account', { op: 'create' });
+  if (res.status === 401 || res.status === 403) {
+    showLogin();
+    message('관리자 계정으로 다시 로그인해 주세요.', true);
+    return;
+  }
+  if (!res.body?.ok) {
+    showToast(res.body?.message || '심사용 계정을 발급하지 못했습니다.', true);
+    return;
+  }
+  lastPgTestAccount = { phone: res.body.phone, password: res.body.password };
+  const out = byId('pgTestAccountResult');
+  if (out) out.textContent = `아이디(휴대폰번호): ${res.body.phone}  |  비밀번호: ${res.body.password}`;
+  const copyBtn = byId('pgTestAccountCopyBtn');
+  if (copyBtn) copyBtn.hidden = false;
+  showToast('PG 심사용 계정이 발급되었습니다.');
+  void loadMembers(1, membersQuery, membersFilter);
+});
+byId('pgTestAccountCopyBtn')?.addEventListener('click', async () => {
+  if (!lastPgTestAccount) return;
+  try {
+    await navigator.clipboard.writeText(`아이디: ${lastPgTestAccount.phone} / 비밀번호: ${lastPgTestAccount.password}`);
+    showToast('아이디와 비밀번호를 복사했습니다.');
+  } catch {}
+});
+byId('pgTestAccountDeleteBtn')?.addEventListener('click', async () => {
+  if (!confirm('PG 심사용 테스트 계정(010-0000-7179)을 삭제할까요?')) return;
+  const res = await request('admin-pg-test-account', { op: 'delete' });
+  if (!res.body?.ok) {
+    showToast(res.body?.message || '삭제하지 못했습니다.', true);
+    return;
+  }
+  lastPgTestAccount = null;
+  const out = byId('pgTestAccountResult');
+  if (out) out.textContent = res.body.message || '삭제되었습니다.';
+  const copyBtn = byId('pgTestAccountCopyBtn');
+  if (copyBtn) copyBtn.hidden = true;
+  showToast(res.body.message || '삭제했습니다.');
+  void loadMembers(1, membersQuery, membersFilter);
+});
+
 void run(loadDashboard);
