@@ -1,59 +1,95 @@
 {
   "source": "https://trends.google.com/trending/rss?geo=KR",
-  "collectedAt": "2026-12-05T07:26:58.671657+09:00",
+  "collectedAt": "2026-12-05T10:46:07.535139+09:00",
   "items": [
     {
-      "term": "天气",
-      "startedAt": "2026-12-04T13:20:00-08:00",
+      "term": "이혜영",
+      "startedAt": "2026-12-04T16:40:00-08:00",
+      "traffic": "100+"
+    },
+    {
+      "term": "영공",
+      "startedAt": "2026-12-04T16:40:00-08:00",
+      "traffic": "100+"
+    },
+    {
+      "term": "킨텍스",
+      "startedAt": "2026-12-04T16:40:00-08:00",
+      "traffic": "100+"
+    },
+    {
+      "term": "비상계엄",
+      "startedAt": "2026-12-04T16:20:00-08:00",
       "traffic": "500+"
     },
     {
-      "term": "드라마",
-      "startedAt": "2026-12-04T13:10:00-08:00",
-      "traffic": "5000+"
-    },
-    {
-      "term": "셰필드 유나이티드 대 웨스트 햄",
-      "startedAt": "2026-12-04T12:50:00-08:00",
+      "term": "100 일 의 거짓말",
+      "startedAt": "2026-12-04T16:20:00-08:00",
       "traffic": "200+"
     },
     {
-      "term": "계엄",
-      "startedAt": "2026-12-04T12:50:00-08:00",
-      "traffic": "500+"
+      "term": "연차",
+      "startedAt": "2026-12-04T16:00:00-08:00",
+      "traffic": "1000+"
     },
     {
-      "term": "현대건설",
-      "startedAt": "2026-12-04T12:50:00-08:00",
-      "traffic": "100+"
+      "term": "마약",
+      "startedAt": "2026-12-04T15:30:00-08:00",
+      "traffic": "200+"
     },
     {
-      "term": "폐암",
-      "startedAt": "2026-12-04T12:20:00-08:00",
-      "traffic": "500+"
+      "term": "인공지능",
+      "startedAt": "2026-12-04T15:20:00-08:00",
+      "traffic": "2000+"
     },
     {
-      "term": "테니스",
-      "startedAt": "2026-12-04T12:20:00-08:00",
-      "traffic": "100+"
+      "term": "업비트",
+      "startedAt": "2026-12-04T15:10:00-08:00",
+      "traffic": "1000+"
     },
     {
-      "term": "코인판",
-      "startedAt": "2026-12-04T12:20:00-08:00",
-      "traffic": "100+"
-    },
-    {
-      "term": "psg",
-      "startedAt": "2026-12-04T12:10:00-08:00",
-      "traffic": "100+"
-    },
-    {
-      "term": "김주애",
-      "startedAt": "2026-12-04T12:00:00-08:00",
+      "term": "일본",
+      "startedAt": "2026-12-04T15:10:00-08:00",
       "traffic": "200+"
     }
   ],
   "issues": [
+    {
+      "term": "금요일밤 음주운전 646건",
+      "day": "2026-12-05",
+      "kind": "보도",
+      "publisher": "SBS",
+      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008878905",
+      "publishedAt": "2026-12-05T10:36:00+09:00",
+      "headline": "금요일밤 음주운전 646건 적발…\"연말연시 단속 강화\""
+    },
+    {
+      "term": "진료비 8억 챙기고",
+      "day": "2026-12-05",
+      "kind": "보도",
+      "publisher": "SBS",
+      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008878860",
+      "publishedAt": "2026-12-05T09:48:00+09:00",
+      "headline": "진료비 8억 챙기고 월급·톼직금 체불…'사무장 병원' 운영한 부부 실형"
+    },
+    {
+      "term": "음주운전 처벌받고도 또",
+      "day": "2026-12-05",
+      "kind": "보도",
+      "publisher": "SBS",
+      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008878859",
+      "publishedAt": "2026-12-05T09:48:00+09:00",
+      "headline": "음주운전 처벌받고도 또 만취 운전…50대 공무원에 벌금 2천만 원"
+    },
+    {
+      "term": "법원",
+      "day": "2026-12-05",
+      "kind": "보도",
+      "publisher": "SBS",
+      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008878844",
+      "publishedAt": "2026-12-05T09:19:00+09:00",
+      "headline": "법원 \"김현 방통위 직원에 항의 보도는 사실…정당한 비판 범위\""
+    },
     {
       "term": "충북 진천 돈사서",
       "day": "2026-12-05",

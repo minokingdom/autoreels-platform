@@ -11,16 +11,28 @@
         "sourceTag": "오늘의 브리핑"
       },
       {
-        "line": "충북 진천 돈사서 화재…돼지 2천여 마리 폐사",
+        "line": "금요일밤 음주운전 646건 적발…\"연말연시 단속 강화\"",
         "mediaType": "타이포그래피",
         "role": "소식 1",
         "sourceTag": "SBS"
       },
       {
-        "line": "'선거용품 입찰비리' 구속영장 기각…선관위특검 수사 난항(종합)",
+        "line": "진료비 8억 챙기고 월급·톼직금 체불…'사무장 병원' 운영한 부부 실형",
         "mediaType": "타이포그래피",
         "role": "소식 2",
-        "sourceTag": "연합뉴스"
+        "sourceTag": "SBS"
+      },
+      {
+        "line": "음주운전 처벌받고도 또 만취 운전…50대 공무원에 벌금 2천만 원",
+        "mediaType": "타이포그래피",
+        "role": "소식 3",
+        "sourceTag": "SBS"
+      },
+      {
+        "line": "법원 \"김현 방통위 직원에 항의 보도는 사실…정당한 비판 범위\"",
+        "mediaType": "타이포그래피",
+        "role": "소식 4",
+        "sourceTag": "SBS"
       },
       {
         "line": "기사별 출처는 설명에서 확인하세요.",
@@ -29,23 +41,33 @@
         "sourceTag": "오늘의 브리핑"
       }
     ],
-    "factNote": "SBS · https://news.sbs.co.kr/news/endPage.do?news_id=N1008878743\n연합뉴스 · https://www.yna.co.kr/view/AKR20261204178652004",
+    "factNote": "SBS · https://news.sbs.co.kr/news/endPage.do?news_id=N1008878905\nSBS · https://news.sbs.co.kr/news/endPage.do?news_id=N1008878860\nSBS · https://news.sbs.co.kr/news/endPage.do?news_id=N1008878859\nSBS · https://news.sbs.co.kr/news/endPage.do?news_id=N1008878844",
     "factoryType": "briefing",
     "genre": "뉴스 브리핑",
     "id": "briefing_2026-12-05",
-    "previewSheet": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 208 360\" font-family=\"sans-serif\"><g transform=\"translate(0 0)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">도입</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">12월 5일 주요</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">뉴스</text><text x=\"7\" y=\"160\" font-size=\"7\">오늘의 브리핑</text></g></g><g transform=\"translate(104 0)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">소식 1</text><text x=\"7\" y=\"71\" font-size=\"10\" font-weight=\"700\">충북 진천 돈사서</text><text x=\"7\" y=\"85\" font-size=\"10\" font-weight=\"700\">화재…돼지 2천여</text><text x=\"7\" y=\"99\" font-size=\"10\" font-weight=\"700\">마리 폐사</text><text x=\"7\" y=\"160\" font-size=\"7\">SBS</text></g></g><g transform=\"translate(0 180)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">소식 2</text><text x=\"7\" y=\"57\" font-size=\"10\" font-weight=\"700\">'선거용품</text><text x=\"7\" y=\"71\" font-size=\"10\" font-weight=\"700\">입찰비리'</text><text x=\"7\" y=\"85\" font-size=\"10\" font-weight=\"700\">구속영장</text><text x=\"7\" y=\"99\" font-size=\"10\" font-weight=\"700\">기각…선관위특검</text><text x=\"7\" y=\"113\" font-size=\"10\" font-weight=\"700\">수사 난항(종합)</text><text x=\"7\" y=\"160\" font-size=\"7\">연합뉴스</text></g></g><g transform=\"translate(104 180)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">마무리</text><text x=\"7\" y=\"71\" font-size=\"10\" font-weight=\"700\">기사별 출처는</text><text x=\"7\" y=\"85\" font-size=\"10\" font-weight=\"700\">설명에서</text><text x=\"7\" y=\"99\" font-size=\"10\" font-weight=\"700\">확인하세요.</text><text x=\"7\" y=\"160\" font-size=\"7\">오늘의 브리핑</text></g></g></svg>",
+    "previewSheet": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 312 360\" font-family=\"sans-serif\"><g transform=\"translate(0 0)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">도입</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">12월 5일 주요</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">뉴스</text><text x=\"7\" y=\"160\" font-size=\"7\">오늘의 브리핑</text></g></g><g transform=\"translate(104 0)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">소식 1</text><text x=\"7\" y=\"64\" font-size=\"10\" font-weight=\"700\">금요일밤 음주운전</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">646건</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">적발…\"연말연시</text><text x=\"7\" y=\"106\" font-size=\"10\" font-weight=\"700\">단속 강화\"</text><text x=\"7\" y=\"160\" font-size=\"7\">SBS</text></g></g><g transform=\"translate(208 0)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">소식 2</text><text x=\"7\" y=\"50\" font-size=\"10\" font-weight=\"700\">진료비 8억</text><text x=\"7\" y=\"64\" font-size=\"10\" font-weight=\"700\">챙기고</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">월급·톼직금</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">체불…'사무장</text><text x=\"7\" y=\"106\" font-size=\"10\" font-weight=\"700\">병원' 운영한</text><text x=\"7\" y=\"120\" font-size=\"10\" font-weight=\"700\">부부 실형</text><text x=\"7\" y=\"160\" font-size=\"7\">SBS</text></g></g><g transform=\"translate(0 180)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">소식 3</text><text x=\"7\" y=\"57\" font-size=\"10\" font-weight=\"700\">음주운전</text><text x=\"7\" y=\"71\" font-size=\"10\" font-weight=\"700\">처벌받고도 또</text><text x=\"7\" y=\"85\" font-size=\"10\" font-weight=\"700\">만취 운전…50대</text><text x=\"7\" y=\"99\" font-size=\"10\" font-weight=\"700\">공무원에 벌금</text><text x=\"7\" y=\"113\" font-size=\"10\" font-weight=\"700\">2천만 원</text><text x=\"7\" y=\"160\" font-size=\"7\">SBS</text></g></g><g transform=\"translate(104 180)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">소식 4</text><text x=\"7\" y=\"57\" font-size=\"10\" font-weight=\"700\">법원 \"김현</text><text x=\"7\" y=\"71\" font-size=\"10\" font-weight=\"700\">방통위 직원에</text><text x=\"7\" y=\"85\" font-size=\"10\" font-weight=\"700\">항의 보도는</text><text x=\"7\" y=\"99\" font-size=\"10\" font-weight=\"700\">사실…정당한 비판</text><text x=\"7\" y=\"113\" font-size=\"10\" font-weight=\"700\">범위\"</text><text x=\"7\" y=\"160\" font-size=\"7\">SBS</text></g></g><g transform=\"translate(208 180)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#203750\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">마무리</text><text x=\"7\" y=\"71\" font-size=\"10\" font-weight=\"700\">기사별 출처는</text><text x=\"7\" y=\"85\" font-size=\"10\" font-weight=\"700\">설명에서</text><text x=\"7\" y=\"99\" font-size=\"10\" font-weight=\"700\">확인하세요.</text><text x=\"7\" y=\"160\" font-size=\"7\">오늘의 브리핑</text></g></g></svg>",
     "sourceTag": "SBS",
-    "sourceUrl": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008878743",
+    "sourceUrl": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008878905",
     "sources": [
       {
-        "headline": "충북 진천 돈사서 화재…돼지 2천여 마리 폐사",
+        "headline": "금요일밤 음주운전 646건 적발…\"연말연시 단속 강화\"",
         "name": "SBS",
-        "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008878743"
+        "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008878905"
       },
       {
-        "headline": "'선거용품 입찰비리' 구속영장 기각…선관위특검 수사 난항(종합)",
-        "name": "연합뉴스",
-        "url": "https://www.yna.co.kr/view/AKR20261204178652004"
+        "headline": "진료비 8억 챙기고 월급·톼직금 체불…'사무장 병원' 운영한 부부 실형",
+        "name": "SBS",
+        "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008878860"
+      },
+      {
+        "headline": "음주운전 처벌받고도 또 만취 운전…50대 공무원에 벌금 2천만 원",
+        "name": "SBS",
+        "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008878859"
+      },
+      {
+        "headline": "법원 \"김현 방통위 직원에 항의 보도는 사실…정당한 비판 범위\"",
+        "name": "SBS",
+        "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008878844"
       }
     ],
     "title": "12월 5일 주요 뉴스",
@@ -169,7 +191,7 @@
       "previewSheet": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 104 360\" font-family=\"sans-serif\"><g transform=\"translate(0 0)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#433954\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">대사</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">정말 보람이</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">없다고요?!</text><text x=\"7\" y=\"160\" font-size=\"7\">KBS Drama</text></g></g><g transform=\"translate(0 180)\"><rect width=\"100\" height=\"176\" rx=\"5\" fill=\"#433954\"/><g fill=\"#fff\"><text x=\"7\" y=\"20\" font-size=\"8\">장면</text><text x=\"7\" y=\"78\" font-size=\"10\" font-weight=\"700\">동하의 말에</text><text x=\"7\" y=\"92\" font-size=\"10\" font-weight=\"700\">발끈하는 정민아</text><text x=\"7\" y=\"160\" font-size=\"7\">KBS Drama</text></g></g></svg>",
       "publishedAt": "2026-12-04T12:23:52+00:00",
       "quote": "정말 보람이 없다고요?!",
-      "scenePlayerId": "",
+      "scenePlayerId": "F308AEEBDECE1F010DEA928155487839090E",
       "sourceTag": "KBS Drama",
       "sourceUrl": "https://www.youtube.com/watch?v=oAhvCK57Zi4",
       "title": "정말 보람이 없다고요?!",
