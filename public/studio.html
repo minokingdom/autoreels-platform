@@ -3755,6 +3755,7 @@
 <dialog id="supportDialog" class="ar-support-dialog" aria-labelledby="supportTitle">
   <header><strong><img src="/favicon.svg" width="20" height="20" alt=""> AutoReelsMaker</strong><button type="button" aria-label="닫기" data-support-close>×</button></header>
   <h2 id="supportTitle">제작 도움받기</h2><p role="status"></p>
+  <label data-support-code-field>상담원 접속번호<input data-support-code inputmode="numeric" autocomplete="one-time-code" maxlength="9" placeholder="0000 0000"></label>
   <section data-support-app hidden>
     <p>지원 앱에서 화면 공유와 터치를 허용해 주세요.</p>
     <button type="button" class="btn-primary" data-support-prepare>지원 앱 연결 준비</button>
@@ -3766,7 +3767,7 @@
     <label>내 RustDesk 기기 ID<input data-support-peer inputmode="numeric" maxlength="24" autocomplete="off"></label>
     <button type="button" class="btn-secondary" data-support-share>담당 상담원에게 ID 전달</button>
   </section>
-  <button type="button" class="btn-primary" data-support-main>도움 요청</button>
+  <button type="button" class="btn-primary" data-support-main>상담원 확인</button>
   <button type="button" class="btn-secondary" data-support-end hidden>요청 취소</button>
 </dialog>
 <link rel="stylesheet" href="/assets/support.css">

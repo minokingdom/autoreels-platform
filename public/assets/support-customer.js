@@ -4,6 +4,7 @@
   if (!dialog || window.__AR_MOBILE_SHELL) return;
   const bar = document.querySelector('#arSupportLive');
   const barEnd = bar.querySelector('button');
+  const codeInput = dialog.querySelector('[data-support-code]');
   const peer = dialog.querySelector('[data-support-peer]');
   let server = null, appLink = null;
   const isAndroid = /Android/i.test(navigator.userAgent);
@@ -35,7 +36,8 @@
     bar.dataset.active = String(['screen','touch'].includes(ticket?.sharing));
     bar.querySelector('[role=status]').textContent = ({touch:'화면·터치 지원 중',screen:'화면 공유 중'})[ticket?.sharing] || '상담원 연결 준비 중';
     dialog.querySelector('h2').textContent = '제작 도움받기';
-    message.textContent = !ticket ? stage + ' 단계에서 상담원에게 도움을 요청합니다.' :
+    dialog.querySelector('[data-support-code-field]').hidden = !!ticket;
+    message.textContent = !ticket ? '통화 중인 상담원이 알려 준 접속번호 8자리를 입력해 주세요.' :
       state === 'waiting' ? '요청을 접수했습니다. 상담원이 맡으면 이 기기에 알려드립니다.' :
       state === 'assigned' ? ticket.operator_name + ' 상담원이 '+ticket.stage+' 요청을 맡았습니다.' :
       !server ? '상담원 배정을 승인했습니다. 현재는 상담 접수만 가능합니다.' :
@@ -53,7 +55,7 @@
     dialog.querySelector('[data-support-host]').textContent = server?.host || '';
     dialog.querySelector('[data-support-key]').textContent = server?.key || '';
     primary.hidden = android || (!!ticket && state !== 'assigned');
-    primary.textContent = state === 'assigned' ? '상담원 승인' : '도움 요청';
+    primary.textContent = state === 'assigned' ? '상담원 승인' : '상담원 확인';
     end.hidden = !ticket; end.textContent = state === 'approved' ? '접수 종료' : '요청 취소';
     buttons.forEach(button => {button.textContent = state === 'assigned' ? '상담원 승인하기' : ticket ? '지원 요청 확인' : '제작 도움받기';});
   }
@@ -64,14 +66,15 @@
     busy = true; primary.disabled = true; end.disabled = op === 'end';
     const owner = account, previous = ticket;
     try {
-      if (op === 'create' && !device) saveDevice(crypto.randomUUID());
+      if (op === 'redeem-code' && !device) saveDevice(crypto.randomUUID());
       if (!device) return;
-      const response = await arApi('support',{op,device,id:ticket?.id,stage,android:isAndroid,peer:op === 'share-peer' ? peer.value : undefined,project:typeof arProjectCurrent === 'object' ? arProjectCurrent?.id : null});
+      const response = await arApi('support',{op,device,code:op === 'redeem-code' ? codeInput.value : undefined,id:ticket?.id,stage,android:isAndroid,peer:op === 'share-peer' ? peer.value : undefined,project:typeof arProjectCurrent === 'object' ? arProjectCurrent?.id : null});
       syncAccount();
       if (owner !== account || (op === 'read' && previous?.id !== ticket?.id)) return;
       if (!response.ok) throw Error(response.body.message || '지원 요청을 확인하지 못했습니다.');
       ticket = response.body.ticket; server = response.body.server || null;
       if (ticket && /^[a-f0-9]{64}$/.test(response.body.handoff || '')) appLink=linkFor(ticket.id,response.body.handoff);
+      if (op === 'redeem-code') codeInput.value = '';
       if (!ticket || ticket.peer_shared) peer.value = '';
       if (!ticket) saveDevice('');
       draw();
@@ -113,9 +116,11 @@
   primary.addEventListener('click',()=>{
     syncAccount();
     if (!account) { if(dialog.open) dialog.close(); openDealerAuthModal(); return; }
-    void act(ticket ? 'approve' : 'create');
+    if (!ticket && !/^\d{8}$/.test(codeInput.value.replace(/[ -]/g,''))) {message.textContent='접속번호 8자리를 입력해 주세요.'; codeInput.focus(); return;}
+    void act(ticket ? 'approve' : 'redeem-code');
   });
   dialog.querySelector('[data-support-share]').addEventListener('click',()=>act('share-peer'));
+  codeInput.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();primary.click();}});
   barEnd.addEventListener('click',()=>act('end'));
   end.addEventListener('click',()=>act('end'));
   dialog.querySelector('[data-support-close]').addEventListener('click',()=>dialog.close());

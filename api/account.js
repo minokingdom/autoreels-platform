@@ -162,14 +162,15 @@ module.exports = async function handler(req, res) {
       return send(res, 200, { ok: true });
     }
     if (action === 'support-android' && req.method === 'POST') {
-      const result = await require('../lib/server/support-queue').androidHandoff(await readBody(req));
+      const result = await require('../lib/server/support-queue').androidHandoff(await readBody(req),req);
       return send(res,200,{ok:true,...result});
     }
-    if (action === 'admin-support' && ['GET','POST'].includes(req.method)) {
+    if (['admin-support','admin-support-access'].includes(action) && ['GET','POST'].includes(req.method)) {
       const session = adminSession.readAdmin(req);
       const staff = session && adminSession.allowed(session.id) && (await db.query("SELECT u.id,u.name FROM ar_users u JOIN ar_login_identities i ON i.user_id=u.id WHERE u.id=$1 AND u.session_version=$2 AND i.provider='kakao' AND i.connected", [session.id,session.version])).rows[0];
       if (!staff) return send(res,401,{ok:false,error:'admin_session_required'});
-      const result = await require('../lib/server/support-queue').operator(staff,req.method === 'POST' ? await readBody(req) : null);
+      const support = require('../lib/server/support-queue');
+      const result = await (action === 'admin-support-access' ? support.staffAccess : support.operator)(staff,req.method === 'POST' ? await readBody(req) : null);
       return send(res,200,{ok:true,...result});
     }
     if (['admin-specialties', 'admin-members', 'admin-api-costs'].includes(action) && req.method === 'GET') {
@@ -337,8 +338,12 @@ module.exports = async function handler(req, res) {
       return send(res, 401, { ok: false, error: 'login_required', message: '로그인이 필요합니다.' });
     }
 
+    if (action === 'support-operator' && ['GET','POST'].includes(req.method)) {
+      const result=await require('../lib/server/support-queue').delegatedOperator(user,req.method === 'POST' ? await readBody(req) : null);
+      return send(res,200,{ok:true,...result});
+    }
     if (action === 'support' && req.method === 'POST') {
-      const result = await require('../lib/server/support-queue').customer(user,await readBody(req));
+      const result = await require('../lib/server/support-queue').customer(user,await readBody(req),req);
       return send(res,200,{ok:true,...result});
     }
     if (action === 'me') return send(res, 200, await mePayload(user));

@@ -1,7 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart' show SystemNavigator;
+import 'package:flutter/services.dart' show FilteringTextInputFormatter;
 import 'package:http/http.dart' as http;
 import 'package:flutter_hbb/common.dart';
 import 'package:flutter_hbb/models/platform_model.dart';
@@ -15,8 +16,10 @@ class AutoReelsSupportPage extends StatefulWidget {
 
 class _SupportState extends State<AutoReelsSupportPage> with WidgetsBindingObserver {
   static final endpoint = Uri.https('autoreelsmaker.kr', '/api/account', {'action':'support-android'});
+  final codeInput = TextEditingController();
+  String? previousCode, retryNonce;
   Map<String,String>? request;
-  String agent = '', stage = '', notice = '도움을 요청한 스튜디오 탭으로 돌아가 주세요. 상담원이 배정되면 그 탭에서 지원 앱을 열 수 있어요.';
+  String agent = '', stage = '', notice = '통화 중인 상담원이 알려 준 접속번호 8자리를 입력해 주세요.';
   bool linked = false, busy = false, checking = false, ending = false;
   Timer? timer;
   DateTime? lastSeen;
@@ -37,6 +40,7 @@ class _SupportState extends State<AutoReelsSupportPage> with WidgetsBindingObser
   @override
   void dispose() {
     timer?.cancel();
+    codeInput.dispose();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -44,9 +48,36 @@ class _SupportState extends State<AutoReelsSupportPage> with WidgetsBindingObser
   Future<Map> call(String op, Map<String,String> ctx, [String? peer, String? sharing]) async {
     final response = await http.post(endpoint, headers:{'Content-Type':'application/json'},
       body:jsonEncode({...ctx,'op':op,if(peer != null) 'peer':peer,if(sharing != null) 'sharing':sharing})).timeout(const Duration(seconds:8));
+    if (op == 'redeem-code' && [400,409,429].contains(response.statusCode)) {
+      final error = jsonDecode(utf8.decode(response.bodyBytes));
+      throw FormatException(error['message'] ?? '번호를 확인해 주세요.');
+    }
     if (response.statusCode == 409) throw const FormatException('지원 요청이 종료됐거나 연결 시간이 지났습니다.');
     if (response.statusCode != 200) throw Exception('서버 연결을 다시 시도해 주세요.');
     return jsonDecode(utf8.decode(response.bodyBytes)) as Map;
+  }
+
+  Future<void> enterCode() async {
+    final code = codeInput.text.trim();
+    if (busy || code.length != 8) return;
+    if (previousCode != code || retryNonce == null) {
+      final random = Random.secure();
+      retryNonce = List.generate(32, (_) => random.nextInt(256).toRadixString(16).padLeft(2,'0')).join();
+      previousCode = code;
+    }
+    FocusScope.of(context).unfocus();
+    setState(() {busy = true;});
+    try {
+      final result = await call('redeem-code',{'code':code,'nonce':retryNonce!});
+      request = {'id':result['id'] as String,'token':retryNonce!};
+      agent = result['operator'] as String;
+      stage = result['stage'] as String;
+      codeInput.clear();
+      previousCode = retryNonce = null;
+      notice = '상담원이 내 화면을 보면서 필요한 버튼을 직접 눌러 제작을 도와드려요.';
+    } on FormatException catch(e) { notice = e.message; }
+    catch (_) { notice = '번호를 확인하지 못했습니다. 다시 시도해 주세요.'; }
+    finally { if (mounted) setState(() {busy = false;}); }
   }
 
   Future<void> stop(String message) async {
@@ -170,10 +201,15 @@ class _SupportState extends State<AutoReelsSupportPage> with WidgetsBindingObser
             const SizedBox(height:10),
             Text(notice,style:const TextStyle(color:Color(0xffd4d8df),height:1.5,fontSize:16)),
             if(request == null) ...[
-              const SizedBox(height:18),
+              const SizedBox(height:12),
+              TextField(controller:codeInput,maxLength:8,keyboardType:TextInputType.number,
+                inputFormatters:[FilteringTextInputFormatter.digitsOnly],onChanged:(_) => setState(() {}),
+                onSubmitted:(_) => enterCode(),style:const TextStyle(color:Colors.white,fontSize:20,letterSpacing:3),
+                decoration:const InputDecoration(labelText:'상담원 접속번호',counterText:'',filled:true,fillColor:Color(0xff30353d),labelStyle:TextStyle(color:Colors.white70))),
+              const SizedBox(height:10),
               SizedBox(width:double.infinity,height:50,child:ElevatedButton(
                 style:ElevatedButton.styleFrom(backgroundColor:const Color(0xff9ecaff),foregroundColor:const Color(0xff102538)),
-                onPressed:() => SystemNavigator.pop(),child:const Text('지원 앱 닫기',style:TextStyle(fontWeight:FontWeight.bold,fontSize:16)))),
+                onPressed:busy || codeInput.text.length != 8 ? null : enterCode,child:const Text('상담원 확인',style:TextStyle(fontWeight:FontWeight.bold,fontSize:16)))),
             ],
             if(ready) ...[
               const SizedBox(height:20),

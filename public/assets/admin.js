@@ -689,6 +689,8 @@ function showLogin() {
   login.hidden = false;
   dashboard.hidden = true;
   byId('supportTickets').replaceChildren();
+  byId('supportIssued').textContent='';
+  byId('supportAgents').replaceChildren();
   logout.hidden = true;
   refresh.hidden = true;
   loadedCollections = false;
@@ -1335,11 +1337,11 @@ async function refreshSupport() {
     if (response.status === 401) {showLogin(); return;}
     if (response.status !== 200) throw Error('대기 목록을 불러오지 못했습니다.');
     list.replaceChildren();
-    status.textContent = response.body.tickets.length ? '접수 순서로 표시합니다.' : '현재 접수된 요청이 없습니다.';
+    status.textContent = response.body.tickets.length ? '진행 중인 원격지원입니다.' : '진행 중인 원격지원이 없습니다.';
     for (const t of response.body.tickets) {
       const row = el('li',''), details = el('div',''), who = [t.branch,t.customer].filter(Boolean).join(' · ');
-      details.append(el('strong','',who),el('p','muted',[t.stage,t.project,dateTime(t.created_at)].filter(Boolean).join(' · ')));
-      details.append(el('small','',t.state === 'waiting' ? '배정 대기' : t.operator_name+' · '+(t.state === 'approved' ? '고객 승인 완료' : '고객 승인 대기')));
+      details.append(el('strong','',who || '전화 상담'),el('p','muted',[t.stage,t.project,dateTime(t.created_at)].filter(Boolean).join(' · ')));
+      details.append(el('small','',t.phone_call && !t.redeemed_at ? '고객이 번호 입력 전' : t.state === 'waiting' ? '배정 대기' : t.operator_name+' · '+(t.state === 'approved' ? '고객 승인 완료' : '고객 승인 대기')));
       if (t.mine && t.peer_id && response.body.server) {
         const server=response.body.server;
         const connect=el('a','mini-btn','고객에게 연결 요청');
@@ -1368,12 +1370,41 @@ async function refreshSupport() {
   } catch(e) {status.textContent=e.message;}
   finally {supportLoading=false;}
 }
+byId('supportIssue').addEventListener('click',async e=>{
+  const btn=e.currentTarget, out=byId('supportIssued'); btn.disabled=true;
+  try {
+    const r=await request('admin-support',{op:'issue-code'});
+    if(r.status!==200) throw Error(r.body.message || '발급하지 못했습니다.');
+    out.textContent='접속번호 '+r.body.code.slice(0,4)+' '+r.body.code.slice(4)+' · '+new Date(r.body.code_until).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})+'까지';
+    await refreshSupport();
+  } catch(e){out.textContent=e.message;} finally {btn.disabled=false;}
+});
+async function loadSupportAgents() {
+  const list=byId('supportAgents'), status=byId('supportAccessStatus');
+  try {
+    const r=await request('admin-support-access',{op:'search',query:byId('supportAgentQuery').value});
+    if(r.status!==200) throw Error(r.body.message || '회원을 확인하지 못했습니다.');
+    list.replaceChildren(); status.textContent=r.body.members.length ? '' : '조회된 회원이 없습니다.';
+    for(const m of r.body.members) {
+      const row=el('li',''), label=el('span','',[m.name || '회원',m.branch,'#'+m.id].filter(Boolean).join(' · '));
+      const btn=el('button','mini-btn',m.enabled?'상담 권한 해제':'상담 권한 부여');
+      btn.type='button';btn.addEventListener('click',async()=>{
+        btn.disabled=true;
+        try {const res=await request('admin-support-access',{op:m.enabled?'revoke':'grant',userId:m.id});if(res.status!==200)throw Error(res.body.message || '권한을 변경하지 못했습니다.');await loadSupportAgents();}
+        catch(e){status.textContent=e.message;btn.disabled=false;}
+      });
+      row.append(label,btn);list.append(row);
+    }
+  } catch(e){status.textContent=e.message;}
+}
+byId('supportAccess').addEventListener('toggle',e=>{if(e.target.open)void loadSupportAgents();});
+byId('supportAgentSearch').addEventListener('submit',e=>{e.preventDefault();void loadSupportAgents();});
 byId('supportRefresh').addEventListener('click',refreshSupport);
 setInterval(()=>{if (!document.hidden) void refreshSupport();},5000);
 
 // 왼쪽(모바일 상단) 메뉴: 원페이지 스크롤 대신 메뉴별 화면 전환
 const ADMIN_VIEWS = {
-  support: '원격지원 대기 목록',
+  support: '전화 원격지원',
   overview: '대시보드',
   apiCosts: 'API 요금',
   members: '회원 관리',
