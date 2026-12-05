@@ -8020,6 +8020,7 @@
       const prev = _arCnState.sheetTab || 'ai';
       _arCnState.sheetOpen = true;
       _arCnState.sheetTab = next;
+      if (document.body.classList.contains('ar-sheet-min')) arToggleSheet(false, true);
       arCnSyncSheetUI();
       const wf = document.getElementById('arCnWorkflowColumn');
       if (wf && window.innerWidth < 1024) wf.scrollTop = 0;
@@ -8246,7 +8247,7 @@
         document.getElementById(id)?.classList.add('hidden');
       });
       document.body.classList.add('ar-cn-mode');
-      document.body.classList.remove('ar-sheet-min', 'ar-sheet-full');
+      arToggleSheet(false, true);
       _arCnState.sheetOpen = true;
       if (!fromHistory) _arCnState.sheetTab = 'ai';
       arCnPopulateSamplePhotos(false);

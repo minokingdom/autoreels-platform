@@ -2035,7 +2035,7 @@ body:not(.ar-cn-mode) #viewPreview.ar-service-home > #studioWorkflowColumn,
 body:not(.ar-cn-mode):has(#viewPreview.ar-service-home:not(.hidden)) #mobileStepBar,
 body:not(.ar-cn-mode):has(#viewPreview.ar-service-home:not(.hidden)) #mobileLiveDock {display:none!important}
 @media(max-width:1023px){
-  body.ar-sheet:not(.ar-cn-mode):has(#viewPreview.ar-service-home:not(.hidden)) {overflow:auto}
+  body.ar-sheet:not(.ar-cn-mode):has(#viewPreview.ar-service-home:not(.hidden)) { overflow: visible; overscroll-behavior: auto; }
   body.ar-sheet:not(.ar-cn-mode):has(#viewPreview.ar-service-home:not(.hidden)) .studio-topbar {display:flex!important}
 }
 
@@ -2078,7 +2078,6 @@ body:not(.ar-cn-mode):has(#viewPreview.ar-service-home:not(.hidden)) #mobileLive
   #arPhotoCollageModal .ar-cl-stage,#arPhotoCollageModal .ar-cl-sheet{grid-column:auto}
   #arPhotoCollageModal .ar-cl-grip{display:none}
 }
-#arCnSheetHandle{pointer-events:none}
 body.ar-sheet:where(.ar-work-docked),body.ar-cn-mode{--ar-sheet:calc(50dvh - var(--ar-msb))}
 #studioWorkPreview,#arCnWorkPreview{white-space:nowrap}
 @media(max-width:1023px){
@@ -2126,12 +2125,6 @@ body.ar-sheet:where(.ar-work-docked),body.ar-cn-mode{--ar-sheet:calc(50dvh - var
 .story-pronunciation input { width: 100%; display: block; margin-top: 4px; padding: 7px; }
 #storyReadings button, .story-pronunciation button { min-height: 36px; padding: 4px 8px; }
 
-/* Use the visible fixed viewport when mobile Chrome's toolbar changes height. */
-@media(max-width:1023px){
-  body.ar-cn-mode #arCnWorkflowColumn{top:50%;height:auto}
-  body.ar-cn-mode #arCnMonitorColumn{bottom:50%}
-  body.ar-cn-mode #arCnQuickBar{top:25%;max-height:49%;overflow-y:auto}
-}
 
 .ar-duration-control{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:4px 6px;min-width:0;color:var(--text,#ededed);font-size:12px;white-space:nowrap}
 .ar-duration-control>label:first-child{color:#a9adb6}

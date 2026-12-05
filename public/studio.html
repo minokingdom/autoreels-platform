@@ -47,7 +47,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preload" as="script" href="/assets/shorts/sns-transport.js" />
-  <link rel="preload" as="script" href="/assets/app/app.js?v=20261205-service-flow" />
+  <link rel="preload" as="script" href="/assets/app/app.js?v=20261205-cardnews-scroll" />
   <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <!-- 장식·캔버스 전용 폰트(34종)는 첫 화면 렌더링을 막지 않도록 비동기 로드 -->
   <link rel="stylesheet" href="https://hangeul.pstatic.net/hangeul_static/css/maru-buri.css" media="print" onload="this.media='all'" />
@@ -76,7 +76,7 @@
   <link rel="stylesheet" href="/assets/app/astryx-tokens.css?v=0.7.16" />
   <link rel="stylesheet" href="/assets/design-system.css?v=1" />
   <link rel="stylesheet" href="/assets/cut-panel.css?v=responsive-editor" />
-  <link rel="stylesheet" href="/assets/app/app.css?v=20261205-collage-actions" />
+  <link rel="stylesheet" href="/assets/app/app.css?v=20261205-cardnews-scroll" />
   <link rel="stylesheet" href="/assets/app/splash.css?v=restore-2500" />
   <script>
     // 랜딩(첫 방문자의 /)으로 열릴 때는 스플래시를 그리지 않음 — 12-account-billing-sns.js 의 shouldShowLandingOnBoot 와 같은 판단
@@ -2275,7 +2275,7 @@
       <!-- 우측(PC) / 하단 드래그 바텀시트(모바일): 오토릴스 #studioWorkflowColumn 과 1:1 동일 -->
       <div id="arCnWorkflowColumn" class="lg:col-span-7 order-2">
         <!-- 모바일 전용 드래그 손잡이 (#arSheetHandle 과 100% 동일: 절반 ↔ 전체 ↔ 접기 3단계) -->
-        <div id="arCnSheetHandle" aria-hidden="true"><span></span></div>
+        <button type="button" id="arCnSheetHandle" aria-controls="arCnWorkflowColumn" aria-expanded="true" aria-label="편집 시트 전체화면으로 보기"><span aria-hidden="true"></span></button>
         <div class="studio-card">
           <!-- 상단 모드 전환(릴스 | 카드뉴스) + 장수 선택 바 (오토릴스 '길이' 바 위치·스타일 100% 동일!) -->
           <div class="flex items-center justify-between gap-1.5 px-3 sm:px-6 pt-2 lg:pt-5">
@@ -3741,7 +3741,7 @@
       document.body.className = '';
       document.body.innerHTML = '<div class="bar"><span>모바일 화면 (390×844)</span><a href="/studio">PC 버전으로</a></div><div class="frame"><iframe src="/studio?v=' + Date.now() + '" title="오토릴스메이커 모바일 스튜디오"></iframe></div>';
     } else {
-      document.write('<script src="/assets/shorts/sns-transport.js"><\/script><script src="/assets/app/app.js?v=20261205-portone-review-gate"><\/script>');
+      document.write('<script src="/assets/shorts/sns-transport.js"><\/script><script src="/assets/app/app.js?v=20261205-cardnews-scroll"><\/script>');
     }
   </script>
   <!--

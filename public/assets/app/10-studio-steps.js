@@ -1099,9 +1099,10 @@
     // ★ 휴대폰: 미리보기 위 고정 + 아래 바텀시트 (2026-11-17 사장님 요청)
     //   body.ar-sheet 일 때 CSS 가 미리보기를 위에, 단계 칸을 아래 시트(화면 약 절반)로 고정
     // ==========================================================================
-    function arToggleSheet(force) {
+    function arToggleSheet(force, cardNews = false) {
       const classes = document.body.classList;
-      if(!arUsesWorkflowSheet() || classes.contains('ar-cn-mode')) {
+      if (classes.contains('ar-cn-mode') !== cardNews) return;
+      if (!arUsesWorkflowSheet()) {
         classes.remove('ar-sheet-min','ar-sheet-full');
         return;
       }
@@ -1110,28 +1111,45 @@
       const min = force === true || (force === undefined && wasFull);
       const full = force === 'full' || (force === undefined && !wasMin && !wasFull);
       const closing = !wasMin && min && arUsesWorkflowSheet();
-      const savedEnding = closing && arEndingTabActive() && (updateCurrentDealerFromPreview() || arEndingSavedInSheet);
+      const savedEnding = !cardNews && closing && arEndingTabActive() && (updateCurrentDealerFromPreview() || arEndingSavedInSheet);
       classes.toggle('ar-sheet-min', min);
       classes.toggle('ar-sheet-full', full);
       if (closing) {
-        const wf = document.getElementById('studioWorkflowColumn');
-        if (wf) wf.scrollTop = 0;
-        const cnWf = document.getElementById('arCnWorkflowColumn');
-        if (cnWf) cnWf.scrollTop = 0;
+        document.getElementById(cardNews ? 'arCnWorkflowColumn' : 'studioWorkflowColumn').scrollTop = 0;
       }
-      if ((wasMin || (full && !wasFull)) && arWorkflowSheetExpanded()) {
+      if (!cardNews && (wasMin || (full && !wasFull)) && arWorkflowSheetExpanded()) {
         if (wasMin) arEndingSavedInSheet = false;
         arPauseForStudioEdit();
       }
-      ['arSheetHandle', 'arCnSheetHandle'].forEach((hid) => {
-        const h = document.getElementById(hid);
-        if (h) {
-          h.setAttribute('aria-expanded', String(!min));
-          h.setAttribute('aria-label', min ? '편집 시트 펼치기' : full ? '편집 시트 접기' : '편집 시트 전체화면으로 보기');
-        }
-      });
+      const handle = document.getElementById(cardNews ? 'arCnSheetHandle' : 'arSheetHandle');
+      if (handle) {
+        handle.setAttribute('aria-expanded', String(!min));
+        handle.setAttribute('aria-label', min ? '편집 시트 펼치기' : full ? '편집 시트 접기' : '편집 시트 전체화면으로 보기');
+      }
       if (savedEnding && !arEditSheetOpen && !isPlaying) togglePlayPause();
     }
+    function arBindSheetHandle(h, toggle) {
+      // 탭은 세 높이를 순환하고, 드래그는 움직인 방향으로 한 단계 이동합니다.
+      let y0 = null;
+      h.addEventListener('pointerdown', (e) => {
+        if (!e.isPrimary || e.button !== 0) return;
+        y0 = e.clientY;
+        h.setPointerCapture(e.pointerId);
+      });
+      h.addEventListener('pointercancel', () => { y0 = null; });
+      h.addEventListener('pointerup', (e) => {
+        if (!e.isPrimary || y0 == null) return;
+        const dy = e.clientY - y0;
+        y0 = null;
+        if (Math.abs(dy) <= 8) toggle();
+        else if (dy > 0) toggle(!document.body.classList.contains('ar-sheet-full'));
+        else toggle(document.body.classList.contains('ar-sheet-min') ? false : 'full');
+      });
+      // 터치는 pointerup에서 처리하고 키보드·보조기기의 클릭도 지원합니다.
+      h.addEventListener('click', (e) => { if (e.detail === 0) toggle(); });
+    }
+    const cardNewsHandle = document.getElementById('arCnSheetHandle');
+    if (cardNewsHandle) arBindSheetHandle(cardNewsHandle, force => arToggleSheet(force, true));
     function arSetupSheetMode() {
       const wasOn = document.body.classList.contains('ar-sheet');
       const on = arUsesWorkflowSheet();
@@ -1160,24 +1178,7 @@
         h.setAttribute('aria-label', '편집 시트 전체화면으로 보기');
         h.setAttribute('aria-expanded', 'true');
         h.innerHTML = '<span></span>';
-        // 탭은 세 높이를 순환하고, 드래그는 움직인 방향으로 한 단계 이동합니다.
-        let y0 = null;
-        h.addEventListener('pointerdown', (e) => {
-          if (!e.isPrimary || e.button !== 0) return;
-          y0 = e.clientY;
-          h.setPointerCapture(e.pointerId);
-        });
-        h.addEventListener('pointercancel', () => { y0 = null; });
-        h.addEventListener('pointerup', (e) => {
-          if (!e.isPrimary || y0 == null) return;
-          const dy = e.clientY - y0;
-          y0 = null;
-          if (Math.abs(dy) <= 8) arToggleSheet();
-          else if (dy > 0) arToggleSheet(!document.body.classList.contains('ar-sheet-full'));
-          else arToggleSheet(document.body.classList.contains('ar-sheet-min') ? false : 'full');
-        });
-        // 터치는 pointerup에서 처리하고 키보드·보조기기의 클릭도 지원합니다.
-        h.addEventListener('click', (e) => { if (e.detail === 0) arToggleSheet(); });
+        arBindSheetHandle(h, arToggleSheet);
         wf.insertBefore(h, wf.firstChild);
       }
     }
