@@ -111,12 +111,12 @@ class _SupportState extends State<AutoReelsSupportPage> with WidgetsBindingObser
         final renewed = await gFFI.invokeMethodWithResult<dynamic>('autoreels_renew');
         if (renewed != true) throw const FormatException('지원 시간이 지나 연결을 종료했습니다.');
         lastSeen = DateTime.now();
-      } else if (agent.isEmpty) {
+      } else {
         final details = await call('inspect',ctx);
         if (!identical(request,ctx) || ending) return;
+        if (agent.isEmpty) notice = '상담원이 내 화면을 보면서 필요한 버튼을 직접 눌러 제작을 도와드려요.';
         agent = details['operator'] as String;
         stage = details['stage'] as String;
-        notice = '상담원이 내 화면을 보면서 필요한 버튼을 직접 눌러 제작을 도와드려요.';
       }
     } on FormatException catch(e) {
       await stop(e.message);

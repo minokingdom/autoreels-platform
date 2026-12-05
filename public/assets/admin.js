@@ -1337,6 +1337,10 @@ async function refreshSupport() {
     if (response.status === 401) {showLogin(); return;}
     if (response.status !== 200) throw Error('대기 목록을 불러오지 못했습니다.');
     list.replaceChildren();
+    const issued=byId('supportIssued');
+    if(issued.dataset.ticket && !response.body.tickets.some(t=>t.id===issued.dataset.ticket && !t.redeemed_at)) {
+      issued.textContent='';delete issued.dataset.ticket;
+    }
     status.textContent = response.body.tickets.length ? '진행 중인 원격지원입니다.' : '진행 중인 원격지원이 없습니다.';
     for (const t of response.body.tickets) {
       const row = el('li',''), details = el('div',''), who = [t.branch,t.customer].filter(Boolean).join(' · ');
@@ -1375,6 +1379,7 @@ byId('supportIssue').addEventListener('click',async e=>{
   try {
     const r=await request('admin-support',{op:'issue-code'});
     if(r.status!==200) throw Error(r.body.message || '발급하지 못했습니다.');
+    out.dataset.ticket=r.body.id;
     out.textContent='접속번호 '+r.body.code.slice(0,4)+' '+r.body.code.slice(4)+' · '+new Date(r.body.code_until).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})+'까지';
     await refreshSupport();
   } catch(e){out.textContent=e.message;} finally {btn.disabled=false;}
