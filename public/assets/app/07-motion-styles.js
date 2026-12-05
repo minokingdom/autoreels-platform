@@ -814,72 +814,24 @@
       window.AR_CAMERA_MOTION_MODES = AR_CAMERA_MOTION_MODES;
     }
 
-    // 전체 27종 정제 전환 풀 (카드뒤집기·체커보드·바운스만 자동 제외): 장르 대표 전환 뒤에 나머지 전부를 결정론적 셔플로 이어붙여 긴 영상도 중복 0!
-    const AR_CLEAN_POOL = [24, 25, 26, 27, 28, 29, 3, 4, 5, 6, 10, 11, 15, 16, 17, 18, 19, 21, 22, 23, 2, 1, 8, 9, 12, 14, 0];
-    const AR_GENTLE_CAMS = ['zoomIn', 'zoomOut', 'panX', 'panY', 'diag'];
-    const AR_STYLE_PHOTO_ANIM = {
-      art:       { modes: [10, 21, 16, 25, 28, 1],  cam: 'panY' },
-      film:      { modes: [15, 11, 25, 10, 27, 23], cam: 'zoomOut' },
-      editorial: { modes: [16, 21, 28, 24, 10, 23], cam: 'panX' },
-      kinetic:   { modes: [24, 29, 27, 26, 25, 3],  cam: 'zoomIn' },
-      broadcast: { modes: [24, 3, 26, 29, 11, 22],  cam: 'zoomIn' },
-      game:      { modes: [24, 25, 27, 29, 2, 18],  cam: 'zoomIn' },
-      note:      { modes: [16, 28, 5, 26, 17, 10],  cam: 'panY' },
-      food:      { modes: [21, 10, 24, 28, 25, 16], cam: 'zoomIn' },
-      lifestyle: { modes: [25, 28, 10, 24, 29, 21], cam: 'diag' },
-      business:  { modes: [23, 27, 6, 24, 3, 26],   cam: 'panX' }
+    // 한 테마의 컷은 같은 편집 문법을 따른다. 강한 전환은 필요한 장르에서만 쓴다.
+    const AR_THEME_ENTRANCE = {
+      art: [1, 'panY'], film: [-1, 'zoomOut'], editorial: [3, 'panX'],
+      kinetic: [22, 'zoomIn'], broadcast: [3, 'zoomIn'], game: [2, 'zoomIn'],
+      note: [16, 'panY'], food: [-1, 'zoomIn'], lifestyle: [-1, 'diag'], business: [3, 'panX'],
+      '감성': [-1, 'zoomOut'], '고급': [-1, 'zoomIn'], '브이로그': [-1, 'panX'],
+      '타이포': [22, 'zoomIn'], '손글씨': [1, 'panY'], '뉴스·방송': [3, 'zoomIn'],
+      '카드뉴스': [28, 'steady'], '비포·애프터': [22, 'steady'], '테크': [2, 'panX']
     };
-    const AR_CAT_PHOTO_ANIM = {
-      '감성':     { modes: [10, 21, 28, 16, 25, 1],  cam: 'diag' },
-      '고급':     { modes: [23, 6, 27, 10, 21, 11],  cam: 'zoomOut' },
-      '브이로그':  { modes: [24, 29, 25, 28, 26, 15], cam: 'panX' },
-      '타이포':    { modes: [3, 24, 27, 22, 26, 29],  cam: 'zoomIn' },
-      '손글씨':    { modes: [16, 28, 10, 5, 21, 25],  cam: 'panY' },
-      '뉴스·방송': { modes: [24, 3, 11, 26, 29, 22],  cam: 'zoomIn' },
-      '카드뉴스':  { modes: [28, 16, 5, 26, 17, 4],   cam: 'panX' },
-      '비포·애프터': { modes: [22, 27, 3, 24, 2, 6],   cam: 'panX' },
-      '재미':     { modes: [24, 29, 25, 26, 28, 18], cam: 'zoomIn' },
-      '테크':     { modes: [2, 27, 23, 24, 25, 29],  cam: 'zoomOut' },
-      '럭셔리':    { modes: [23, 21, 6, 27, 10, 16],  cam: 'zoomOut' }
-    };
-    function arBuildFullTransitionDeck(primaryModes, seedNum) {
-      const primary = [];
-      const seen = new Set();
-      for (const m of (primaryModes || [])) {
-        if (!seen.has(m)) { seen.add(m); primary.push(m); }
-      }
-      const rest = AR_CLEAN_POOL.filter((m) => !seen.has(m));
-      // 결정론적 시드 셔플 (미리보기·스크럽·MP4 내보내기 완전 일치)
-      let s = (seedNum >>> 0) || 1337;
-      for (let i = rest.length - 1; i > 0; i--) {
-        s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
-        const j = s % (i + 1);
-        const tmp = rest[i]; rest[i] = rest[j]; rest[j] = tmp;
-      }
-      // primary도 motionSeed에 따라 시작 위치를 자연스럽게 회전
-      const deck = primary.concat(rest);
-      const shift = seedNum ? (seedNum % Math.max(1, primary.length)) : 0;
-      if (!shift) return deck;
-      return deck.slice(shift).concat(deck.slice(0, shift));
-    }
+    let arRenderingMotionStyle = null;
     function arResolvePhotoMotionSpec(cutIdx) {
-      const ds = typeof getActiveDesign === 'function' ? getActiveDesign() : null;
+      const ds = arRenderingMotionStyle || (typeof getActiveDesign === 'function' ? getActiveDesign() : null);
       if (typeof campaign !== 'undefined' && campaign && campaign.isPhotoCollageMode) {
         return { mode: -1, camMode: 'still', accent: (ds && ds.accent) || '#ffffff' };
       }
-      const id = (ds && ds.id) ? String(ds.id) : '';
-      let h = 0;
-      for (let i = 0; i < id.length; i++) h = ((h * 33) ^ id.charCodeAt(i)) >>> 0;
-      const preset = (ds && ds.s100Genre && AR_STYLE_PHOTO_ANIM[ds.s100Genre])
-        || (ds && ds.cat && AR_CAT_PHOTO_ANIM[ds.cat])
-        || { modes: [], cam: AR_GENTLE_CAMS[h % AR_GENTLE_CAMS.length] };
-      const seedOffset = (typeof campaign !== 'undefined' && campaign && Number.isFinite(Number(campaign.motionSeed)))
-        ? Math.abs(Math.floor(Number(campaign.motionSeed)))
-        : 0;
-      const deck = arBuildFullTransitionDeck(preset.modes, (h ^ Math.imul(seedOffset + 1, 2654435761)) >>> 0);
-      // 1컷(idx=0)은 바로 선명하게 시작하고, 2컷부터는 전체 27종 정제 전환 풀에서 매 컷 서로 다른 전환효과를 적용
-      let mode = cutIdx <= 0 ? -1 : deck[(cutIdx - 1) % deck.length];
-      let camMode = preset.cam;
+      const [entrance, camera] = AR_THEME_ENTRANCE[ds?.s100Genre] || AR_THEME_ENTRANCE[ds?.cat] || [-1, 'zoomIn'];
+      let mode = cutIdx > 0 ? entrance : -1;
+      let camMode = camera;
       const ov = typeof getCutElementOverride === 'function' ? getCutElementOverride(cutIdx) : null;
       if (ov && ov.photo) {
         if (ov.photo.entrance !== undefined && ov.photo.entrance !== null && ov.photo.entrance !== '' && ov.photo.entrance !== 'auto') {
@@ -896,7 +848,8 @@
 
     function arComputeSteadyPose(idx, prog, w, h, baseScale, isVid) {
       if (isVid || idx < 0) return { z: baseScale, px: 0, py: 0 };
-      const p = mClamp(prog);
+      const t = mClamp(prog);
+      const p = t * t * (3 - 2 * t);
       const spec = arResolvePhotoMotionSpec(idx);
       const camMode = spec.camMode;
       const dir = idx % 2 === 0 ? 1 : -1;
@@ -1704,6 +1657,15 @@
     }
 
     function renderMotionFrame(c, W, H, t, mainDuration, totalCuts, d, spec, V) {
+      const previous = arRenderingMotionStyle;
+      arRenderingMotionStyle = spec;
+      try {
+        return arPaintMotionFrame(c, W, H, t, mainDuration, totalCuts, d, spec, V);
+      } finally {
+        arRenderingMotionStyle = previous;
+      }
+    }
+    function arPaintMotionFrame(c, W, H, t, mainDuration, totalCuts, d, spec, V) {
       const custom = spec.custom;
       const userColor = campaign.colorKey && campaign.colorKey !== 'default';
       const pal = typeof IND !== 'undefined' && IND.key !== 'auto' ? AR_IND_PALETTE[IND.key] : null;

@@ -89,7 +89,11 @@
 
     // 풀블리드 9:16 헬퍼 (전체 화면 꽉 채우고 등장 완료 후 흔들림·불필요한 줌 없이 완전 고정)
     function s100FullBleed(c, S, cutIdx, local, lp, W, H, opts = {}) {
+      c.save();
+      const grade = {film:'sepia(0.16) saturate(0.9)', food:'saturate(1.10) contrast(1.035)', editorial:'saturate(0.89) contrast(1.04)'}[s100ActiveStyle?.s100Genre];
+      if (grade && !campaign.cutFilters?.[cutIdx] && 'filter' in c) c.filter = grade;
       inPhotoFade(c, S, cutIdx, local, 0, 0, W, H, opts.zoom || 1.02, 0);
+      c.restore();
       if (opts.tint) { c.fillStyle = opts.tint; c.fillRect(0, 0, W, H); }
       if (opts.pattern) { c.fillStyle = s100Pattern(c, opts.pattern); c.fillRect(0, 0, W, H); }
       const collageNoCap = typeof campaign !== 'undefined' && campaign && campaign.isPhotoCollageMode && campaign.noDefaultCaptions;
@@ -120,29 +124,29 @@
       s100_art_botanical: 'gowun', s100_art_stainedglass: 'hahmlet', s100_art_pencil: 'pen',
       s100_art_acrylic: 'aggro',
       // 필름 10종
-      s100_film_super8: 'sunflower', s100_film_vhs: 'orbit', s100_film_kodak35: 'gowun',
-      s100_film_polaroid: 'singleday', s100_film_crt: 'orbit', s100_film_newspaper: 'hahmlet',
+      s100_film_super8: 'sunflower', s100_film_vhs: 'nanumcode', s100_film_kodak35: 'gowun',
+      s100_film_polaroid: 'singleday', s100_film_crt: 'orbit', s100_film_newspaper: 'nanumprint',
       s100_film_poster: 'paperlogy', s100_film_cassette: 'gugi', s100_film_90smag: 'aggro',
       s100_film_docu: 'diphylleia',
       // 매거진 10종
-      s100_ed_vogue: 'diphylleia', s100_ed_swiss: 'paperlogy', s100_ed_museum: 'grandiflora',
+      s100_ed_vogue: 'diphylleia', s100_ed_swiss: 'paperlogy', s100_ed_museum: 'nanumprint',
       s100_ed_goldfoil: 'hahmlet', s100_ed_noir: 'songmyung', s100_ed_monochrome: 'paperlogy',
       s100_ed_brutalist: 'gmarket', s100_ed_whitegallery: 'gowun', s100_ed_lookbook: 'diphylleia',
       s100_ed_arch: 'gmarket',
       // 키네틱 10종
-      s100_kin_slam: 'aggro', s100_kin_curtain: 'paperlogy', s100_kin_cyber: 'orbit',
+      s100_kin_slam: 'gothica1', s100_kin_curtain: 'paperlogy', s100_kin_cyber: 'orbit',
       s100_kin_glitch: 'gugi', s100_kin_wave: 'stylish', s100_kin_stamp: 'paperlogy',
       s100_kin_iso: 'gmarket', s100_kin_marquee: 'aggro', s100_kin_liquid: 'diphylleia',
       s100_kin_spotlight: 'hahmlet',
       // 방송·TV 10종
       s100_tv_breaking: 'aggro', s100_tv_variety: 'cafe24', s100_tv_docu_nar: 'hahmlet',
-      s100_tv_podcast: 'paperlogy', s100_tv_sports: 'gmarket', s100_tv_finance: 'gmarket',
+      s100_tv_podcast: 'paperlogy', s100_tv_sports: 'gothica1', s100_tv_finance: 'gmarket',
       s100_tv_interview: 'dodum', s100_tv_top5: 'paperlogy', s100_tv_review: 'cafe24',
       s100_tv_qa: 'jua',
       // 게임·만화 10종
       s100_gm_rpg: 'gugi', s100_gm_arcade: 'orbit', s100_gm_manga: 'kirang',
       s100_gm_webtoon: 'cafe24', s100_gm_gameboy: 'gugi', s100_gm_popart: 'bagel',
-      s100_gm_stickerbook: 'cute', s100_gm_toyblock: 'bagel', s100_gm_terminal: 'orbit',
+      s100_gm_stickerbook: 'cute', s100_gm_toyblock: 'bagel', s100_gm_terminal: 'nanumcode',
       s100_gm_tcg: 'aggro',
       // 노트·학습 10종
       s100_nt_chalkboard: 'gaegu', s100_nt_whiteboard: 'poorstory', s100_nt_gridnote: 'pen',
@@ -165,12 +169,12 @@
       s100_bz_bodypro: 'paperlogy', s100_bz_timesale: 'aggro', s100_bz_ceo: 'hahmlet',
       s100_bz_vip: 'diphylleia'
     };
-    let _s100ActiveStyleId = '';
+    let s100ActiveStyle = null;
 
     function s100DrawCaption(c, W, H, caption, opts) {
       if (!caption || opts.capHidden) return;
       const { cutIdx, local, fontKey, x, y, maxW, maxLines, maxSize, minSize, color, align = 'center', shadow, boxBg, boxBorder, boxRadius = 12, padX = 20, padY = 12, strokeCol, strokeW = 0, offsetColor, offsetDx = 0, offsetDy = 0, ent = 1 } = opts;
-      const baseFontKey = (_s100ActiveStyleId && S100_RICH_FONTS[_s100ActiveStyleId]) || fontKey;
+      const baseFontKey = S100_RICH_FONTS[s100ActiveStyle?.mstyle] || fontKey;
       const resolvedKey = mCapFont(cutIdx, baseFontKey);
       if (typeof kitEnsureFont === 'function') kitEnsureFont(resolvedKey);
       const F = KIT_FONTS[resolvedKey] || KIT_FONTS.sans;
@@ -204,6 +208,22 @@
       fit.lines.forEach((ln, li) => {
         const ly = startY + li * fit.lh;
         c.save();
+        // 글자는 최종 위치에서 드러나고, 등장 후에는 기준선을 고정한다.
+        const genre = s100ActiveStyle?.s100Genre;
+        const phase = mClamp((ent - li * 0.06) / (1 - li * 0.06));
+        if (phase < 1) {
+          const width = Math.min(maxW, c.measureText(ln).width);
+          const left = align === 'left' ? x : align === 'right' ? x - width : x - width / 2;
+          if (genre === 'art' || genre === 'note' || genre === 'game') {
+            const reveal = genre === 'game' ? Math.floor(phase * 12) / 12 : phase;
+            c.beginPath(); c.rect(left - 5, ly - fit.lh, (width + 10) * reveal, fit.lh * 2); c.clip();
+          } else if (genre === 'kinetic' || genre === 'broadcast') {
+            c.beginPath(); c.rect(left - 8, ly + fit.lh * (0.7 - 1.4 * phase), width + 16, fit.lh * 1.4 * phase); c.clip();
+          } else {
+            c.globalAlpha *= phase;
+            c.translate(0, (1 - phase) * fit.size * 0.14);
+          }
+        }
         if (offsetColor) { c.fillStyle = offsetColor; c.fillText(ln, x + offsetDx, ly + offsetDy, maxW); }
         if (strokeCol && strokeW > 0) {
           c.lineJoin = 'round'; c.lineWidth = strokeW; c.strokeStyle = strokeCol;
@@ -217,12 +237,25 @@
     }
 
     function arRenderStudio100Frame(c, W, H, t, mainDuration, totalCuts, d, sp) {
+      const previousStyle = s100ActiveStyle;
+      s100ActiveStyle = sp;
+      c.save();
+      try {
+        s100PaintFrame(c, W, H, t, mainDuration, totalCuts, d, sp);
+      } finally {
+        c.restore();
+        s100ActiveStyle = previousStyle;
+      }
+    }
+
+    function s100PaintFrame(c, W, H, t, mainDuration, totalCuts, d, sp) {
       const cutDur = Math.max(0.5, mainDuration / Math.max(1, totalCuts));
       const cutIdx = Math.min(totalCuts - 1, Math.floor(t / cutDur));
       const local = Math.max(0, t - cutIdx * cutDur);
       const lp = mClamp(local / cutDur);
       const M = sp.mstyle;
-      const S = kitScene(t, mainDuration, false);
+      const rewind = (M === 's100_film_vhs' || M === 's100_tv_sports') && cutIdx > 0 && cutIdx === totalCuts - 1;
+      const S = kitScene(t, mainDuration, false, rewind);
       const rawCap = (campaign.cutCaptions && campaign.cutCaptions[cutIdx]) || campaign.hook || '';
       const capOv = mCapOv(cutIdx);
       const caption = capOv.hidden ? '' : gCleanCaption(rawCap);
@@ -234,7 +267,6 @@
       const fg = sp.accent2 || (sp.light ? '#18181b' : '#ffffff');
       const brandName = (campaign && campaign.hideCardOnVideo) ? '' : ((d && (d.branch || d.name)) || (typeof IND !== 'undefined' && IND.place) || 'AUTOREELS');
 
-      c.save();
       const bgGrad = c.createLinearGradient(0, 0, 0, H);
       bgGrad.addColorStop(0, sp.bg1 || '#111216');
       bgGrad.addColorStop(1, sp.bg2 || sp.bg1 || '#1a1c24');
@@ -242,13 +274,7 @@
       c.fillRect(0, 0, W, H);
 
       if (typeof STUDIO_100_RENDERERS[M] === 'function') {
-        _s100ActiveStyleId = M;
-        try {
-          STUDIO_100_RENDERERS[M]({ c, W, H, t, mainDuration, totalCuts, d, sp, cutDur, cutIdx, local, lp, S, caption, capHidden, ent, rem, accent, fg, brandName });
-        } finally {
-          _s100ActiveStyleId = '';
-        }
-        c.restore();
+        STUDIO_100_RENDERERS[M]({ c, W, H, t, mainDuration, totalCuts, d, sp, cutDur, cutIdx, local, lp, S, caption, capHidden, ent, rem, accent, fg, brandName });
         return;
       }
 
@@ -550,5 +576,4 @@
         c.fillStyle = accent; c.fillRect(32, 704, 44 * ent, 3);
         s100DrawCaption(c, W, H, caption, { cutIdx, local, fontKey: 'maru', x: 32, y: 780, maxW: W - 64, maxLines: 3, maxSize: 36, minSize: 22, color: '#f4f4f5', align: 'left', shadow: 'rgba(0,0,0,0.85)', ent, capHidden });
       }
-      c.restore();
     }

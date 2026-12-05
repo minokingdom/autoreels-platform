@@ -2213,3 +2213,7 @@ body.ar-cut-editing #previewEditEntry, #previewViewport:has([data-generation-sta
 #webPhotoResults button { width: 100%; text-align: left; }
 #webPhotoResults img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: contain; background: var(--bg-deep); border-radius: var(--studio-control); }
 #webPhotoResults span { display: block; font-size: .8rem; overflow-wrap: anywhere; }
+
+@font-face { font-family: 'AR Nanum Coding'; src: url('../fonts/point/NanumGothicCoding-Bold.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'AR Nanum Myeongjo'; src: url('../fonts/point/NanumMyeongjo-Bold.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'AR Gothic A1'; src: url('../fonts/point/GothicA1-Black.woff2') format('woff2'); font-weight: 900; font-display: swap; }

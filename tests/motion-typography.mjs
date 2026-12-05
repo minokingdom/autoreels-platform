@@ -56,6 +56,21 @@ try {
     const check = (ok, reason) => { if (!ok) failures.push(reason); };
     const text = '가을 컬러 네일로\n손끝에 담은 오늘의 기분';
     let checks = 0;
+    // 사진 3장을 네 컷에 재배치할 때 두 번째 컷 중간(4초)에 카메라가 되감기지 않아야 한다.
+    const oldPhotos = campaign.uploadedPhotos, oldPlan = campaign.scenePlan, oldCount = campaign.cutCountOverride;
+    try {
+      campaign.uploadedPhotos = [cv, cv, cv];
+      campaign.cutCountOverride = 4;
+      campaign.scenePlan = [1, 0, 2, 0].map(photoIdx => ({photoIdx}));
+      for (const t of [3.25, 3.99, 4.01, 5.75]) {
+        const scene = kitScene(t, 12, false);
+        check(scene.motionIdx === 1 && Math.abs(scene.p - (t - 3) / 3) < 0.001, 'mapped cut restarts camera at ' + t);
+      }
+    } finally {
+      campaign.uploadedPhotos = oldPhotos;
+      campaign.scenePlan = oldPlan;
+      campaign.cutCountOverride = oldCount;
+    }
     for (const mode of ['mask', 'focus', 'spring']) {
       for (const duration of [0.3, 1.2, 8]) {
         cutElementOverrides = {};

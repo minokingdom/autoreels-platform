@@ -118,6 +118,9 @@
       // ── 모던 · 테크 · 레트로 · 팝 ──
       sans: { f: GENRE_FONTS.sans, w: 800, k: 1 },
       pretL: { f: '"Pretendard Variable", Pretendard, sans-serif', w: 500, k: 1 },
+      nanumcode: { f: '"AR Nanum Coding", monospace', w: 700, k: 1 },
+      nanumprint: { f: '"AR Nanum Myeongjo", serif', w: 700, k: 1.03 },
+      gothica1: { f: '"AR Gothic A1", sans-serif', w: 900, k: 1 },
       pretM: { f: '"Pretendard Variable", Pretendard, sans-serif', w: 600, k: 1 },
       dodum: { f: '"Gowun Dodum", "Pretendard Variable", sans-serif', w: 400, k: 1.02 },
       mono: { f: '"JetBrains Mono", "Orbit", "Gowun Dodum", monospace', w: 700, k: 0.94 },
@@ -263,7 +266,7 @@
       const n = Math.max(1, getTargetCutCount());
       return all.length > n ? all.slice(0, n) : all;
     }
-    function kitScene(t, mainDuration, isOutro) {
+    function kitScene(t, mainDuration, isOutro, reverseClip = false) {
       const photos = arScenePhotos();
       const n = photos.length;
       if (!n) return { photos, n: 0, idx: 0, p: 0, tp: 1, into: t, sceneDur: mainDuration };
@@ -274,9 +277,16 @@
       const cuts = Math.max(1, getTargetCutCount());
       const cutIdx = Math.min(cuts - 1, Math.max(0, Math.floor(tt / mainDuration * cuts)));
       const selected = campaign.scenePlan && campaign.scenePlan[cutIdx];
-      const chosen = selected && Number.isInteger(selected.photoIdx) && campaign.uploadedPhotos[selected.photoIdx] ? selected.photoIdx : idx;
-      if (!isOutro) syncCutVideos(chosen, Math.max(0, (window.__realTimelineT || 0) - (selected && Number.isInteger(selected.photoIdx) ? getCutStart(cutIdx) : toRealTime(idx * sceneDur))));
-      return { photos, n, idx, cutIdx, cuts, p: Math.min(1, into / sceneDur), tp: idx === 0 || isOutro ? 1 : Math.min(1, into / 0.85), into, sceneDur };
+      const mapped = selected && Number.isInteger(selected.photoIdx) && !!campaign.uploadedPhotos[selected.photoIdx];
+      const chosen = mapped ? selected.photoIdx : idx;
+      const motionIdx = mapped ? cutIdx : idx;
+      const span = mapped ? mainDuration / cuts : sceneDur;
+      const elapsed = mapped ? Math.max(0, tt - cutIdx * span) : into;
+      if (!isOutro) {
+        const start = mapped ? getCutStart(cutIdx) : toRealTime(idx * sceneDur);
+        syncCutVideos(chosen, Math.max(0, (window.__realTimelineT || 0) - start), reverseClip ? getCutLengths()[cutIdx] : 0);
+      }
+      return { photos, n, idx, motionIdx, cutIdx, cuts, p: Math.min(1, elapsed / span), tp: motionIdx === 0 || isOutro ? 1 : Math.min(1, elapsed / 0.85), into: elapsed, sceneDur: span };
     }
     function kitImg(S, k) {
       if (!S.n) return null;
@@ -347,13 +357,13 @@
         if (m === 3) return { s: 1.06, x: 0, y: -10 + 20 * p };
         return { s: 1.04 + 0.03 * p, x: -10 + 20 * p, y: 8 - 16 * p };
       };
-      const mc = kb(o.still ? 0.5 : S.p, S.idx + k);
-      const mp = kb(1, S.idx + k - 1);
+      const cutK = (S.motionIdx ?? S.idx) + k;
+      const mc = kb(o.still ? 0.5 : S.p, cutK);
+      const mp = kb(1, cutK - 1);
       const isStillCollage = typeof campaign !== 'undefined' && campaign && campaign.isPhotoCollageMode && S.cuts <= 1;
       const tp = (o.still || isStillCollage) ? 1 : S.tp;
       const e = tp < 0.5 ? 4 * tp * tp * tp : 1 - Math.pow(-2 * tp + 2, 3) / 2;
       const kitAccents = ['wipe', 'slide', 'blinds'];
-      const cutK = S.idx + k;
       const tr = o.trans || ((cutK > 0 && cutK % 3 === 2) ? kitAccents[(((Math.floor(cutK / 3) + (spec.seed || 0)) % kitAccents.length) + kitAccents.length) % kitAccents.length] : 'fade');
       const draw = (img, m, dx, dy, sc, a) => {
         c.globalAlpha = a;

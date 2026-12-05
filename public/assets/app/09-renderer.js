@@ -3789,7 +3789,7 @@
       }
     }
 
-    function syncCutVideos(activeIdx, localSec) {
+    function syncCutVideos(activeIdx, localSec, reverseSpan = 0) {
       if (document.body.classList.contains('ar-meme-mode') && window.__arCurrentMemeItem && !campaign.uploadedPhotos[activeIdx]?._continuousVideo) return arSyncMemeClips(activeIdx, localSec);
       campaign.uploadedPhotos.forEach((m, i) => {
         if (!m || !m._isVideo) return;
@@ -3798,6 +3798,14 @@
           return;
         }
         const dur = m.duration && isFinite(m.duration) ? m.duration : 0;
+        // 리플레이 테마의 마지막 무음 B롤만 되감는다. 목소리와 자막 시간은 정방향이다.
+        if (reverseSpan > 0 && dur > 0 && !m._continuousVideo && !m._keepAudio) {
+          if (!m.paused) m.pause();
+          const last = Math.max(0, Math.min(dur, reverseSpan) - 1 / 30);
+          const position = Math.max(0, last - localSec);
+          if (!m.seeking && Math.abs(m.currentTime - position) >= 1 / 30) m.currentTime = position;
+          return;
+        }
         let want = 0;
         if (m._continuousVideo && dur > 0.2) {
           const trimStart = Math.max(0, Math.min(dur - 0.5, Number(m._trimStart) || 0));
