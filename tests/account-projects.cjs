@@ -256,16 +256,14 @@ function load(file,deps={},env={},extra={}){const module={exports:{}};vm.runInNe
  env.ADMIN_CONSOLE_USER_IDS='1';
  const pgNoAuth = await adminCall('admin-pg-test-account',{body:{op:'create'}});
  assert.equal(pgNoAuth.statusCode,401);
- const pgAdminLogin = await adminCall('admin-console-login',{body:{token:env.ADMIN_TOKEN},headers:{cookie:loggedAdmin.headers['Set-Cookie'].split(';')[0]}});
- const pgAdminCookie = pgAdminLogin.headers['Set-Cookie'].split(';')[0];
- const pgCreated = await adminCall('admin-pg-test-account',{body:{op:'create'},headers:{cookie:pgAdminCookie}});
+ const pgCreated = await adminCall('admin-pg-test-account',{body:{op:'create'},headers:{cookie:adminCookie}});
  assert.equal(pgCreated.statusCode,200);
  assert.equal(pgCreated.body.phone,'010-0000-7179');
  assert.ok(pgCreated.body.password.length >= 12);
  const pgLoginRes = response();
  await account({headers:req.headers,query:{action:'login'},method:'POST',body:{phone:pgCreated.body.phone,password:pgCreated.body.password}},pgLoginRes);
  assert.equal(pgLoginRes.statusCode,200);
- const pgDeleted = await adminCall('admin-pg-test-account',{body:{op:'delete'},headers:{cookie:pgAdminCookie}});
+ const pgDeleted = await adminCall('admin-pg-test-account',{body:{op:'delete'},headers:{cookie:adminCookie}});
  assert.equal(pgDeleted.statusCode,200);
  assert.equal(pgDeleted.body.deleted,true);
  await pg.query('UPDATE ar_users SET session_version=session_version+1 WHERE id=1');

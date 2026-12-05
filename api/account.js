@@ -203,7 +203,8 @@ module.exports = async function handler(req, res) {
       const reviewPhone = '010-0000-7179';
       if (op === 'delete') {
         const del = await db.query('DELETE FROM ar_users WHERE phone = $1 RETURNING id', [reviewPhone]);
-        return send(res, 200, { ok: true, deleted: del.rowCount > 0, phone: reviewPhone, message: del.rowCount ? 'PG 심사용 테스트 계정을 삭제했습니다.' : '삭제할 심사용 테스트 계정이 없습니다.' });
+        const deleted = (del.rows && del.rows.length > 0) || Number(del.rowCount || 0) > 0;
+        return send(res, 200, { ok: true, deleted, phone: reviewPhone, message: deleted ? 'PG 심사용 테스트 계정을 삭제했습니다.' : '삭제할 심사용 테스트 계정이 없습니다.' });
       }
       const rand = require('node:crypto').randomBytes(6).toString('base64url').replace(/[^a-zA-Z0-9]/g, 'A').slice(0, 8);
       const password = `PgRev${rand}!9`;
