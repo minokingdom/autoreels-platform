@@ -1,7 +1,18 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>원격 상담 · AutoReelsMaker</title><link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/assets/support-operator.css"><script defer src="/assets/support-operator.js"></script></head>
-<body><main><header><img src="/favicon.svg" alt="" width="24" height="24"><strong>AutoReelsMaker</strong></header>
-<h1>전화 원격지원</h1><p>고객과 통화하면서 접속번호를 알려 주세요.</p>
-<a hidden id="login" href="/api/account?action=kakao-start&amp;entry=%2Fsupport-operator.html">상담원 로그인</a>
-<button hidden id="issue" type="button">접속번호 발급</button>
-<output id="number" aria-live="polite"></output><p id="status" role="status"></p><ul id="calls"></ul></main></body></html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>원격 상담 · AutoReelsMaker</title><link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="/assets/app/astryx-tokens.css?v=0.7.16"><link rel="stylesheet" href="/assets/design-system.css?v=1">
+<link rel="stylesheet" href="/assets/support-operator.css?v=ds-1"><script defer src="/assets/support-operator.js?v=ds-1"></script></head>
+<body><main>
+<header class="op-top"><span class="op-brand"><img src="/favicon.svg" alt="" width="22" height="22"><strong>AutoReelsMaker</strong></span><span class="op-role">상담원</span></header>
+<h1>전화 원격지원</h1><p class="op-lead">고객과 통화하면서 접속번호를 알려 주세요.</p>
+<section class="op-card" aria-labelledby="opCodeTitle">
+  <h2 id="opCodeTitle">접속번호</h2>
+  <p class="op-help">고객이 스튜디오의 「제작 도움받기」에 입력하는 8자리 번호입니다.</p>
+  <a hidden id="login" class="op-btn op-btn-primary" href="/api/account?action=kakao-start&amp;entry=%2Fsupport-operator.html">상담원 로그인</a>
+  <button hidden id="issue" type="button" class="op-btn op-btn-primary">접속번호 발급</button>
+  <output id="number" class="op-code" aria-live="polite"></output>
+</section>
+<p id="status" class="op-status" role="status"></p>
+<section class="op-calls" aria-labelledby="opCallsTitle"><h2 id="opCallsTitle">진행 중인 상담</h2><ul id="calls"></ul></section>
+</main></body></html>

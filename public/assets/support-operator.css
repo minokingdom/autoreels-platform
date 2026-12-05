@@ -1,1 +1,40 @@
-*{box-sizing:border-box}body{margin:0;background:#12151b;color:#f3f5f9;font:16px/1.55 Pretendard,system-ui,sans-serif}main{max-width:30rem;margin:auto;padding:24px 18px}header{display:flex;align-items:center;gap:8px}h1{margin:32px 0 4px;font-size:26px}p{color:#bfc9d8}button,a{display:inline-block;background:#a4caff;color:#11233c;text-decoration:none;border:0;border-radius:9px;padding:11px 16px;font:inherit;font-weight:650;cursor:pointer}button:disabled{opacity:.55}ul{list-style:none;margin:0;padding:0}li{display:grid;gap:10px;margin:12px 0;padding:16px;background:#20252d;border:1px solid #39434f;border-radius:12px}li button{justify-self:start;background:#313b48;color:#eef2f8}output{display:block;font-weight:700;font-size:20px;margin-top:12px}[hidden]{display:none!important}
+/* 상담원 원격지원 화면: 스튜디오 공통 토큰(design-system.css)을 그대로 씁니다. */
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;background:var(--background);color:var(--foreground);font:15px/1.55 var(--brand-font);-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:break-word}
+main{max-width:30rem;margin:auto;padding:20px 18px 40px}
+[hidden]{display:none!important}
+.op-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:14px;border-bottom:1px solid var(--border)}
+.op-brand{display:inline-flex;align-items:center;gap:8px;font-size:15px}
+.op-role{padding:3px 9px;border:1px solid var(--border);border-radius:999px;background:var(--raised);color:var(--secondary-foreground);font-size:12px;font-weight:500}
+h1{margin:28px 0 6px;font-size:24px;font-weight:700;letter-spacing:-.01em}
+h2{margin:0;font-size:15px;font-weight:600}
+.op-lead{margin:0;color:var(--secondary-foreground)}
+.op-card{display:grid;gap:12px;margin-top:22px;padding:18px;background:var(--card);border:1px solid var(--border);border-radius:var(--astryx-radius-container)}
+.op-help{margin:-6px 0 0;color:var(--secondary-foreground);font-size:13px}
+.op-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border:1px solid transparent;border-radius:var(--astryx-radius-element);font:inherit;font-size:14px;font-weight:600;text-decoration:none;cursor:pointer;transition:background-color var(--astryx-duration-fast) ease,transform var(--astryx-duration-fast) ease}
+.op-btn:active{transform:scale(.98)}
+.op-btn:disabled{opacity:.5;cursor:default}
+.op-btn:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
+.op-btn-primary{background:var(--primary);color:var(--primary-foreground)}
+.op-btn-primary:hover{background:color-mix(in srgb,var(--primary) 82%,var(--foreground))}
+.op-btn-secondary{background:var(--raised);color:var(--foreground);border-color:var(--border);font-weight:500}
+.op-btn-secondary:hover{border-color:var(--border-strong)}
+.op-card .op-btn{width:100%}
+.op-code{display:grid;gap:2px;padding:14px 16px;background:var(--raised);border:1px solid var(--border);border-radius:var(--astryx-radius-element)}
+.op-code:empty{display:none}
+.op-code span{color:var(--secondary-foreground);font-size:12px}
+.op-code strong{font-size:30px;font-weight:700;letter-spacing:.12em;font-variant-numeric:tabular-nums}
+.op-status{min-height:1.55em;margin:14px 2px 0;color:var(--secondary-foreground);font-size:13px}
+.op-status:empty{display:none}
+.op-calls{margin-top:26px}
+.op-calls ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:10px}
+.op-calls ul:empty::after{content:"진행 중인 상담이 없습니다.";display:block;padding:18px;border:1px dashed var(--border-strong);border-radius:var(--astryx-radius-container);color:var(--secondary-foreground);font-size:13px;text-align:center}
+.op-call{display:grid;gap:12px;padding:16px;background:var(--card);border:1px solid var(--border);border-radius:var(--astryx-radius-container)}
+.op-call-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.op-call-head strong{font-size:15px;font-weight:600;overflow-wrap:anywhere}
+.op-badge{flex:none;display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;background:var(--raised);border:1px solid var(--border);color:var(--secondary-foreground);font-size:12px;font-weight:500}
+.op-badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.op-badge[data-tone="wait"]{color:var(--semantic-warning)}
+.op-badge[data-tone="ready"]{color:var(--semantic-positive)}
+.op-call-actions{display:flex;gap:8px}
+.op-call-actions .op-btn-primary{flex:1}

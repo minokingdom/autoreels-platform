@@ -1,25 +1,37 @@
-#supportDialog { color-scheme:dark; color:#ecf0f6; background:#20242b; border:1px solid #454b55; border-radius:18px; width:min(26rem,calc(100% - 24px)); padding:22px; margin:auto; }
-#supportDialog::backdrop {background:rgb(0 0 0 / .64);}
-#supportDialog header {display:flex; justify-content:space-between; align-items:center; color:#b9c8de;}
-#supportDialog header button {width:44px;height:44px;font-size:22px;}
-#supportDialog h2 {font-size:22px;font-weight:700;margin:12px 0;}
-#supportDialog p {font-size:15px;line-height:1.65;color:#c8ced7;margin:0 0 20px;}
-#supportDialog [data-support-main],#supportDialog [data-support-end] {width:100%;min-height:44px;margin-top:6px;}
-#supportDialog [hidden] {display:none;}
-@media(max-width:600px){#supportDialog {margin:auto auto 0;width:100%;max-width:100%;border-radius:20px 20px 0 0;padding-bottom:max(20px,env(safe-area-inset-bottom));}}
+/* 제작 도움받기 창: 스튜디오 공통 모달(.ar-modal-card)과 같은 토큰을 씁니다. */
+#supportDialog { color-scheme:dark; color:var(--foreground); background:var(--card); border:1px solid var(--border-strong); border-radius:var(--studio-sheet); box-shadow:0 24px 80px rgba(0,0,0,.55); width:min(26rem,calc(100% - 24px)); max-height:90dvh; overflow:auto; padding:var(--astryx-spacing-5); margin:auto; font-family:var(--brand-font); word-break:keep-all; }
+#supportDialog::backdrop { background:color-mix(in srgb,var(--astryx-color-overlay) 92%,transparent); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); }
+#supportDialog[open] { animation:arModalIn 180ms var(--ease-out); }
+#supportDialog, #supportDialog * { box-sizing:border-box; }
+#supportDialog [hidden] { display:none!important; }
+#supportDialog [data-support-close]:focus:not(:focus-visible) { outline:none; }
+#supportDialog header { display:flex; justify-content:space-between; align-items:center; gap:var(--astryx-spacing-3); padding-bottom:var(--astryx-spacing-3); border-bottom:1px solid var(--border); }
+#supportDialog header strong { display:inline-flex; align-items:center; gap:6px; font-size:13px; font-weight:600; color:var(--secondary-foreground); }
+#supportDialog h2 { margin:var(--astryx-spacing-4) 0 6px; font-size:20px; font-weight:700; letter-spacing:-.01em; }
+#supportDialog p { margin:0 0 var(--astryx-spacing-4); font-size:14px; line-height:1.6; color:var(--secondary-foreground); }
+#supportDialog p[role=status]:empty { display:none; }
+#supportDialog section { margin-bottom:var(--astryx-spacing-2); }
+.ar-support-field { display:grid; gap:6px; margin-bottom:var(--astryx-spacing-3); font-size:12px; color:var(--secondary-foreground); }
+.ar-support-field .studio-input { width:100%; height:48px; padding:0 14px; font-size:16px; }
+#supportDialog [data-support-code] { height:56px; font-size:22px; font-weight:600; letter-spacing:.18em; text-align:center; font-variant-numeric:tabular-nums; }
+#supportDialog [data-support-code]::placeholder { letter-spacing:.18em; }
+#supportDialog .btn-primary, #supportDialog .btn-secondary { display:flex; align-items:center; justify-content:center; width:100%; min-height:48px; margin-top:var(--astryx-spacing-2); font-size:15px; text-decoration:none; cursor:pointer; }
+#supportDialog .btn-primary:disabled, #supportDialog .btn-secondary:disabled { opacity:.5; cursor:default; }
+#supportDialog dl { display:grid; gap:4px; margin:0 0 var(--astryx-spacing-3); padding:12px 14px; background:var(--raised); border:1px solid var(--border); border-radius:var(--studio-control); font-size:13px; }
+#supportDialog dt { color:var(--secondary-foreground); font-size:12px; }
+#supportDialog dd { margin:0 0 6px; overflow-wrap:anywhere; user-select:all; font-variant-numeric:tabular-nums; }
+@media(max-width:600px){
+  #supportDialog { inset:auto 0 0 0; margin:0; width:auto; max-width:none; border-radius:var(--studio-sheet) var(--studio-sheet) 0 0; border-bottom:0; padding-top:8px; padding-bottom:max(20px,env(safe-area-inset-bottom)); }
+  #supportDialog::before { content:""; display:block; width:36px; height:4px; margin:0 auto 12px; border-radius:4px; background:var(--border-strong); }
+}
 
-#supportDialog dd {overflow-wrap:anywhere;user-select:all;margin:0 0 8px;}
-#supportDialog [data-support-peer] {display:block;width:100%;margin:6px 0;padding:10px;border:1px solid #707782;border-radius:8px;background:#242831;}
-#supportDialog {max-height:90dvh;overflow:auto;}
-#supportDialog [data-support-code] {display:block;width:100%;margin:6px 0 12px;padding:10px;border:1px solid #606973;border-radius:8px;color:white;background:#292e36;font-size:19px;letter-spacing:.15em;}
-#settingsSupportConsole {display:grid;place-items:center;text-align:center;}
-#settingsSupportConsole[hidden], #studioSupportOperator[hidden] {display:none!important;}
-#supportDialog header strong {display:inline-flex;align-items:center;gap:6px;font-size:13px;}
-#supportDialog [data-support-launch],#supportDialog [data-support-prepare] {display:grid;place-items:center;width:100%;min-height:46px;border-radius:10px;background:#a4caff;color:#11233c;font-size:15px;font-weight:700;}
-#supportDialog [hidden] {display:none!important;}
-.ar-support-live {display:flex;align-items:center;gap:8px;width:100%;min-height:40px;margin-bottom:10px;padding:4px 6px 4px 12px;border:1px solid #324348;border-radius:9px;background:#202c31;color:#eef3f6;font-size:13px;font-weight:650;}
-.ar-support-live[hidden] {display:none;}
-.ar-support-live::before {content:"";width:7px;height:7px;border-radius:50%;background:#9da7ae;}
-.ar-support-live[data-active="true"]::before {background:#71dcaf;}
-.ar-support-live button {margin-left:auto;min-width:50px;min-height:34px;border:1px solid #657372;border-radius:6px;background:#2a383c;color:#eef3f6;font-weight:700;}
-@media(max-width:600px){#supportDialog::before {content:"";display:block;width:31px;height:4px;margin:0 auto 10px;border-radius:4px;background:#58606c;} #supportDialog {padding-top:8px;}}
+#settingsSupportConsole { display:grid; place-items:center; text-align:center; }
+#settingsSupportConsole[hidden], #studioSupportOperator[hidden] { display:none!important; }
+
+/* 미리보기 위 '상담원 연결 중' 막대 */
+.ar-support-live { display:flex; align-items:center; gap:8px; width:100%; min-height:40px; margin-bottom:10px; padding:4px 6px 4px 12px; border:1px solid var(--border); border-radius:var(--studio-control); background:var(--card); color:var(--foreground); font-size:13px; font-weight:600; }
+.ar-support-live[hidden] { display:none; }
+.ar-support-live::before { content:""; width:7px; height:7px; border-radius:50%; background:var(--secondary-foreground); }
+.ar-support-live[data-active="true"]::before { background:var(--semantic-positive); }
+.ar-support-live button { margin-left:auto; min-width:52px; min-height:32px; padding:0 10px; border:1px solid var(--border); border-radius:var(--astryx-radius-inner); background:var(--raised); color:var(--foreground); font-weight:600; cursor:pointer; }
+.ar-support-live button:hover { border-color:var(--border-strong); }

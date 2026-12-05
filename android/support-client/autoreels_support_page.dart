@@ -182,43 +182,71 @@ class _SupportState extends State<AutoReelsSupportPage> with WidgetsBindingObser
     }
   }
 
+  // 스튜디오 공통 토큰(public/assets/design-system.css, 어두운 화면 값)과 같은 색·모서리
+  static const _bg = Color(0xff141518), _card = Color(0xff202329), _raised = Color(0xff2c2f37);
+  static const _line = Color(0x1affffff), _lineStrong = Color(0xff525252), _focus = Color(0xff6d9cfe);
+  static const _text = Colors.white, _sub = Color(0xff9e9e9e), _primary = Color(0xffa1caff), _onPrimary = Color(0xff111111);
+  static const _positive = Color(0xff90ca90);
+  static final _control = BorderRadius.circular(10);
+
+  ButtonStyle get _primaryButton => ElevatedButton.styleFrom(
+    backgroundColor:_primary, foregroundColor:_onPrimary, elevation:0,
+    disabledBackgroundColor:_raised, disabledForegroundColor:_sub,
+    shape:RoundedRectangleBorder(borderRadius:_control),
+    textStyle:const TextStyle(fontWeight:FontWeight.w600,fontSize:16));
+
   @override
   Widget build(BuildContext context) {
     final ready = !linked && agent.isNotEmpty;
     return Scaffold(
-      backgroundColor: const Color(0xff121417),
-      appBar: AppBar(backgroundColor: const Color(0xff181b20), foregroundColor: Colors.white,
-        title: const Row(children:[Icon(Icons.smart_display_outlined,color:Color(0xffffca68)), SizedBox(width:8),Text('AutoReelsMaker',style:TextStyle(fontWeight:FontWeight.w700))]),
-        actions:[if(linked) TextButton(onPressed:end,child:const Text('지원 종료'))]),
+      backgroundColor: _bg,
+      appBar: AppBar(backgroundColor:_bg, foregroundColor:_text, elevation:0, scrolledUnderElevation:0,
+        shape:const Border(bottom:BorderSide(color:_line)),
+        title: const Row(children:[Icon(Icons.smart_display_outlined,color:Color(0xffffca68),size:22), SizedBox(width:8),Text('AutoReelsMaker',style:TextStyle(fontWeight:FontWeight.w600,fontSize:16))]),
+        actions:[if(linked) Padding(padding:const EdgeInsets.only(right:8),child:OutlinedButton(onPressed:end,
+          style:OutlinedButton.styleFrom(foregroundColor:_text,backgroundColor:_raised,side:const BorderSide(color:_line),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(6))),
+          child:const Text('지원 종료',style:TextStyle(fontWeight:FontWeight.w600))))]),
       body: SafeArea(child: Column(children:[
         if (!linked) const Spacer(),
-        Container(width:double.infinity, padding:const EdgeInsets.fromLTRB(24,20,24,24),
-          decoration:const BoxDecoration(color:Color(0xff202329),borderRadius:BorderRadius.vertical(top:Radius.circular(24))),
+        Container(width:double.infinity, padding:const EdgeInsets.fromLTRB(20,10,20,24),
+          decoration:const BoxDecoration(color:_card,borderRadius:BorderRadius.vertical(top:Radius.circular(20)),border:Border(top:BorderSide(color:_lineStrong))),
           child:Column(crossAxisAlignment:CrossAxisAlignment.start, mainAxisSize:MainAxisSize.min, children:[
-            Center(child:Container(width:38,height:4,decoration:BoxDecoration(color:const Color(0xff66707b),borderRadius:BorderRadius.circular(4)))),
-            const SizedBox(height:20),
-            const Text('제작 도움받기',style:TextStyle(color:Colors.white,fontSize:24,fontWeight:FontWeight.w700)),
-            if(agent.isNotEmpty) Padding(padding:const EdgeInsets.only(top:12),child:Text('$agent 상담원 · $stage',style:const TextStyle(color:Color(0xffa9cdf6),fontSize:15))),
+            Center(child:Container(width:36,height:4,decoration:BoxDecoration(color:_lineStrong,borderRadius:BorderRadius.circular(4)))),
+            const SizedBox(height:18),
+            const Text('제작 도움받기',style:TextStyle(color:_text,fontSize:20,fontWeight:FontWeight.w700)),
+            if(agent.isNotEmpty) Padding(padding:const EdgeInsets.only(top:10),child:Container(
+              padding:const EdgeInsets.symmetric(horizontal:10,vertical:5),
+              decoration:BoxDecoration(color:_raised,border:Border.all(color:_line),borderRadius:BorderRadius.circular(999)),
+              child:Row(mainAxisSize:MainAxisSize.min,children:[
+                Container(width:7,height:7,decoration:const BoxDecoration(color:_positive,shape:BoxShape.circle)),
+                const SizedBox(width:7),
+                Flexible(child:Text('$agent 상담원 · $stage',style:const TextStyle(color:_text,fontSize:13,fontWeight:FontWeight.w500))),
+              ]))),
             const SizedBox(height:10),
-            Text(notice,style:const TextStyle(color:Color(0xffd4d8df),height:1.5,fontSize:16)),
+            Text(notice,style:const TextStyle(color:_sub,height:1.6,fontSize:15)),
             if(request == null) ...[
-              const SizedBox(height:12),
-              TextField(controller:codeInput,maxLength:8,keyboardType:TextInputType.number,
+              const SizedBox(height:16),
+              const Text('상담원 접속번호',style:TextStyle(color:_sub,fontSize:12)),
+              const SizedBox(height:6),
+              TextField(controller:codeInput,maxLength:8,keyboardType:TextInputType.number,textAlign:TextAlign.center,
                 inputFormatters:[FilteringTextInputFormatter.digitsOnly],onChanged:(_) => setState(() {}),
-                onSubmitted:(_) => enterCode(),style:const TextStyle(color:Colors.white,fontSize:20,letterSpacing:3),
-                decoration:const InputDecoration(labelText:'상담원 접속번호',counterText:'',filled:true,fillColor:Color(0xff30353d),labelStyle:TextStyle(color:Colors.white70))),
-              const SizedBox(height:10),
-              SizedBox(width:double.infinity,height:50,child:ElevatedButton(
-                style:ElevatedButton.styleFrom(backgroundColor:const Color(0xff9ecaff),foregroundColor:const Color(0xff102538)),
-                onPressed:busy || codeInput.text.length != 8 ? null : enterCode,child:const Text('상담원 확인',style:TextStyle(fontWeight:FontWeight.bold,fontSize:16)))),
+                onSubmitted:(_) => enterCode(),cursorColor:_primary,
+                style:const TextStyle(color:_text,fontSize:22,fontWeight:FontWeight.w600,letterSpacing:4),
+                decoration:InputDecoration(hintText:'0000 0000',counterText:'',filled:true,fillColor:_raised,
+                  hintStyle:const TextStyle(color:_sub,letterSpacing:4),
+                  contentPadding:const EdgeInsets.symmetric(vertical:16,horizontal:14),
+                  enabledBorder:OutlineInputBorder(borderRadius:_control,borderSide:const BorderSide(color:_line)),
+                  focusedBorder:OutlineInputBorder(borderRadius:_control,borderSide:const BorderSide(color:_focus,width:1.5)))),
+              const SizedBox(height:12),
+              SizedBox(width:double.infinity,height:50,child:ElevatedButton(style:_primaryButton,
+                onPressed:busy || codeInput.text.length != 8 ? null : enterCode,child:const Text('상담원 확인'))),
             ],
             if(ready) ...[
-              const SizedBox(height:20),
-              SizedBox(width:double.infinity, height:52,child:ElevatedButton(
-                style:ElevatedButton.styleFrom(backgroundColor:const Color(0xff9ecaff),foregroundColor:const Color(0xff102538)),
-                onPressed:busy ? null : link, child:const Text('화면 공유와 터치 허용',style:TextStyle(fontWeight:FontWeight.bold,fontSize:16)))),
+              const SizedBox(height:18),
+              SizedBox(width:double.infinity, height:52,child:ElevatedButton(style:_primaryButton,
+                onPressed:busy ? null : link, child:const Text('화면 공유와 터치 허용'))),
               const SizedBox(height:10),
-              const Center(child:Text('휴대폰에서 필요한 권한을 확인해 주세요.',style:TextStyle(color:Color(0xffbfc6cf),fontSize:13))),
+              const Center(child:Text('휴대폰에서 필요한 권한을 확인해 주세요.',style:TextStyle(color:_sub,fontSize:13))),
             ],
           ])),
         if(linked) Expanded(child:ServerPage()),
