@@ -502,6 +502,7 @@
           </div>
 
           <!-- 9:16 렌더링 뷰포트 -->
+          <div class="ar-support-live" id="arSupportLive" hidden><span role="status"></span><button type="button">종료</button></div>
           <div id="previewViewport" class="relative w-full aspect-[9/16] rounded-[12px] overflow-hidden bg-black border border-[var(--border)]">
             <canvas id="reelCanvas" width="540" height="960" class="w-full h-full object-contain"></canvas><span class="ar-play-feedback" aria-hidden="true"></span>
             <div class="ar-generation-status" data-generation-status role="status" hidden><i aria-hidden="true"></i><span></span></div>
@@ -3752,8 +3753,13 @@
   <script src="/assets/shorts/launch.js?v=cuts2"></script>
 <script defer src="/assets/shorts/lottie-canvas.js"></script><script defer src="/assets/shorts/motion-library.js"></script>
 <dialog id="supportDialog" class="ar-support-dialog" aria-labelledby="supportTitle">
-  <header><strong>AutoReelsMaker 원격지원</strong><button type="button" aria-label="닫기" data-support-close>×</button></header>
+  <header><strong><img src="/favicon.svg" width="20" height="20" alt=""> AutoReelsMaker</strong><button type="button" aria-label="닫기" data-support-close>×</button></header>
   <h2 id="supportTitle">제작 도움받기</h2><p role="status"></p>
+  <section data-support-app hidden>
+    <p>지원 앱에서 화면 공유와 터치를 허용해 주세요.</p>
+    <button type="button" class="btn-primary" data-support-prepare>지원 앱 연결 준비</button>
+    <a class="btn-primary" data-support-launch hidden>오토릴스 제작 도움 열기</a>
+  </section>
   <section data-support-native hidden>
     <p>RustDesk의 네트워크 설정에 아래 ID 서버와 공개 키를 입력하세요. 안드로이드에서는 화면 공유를 시작한 뒤 연결 요청을 직접 수락하세요.</p>
     <dl><dt>ID 서버</dt><dd data-support-host></dd><dt>공개 키</dt><dd data-support-key></dd></dl>

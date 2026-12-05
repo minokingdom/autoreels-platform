@@ -161,6 +161,10 @@ module.exports = async function handler(req, res) {
       adminSession.closeSession(req, res);
       return send(res, 200, { ok: true });
     }
+    if (action === 'support-android' && req.method === 'POST') {
+      const result = await require('../lib/server/support-queue').androidHandoff(await readBody(req));
+      return send(res,200,{ok:true,...result});
+    }
     if (action === 'admin-support' && ['GET','POST'].includes(req.method)) {
       const session = adminSession.readAdmin(req);
       const staff = session && adminSession.allowed(session.id) && (await db.query("SELECT u.id,u.name FROM ar_users u JOIN ar_login_identities i ON i.user_id=u.id WHERE u.id=$1 AND u.session_version=$2 AND i.provider='kakao' AND i.connected", [session.id,session.version])).rows[0];

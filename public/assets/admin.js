@@ -1340,7 +1340,14 @@ async function refreshSupport() {
       const row = el('li',''), details = el('div',''), who = [t.branch,t.customer].filter(Boolean).join(' · ');
       details.append(el('strong','',who),el('p','muted',[t.stage,t.project,dateTime(t.created_at)].filter(Boolean).join(' · ')));
       details.append(el('small','',t.state === 'waiting' ? '배정 대기' : t.operator_name+' · '+(t.state === 'approved' ? '고객 승인 완료' : '고객 승인 대기')));
-      if (t.mine && t.peer_id) details.append(el('p','','RustDesk 기기 ID · '+t.peer_id));
+      if (t.mine && t.peer_id && response.body.server) {
+        const server=response.body.server;
+        const connect=el('a','mini-btn','고객에게 연결 요청');
+        connect.href='rustdesk://connection/new/'+t.peer_id+'@'+server.host+'?'+new URLSearchParams({key:server.key,'request-approval':'true'});
+        details.append(connect);
+      } else if (t.mine && t.peer_id) {
+        details.append(el('p','','RustDesk 기기 ID · '+t.peer_id));
+      }
       row.append(details);
       if (t.state === 'waiting' || t.mine) {
         const op = t.state === 'waiting' ? 'claim' : 'end';

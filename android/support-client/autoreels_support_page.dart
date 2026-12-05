@@ -1,0 +1,198 @@
+import 'dart:async';
+import 'dart:convert';
+import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
+import 'package:http/http.dart' as http;
+import 'package:flutter_hbb/common.dart';
+import 'package:flutter_hbb/models/platform_model.dart';
+import 'package:flutter_hbb/mobile/pages/server_page.dart';
+
+class AutoReelsSupportPage extends StatefulWidget {
+  const AutoReelsSupportPage({super.key});
+  @override
+  State<AutoReelsSupportPage> createState() => _SupportState();
+}
+
+class _SupportState extends State<AutoReelsSupportPage> with WidgetsBindingObserver {
+  static final endpoint = Uri.https('autoreelsmaker.kr', '/api/account', {'action':'support-android'});
+  Map<String,String>? request;
+  String agent = '', stage = '', notice = '스튜디오에서 도움을 요청하면 담당 상담원과 연결할 수 있어요.';
+  bool linked = false, busy = false, checking = false, ending = false;
+  Timer? timer;
+  DateTime? lastSeen;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addPostFrameCallback((_) => check());
+    timer = Timer.periodic(const Duration(seconds: 4), (_) => check());
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) check();
+  }
+
+  @override
+  void dispose() {
+    timer?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  Future<Map> call(String op, Map<String,String> ctx, [String? peer, String? sharing]) async {
+    final response = await http.post(endpoint, headers:{'Content-Type':'application/json'},
+      body:jsonEncode({...ctx,'op':op,if(peer != null) 'peer':peer,if(sharing != null) 'sharing':sharing})).timeout(const Duration(seconds:8));
+    if (response.statusCode == 409) throw const FormatException('지원 요청이 종료됐거나 연결 시간이 지났습니다.');
+    if (response.statusCode != 200) throw Exception('서버 연결을 다시 시도해 주세요.');
+    return jsonDecode(utf8.decode(response.bodyBytes)) as Map;
+  }
+
+  Future<void> stop(String message) async {
+    final wasLinked = linked;
+    linked = false;
+    request = null;
+    agent = '';
+    notice = message;
+    await gFFI.invokeMethod('autoreels_touch_consent',false);
+    if (wasLinked || gFFI.serverModel.isStart) await gFFI.serverModel.stopService();
+  }
+
+  Future<void> check() async {
+    if (!mounted || busy || ending || checking) return;
+    checking = true;
+    try {
+      final raw = await gFFI.invokeMethodWithResult<dynamic>('autoreels_handoff');
+      if (raw is Map && raw['id'] is String && raw['token'] is String) {
+        if (linked) await stop('이전 화면 공유가 종료되었습니다.');
+        request = {'id':raw['id'], 'token':raw['token']};
+        agent = '';
+      }
+      final ctx = request;
+      if (ctx == null) return;
+      if (linked) {
+        final model = gFFI.serverModel;
+        final viewers = model.clients.where((c) => c.authorized && !c.disconnected && !c.isFileTransfer && !c.isViewCamera && !c.isTerminal && c.portForward.isEmpty);
+        final sharing = model.mediaOk && viewers.isNotEmpty ? (model.inputOk && viewers.any((c) => c.keyboard) ? 'touch' : 'screen') : 'waiting';
+        await call('status',ctx,null,sharing);
+        if (!identical(request,ctx) || ending) return;
+        final renewed = await gFFI.invokeMethodWithResult<dynamic>('autoreels_renew');
+        if (renewed != true) throw const FormatException('지원 시간이 지나 연결을 종료했습니다.');
+        lastSeen = DateTime.now();
+      } else if (agent.isEmpty) {
+        final details = await call('inspect',ctx);
+        if (!identical(request,ctx) || ending) return;
+        agent = details['operator'] as String;
+        stage = details['stage'] as String;
+        notice = '상담원이 내 화면을 보면서 필요한 버튼을 직접 눌러 제작을 도와드려요.';
+      }
+    } on FormatException catch(e) {
+      await stop(e.message);
+    } catch (_) {
+      if (linked && lastSeen != null && DateTime.now().difference(lastSeen!) > const Duration(seconds:30)) {
+        await stop('서버 연결이 끊겨 화면 공유를 종료했습니다.');
+      } else if (!linked) {
+        notice = '지원 요청을 확인하는 중입니다. 인터넷 연결을 확인해 주세요.';
+      }
+    } finally {
+      checking = false;
+      if (mounted) setState(() {});
+    }
+  }
+
+  Future<void> link() async {
+    final ctx = request;
+    if (ctx == null || busy) return;
+    setState(() { busy = true; });
+    try {
+      final details = await call('inspect',ctx);
+      final server = details['server'] as Map;
+      // Only the signed-in studio can select a ticket. The app accepts a single service host.
+      if (server['host'] != '35.76.148.202' || !RegExp(r'^[A-Za-z0-9+/]{43}=$').hasMatch(server['key'] as String)) {
+        throw const FormatException('지원 서버를 확인할 수 없습니다.');
+      }
+      await bind.mainSetLocalOption(key:'disable-floating-window',value:'Y');
+      await bind.mainSetOption(key:'approve-mode',value:'click');
+      await setServerConfig(null,null,ServerConfig(idServer:server['host'],key:server['key']));
+      final id = (await bind.mainGetMyId()).replaceAll(' ','');
+      if (!RegExp(r'^[0-9]{6,16}$').hasMatch(id)) {
+        throw Exception('기기 등록 대기');
+      }
+      await call('link',ctx,id);
+      if (!identical(request,ctx) || ending) return;
+      await gFFI.invokeMethod('autoreels_touch_consent',true);
+      linked = true;
+      lastSeen = DateTime.now();
+      notice = '휴대폰에서 화면 공유와 터치 권한을 확인한 뒤 담당 상담원의 연결을 수락해 주세요.';
+    } on FormatException catch(e) {
+      await stop(e.message);
+    } catch (_) {
+      notice = '기기를 연결하지 못했습니다. 잠시 후 다시 눌러 주세요.';
+    } finally {
+      busy = false;
+      if (mounted) setState(() {});
+    }
+  }
+
+  Future<void> end() async {
+    final ctx = request;
+    if (ctx == null || ending) return;
+    ending = true;
+    try {
+      await stop('화면 공유를 종료했습니다.');
+      await call('end',ctx);
+    } catch (_) {
+      notice = '휴대폰 공유를 종료했습니다. 스튜디오에서 접수 종료를 확인해 주세요.';
+    } finally {
+      ending = false;
+      if (mounted) setState(() {});
+    }
+  }
+
+  Future<void> openStudio() async {
+    try {
+      if (await launchUrl(Uri.https('autoreelsmaker.kr','/studio',{'support':'1'}),mode:LaunchMode.externalApplication)) return;
+    } catch (_) {}
+    if (mounted) setState(() { notice = '브라우저에서 autoreelsmaker.kr/studio를 열고 제작 도움받기를 눌러 주세요.'; });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ready = !linked && agent.isNotEmpty;
+    return Scaffold(
+      backgroundColor: const Color(0xff121417),
+      appBar: AppBar(backgroundColor: const Color(0xff181b20), foregroundColor: Colors.white,
+        title: const Row(children:[Icon(Icons.smart_display_outlined,color:Color(0xffffca68)), SizedBox(width:8),Text('AutoReelsMaker',style:TextStyle(fontWeight:FontWeight.w700))]),
+        actions:[if(linked) TextButton(onPressed:end,child:const Text('지원 종료'))]),
+      body: SafeArea(child: Column(children:[
+        if (!linked) const Spacer(),
+        Container(width:double.infinity, padding:const EdgeInsets.fromLTRB(24,20,24,24),
+          decoration:const BoxDecoration(color:Color(0xff202329),borderRadius:BorderRadius.vertical(top:Radius.circular(24))),
+          child:Column(crossAxisAlignment:CrossAxisAlignment.start, mainAxisSize:MainAxisSize.min, children:[
+            Center(child:Container(width:38,height:4,decoration:BoxDecoration(color:const Color(0xff66707b),borderRadius:BorderRadius.circular(4)))),
+            const SizedBox(height:20),
+            const Text('제작 도움받기',style:TextStyle(color:Colors.white,fontSize:24,fontWeight:FontWeight.w700)),
+            if(agent.isNotEmpty) Padding(padding:const EdgeInsets.only(top:12),child:Text('$agent 상담원 · $stage',style:const TextStyle(color:Color(0xffa9cdf6),fontSize:15))),
+            const SizedBox(height:10),
+            Text(notice,style:const TextStyle(color:Color(0xffd4d8df),height:1.5,fontSize:16)),
+            if(request == null) ...[
+              const SizedBox(height:18),
+              SizedBox(width:double.infinity,height:50,child:ElevatedButton(
+                style:ElevatedButton.styleFrom(backgroundColor:const Color(0xff9ecaff),foregroundColor:const Color(0xff102538)),
+                onPressed:openStudio,child:const Text('스튜디오에서 도움 요청하기',style:TextStyle(fontWeight:FontWeight.bold,fontSize:16)))),
+            ],
+            if(ready) ...[
+              const SizedBox(height:20),
+              SizedBox(width:double.infinity, height:52,child:ElevatedButton(
+                style:ElevatedButton.styleFrom(backgroundColor:const Color(0xff9ecaff),foregroundColor:const Color(0xff102538)),
+                onPressed:busy ? null : link, child:const Text('화면 공유와 터치 허용',style:TextStyle(fontWeight:FontWeight.bold,fontSize:16)))),
+              const SizedBox(height:10),
+              const Center(child:Text('휴대폰에서 필요한 권한을 확인해 주세요.',style:TextStyle(color:Color(0xffbfc6cf),fontSize:13))),
+            ],
+          ])),
+        if(linked) Expanded(child:ServerPage()),
+      ])),
+    );
+  }
+}
