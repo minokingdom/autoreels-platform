@@ -263,6 +263,8 @@ function load(file,deps={},env={},extra={}){const module={exports:{}};vm.runInNe
  const pgLoginRes = response();
  await account({headers:req.headers,query:{action:'login'},method:'POST',body:{phone:pgCreated.body.phone,password:pgCreated.body.password}},pgLoginRes);
  assert.equal(pgLoginRes.statusCode,200);
+ assert.equal(pgLoginRes.body.user.registrationRequired,false);
+ assert.equal(pgLoginRes.body.user.verifiedEmail,'pg-review@autoreelsmaker.kr');
  const pgDeleted = await adminCall('admin-pg-test-account',{body:{op:'delete'},headers:{cookie:adminCookie}});
  assert.equal(pgDeleted.statusCode,200);
  assert.equal(pgDeleted.body.deleted,true);

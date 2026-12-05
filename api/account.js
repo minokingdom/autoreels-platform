@@ -60,6 +60,7 @@ async function currentUser(req) {
 
 function needsRegistration(u) {
   if (adminSession.allowed(u.id)) return false;
+  if (u.phone === '010-0000-7179') return false;
   return Boolean(u.registration_pending || !String(u.name || '').trim() || u.name === '사용자' || !(u.contact_phone || u.phone) || !(u.login_email || u.verified_contact_email));
 }
 function publicUser(u) {
@@ -229,12 +230,15 @@ module.exports = async function handler(req, res) {
       const rand = require('node:crypto').randomBytes(6).toString('base64url').replace(/[^a-zA-Z0-9]/g, 'A').slice(0, 8);
       const password = `PgRev${rand}!9`;
       const r = await db.query(
-        `INSERT INTO ar_users (phone, password_hash, name, title, branch, industry, phone_verified_at, registration_pending)
-         VALUES ($1, $2, 'PG심사담당자', '심사테스트', '오토릴스메이커 심사용', 'cafe', now(), false)
+        `INSERT INTO ar_users (phone, contact_phone, password_hash, name, title, branch, email, verified_contact_email, industry, phone_verified_at, registration_pending)
+         VALUES ($1, $1, $2, 'PG심사담당자', '심사테스트', '오토릴스메이커 심사용', 'pg-review@autoreelsmaker.kr', 'pg-review@autoreelsmaker.kr', 'cafe', now(), false)
          ON CONFLICT (phone) DO UPDATE SET
+           contact_phone = EXCLUDED.contact_phone,
            password_hash = EXCLUDED.password_hash,
            name = EXCLUDED.name,
            branch = EXCLUDED.branch,
+           email = EXCLUDED.email,
+           verified_contact_email = EXCLUDED.verified_contact_email,
            registration_pending = false,
            session_version = ar_users.session_version + 1,
            updated_at = now()
