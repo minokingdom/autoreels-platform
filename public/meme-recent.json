@@ -1,6 +1,136 @@
 {
   "quotes": [
     {
+      "id": "lUKsnoQAJi8",
+      "work": "문무",
+      "quote": "지금 잘했다는 거요?",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-12-05T13:56:42+00:00",
+      "context": "숨겨온 진골 신분 들킨 이현욱"
+    },
+    {
+      "id": "qiutrXghSuA",
+      "work": "문무",
+      "quote": "이세민이 저기 있다",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-12-05T13:50:51+00:00",
+      "context": "양현민 코앞까지 들이닥친 김정근"
+    },
+    {
+      "id": "mZkclU5joTg",
+      "work": "문무",
+      "quote": "즉시 회군하라!",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-12-05T13:48:03+00:00",
+      "context": "고구려 경기병에 속은 당나라",
+      "scenePlayerId": "0CC4BD4175EAD06017F792B3E8799DCE9E7A"
+    },
+    {
+      "id": "tmXC5YMjkUo",
+      "work": "라이어",
+      "quote": "죽지 않았다면 제가 죽었겠죠",
+      "genre": "드라마",
+      "publisher": "MBCdrama",
+      "publishedAt": "2026-12-05T13:47:41+00:00",
+      "context": "서현진"
+    },
+    {
+      "id": "WMo8_Nd4fV4",
+      "work": "문무",
+      "quote": "고구려가 승리하리라",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-12-05T13:35:32+00:00",
+      "context": "강별의 점괘가 울린 전장"
+    },
+    {
+      "id": "XLM4_HASB3s",
+      "work": "문무",
+      "quote": "신라군이다!",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-12-05T13:23:48+00:00",
+      "context": "백제군 칼날 앞"
+    },
+    {
+      "id": "0FU77qf8UdA",
+      "work": "사랑이 온다",
+      "quote": "여기서 살기 싫어, 보내줘",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-12-05T13:11:34+00:00",
+      "context": "안희연의 만류에도 집을 나가겠다는 윤하빈",
+      "scenePlayerId": "3E9CB9E32694A90607019B4AE236E28DA6E2"
+    },
+    {
+      "id": "CXvdSaAsZC0",
+      "work": "사랑이 온다",
+      "quote": "네가 잘못한 거잖아",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-12-05T13:10:45+00:00",
+      "context": "윤하빈을 보내주자는 하석진",
+      "scenePlayerId": "447416FBA7B30E9935D892167EE1184D86C5"
+    },
+    {
+      "id": "cgBqgPM7vJg",
+      "work": "사랑이 온다",
+      "quote": "규림이 곁에 같이 있으려고 왔습니다",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-12-05T12:51:38+00:00",
+      "context": "윤하빈이 떠난 밤 안희연을 찾아온 하석진"
+    },
+    {
+      "id": "qo7YVYzpcYM",
+      "work": "사랑이 온다",
+      "quote": "핏줄이 대단한 겁니까?",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-12-05T12:45:25+00:00",
+      "context": "진경에게 하석진의 입장을 대변하는 민진웅"
+    },
+    {
+      "id": "M2LSUSoGtas",
+      "work": "사랑이 온다",
+      "quote": "결이가 가버렸다니?",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-12-05T12:42:03+00:00",
+      "context": "결국 친부모에게 간 윤하빈"
+    },
+    {
+      "id": "RPNT7Kfco6w",
+      "work": "사랑이 온다",
+      "quote": "애인이 있다던데",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-12-05T12:32:59+00:00",
+      "context": "미람이 배정남에게 호감을 보이자 질투하는 박유나",
+      "scenePlayerId": "7938C643CD70F73161D109A50CB4C302D8F9"
+    },
+    {
+      "id": "gHjJVOhVyIk",
+      "work": "사랑이 온다",
+      "quote": "네 잘못 아니야 규림아",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-12-05T12:27:09+00:00",
+      "context": "안희연을 위로하는 윤유선"
+    },
+    {
+      "id": "3jo-kz9ax8I",
+      "work": "사랑이 온다",
+      "quote": "나 절대로 너 안 뺏겨",
+      "genre": "드라마",
+      "publisher": "KBS Drama",
+      "publishedAt": "2026-12-05T12:20:39+00:00",
+      "context": "윤하빈의 등굣길에 진심을 물어보는 하석진"
+    },
+    {
       "id": "3bXVIK89ED4",
       "work": "사랑이 온다",
       "quote": "우리 희나가 많이 아픕니다",
@@ -164,7 +294,8 @@
       "genre": "드라마",
       "publisher": "KBS Drama",
       "publishedAt": "2026-12-04T11:32:40+00:00",
-      "context": "설정환&유태웅의 모습에 이해가 안 되는 주새벽"
+      "context": "설정환&유태웅의 모습에 이해가 안 되는 주새벽",
+      "scenePlayerId": "688E512A502CA206290629717E6F14F6A6FA"
     },
     {
       "id": "455e-5nunp4",
@@ -333,142 +464,6 @@
       "publishedAt": "2026-12-03T12:08:29+00:00",
       "context": "김칫국 시원하게 마시는 김광영",
       "scenePlayerId": "71620BF38D688BDECB144001D7414E6D83C0"
-    },
-    {
-      "id": "XvimiaC9Yu8",
-      "work": "욕망의 덫",
-      "quote": "두 분 닮은 거 같아요",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-12-03T12:02:53+00:00",
-      "context": "전혜원에게 말하는 송예빈·박주연",
-      "scenePlayerId": "3CD5609163B86398B4DF42166689B8191BD8"
-    },
-    {
-      "id": "4jDx3--USAs",
-      "work": "욕망의 덫",
-      "quote": "내가 널 그렇게 키웠니?",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-12-03T11:52:20+00:00",
-      "context": "윤해영한테 혼나는 주새벽",
-      "scenePlayerId": "2F32BCDB82ED6B9F24643560535D9BF054DB"
-    },
-    {
-      "id": "jQafLaD4G3k",
-      "work": "욕망의 덫",
-      "quote": "네, 후회 안 합니다",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-12-03T11:31:26+00:00",
-      "context": "유진석에게 경고하는 전혜원"
-    },
-    {
-      "id": "W6BZtWuKo6g",
-      "work": "욕망의 덫",
-      "quote": "사실은 나도...",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-12-03T11:20:34+00:00",
-      "context": "전혜원에게 입양 사실을 고백하는 윤해영"
-    },
-    {
-      "id": "fexG2PNnkwk",
-      "work": "욕망의 덫",
-      "quote": "그럼 다 때려치워!",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-12-03T11:14:52+00:00",
-      "context": "흔들리는 주새벽을 몰아세우는 장서희",
-      "scenePlayerId": "256AD7F8B273C62B9DAAC3B522081A1E0457"
-    },
-    {
-      "id": "yMR1MkEyr6Q",
-      "work": "사운드:트랙",
-      "quote": "혼자서도 잘할 수 있어",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-12-02T14:15:16+00:00",
-      "context": "시나리오 공모전에 선정된 서수빈"
-    },
-    {
-      "id": "VkPVatHSR4s",
-      "work": "사운드:트랙",
-      "quote": "다 너만큼 잘 버티는 거 아니야",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-12-02T13:59:52+00:00",
-      "context": "비 맞으면 싸우는 서수빈&한예지",
-      "scenePlayerId": "6499AC01D92BDA05D5B18001C9487DA2BD8E"
-    },
-    {
-      "id": "9r_nKQ5fh1A",
-      "work": "사운드:트랙",
-      "quote": "여행가자 우리",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-12-02T13:50:53+00:00",
-      "context": "서수빈의 시나리오를 본 한예지&정다빈",
-      "scenePlayerId": "84ABF56EB950847A58038395CA0125025D57"
-    },
-    {
-      "id": "IsLlRXURC1g",
-      "work": "사운드:트랙",
-      "quote": "영화 안 할 거야?",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-12-02T13:36:36+00:00",
-      "context": "정다빈의 말에 서운한 서수빈"
-    },
-    {
-      "id": "_Cwy1sUEhwA",
-      "work": "사운드:트랙",
-      "quote": "우리거라도 해 보자!",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-12-02T13:28:06+00:00",
-      "context": "한예지&정다빈에게 영화 찍자고 제안한 서수빈",
-      "scenePlayerId": "9CD3DE511D43E51DC9CEA1F9C4B3F1CB3996"
-    },
-    {
-      "id": "ZQiWM-Ue_k4",
-      "work": "엄마가 미쳤어요",
-      "quote": "하나만 물어봅시다",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-12-02T12:32:25+00:00",
-      "context": "공정환을 추궁하는 강은탁",
-      "scenePlayerId": "A224926B5F9112B6621B880AE4DB2F78ED65"
-    },
-    {
-      "id": "eotczDebTyE",
-      "work": "엄마가 미쳤어요",
-      "quote": "오늘은 대표 찬스 써요",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-12-02T12:23:45+00:00",
-      "context": "회식을 가는 정민아에게 카드를 내미는 강경헌",
-      "scenePlayerId": "B76F0668BA613F9F146FFC532FBFECAD4235"
-    },
-    {
-      "id": "VK192qC_o5w",
-      "work": "엄마가 미쳤어요",
-      "quote": "사장님과 대표님이 처음 만났던 곳",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-12-02T12:20:39+00:00",
-      "context": "김영옥에게 강경헌의 과거를 전하는 공정환!",
-      "scenePlayerId": "93804DD2C0FE25F42879DA0B300A64198F86"
-    },
-    {
-      "id": "RO7016VRYjg",
-      "work": "엄마가 미쳤어요",
-      "quote": "카레가 드시고 싶으세요?",
-      "genre": "드라마",
-      "publisher": "KBS Drama",
-      "publishedAt": "2026-12-02T12:13:09+00:00",
-      "context": "정민아에게 밥을 사달라고 하는 배지완!",
-      "scenePlayerId": "763699EDE62770D925C4977D5A4B782B3374"
     }
   ],
   "clips": [
