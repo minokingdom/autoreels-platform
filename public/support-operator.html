@@ -1,7 +1,8 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>원격 상담 · AutoReelsMaker</title><link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/assets/support-operator.css"><script defer src="/assets/support-operator.js"></script></head>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>원격 상담 · AutoReelsMaker</title><link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/assets/support-operator.css"><script defer src="/assets/support-connect.js?v=1"></script><script defer src="/assets/support-operator.js?v=mobile-connect-1"></script></head>
 <body><main><header><img src="/favicon.svg" alt="" width="24" height="24"><strong>AutoReelsMaker</strong></header>
 <h1>전화 원격지원</h1><p>고객과 통화하면서 접속번호를 알려 주세요.</p>
 <a hidden id="login" href="/api/account?action=kakao-start&amp;entry=%2Fsupport-operator.html">상담원 로그인</a>
+<p data-support-mobile-guide hidden>이 휴대폰에 <a href="https://rustdesk.com/download/" target="_blank" rel="noopener noreferrer">상담원용 RustDesk 설치</a> 후 이 화면으로 돌아와 고객에게 연결을 요청하세요. 고객이 자기 휴대폰에서 수락하면 시작됩니다.</p>
 <button hidden id="issue" type="button">접속번호 발급</button>
 <output id="number" aria-live="polite"></output><p id="status" role="status"></p><ul id="calls"></ul></main></body></html>

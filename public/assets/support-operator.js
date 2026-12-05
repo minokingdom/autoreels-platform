@@ -24,7 +24,7 @@
         label.textContent=(ticket.customer || '전화 상담')+' · '+(!ticket.redeemed_at?'번호 입력 전':ticket.peer_id?'연결 요청 가능':'고객 권한 확인 중');li.append(label);
         if(ticket.peer_id && data.server) {
           const link=document.createElement('a');link.textContent='고객 휴대폰에 연결';
-          link.href='rustdesk://connection/new/'+ticket.peer_id+'@'+data.server.host+'?'+new URLSearchParams({key:data.server.key,'request-approval':'true'});
+          link.href=window.arSupportConnectUrl(ticket.peer_id,data.server);
           li.append(link);
         }
         end.textContent='상담 종료';end.addEventListener('click',async()=>{end.disabled=true;try{await request({op:'end',id:ticket.id});if(number.dataset.id===ticket.id)number.textContent='';await refresh();}catch(e){status.textContent=e.message;end.disabled=false;}});li.append(end);

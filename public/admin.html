@@ -114,6 +114,7 @@
 
       <section data-view="support" class="panel monitor-panel" hidden>
         <div class="card-head"><h3>전화 원격지원</h3><button type="button" id="supportRefresh" class="mini-btn">새로고침</button></div>
+        <p data-support-mobile-guide hidden>이 휴대폰에 <a href="https://rustdesk.com/download/" target="_blank" rel="noopener noreferrer">상담원용 RustDesk 설치</a> 후 이 화면으로 돌아와 고객에게 연결을 요청하세요. 고객이 자기 휴대폰에서 수락하면 시작됩니다.</p>
         <button type="button" id="supportIssue" class="mini-btn">접속번호 발급</button>
         <p id="supportIssued" role="status"></p>
         <details id="supportAccess"><summary>상담원 권한 관리</summary>
@@ -223,6 +224,6 @@
   </dialog>
   <div id="adminToast" class="admin-toast" role="status" aria-live="polite" hidden></div>
   <script defer src="/assets/landing/industries.js"></script>
-  <script defer src="/assets/admin.js?v=settings-remote-1"></script>
+  <script defer src="/assets/support-connect.js?v=1"></script><script defer src="/assets/admin.js?v=mobile-connect-1"></script>
 </body>
 </html>

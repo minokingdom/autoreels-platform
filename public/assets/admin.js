@@ -1349,7 +1349,7 @@ async function refreshSupport() {
       if (t.mine && t.peer_id && response.body.server) {
         const server=response.body.server;
         const connect=el('a','mini-btn','고객에게 연결 요청');
-        connect.href='rustdesk://connection/new/'+t.peer_id+'@'+server.host+'?'+new URLSearchParams({key:server.key,'request-approval':'true'});
+        connect.href=window.arSupportConnectUrl(t.peer_id,server);
         details.append(connect);
       } else if (t.mine && t.peer_id) {
         details.append(el('p','','RustDesk 기기 ID · '+t.peer_id));
