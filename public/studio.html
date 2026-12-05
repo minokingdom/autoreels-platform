@@ -440,35 +440,23 @@
           <svg class="service-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="14" height="15" rx="2"/><path d="M7 6V4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-3"/></svg>
           <span><strong>인스타 카드뉴스</strong><small>매장 카드뉴스 · 해외·실시간 바이럴 이슈 번역 자동 생성</small></span>
         </button>
+        <!-- 홈 제작 도구는 접지 않고 모두 펼쳐 둠 (2026-12-05 사장님 결정: '추가 제작 도구' 접기 취소) -->
+        <button type="button" id="openShoppingShortsBtn" onclick="if (typeof arOpenShoppingShorts === 'function') arOpenShoppingShorts()" class="service-tool service-wide">
+          <svg class="service-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/><path d="M3 4h2.5l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.8a1.5 1.5 0 0 0 1.4-1.1L21 8H6.2"/></svg>
+          <span><strong>쇼핑 · 제휴 쇼츠</strong><small>쿠팡·유튜브 쇼핑 상품 링크로 쇼츠 완성</small></span>
+        </button>
         <button type="button" id="openAnimeShortsBtn" onclick="if (typeof arOpenAnimeShorts === 'function') arOpenAnimeShorts()" class="service-tool service-wide">
           <svg class="service-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.2 4.6L19 9.5l-3.6 3.5.9 5-4.3-2.3L7.7 18l.9-5L5 9.5l4.8-1.9z"/></svg>
           <span><strong>애니메이션 정보 쇼츠 <em class="inline-block align-middle ml-1 px-1.5 py-0.5 rounded bg-[#7c3aed] text-white not-italic text-[10px] font-bold">PRO</em></strong><small>키워드 하나로 고화질 캐릭터 일러스트 전체 컷 + 다국어 생성</small></span>
         </button>
-        <details id="studioExtraTools" class="service-group">
-          <summary>추가 제작 도구 (5)</summary>
-          <div class="service-group-tools">
-            <button type="button" id="openShoppingShortsBtn" onclick="if (typeof arOpenShoppingShorts === 'function') arOpenShoppingShorts()" class="service-tool service-wide">
-              <svg class="service-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/><path d="M3 4h2.5l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.8a1.5 1.5 0 0 0 1.4-1.1L21 8H6.2"/></svg>
-              <span><strong>쇼핑 · 제휴 쇼츠</strong><small>쿠팡·유튜브 쇼핑 상품 링크로 쇼츠 완성</small></span>
-            </button>
-            <button type="button" id="openVideoEditor" class="service-tool">
-              <svg class="service-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h13v10H3zM7 4v10M3 8h4m9-1 5 5m-6 4 6-8"/><circle cx="14" cy="18" r="2"/><circle cx="20" cy="18" r="2"/></svg>
-              <span><strong>영상 편집기</strong><small>자르기 · 이어붙이기</small></span>
-            </button>
-            <button type="button" id="openPhotoCollageBtn" onclick="arOpenPhotoCollageModal()" class="service-tool">
-              <svg class="service-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><circle cx="8" cy="9" r="1.4"/><path d="m3 17 5-5 4 3 4-5 6 7"/></svg>
-              <span><strong>사진 콜라주</strong><small>여러 사진을 한 장으로</small></span>
-            </button>
-            <a data-studio-tool href="/assets/shorts/index.html" class="service-tool service-wide">
-              <svg class="service-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m10 9 5 3-5 3z"/></svg>
-              <span><strong>내 영상으로 쇼츠</strong><small>긴 말하기 영상 핵심 구간 자동 찾기</small></span>
-            </a>
-            <a data-studio-tool href="/assets/remix/index.html" class="service-tool service-wide">
-              <svg class="service-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 7 17-4 1 5-18 4zm1 5v8h17V9M7 6l3 4m3-6 3 4"/></svg>
-              <span><strong>참고 쇼츠·릴스 재구성</strong><small>참고 영상에 내 사진·자막 맞추기</small></span>
-            </a>
-          </div>
-        </details>
+        <button type="button" id="openVideoEditor" class="service-tool">
+          <svg class="service-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h13v10H3zM7 4v10M3 8h4m9-1 5 5m-6 4 6-8"/><circle cx="14" cy="18" r="2"/><circle cx="20" cy="18" r="2"/></svg>
+          <span><strong>영상 편집기</strong><small>자르기 · 이어붙이기</small></span>
+        </button>
+        <button type="button" id="openPhotoCollageBtn" onclick="arOpenPhotoCollageModal()" class="service-tool">
+          <svg class="service-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><circle cx="8" cy="9" r="1.4"/><path d="m3 17 5-5 4 3 4-5 6 7"/></svg>
+          <span><strong>사진 콜라주</strong><small>여러 사진을 한 장으로</small></span>
+        </button>
         <details class="service-group" hidden><summary>밈 편집</summary>
           <div class="service-group-tools">
         <button type="button" id="openMemeShortsBtn" onclick="arOpenMemeShortsStudio()" class="service-tool">
@@ -479,6 +467,14 @@
         <button type="button" id="openQuoteShorts" class="service-tool"><span class="quote-menu-icon" aria-hidden="true">“</span><span><strong>영화·드라마 명대사</strong><small>공식 영상으로 보는 명장면과 대사</small></span></button>
           </div>
         </details>
+        <a data-studio-tool href="/assets/shorts/index.html" class="service-tool service-wide">
+          <svg class="service-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m10 9 5 3-5 3z"/></svg>
+          <span><strong>내 영상으로 쇼츠</strong><small>긴 말하기 영상 핵심 구간 자동 찾기</small></span>
+        </a>
+        <a data-studio-tool href="/assets/remix/index.html" class="service-tool service-wide">
+          <svg class="service-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 7 17-4 1 5-18 4zm1 5v8h17V9M7 6l3 4m3-6 3 4"/></svg>
+          <span><strong>참고 쇼츠·릴스 재구성</strong><small>참고 영상에 내 사진·자막 맞추기</small></span>
+        </a>
         <input type="file" id="quickShortVideoInput" accept="video/*" multiple class="hidden" />
       </nav>
       <!-- 좌측(PC) / 하단(모바일): 9:16 프리뷰 모니터 (사진 탭부터 표시) -->
