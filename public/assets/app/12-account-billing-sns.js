@@ -154,8 +154,9 @@
       document.getElementById('arPhoneAuthTitle').textContent = smsPaused ? '기존 휴대폰 계정 로그인' : '휴대폰 번호로 로그인 · 가입';
       const wasHidden = kakao.classList.contains('hidden');
       kakao.classList.toggle('hidden', !available);
+      const openPhoneByDefault = !available || location.pathname === '/login';
       if (resetDisclosure || !available || (wasHidden && !document.getElementById('authPhoneInput').value && authModalTab === 'login')) {
-        phone.open = !available;
+        phone.open = openPhoneByDefault;
       }
       const link = document.getElementById('arKakaoLoginBtn');
       const curInd = (typeof IND !== 'undefined' && IND && IND.key) ? IND.key : 'auto';
@@ -218,7 +219,10 @@
       const off = 'h-8 rounded-[6px] text-[12px] font-normal text-[#85858b] hover:text-[#ededed] cursor-pointer';
       document.getElementById('authTabLogin').className = tab === 'login' ? on : off;
       document.getElementById('authTabSignup').className = tab === 'signup' ? on : off;
-      document.getElementById('authTabSignup').hidden = AR_SERVER.cfg?.phoneVerification === false;
+      const hideSignupTab = AR_SERVER.cfg?.phoneVerification === false;
+      document.getElementById('authTabSignup').hidden = hideSignupTab;
+      const tabBar = document.getElementById('authTabLogin')?.parentElement;
+      if (tabBar) tabBar.classList.toggle('hidden', hideSignupTab);
       document.getElementById('authSignupFields').classList.toggle('hidden', tab !== 'signup');
       arAuthVerificationUI();
     }
